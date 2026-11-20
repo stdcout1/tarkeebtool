@@ -1,5 +1,24 @@
+import type { Database } from '@tarkeeb/db';
 import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import { analysisRoutes } from './routes/analyses.ts';
+import { bookRoutes } from './routes/books.ts';
+import { healthRoutes } from './routes/health.ts';
 
-export const app = new Hono().basePath('/api');
+export function createApp(db: Database) {
+  const app = new Hono()
+    .basePath('/api')
+    .route('/health', healthRoutes(db))
+    .route('/books', bookRoutes(db))
+    .route('/analyses', analysisRoutes(db));
 
-app.get('/health', (c) => c.json({ ok: true }));
+  app.notFound((c) => c.json({ error: 'Not found' }, 404));
+  app.onError((err, c) => {
+    if (err instanceof HTTPException) return err.getResponse();
+    console.error(err);
+    return c.json({ error: 'Internal server error' }, 500);
+  });
+  return app;
+}
+
+export type App = ReturnType<typeof createApp>;

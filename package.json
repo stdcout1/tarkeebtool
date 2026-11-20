@@ -15,7 +15,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "db:generate": "npm run generate -w @tarkeeb/db",
+    "db:generate": "npm run generate -w @tarkeeb/db --",
     "db:migrate": "npm run migrate -w @tarkeeb/db",
     "db:seed": "npm run seed -w @tarkeeb/db",
     "db:studio": "npm run studio -w @tarkeeb/db"

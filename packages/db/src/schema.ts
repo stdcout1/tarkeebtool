@@ -1,0 +1,143 @@
+import type { Analysis } from '@tarkeeb/core';
+import { sql } from 'drizzle-orm';
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+const id = () => uuid('id').primaryKey().default(sql`gen_random_uuid()`);
+const timestamps = () => ({
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+const textArray = (name: string) => text(name).array().notNull().default(sql`'{}'::text[]`);
+
+export const books = pgTable('books', {
+  id: id(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  titleAr: text('title_ar'),
+  source: text('source'),
+  license: text('license'),
+  ...timestamps(),
+});
+
+export const sentences = pgTable(
+  'sentences',
+  {
+    id: id(),
+    bookId: uuid('book_id')
+      .notNull()
+      .references(() => books.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    text: text('text').notNull(),
+    reference: text('reference'),
+    ...timestamps(),
+  },
+  (t) => [
+    unique('sentences_book_position_unique').on(t.bookId, t.position),
+    check('sentences_position_positive', sql`${t.position} >= 1`),
+  ],
+);
+
+export const analyses = pgTable(
+  'analyses',
+  {
+    id: id(),
+    sentenceId: uuid('sentence_id')
+      .notNull()
+      .unique()
+      .references(() => sentences.id, { onDelete: 'cascade' }),
+    graph: jsonb('graph').$type<Analysis>().notNull(),
+    schemaVersion: integer('schema_version').notNull(),
+    status: text('status', { enum: ['not_started', 'in_progress', 'complete'] })
+      .notNull()
+      .default('not_started'),
+    ...timestamps(),
+  },
+  (t) => [
+    check('analyses_status_check', sql`${t.status} in ('not_started', 'in_progress', 'complete')`),
+  ],
+);
+
+export const vocabIsms = pgTable('vocab_isms', {
+  id: id(),
+  singular: text('singular').notNull(),
+  soundPlurals: textArray('sound_plurals'),
+  brokenPlurals: textArray('broken_plurals'),
+  english: text('english').notNull().default(''),
+  root: textArray('root'),
+  note: text('note'),
+  ...timestamps(),
+});
+
+export const vocabVerbs = pgTable(
+  'vocab_verbs',
+  {
+    id: id(),
+    past: text('past').notNull(),
+    present: text('present').notNull(),
+    masdars: textArray('masdars'),
+    formKind: text('form_kind', { enum: ['simple', 'complex'] }).notNull(),
+    simplePattern: smallint('simple_pattern'),
+    complexForm: smallint('complex_form'),
+    english: text('english').notNull().default(''),
+    root: textArray('root'),
+    note: text('note'),
+    ...timestamps(),
+  },
+  (t) => [
+    check('vocab_verbs_form_kind_check', sql`${t.formKind} in ('simple', 'complex')`),
+    check('vocab_verbs_simple_pattern_range', sql`${t.simplePattern} between 1 and 6`),
+    check('vocab_verbs_complex_form_range', sql`${t.complexForm} between 2 and 10`),
+    check(
+      'vocab_verbs_form_consistency',
+      sql`(${t.formKind} = 'simple' and ${t.simplePattern} is not null and ${t.complexForm} is null)
+       or (${t.formKind} = 'complex' and ${t.complexForm} is not null and ${t.simplePattern} is null)`,
+    ),
+  ],
+);
+
+export const vocabParticles = pgTable('vocab_particles', {
+  id: id(),
+  particle: text('particle').notNull(),
+  meaning: text('meaning').notNull(),
+  note: text('note'),
+  ...timestamps(),
+});
+
+export const vocabOccurrences = pgTable(
+  'vocab_occurrences',
+  {
+    id: id(),
+    sentenceId: uuid('sentence_id')
+      .notNull()
+      .references(() => sentences.id, { onDelete: 'cascade' }),
+    segmentId: text('segment_id').notNull(),
+    ismId: uuid('ism_id').references(() => vocabIsms.id, { onDelete: 'cascade' }),
+    verbId: uuid('verb_id').references(() => vocabVerbs.id, { onDelete: 'cascade' }),
+    particleId: uuid('particle_id').references(() => vocabParticles.id, { onDelete: 'cascade' }),
+    ...timestamps(),
+  },
+  (t) => [
+    check(
+      'vocab_occurrences_exactly_one_entry',
+      sql`num_nonnulls(${t.ismId}, ${t.verbId}, ${t.particleId}) = 1`,
+    ),
+    index('vocab_occurrences_sentence_idx').on(t.sentenceId),
+    index('vocab_occurrences_ism_idx').on(t.ismId),
+    index('vocab_occurrences_verb_idx').on(t.verbId),
+    index('vocab_occurrences_particle_idx').on(t.particleId),
+  ],
+);

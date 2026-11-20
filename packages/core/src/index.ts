@@ -1,1 +1,2 @@
-export const CORE_VERSION = 1;
+export * from './graph/index.ts';
+export * from './schema/index.ts';

@@ -8,7 +8,8 @@
       "!**/migrations/meta",
       "!.claude/skills",
       "!flake.lock",
-      "!**/package-lock.json"
+      "!**/package-lock.json",
+      "!**/*.md"
     ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },

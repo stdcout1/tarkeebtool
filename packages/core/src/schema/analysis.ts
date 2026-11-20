@@ -1,0 +1,68 @@
+import { z } from 'zod';
+
+export const Id = z.string().min(1);
+export type Id = z.infer<typeof Id>;
+
+export const WordType = z.enum(['ism', 'fil', 'harf']);
+export type WordType = z.infer<typeof WordType>;
+
+export const Case = z.enum(['raf', 'nasb', 'jarr', 'jazm', 'none']);
+export type Case = z.infer<typeof Case>;
+
+export const PhraseTag = z.enum(['S', 'NS', 'VS', 'CS', 'PP', 'SC']);
+export type PhraseTag = z.infer<typeof PhraseTag>;
+
+export const Segment = z.object({
+  id: Id,
+  text: z.string(),
+  type: WordType.optional(),
+  pos: z.string().optional(),
+  role: z.string().optional(),
+});
+export type Segment = z.infer<typeof Segment>;
+
+export const Word = z.object({
+  id: Id,
+  kind: z.enum(['token', 'hidden']),
+  text: z.string(),
+  segments: z.array(Segment),
+});
+export type Word = z.infer<typeof Word>;
+
+/** A contiguous run of segments, `from`..`to` inclusive (segment ids). */
+export const Phrase = z.object({
+  id: Id,
+  tag: PhraseTag,
+  from: Id,
+  to: Id,
+});
+export type Phrase = z.infer<typeof Phrase>;
+
+/** Dependent → head. */
+export const Edge = z.object({
+  id: Id,
+  dep: Id,
+  head: Id,
+  relation: z.string().min(1),
+  status: z.enum(['confirmed', 'suggested']),
+});
+export type Edge = z.infer<typeof Edge>;
+
+export const VocabBank = z.enum(['ism', 'fil', 'harf']);
+export type VocabBank = z.infer<typeof VocabBank>;
+
+export const NoteRef = z.object({ bank: VocabBank, entryId: Id });
+export type NoteRef = z.infer<typeof NoteRef>;
+
+export const Analysis = z.object({
+  schemaVersion: z.literal(1),
+  sentence: z.string().min(1),
+  words: z.array(Word),
+  phrases: z.array(Phrase),
+  edges: z.array(Edge),
+  notes: z.record(Id, NoteRef),
+});
+export type Analysis = z.infer<typeof Analysis>;
+
+export const AnalysisStatus = z.enum(['not_started', 'in_progress', 'complete']);
+export type AnalysisStatus = z.infer<typeof AnalysisStatus>;
