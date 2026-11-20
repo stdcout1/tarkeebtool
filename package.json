@@ -1,0 +1,32 @@
+{
+  "name": "tarkeeb",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/db",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,yellow \"npm run dev -w @tarkeeb/api\" \"npm run dev -w @tarkeeb/web\"",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run generate -w @tarkeeb/db",
+    "db:migrate": "npm run migrate -w @tarkeeb/db",
+    "db:seed": "npm run seed -w @tarkeeb/db",
+    "db:studio": "npm run studio -w @tarkeeb/db"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "@types/node": "^26.6.6",
+    "concurrently": "^10.0.7",
+    "typescript": "^7.0.2"
+  }
+}

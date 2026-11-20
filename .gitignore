@@ -16,6 +16,11 @@ devenv.local.nix
 .pre-commit-config.yaml
 result
 
+# test output
+test-results/
+playwright-report/
+apps/web/e2e/.screenshots/
+
 # misc
 .DS_Store
 *.tsbuildinfo
