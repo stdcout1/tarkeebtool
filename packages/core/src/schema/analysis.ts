@@ -18,6 +18,8 @@ export const Segment = z.object({
   type: WordType.optional(),
   pos: z.string().optional(),
   role: z.string().optional(),
+  /** Manual i'rab text for this part; replaces the generated line (v1 sign override). */
+  irab: z.string().optional(),
 });
 export type Segment = z.infer<typeof Segment>;
 

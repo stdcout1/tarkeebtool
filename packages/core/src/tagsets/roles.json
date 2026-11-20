@@ -1,0 +1,250 @@
+[
+  {
+    "id": "fail",
+    "ar": "فاعل",
+    "en": "Subject (doer)",
+    "types": ["ism"],
+    "case": "raf",
+    "relation": "subj"
+  },
+  {
+    "id": "naib_fail",
+    "ar": "نائب فاعل",
+    "en": "Deputy subject",
+    "types": ["ism"],
+    "case": "raf",
+    "relation": "pass"
+  },
+  {
+    "id": "mubtada",
+    "ar": "مبتدأ",
+    "en": "Subject of nominal sentence",
+    "types": ["ism"],
+    "case": "raf",
+    "relation": null
+  },
+  {
+    "id": "khabar",
+    "ar": "خبر",
+    "en": "Predicate",
+    "types": ["ism"],
+    "case": "raf",
+    "relation": "pred"
+  },
+  {
+    "id": "ism_kana",
+    "ar": "اسم كان",
+    "en": "Subject of kāna",
+    "types": ["ism"],
+    "case": "raf",
+    "relation": "subjx"
+  },
+  {
+    "id": "khabar_inna",
+    "ar": "خبر إنّ",
+    "en": "Predicate of inna",
+    "types": ["ism"],
+    "case": "raf",
+    "relation": "predx"
+  },
+  {
+    "id": "fil_mudari_marfu",
+    "ar": "فعل مضارع مرفوع",
+    "en": "Present verb, indicative",
+    "types": ["fil"],
+    "case": "raf",
+    "relation": null
+  },
+  {
+    "id": "maful_bihi",
+    "ar": "مفعول به",
+    "en": "Direct object",
+    "types": ["ism"],
+    "case": "nasb",
+    "relation": "obj"
+  },
+  {
+    "id": "hal",
+    "ar": "حال",
+    "en": "Circumstantial",
+    "types": ["ism"],
+    "case": "nasb",
+    "relation": "circ"
+  },
+  {
+    "id": "tamyiz",
+    "ar": "تمييز",
+    "en": "Specification",
+    "types": ["ism"],
+    "case": "nasb",
+    "relation": "spec"
+  },
+  {
+    "id": "maful_mutlaq",
+    "ar": "مفعول مطلق",
+    "en": "Cognate object",
+    "types": ["ism"],
+    "case": "nasb",
+    "relation": "cog"
+  },
+  {
+    "id": "maful_lahu",
+    "ar": "مفعول لأجله",
+    "en": "Object of purpose",
+    "types": ["ism"],
+    "case": "nasb",
+    "relation": "prp"
+  },
+  {
+    "id": "maful_maahu",
+    "ar": "مفعول معه",
+    "en": "Comitative object",
+    "types": ["ism"],
+    "case": "nasb",
+    "relation": "com"
+  },
+  {
+    "id": "khabar_kana",
+    "ar": "خبر كان",
+    "en": "Predicate of kāna",
+    "types": ["ism"],
+    "case": "nasb",
+    "relation": "predx"
+  },
+  {
+    "id": "ism_inna",
+    "ar": "اسم إنّ",
+    "en": "Subject of inna",
+    "types": ["ism"],
+    "case": "nasb",
+    "relation": "subjx"
+  },
+  {
+    "id": "zarf",
+    "ar": "ظرف",
+    "en": "Adverb",
+    "types": ["ism"],
+    "case": "nasb",
+    "relation": "link"
+  },
+  {
+    "id": "fil_mudari_mansub",
+    "ar": "فعل مضارع منصوب",
+    "en": "Present verb, subjunctive",
+    "types": ["fil"],
+    "case": "nasb",
+    "relation": null
+  },
+  {
+    "id": "ism_majrur",
+    "ar": "اسم مجرور",
+    "en": "Object of preposition",
+    "types": ["ism"],
+    "case": "jarr",
+    "relation": "gen"
+  },
+  {
+    "id": "mudaf_ilayh",
+    "ar": "مضاف إليه",
+    "en": "Possessive (genitive)",
+    "types": ["ism"],
+    "case": "jarr",
+    "relation": "poss"
+  },
+  {
+    "id": "fil_mudari_majzum",
+    "ar": "فعل مضارع مجزوم",
+    "en": "Present verb, jussive",
+    "types": ["fil"],
+    "case": "jazm",
+    "relation": null
+  },
+  {
+    "id": "fil_madi",
+    "ar": "فعل ماضٍ",
+    "en": "Past verb",
+    "types": ["fil"],
+    "case": "none",
+    "relation": null
+  },
+  {
+    "id": "fil_amr",
+    "ar": "فعل أمر",
+    "en": "Imperative verb",
+    "types": ["fil"],
+    "case": "none",
+    "relation": null
+  },
+  {
+    "id": "harf_jarr",
+    "ar": "حرف جر",
+    "en": "Preposition",
+    "types": ["harf"],
+    "case": "none",
+    "relation": null
+  },
+  {
+    "id": "harf_atf",
+    "ar": "حرف عطف",
+    "en": "Coordinating conjunction",
+    "types": ["harf"],
+    "case": "none",
+    "relation": null
+  },
+  {
+    "id": "harf_nasb",
+    "ar": "حرف نصب",
+    "en": "Accusative particle",
+    "types": ["harf"],
+    "case": "none",
+    "relation": null
+  },
+  {
+    "id": "harf_jazm",
+    "ar": "حرف جزم",
+    "en": "Jussive particle",
+    "types": ["harf"],
+    "case": "none",
+    "relation": null
+  },
+  {
+    "id": "harf_nafy",
+    "ar": "حرف نفي",
+    "en": "Negative particle",
+    "types": ["harf"],
+    "case": "none",
+    "relation": "neg"
+  },
+  {
+    "id": "naat",
+    "ar": "نعت",
+    "en": "Adjective (follower)",
+    "types": ["ism"],
+    "case": "follow",
+    "relation": "adj"
+  },
+  {
+    "id": "badal",
+    "ar": "بدل",
+    "en": "Substitute (follower)",
+    "types": ["ism"],
+    "case": "follow",
+    "relation": "app"
+  },
+  {
+    "id": "matuf",
+    "ar": "معطوف",
+    "en": "Conjoined (follower)",
+    "types": ["ism", "fil"],
+    "case": "follow",
+    "relation": "conj"
+  },
+  {
+    "id": "tawkid",
+    "ar": "توكيد",
+    "en": "Emphasis (follower)",
+    "types": ["ism"],
+    "case": "follow",
+    "relation": "emph"
+  }
+]

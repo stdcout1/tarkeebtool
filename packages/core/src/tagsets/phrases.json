@@ -1,0 +1,26 @@
+{
+  "S": {
+    "ar": "جملة",
+    "en": "Sentence"
+  },
+  "NS": {
+    "ar": "جملة اسمية",
+    "en": "Nominal sentence"
+  },
+  "VS": {
+    "ar": "جملة فعلية",
+    "en": "Verbal sentence"
+  },
+  "CS": {
+    "ar": "جملة شرطية",
+    "en": "Conditional sentence"
+  },
+  "PP": {
+    "ar": "جار ومجرور",
+    "en": "Prepositional phrase"
+  },
+  "SC": {
+    "ar": "تأويل مصدر",
+    "en": "Subordinate clause"
+  }
+}

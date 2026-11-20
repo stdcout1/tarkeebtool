@@ -59,6 +59,18 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 - **webapp-testing** — the skill's examples are Python; this repo uses the same approach with
   the Node `@playwright/test` API, since Python Playwright isn't in the devenv.
 
+- **Segment `irab?: string`** — the per-part i'rab override from §5e; replaces the generated
+  line verbatim. Sign variants (مقدرة، فرعية) stay manual until §12 Q5 is answered.
+- **Particle names in i'rab come from a lexicon** in `irab/templates.json` (e.g. من → «مِن»,
+  إلى → «إلى») — the golden text quotes particles in citation form, not as vocalised in context.
+- **Phrase-internal heads aren't roots** — a headless part inside a phrase is represented by the
+  phrase (e.g. مِنَ inside its PP), which is how the fixture has a single root `s1`.
+- **Core tests may use Node** — `src` is type-checked with no ambient types; `test/` has its own
+  tsconfig with Node types.
+- **Contrast** — every pair meets its target against paper. Near miss: the `none` chip edge on its
+  own fill is 2.95:1 (3.22:1 on paper). Worth a look in the design if chip edges should hold 3:1
+  against their fill too.
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·
