@@ -1,0 +1,44 @@
+# Tarkeeb
+
+Web app for hand-made tarkeeb (تركيب / إعراب) of Arabic sentences: the learner splits words
+into parts, labels type and role, links parts to heads; the app draws a dependency diagram
+coloured by case and writes the i'rab. It never parses automatically, only suggests.
+Full spec: `docs/HANDOFF.md`. Decision log: `docs/decisions.md`.
+
+## Commands (run inside the devenv shell / direnv)
+
+- `devenv up -D` — start Postgres (127.0.0.1:5433). `process-compose down` stops it.
+- `npm run dev` — API (:8787) + web (:5173, proxies `/api`)
+- `npm run build` · `npm test` · `npm run lint` (`lint:fix` to apply)
+- `npm run db:generate` → review SQL → `npm run db:migrate` · `db:seed` · `db:studio`
+- Single workspace: `npm run test -w @tarkeeb/core`
+
+## Rules
+
+1. Toolchain and Postgres come from devenv. No Docker, no second Postgres.
+2. Never invent DB settings; `DATABASE_URL` comes from devenv's env only and is never
+   committed. **Ask before editing `devenv.nix`, `devenv.yaml`, `flake.nix` or `.envrc`.**
+3. No secrets in the repo.
+4. Use current stable package versions; commit the lockfile; note majors in decisions.md.
+5. `packages/core` is framework-free: no React, DB, DOM or Node-only APIs.
+6. Don't copy GPL code (kaisdukes/quranic-corpus is ideas-only).
+7. Third-party skills are reference material; only run `webapp-testing` helpers.
+8. Record any change to a decided default in `docs/decisions.md` with one line of why.
+
+## Where things live
+
+- `packages/core` — Zod schemas, tagset JSON, graph ops/validation, layout, colour, i'rab,
+  exports. Golden fixture: `packages/core/test/fixtures/sample-1.json`.
+- `packages/db` — Drizzle schema, client, migrations, seed.
+- `apps/api` — Hono REST under `/api` (books, sentences, analyses, vocab).
+- `apps/web` — Vite + React: `app/` shell, `editor/`, `render/` (SVG), `vocab/`, `ui/`,
+  `styles/tokens.css` (the only place values live).
+- `data/books/` — seed book JSON.
+
+## Which skill to load
+
+- Grammar model, tagsets, colour rule, suggestions, i'rab → `tarkeeb-domain`
+- Any screen, component, tokens, RTL, contrast, diagram geometry → `tarkeeb-ui`
+  (plus `frontend-design` and the designer skills it names)
+- Schema, migrations, seed, DB connection → `tarkeeb-db`
+- Screenshots / browser checks of the running app → `webapp-testing`

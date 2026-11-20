@@ -1,0 +1,67 @@
+# Decisions
+
+Running log. One line of reasoning per decision. Newest changes at the bottom of each section.
+
+## From the design (user)
+
+- Frontend: React + TypeScript.
+- Database: PostgreSQL via Drizzle ORM; migrations with drizzle-kit.
+- Environment: existing NixOS devenv provides Postgres and the toolchain.
+- Content: preloaded books, analysed one sentence at a time, arrows to move between sentences.
+- Word splitting: manual, letter by letter, by drag-selecting letters.
+- Layout: centred sentence card that grows downward; tools on both sides of the top bar.
+- Labelling: type (اسم/فعل/حرف), role, links, hidden words, phrases.
+- Colour: automatic by case; Gold & Parchment scheme; text ≥ 7:1, outlines ≥ 3:1.
+- Notes → vocab: three banks (isms, verbs, particles) with the fields in HANDOFF §5d.
+- Design rules: follow `Owl-Listener/designer-skills`.
+
+## From planning
+
+- Graph model: segments, phrases and hidden words are nodes; edges dependent → head, one head
+  per node — matches the Quranic Arabic Corpus treebank and traditional i'rab.
+- IDs: nanoid strings, never array indexes — indexes shift on split/insert.
+- Tagsets: JSON config, not TS enums — lets us ship smaller beginner tagsets without code changes.
+- Rendering: custom SVG — fixed RTL word order fights generic node editors.
+- Source of truth: analysis graph JSON validated by Zod — exports are derived (CoNLL-U is lossy).
+- Undo/redo: Zustand + Immer + zundo — every edit is a pure transform.
+
+## Defaults for the handoff
+
+- Web: Vite SPA, React Router (library mode), TanStack Query.
+- API: Hono on Node (`@hono/node-server`), validated with `@hono/zod-validator`.
+- DB driver: postgres.js with `drizzle-orm/postgres-js`.
+- Analyses stored as one JSONB row per sentence; vocab in normal tables.
+- Styling: CSS custom properties from tokens + CSS Modules; no Tailwind.
+- Fonts: self-hosted `@fontsource/amiri` (real 700) and `@fontsource/inter`.
+- Tests: Vitest (core, components), Playwright (e2e). Lint/format: Biome.
+- Users: single local user, no auth (room for `owner_id` later).
+
+## Changes made during init (2026-11-20)
+
+- **npm workspaces instead of pnpm** — devenv provides Node 24 + npm 11 (`languages.javascript.npm`),
+  not pnpm; layout unchanged (`apps/*`, `packages/*`, no `pnpm-workspace.yaml`).
+- **Internal packages export TS source** (`exports: ./src/index.ts`) — Vite and tsx consume it
+  directly; no per-package emit step. `build` in core/db/api is a strict type-check; the API runs
+  via `tsx` (`npm start -w @tarkeeb/api`). Add a bundler for the API only when we deploy.
+- **TS config**: `module: preserve` + `moduleResolution: bundler`, `.ts` extensions in imports,
+  `noUncheckedIndexedAccess` on — fits Vite/tsx and TypeScript 7.
+- **Biome style**: 2-space indent, single quotes, trailing commas, width 100; skills, migration
+  metadata and lockfiles are excluded from lint.
+- **esbuild install scripts left unapproved** (npm 11 `allowScripts`) — they only verify the
+  binary, which arrives via optionalDependencies; tsx and drizzle-kit work without them.
+- **Postgres first-run gotcha** — devenv.nix exports `PGUSER`/`PGDATABASE=tarkeebtool`, so
+  devenv's `initialDatabases` script connects as the role it is creating and fails on a fresh
+  data dir. Worked around once by creating the role/db manually as the cluster superuser;
+  a devenv.nix fix is pending user approval.
+- **Playwright browsers** — npm's `@playwright/test` downloads browsers that don't run on NixOS;
+  screenshots used a Chromium from a Nix `playwright-browsers` store path via `executablePath`.
+  Proper fix (devenv `playwright-driver.browsers` + matching version pin) pending user approval.
+- **webapp-testing** — the skill's examples are Python; this repo uses the same approach with
+  the Node `@playwright/test` API, since Python Playwright isn't in the devenv.
+
+## Major versions at init (2026-11-20)
+
+Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·
+Vitest 5 · TanStack Query 5 · Zustand 5 · Immer 11 · zundo 2 · Zod 4 · nanoid 6 · Hono 4 ·
+@hono/node-server 2 · drizzle-orm 0.45 · drizzle-kit 0.31 · postgres.js 4 · Biome 2 ·
+Playwright 1.65 · jsdom 31 · Testing Library React 16 · Fontsource 5 · PostgreSQL 17.
