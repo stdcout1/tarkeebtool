@@ -71,6 +71,19 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
   own fill is 2.95:1 (3.22:1 on paper). Worth a look in the design if chip edges should hold 3:1
   against their fill too.
 
+- **Tile width rule** — `ceil8(max(text + 24, role chip + 16, type chip + 16, 56))` from measured
+  widths. The "3 · Complete" frame's widths were hand-set (البَيْتِ 128 vs ذَهَبْ 96 for near-equal
+  text widths), so no measured rule reproduces all six; 4 of 6 match. With the frame's widths fed
+  in, layout reproduces the frame exactly (see `packages/core/test/layout.test.ts`).
+- **Link colour = case *text* colour; neutral = `--link-neutral`** — as drawn in the frame (bars,
+  links, labels, i'rab dots). Tile/chip outlines use the case *edge* colour.
+- **PP phrase label reads شبه جملة** (`phrases.json` `label`), as in the frame.
+- **Extra tokens** in `tokens.css` (disabled text, subtle toolbar edge, workspace dot, border/stroke
+  widths, component sizes, font shorthands) — values taken from the frames so components hard-code
+  nothing.
+- **`/preview/sample-1`** renders the golden fixture through the real editor view, for visual checks.
+- **`GET /api/books` returns `firstUnfinished`** so `/` can redirect to the first unfinished sentence.
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·

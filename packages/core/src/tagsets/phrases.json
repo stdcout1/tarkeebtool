@@ -1,26 +1,32 @@
 {
   "S": {
     "ar": "جملة",
-    "en": "Sentence"
+    "en": "Sentence",
+    "label": "جملة"
   },
   "NS": {
     "ar": "جملة اسمية",
-    "en": "Nominal sentence"
+    "en": "Nominal sentence",
+    "label": "جملة اسمية"
   },
   "VS": {
     "ar": "جملة فعلية",
-    "en": "Verbal sentence"
+    "en": "Verbal sentence",
+    "label": "جملة فعلية"
   },
   "CS": {
     "ar": "جملة شرطية",
-    "en": "Conditional sentence"
+    "en": "Conditional sentence",
+    "label": "جملة شرطية"
   },
   "PP": {
     "ar": "جار ومجرور",
-    "en": "Prepositional phrase"
+    "en": "Prepositional phrase",
+    "label": "شبه جملة"
   },
   "SC": {
     "ar": "تأويل مصدر",
-    "en": "Subordinate clause"
+    "en": "Subordinate clause",
+    "label": "تأويل مصدر"
   }
 }

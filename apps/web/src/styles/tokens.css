@@ -1,0 +1,116 @@
+/*
+ * Design tokens — Gold & Parchment (HANDOFF §7). The only place values live.
+ * Mirrored in packages/core/src/colour/tokens.ts (a test keeps the colours in sync).
+ */
+:root {
+  /* gold ramp */
+  --gold-50: #fff9eb;
+  --gold-100: #fcefcb;
+  --gold-200: #f8e19a;
+  --gold-300: #f1cf68;
+  --gold-400: #e8be45;
+  --gold-500: #d4a72c;
+  --gold-600: #b08519;
+  --gold-700: #8a6512;
+  --gold-800: #634810;
+  --gold-900: #3d2c0b;
+  --ink: #2a1a0b;
+
+  /* semantic */
+  --surface-workspace: var(--gold-400);
+  --surface-toolbar: var(--gold-500);
+  --surface-paper: var(--gold-50);
+  --fill-subtle: var(--gold-100);
+  --border-subtle: var(--gold-200);
+  --border-default: var(--gold-600);
+  --text-ink: var(--ink);
+  --text-muted: var(--gold-800);
+  --link-neutral: var(--gold-800);
+  --selected-ring: var(--ink);
+  --selected-glow: rgba(42, 26, 11, 0.18);
+  --toolbar-control-bg: rgba(255, 249, 235, 0.45);
+  --toolbar-control-edge: rgba(42, 26, 11, 0.45);
+
+  /* case: text / fill / edge */
+  --case-raf-text: #1a3592;
+  --case-raf-fill: #dde4fa;
+  --case-raf-edge: #5c78d6;
+  --case-nasb-text: #861b12;
+  --case-nasb-fill: #fadcd5;
+  --case-nasb-edge: #c2584b;
+  --case-jarr-text: #5c2170;
+  --case-jarr-fill: #eeddf4;
+  --case-jarr-edge: #9a5bb0;
+  --case-jazm-text: #084651;
+  --case-jazm-fill: #d3ecef;
+  --case-jazm-edge: #3e8a96;
+  --case-none-text: #3d2c0b;
+  --case-none-fill: #fcefcb;
+  --case-none-edge: #b08519;
+
+  /* spacing (only these) */
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* radius */
+  --radius-control: 8px;
+  --radius-chip: 12px;
+  --radius-panel: 16px;
+  --radius-card: 20px;
+
+  /* elevation */
+  --shadow-card: 0 1px 2px rgba(42, 26, 11, 0.08), 0 8px 24px rgba(42, 26, 11, 0.14);
+  --shadow-pop: 0 16px 40px rgba(42, 26, 11, 0.22), 0 2px 6px rgba(42, 26, 11, 0.1);
+
+  /* fonts */
+  --font-ui: Inter, system-ui, sans-serif;
+  --font-ar: Amiri, "Noto Naskh Arabic", serif;
+
+  /* --- additions from the design frames (see docs/decisions.md) --- */
+  --text-disabled: rgba(42, 26, 11, 0.42);
+  --toolbar-control-edge-subtle: rgba(42, 26, 11, 0.2);
+  --workspace-dot: rgba(255, 249, 235, 0.35);
+  --text-on-ink: var(--surface-paper);
+
+  --border-thin: 1px;
+  --border-control: 1.5px;
+  --border-tile: 2px;
+  --stroke-link: 2.5px;
+
+  --hit-target: 44px;
+  --card-max-width: 1056px;
+  --measure-irab: 760px;
+  --row-label-width: 64px;
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 20px;
+  --size-chip-sm: 24px;
+  --size-chip: 32px;
+  --size-tile: 80px;
+  --size-kbd: 20px;
+  --size-badge: 24px;
+  --size-popover-min: 240px;
+  --nav-title-min: 128px;
+  --radius-segmented: 10px;
+  --glow-ring: 5px;
+
+  /* type scale: size / line-height */
+  --text-caption: 600 12px / 16px var(--font-ui);
+  --text-small: 400 14px / 20px var(--font-ui);
+  --text-body: 400 16px / 24px var(--font-ui);
+  --text-subhead: 600 20px / 28px var(--font-ui);
+  --text-title: 600 32px / 40px var(--font-ui);
+  --ar-label: 400 16px / 24px var(--font-ar);
+  --ar-chip: 700 20px / 28px var(--font-ar);
+  --ar-body: 400 24px / 40px var(--font-ar);
+  --ar-heading: 700 32px / 48px var(--font-ar);
+  --ar-sentence: 400 40px / 56px var(--font-ar);
+  --ar-display: 700 56px / 72px var(--font-ar);
+  --caption-tracking: 0.05em;
+}

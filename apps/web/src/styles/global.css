@@ -1,0 +1,50 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font: var(--text-body);
+  color: var(--text-ink);
+  background: var(--surface-workspace);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--text-ink);
+}
+
+[lang="ar"] {
+  font-family: var(--font-ar);
+}
+
+:focus-visible {
+  outline: var(--border-control) solid var(--selected-ring);
+  outline-offset: var(--space-2xs);
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

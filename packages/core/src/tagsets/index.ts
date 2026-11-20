@@ -21,12 +21,21 @@ export interface Role {
 }
 
 export const posTags = posJson.tags as PosTag[];
-export const phraseTags = phrasesJson as Record<PhraseTag, { ar: string; en: string }>;
+export const phraseTags = phrasesJson as Record<
+  PhraseTag,
+  { ar: string; en: string; label: string }
+>;
 export const relations = relationsJson as Record<string, string>;
 export const roles = rolesJson as Role[];
 
 const rolesById = new Map(roles.map((r) => [r.id, r]));
 export const roleById = (id: string | undefined): Role | undefined =>
   id === undefined ? undefined : rolesById.get(id);
+
+/** Short label for a part's type chip: a pronoun shows ضمير, otherwise the type. */
+export const typeLabel = (type: WordType | undefined, pos: string | undefined): string => {
+  if (pos === 'PRON') return 'ضمير';
+  return type === undefined ? '' : { ism: 'اسم', fil: 'فعل', harf: 'حرف' }[type];
+};
 
 export const relationLabel = (relation: string): string => relations[relation] ?? relation;

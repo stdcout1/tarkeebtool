@@ -1,0 +1,35 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-sm);
+  white-space: nowrap;
+}
+
+.type {
+  height: var(--size-chip-sm);
+  border-radius: var(--radius-chip);
+  background: var(--fill-subtle);
+  color: var(--case-none-text);
+  font: var(--ar-label);
+}
+
+.role {
+  height: var(--size-chip);
+  border: var(--border-control) solid var(--chip-edge, var(--case-none-edge));
+  border-radius: var(--radius-panel);
+  background: var(--chip-fill, var(--case-none-fill));
+  color: var(--chip-text, var(--case-none-text));
+  font: var(--ar-chip);
+}
+
+.status {
+  gap: var(--space-sm);
+  height: var(--size-chip);
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-panel);
+  background: var(--fill-subtle);
+  font: var(--text-small);
+  font-weight: 600;
+}

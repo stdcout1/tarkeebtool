@@ -12,6 +12,8 @@ Full spec: `docs/HANDOFF.md`. Decision log: `docs/decisions.md`.
 - `npm run build` · `npm test` · `npm run lint` (`lint:fix` to apply)
 - `npm run db:generate` → review SQL → `npm run db:migrate` · `db:seed` · `db:studio`
 - Single workspace: `npm run test -w @tarkeeb/core`
+- E2E: `PLAYWRIGHT_CHROMIUM_PATH=/nix/store/…/chrome npm run e2e -w @tarkeeb/web`
+  (golden fixture page: http://localhost:5173/preview/sample-1)
 
 ## Rules
 

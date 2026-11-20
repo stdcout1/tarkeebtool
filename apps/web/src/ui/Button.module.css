@@ -1,0 +1,74 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--hit-target);
+  min-width: var(--hit-target);
+  padding: 0 var(--space-md);
+  border: var(--border-control) solid transparent;
+  border-radius: var(--radius-control);
+  font: var(--text-small);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  cursor: default;
+  color: var(--text-disabled);
+}
+
+.iconOnly {
+  padding: 0;
+}
+
+/* One filled (ink) primary per view. */
+.primary {
+  background: var(--ink);
+  color: var(--text-on-ink);
+  font-weight: 600;
+}
+
+.secondary {
+  background: var(--surface-paper);
+  border-color: var(--border-default);
+  color: var(--text-ink);
+}
+
+/* Secondary control sitting on the gold toolbar. */
+.toolbar {
+  background: var(--toolbar-control-bg);
+  border-color: var(--toolbar-control-edge);
+  color: var(--text-ink);
+}
+
+.toolbar:disabled {
+  background: transparent;
+  border-color: var(--toolbar-control-edge-subtle);
+}
+
+/* Toolbar tool: flat until active (then filled ink). */
+.tool {
+  padding: 0 var(--space-sm);
+  border-width: 0;
+  background: transparent;
+  color: var(--text-ink);
+}
+
+.tool[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--text-on-ink);
+  font-weight: 600;
+}
+
+.text {
+  min-width: 0;
+  padding: 0 var(--space-xs);
+  background: transparent;
+  color: var(--text-ink);
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
+}

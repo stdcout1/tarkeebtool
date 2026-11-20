@@ -1,0 +1,28 @@
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--size-tile);
+  padding: 0;
+  border: var(--border-tile) solid var(--tile-edge, var(--border-default));
+  border-radius: var(--radius-panel);
+  background: var(--surface-paper);
+  color: var(--tile-text, var(--text-ink));
+  font: var(--ar-sentence);
+  cursor: pointer;
+}
+
+/* Dashed = not analysed yet. */
+.unlabelled {
+  border-style: dashed;
+}
+
+.selected {
+  box-shadow:
+    0 0 0 var(--border-tile) var(--selected-ring),
+    0 0 0 calc(var(--border-tile) + var(--glow-ring)) var(--selected-glow);
+}
+
+.hidden {
+  color: var(--text-muted);
+}

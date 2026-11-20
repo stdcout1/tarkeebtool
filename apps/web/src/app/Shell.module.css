@@ -1,0 +1,19 @@
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-height: 100vh;
+  padding: var(--space-xl) clamp(var(--space-md), 3vw, var(--space-2xl)) var(--space-3xl);
+  background-color: var(--surface-workspace);
+  background-image: radial-gradient(var(--workspace-dot) 1px, transparent 1px);
+  background-size: var(--space-lg) var(--space-lg);
+}
+
+.message {
+  max-width: var(--card-max-width);
+  margin: 0 auto;
+  padding: var(--space-lg);
+  border-radius: var(--radius-card);
+  background: var(--surface-paper);
+  font: var(--text-body);
+}

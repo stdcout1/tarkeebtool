@@ -11,11 +11,24 @@ export interface IrabLine {
   /** The segment this line describes, or null for a summary line (e.g. متعلق). */
   segmentId: Id | null;
   case: Case;
+  /** The part as written (e.g. "ذَهَبْ"), or null for a summary line. */
+  label: string | null;
+  /** The description after the label. */
+  body: string;
+  /** Full line: "label: body" (or just body for summary lines). */
   text: string;
 }
 
 const fill = (tpl: string, vars: Record<string, string>) =>
   tpl.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? `{${k}}`);
+
+const line = (segmentId: Id | null, c: Case, label: string | null, body: string): IrabLine => ({
+  segmentId,
+  case: c,
+  label,
+  body,
+  text: label === null ? body : `${label}: ${body}`,
+});
 
 const lookup = (table: Record<string, string>, key: string | null) =>
   key === null ? '' : (table[key] ?? '');
@@ -77,7 +90,7 @@ export function generateIrab(a: Analysis): IrabLine[] {
   const lines: IrabLine[] = [];
   for (const s of segmentsInOrder(a)) {
     if (s.irab) {
-      lines.push({ segmentId: s.id, case: caseOf(s.id), text: `${s.text}: ${s.irab}` });
+      lines.push(line(s.id, caseOf(s.id), s.text, s.irab));
       continue;
     }
     if (!s.role) continue;
@@ -87,7 +100,7 @@ export function generateIrab(a: Analysis): IrabLine[] {
       variants?.find((v) => v.when === undefined || conditions[v.when]?.(s))?.text ??
       (T.byCase as Record<string, string>)[caseOf(s.id)] ??
       '{role}';
-    lines.push({ segmentId: s.id, case: caseOf(s.id), text: `${s.text}: ${fill(tpl, vars)}.` });
+    lines.push(line(s.id, caseOf(s.id), s.text, `${fill(tpl, vars)}.`));
   }
 
   lines.push(...attachmentLines(a, segById));
@@ -114,7 +127,7 @@ function attachmentLines(a: Analysis, segById: Map<Id, Segment>): IrabLine[] {
     const pp = T.attachment.PP;
     const places = (pp.places as Record<string, string>)[String(phrases.length)] ?? pp.places.other;
     const tpl = phrases.length === 1 ? pp.one : pp.many;
-    out.push({ segmentId: null, case: 'none', text: `${fill(tpl, { places, target })}.` });
+    out.push(line(null, 'none', null, `${fill(tpl, { places, target })}.`));
   }
   return out;
 }

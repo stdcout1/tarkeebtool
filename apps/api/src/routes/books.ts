@@ -1,6 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
-import { books, type Database, sentences } from '@tarkeeb/db';
-import { and, asc, count, eq } from 'drizzle-orm';
+import { analyses, books, type Database, sentences } from '@tarkeeb/db';
+import { and, asc, count, eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { readableError } from '../validation.ts';
@@ -22,9 +22,14 @@ export function bookRoutes(db: Database) {
           source: books.source,
           license: books.license,
           sentenceCount: count(sentences.id),
+          firstUnfinished: sql<number | null>`min(${sentences.position}) filter (
+            where ${analyses.status} is distinct from 'complete')`.mapWith((v: unknown) =>
+            v === null ? null : Number(v),
+          ),
         })
         .from(books)
         .leftJoin(sentences, eq(sentences.bookId, books.id))
+        .leftJoin(analyses, eq(analyses.sentenceId, sentences.id))
         .groupBy(books.id)
         .orderBy(asc(books.title));
       return c.json(rows);
