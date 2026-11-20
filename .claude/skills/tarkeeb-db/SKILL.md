@@ -17,9 +17,9 @@ Depth: `docs/HANDOFF.md` §8.
 - **ASK the user before editing `devenv.nix`, `devenv.yaml`, `flake.nix` or `.envrc`.**
 - Start Postgres: `devenv up -D` (detached; the TUI needs a tty). Stop: `process-compose down`.
   Check: `psql "$DATABASE_URL" -c 'select version();'`.
-- Known gotcha: `devenv.nix` exports `PGUSER`/`PGDATABASE=tarkeebtool`, which breaks
-  devenv's first-run `initialDatabases` script on a fresh data dir (it connects as the
-  role it is trying to create). See `docs/decisions.md`.
+- Don't put `PGUSER`/`PGDATABASE` back in devenv's `env`: devenv's first-run
+  `initialDatabases` script would connect as the role it is creating and fail.
+- `devenv up -D` also starts `npm run dev` (process `dev`) once Postgres is healthy.
 
 ## Drizzle workflow
 

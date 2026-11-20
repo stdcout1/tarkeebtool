@@ -5,7 +5,10 @@ export const G = {
   wordGap: 48,
   partGap: 8,
   minPartWidth: 56,
-  tilePadX: 12,
+  tilePadX: 8,
+  /** Long words get extra room: max(0, roomPerLetter × letters − roomOffset). */
+  roomPerLetter: 16,
+  roomOffset: 40,
   chipPadX: 8,
   groupInset: 8,
   groupY: 8,
@@ -44,3 +47,12 @@ export const G = {
 } as const;
 
 export const ceil8 = (n: number) => Math.ceil(n / 8) * 8;
+
+const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
+
+/** Letters as the learner sees them: a base letter plus its harakat counts once. */
+export const letterCount = (text: string) => [...graphemes.segment(text)].length;
+
+/** Extra horizontal room for a tile, growing with the number of letters. */
+export const letterRoom = (text: string) =>
+  Math.max(0, G.roomPerLetter * letterCount(text) - G.roomOffset);

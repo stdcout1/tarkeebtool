@@ -1,8 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// On NixOS, Playwright's downloaded browsers don't run; point at a Nix-provided Chromium with
-// PLAYWRIGHT_CHROMIUM_PATH=/nix/store/…/chrome (see docs/decisions.md).
-const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
+// Browsers come from devenv (PLAYWRIGHT_BROWSERS_PATH = pkgs.playwright-driver.browsers);
+// keep @playwright/test pinned to the same version as nixpkgs' playwright-driver.
 
 export default defineConfig({
   testDir: './e2e',
@@ -17,7 +16,6 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 1320 },
-        launchOptions: { executablePath },
       },
     },
   ],

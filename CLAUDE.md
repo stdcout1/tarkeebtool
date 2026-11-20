@@ -7,13 +7,13 @@ Full spec: `docs/HANDOFF.md`. Decision log: `docs/decisions.md`.
 
 ## Commands (run inside the devenv shell / direnv)
 
-- `devenv up -D` — start Postgres (127.0.0.1:5433). `process-compose down` stops it.
-- `npm run dev` — API (:8787) + web (:5173, proxies `/api`)
+- `devenv up -D` — start Postgres (127.0.0.1:5433) and `npm run dev`; `process-compose down` stops.
+- `npm run dev` — API (:8787) + web (:5173, proxies `/api`); already running under `devenv up`
 - `npm run build` · `npm test` · `npm run lint` (`lint:fix` to apply)
 - `npm run db:generate` → review SQL → `npm run db:migrate` · `db:seed` · `db:studio`
 - Single workspace: `npm run test -w @tarkeeb/core`
-- E2E: `PLAYWRIGHT_CHROMIUM_PATH=/nix/store/…/chrome npm run e2e -w @tarkeeb/web`
-  (golden fixture page: http://localhost:5173/preview/sample-1)
+- E2E: `npm run e2e -w @tarkeeb/web` (browsers come from devenv; golden fixture page:
+  http://localhost:5173/preview/sample-1). Keep `@playwright/test` pinned to nixpkgs' version.
 
 ## Rules
 

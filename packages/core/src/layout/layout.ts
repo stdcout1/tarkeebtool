@@ -2,7 +2,7 @@ import { caseResolver } from '../colour/case.ts';
 import { phraseSpan, segmentIndex } from '../graph/nodes.ts';
 import type { Analysis, Case, Id } from '../schema/analysis.ts';
 import { phraseTags, relationLabel, roleById, typeLabel } from '../tagsets/index.ts';
-import { ceil8, G } from './constants.ts';
+import { ceil8, G, letterRoom } from './constants.ts';
 
 /** Text widths measured by the host (browser canvas, or a stub in tests). */
 export interface Measure {
@@ -117,7 +117,7 @@ export function layout(a: Analysis, m: Measure): Layout {
       const width = ceil8(
         Math.max(
           G.minPartWidth,
-          m.sentence(text) + 2 * G.tilePadX,
+          m.sentence(text) + 2 * G.tilePadX + letterRoom(s.text),
           role ? m.roleChip(role) + 2 * G.chipPadX : 0,
           type ? m.typeChip(type) + 2 * G.chipPadX : 0,
         ),

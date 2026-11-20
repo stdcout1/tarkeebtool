@@ -49,7 +49,8 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
 
 ## Diagram geometry (computed in `core/layout`, drawn by `render/`)
 
-960px host, 8px grid. Words right-to-left, 48px gap; parts of one word 8px apart on a
+960px host, 8px grid. Tile width = ceil8(max(text + 16 + max(0, 16·letters − 40), chips + 16,
+56)) — long words get extra room. Words right-to-left, 48px gap; parts of one word 8px apart on a
 shared tint (radius 20). Per part: tile y16 h80 · type chip y112 h24 · role chip y144 h32 ·
 bar y192 h8 (links start at y200). Level-1 links bottom at y248, label pill y256 h24.
 Phrases: bracket y294–304, label y312, node dot y344–352, links from y352. Deeper levels
@@ -66,5 +67,6 @@ ar.body 24/40 · ar.heading 32/48·700 · ar.sentence 40/56 · ar.display 56/72�
 ## Testing
 
 Vitest + Testing Library for components. Playwright for e2e and screenshots (see the
-`webapp-testing` skill; this repo uses the Node `@playwright/test` API rather than Python).
+`webapp-testing` skill; this repo uses the Node `@playwright/test` API rather than Python;
+browsers come from devenv).
 Phase 5 reference: golden fixture at 1440px matches the "3 · Complete" frame.

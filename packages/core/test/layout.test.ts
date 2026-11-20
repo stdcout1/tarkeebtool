@@ -1,29 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { Analysis, G, layout, type Measure, newAnalysis } from '../src/index.ts';
+import { Analysis, G, layout, letterCount, type Measure, newAnalysis } from '../src/index.ts';
 import sample from './fixtures/sample-1.json';
 
 const a = Analysis.parse(sample);
 
-/** Tile widths from the design frame "3 · Complete"; chips and labels kept small. */
-const frameWidths: Record<string, number> = {
-  ذَهَبْ: 96,
-  تُ: 56,
-  مِنَ: 80,
-  البَيْتِ: 128,
-  إِلَى: 80,
-  المَسْجِدِ: 160,
-};
+/** Widths measured in Chromium with the self-hosted Amiri (see the Phase 5 report). */
+const measured = {
+  sentence: { ذَهَبْ: 71.4, تُ: 37, مِنَ: 40.2, البَيْتِ: 70.5, إِلَى: 37.4, المَسْجِدِ: 85.8 },
+  roleChip: { 'فعل ماضٍ': 67.7, فاعل: 31.2, 'حرف جر': 59.8, 'اسم مجرور': 62.5 },
+  typeChip: { فعل: 20.9, ضمير: 22, حرف: 29.8, اسم: 18 },
+  label: { فاعل: 24.9, مجرور: 28, متعلق: 30.1, 'شبه جملة': 44.2 },
+} as Record<keyof Measure, Record<string, number>>;
+const look = (k: keyof Measure) => (t: string) => measured[k][t] ?? 40;
 const frameMeasure: Measure = {
-  sentence: (t) => (frameWidths[t] ?? 56) - 2 * G.tilePadX,
-  typeChip: () => 10,
-  roleChip: () => 10,
-  label: (t) => t.length * 6,
+  sentence: look('sentence'),
+  typeChip: look('typeChip'),
+  roleChip: look('roleChip'),
+  label: look('label'),
 };
 
-describe('layout of the golden fixture', () => {
+describe('layout of the golden fixture (real measurements)', () => {
   const L = layout(a, frameMeasure);
   const part = (id: string) => L.parts.find((p) => p.id === id);
   const link = (id: string) => L.links.find((l) => l.edgeId === id);
+
+  it('sizes tiles like the frame, with extra room for long words', () => {
+    expect(['s1', 's2', 's3', 's4', 's5', 's6'].map((id) => part(id)?.width)).toEqual([
+      96, 56, 80, 128, 80, 160,
+    ]);
+  });
 
   it('places parts right-to-left at the frame positions', () => {
     expect(L.width).toBe(960);
@@ -123,5 +128,11 @@ describe('layout rules', () => {
       label: () => 1,
     };
     expect(Math.min(...layout(a, tiny).parts.map((p) => p.width))).toBe(56);
+  });
+});
+
+describe('letterCount', () => {
+  it('counts a base letter with its harakat as one letter', () => {
+    expect(['ذَهَبْ', 'تُ', 'البَيْتِ', 'المَسْجِدِ'].map(letterCount)).toEqual([3, 1, 5, 6]);
   });
 });

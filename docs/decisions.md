@@ -49,13 +49,15 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
   metadata and lockfiles are excluded from lint.
 - **esbuild install scripts left unapproved** (npm 11 `allowScripts`) — they only verify the
   binary, which arrives via optionalDependencies; tsx and drizzle-kit work without them.
-- **Postgres first-run gotcha** — devenv.nix exports `PGUSER`/`PGDATABASE=tarkeebtool`, so
-  devenv's `initialDatabases` script connects as the role it is creating and fails on a fresh
-  data dir. Worked around once by creating the role/db manually as the cluster superuser;
-  a devenv.nix fix is pending user approval.
-- **Playwright browsers** — npm's `@playwright/test` downloads browsers that don't run on NixOS;
-  screenshots used a Chromium from a Nix `playwright-browsers` store path via `executablePath`.
-  Proper fix (devenv `playwright-driver.browsers` + matching version pin) pending user approval.
+- **Postgres first-run fix (devenv.nix, approved 2026-11-20)** — `PGUSER`/`PGDATABASE` removed
+  from `env`: devenv's `initialDatabases` script connected as the role it was creating and failed
+  on a fresh data dir. Use `psql "$DATABASE_URL"`. Verified with a fresh `devenv up -D`.
+- **Playwright browsers from Nix (devenv.nix, approved 2026-11-20)** — npm-downloaded browsers
+  don't run on NixOS. devenv sets `PLAYWRIGHT_BROWSERS_PATH = pkgs.playwright-driver.browsers`
+  and skips downloads; `@playwright/test` is pinned **exactly** to nixpkgs' playwright-driver
+  version (1.64.1). When nixpkgs bumps it, bump the pin to match.
+- **`npm run dev` runs under `devenv up`** — `processes.dev` waits for Postgres's readiness probe.
+  Vite uses `strictPort` so a busy 5173 fails loudly instead of drifting (e2e expects 5173).
 - **webapp-testing** — the skill's examples are Python; this repo uses the same approach with
   the Node `@playwright/test` API, since Python Playwright isn't in the devenv.
 
@@ -71,10 +73,11 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
   own fill is 2.95:1 (3.22:1 on paper). Worth a look in the design if chip edges should hold 3:1
   against their fill too.
 
-- **Tile width rule** — `ceil8(max(text + 24, role chip + 16, type chip + 16, 56))` from measured
-  widths. The "3 · Complete" frame's widths were hand-set (البَيْتِ 128 vs ذَهَبْ 96 for near-equal
-  text widths), so no measured rule reproduces all six; 4 of 6 match. With the frame's widths fed
-  in, layout reproduces the frame exactly (see `packages/core/test/layout.test.ts`).
+- **Tile width rule: extra room for long words (user, 2026-11-20)** —
+  `ceil8(max(text + 16 + max(0, 16 × letters − 40), role chip + 16, type chip + 16, 56))`, where
+  letters are grapheme clusters (a letter plus its harakat). With the widths measured in Chromium
+  this reproduces all six frame widths and the §11 positions exactly; asserted in
+  `packages/core/test/layout.test.ts` and in the e2e spec.
 - **Link colour = case *text* colour; neutral = `--link-neutral`** — as drawn in the frame (bars,
   links, labels, i'rab dots). Tile/chip outlines use the case *edge* colour.
 - **PP phrase label reads شبه جملة** (`phrases.json` `label`), as in the frame.
@@ -89,4 +92,4 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·
 Vitest 5 · TanStack Query 5 · Zustand 5 · Immer 11 · zundo 2 · Zod 4 · nanoid 6 · Hono 4 ·
 @hono/node-server 2 · drizzle-orm 0.45 · drizzle-kit 0.31 · postgres.js 4 · Biome 2 ·
-Playwright 1.65 · jsdom 31 · Testing Library React 16 · Fontsource 5 · PostgreSQL 17.
+Playwright 1.64 (pinned to nixpkgs) · jsdom 31 · Testing Library React 16 · Fontsource 5 · PostgreSQL 17.

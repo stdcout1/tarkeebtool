@@ -34,7 +34,11 @@ export function Diagram({ analysis }: { analysis: Analysis }) {
 
   return (
     <div className={styles.scroller}>
-      <div className={styles.host} style={{ width: L.width, height: L.height }}>
+      <div
+        className={styles.host}
+        data-testid="diagram-host"
+        style={{ width: L.width, height: L.height }}
+      >
         {L.groups.map((g) => (
           <div
             key={g.wordId}

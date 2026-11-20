@@ -17,6 +17,15 @@ test('golden fixture renders read-only like the "3 · Complete" frame', async ({
   await expect(page.locator('ol[lang="ar"] > li')).toHaveCount(7);
   await expect(page.locator('ol[lang="ar"] > li').last()).toContainText('متعلقان بالفعل «ذَهَبَ»');
 
+  // Word left edges in the 960px host match the frame (HANDOFF §11 layout check).
+  const host = await page.getByTestId('diagram-host').boundingBox();
+  const lefts = await page
+    .getByTestId('diagram-host')
+    .locator('button[lang="ar"][aria-pressed]')
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+  expect(host?.width).toBe(960);
+  expect(lefts.map((x) => Math.round(x - (host?.x ?? 0)))).toEqual([784, 720, 592, 416, 288, 80]);
+
   // Toolbar fits on one row at 1440px.
   const header = await page.locator('header').boundingBox();
   expect(header?.height).toBeLessThanOrEqual(61);

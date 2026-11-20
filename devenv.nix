@@ -16,10 +16,16 @@ in
   # https://devenv.sh/basics/
   env = {
     DATABASE_URL = "postgresql://${db.user}:${db.password}@${db.host}:${toString db.port}/${db.name}";
-    PGUSER = db.user;
     PGPASSWORD = db.password;
-    PGDATABASE = db.name;
     # PGHOST / PGPORT / PGDATA are exported by services.postgres.
+    # No PGUSER / PGDATABASE: devenv's first-run initialDatabases script would connect as the
+    # role it is about to create and fail. Use `psql "$DATABASE_URL"`.
+
+    # Playwright: use the Nix-built browsers (the npm-downloaded ones don't run on NixOS).
+    # Keep @playwright/test in apps/web pinned to the same version as pkgs.playwright-driver.
+    PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
+    PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
   };
 
   # .env (secrets / overrides) is loaded by direnv in .envrc; devenv's dotenv
@@ -60,7 +66,11 @@ in
   };
 
   # https://devenv.sh/processes/
-  # processes.vite.exec = "npm run dev";
+  # API (:8787) + web (:5173), started once Postgres passes its readiness probe.
+  processes.dev = {
+    exec = "npm run dev";
+    process-compose.depends_on.postgres.condition = "process_healthy";
+  };
 
   enterShell = ''
     export PATH="$DEVENV_ROOT/node_modules/.bin:$PATH"
