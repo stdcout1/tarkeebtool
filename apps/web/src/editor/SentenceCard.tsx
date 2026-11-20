@@ -1,16 +1,36 @@
 import { type Analysis, analysisStatus, progress } from '@tarkeeb/core';
-import { useMemo } from 'react';
-import { Diagram } from '../render/Diagram.tsx';
+import type { ReactNode } from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { IrabList } from './IrabList.tsx';
 import styles from './SentenceCard.module.css';
 
-export function SentenceCard({ analysis, position }: { analysis: Analysis; position: number }) {
-  const status = useMemo(() => analysisStatus(analysis), [analysis]);
+export interface SentenceCardProps {
+  analysis: Analysis;
+  position: number;
+  /** Word being split, shown in the header instead of the status. */
+  splitting?: string | null;
+  saveError?: string | null;
+  onExport: () => void;
+  /** The diagram. */
+  children: ReactNode;
+  /** Hint row under the diagram (Start frame). */
+  hint?: ReactNode;
+}
+
+export function SentenceCard({
+  analysis,
+  position,
+  splitting,
+  saveError,
+  onExport,
+  children,
+  hint,
+}: SentenceCardProps) {
+  const status = analysisStatus(analysis);
   const { labelled, total } = progress(analysis);
-  const wordCount = analysis.words.filter((w) => w.kind === 'token').length;
+  const words = analysis.words.filter((w) => w.kind === 'token').length;
 
   return (
     <section aria-label="Sentence analysis" className={styles.card}>
@@ -18,25 +38,41 @@ export function SentenceCard({ analysis, position }: { analysis: Analysis; posit
         <div className={styles.heading}>
           <h1 className={styles.title}>Sentence {position}</h1>
           <span className={styles.meta}>
-            {wordCount} {wordCount === 1 ? 'word' : 'words'} · {total}{' '}
-            {total === 1 ? 'part' : 'parts'}
+            {words} {words === 1 ? 'word' : 'words'}
+            {total !== words && ` · ${total} ${total === 1 ? 'part' : 'parts'}`}
           </span>
         </div>
         <div className={styles.actions}>
-          <Status status={status} labelled={labelled} total={total} />
+          {saveError && (
+            <span role="alert" className={styles.error}>
+              Not saved: {saveError}
+            </span>
+          )}
+          {splitting ? (
+            <span className={styles.statusText}>
+              Splitting{' '}
+              <span lang="ar" className={styles.statusAr}>
+                {splitting}
+              </span>
+            </span>
+          ) : (
+            <Status status={status} labelled={labelled} total={total} />
+          )}
           <Button
             variant="secondary"
-            aria-haspopup="menu"
-            title="Export as JSON, SVG or CoNLL-U"
+            title="Download this sentence's analysis as JSON"
             icon={<Icon name="download" size={16} strokeWidth={2} />}
+            onClick={onExport}
           >
             Export
           </Button>
         </div>
       </div>
 
-      <Diagram analysis={analysis} />
-      {status !== 'not_started' && <IrabList analysis={analysis} />}
+      {children}
+      {hint && <div className={styles.hint}>{hint}</div>}
+      {/* Growth rule: the generated i'rab is the last layer, shown once the analysis is complete. */}
+      {status === 'complete' && <IrabList analysis={analysis} />}
     </section>
   );
 }
@@ -58,7 +94,7 @@ function Status({
       </Chip>
     );
   }
-  if (status === 'not_started') return <span className={styles.progress}>Not started</span>;
+  if (status === 'not_started') return <span className={styles.statusText}>Not started</span>;
   return (
     <span className={styles.progress}>
       {labelled} of {total} parts labelled

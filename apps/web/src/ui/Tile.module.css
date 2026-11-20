@@ -1,4 +1,5 @@
 .tile {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,11 +19,27 @@
 }
 
 .selected {
-  box-shadow:
-    0 0 0 var(--border-tile) var(--selected-ring),
-    0 0 0 calc(var(--border-tile) + var(--glow-ring)) var(--selected-glow);
+  border: var(--border-selected) solid var(--selected-ring);
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}
+
+/* Source of a pending Connect or Phrase. */
+.pending {
+  border-style: dashed;
+  border-color: var(--selected-ring);
 }
 
 .hidden {
   color: var(--text-muted);
+}
+
+/* "In vocab bank" mark. */
+.dot {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: 50%;
+  background: var(--ink);
 }

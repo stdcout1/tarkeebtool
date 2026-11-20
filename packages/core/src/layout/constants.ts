@@ -43,8 +43,22 @@ export const G = {
   phraseLinkStartY: 352,
 
   bottomPadding: 24,
+  /** Before anything is labelled the card hugs the words (Start frame: 112px host). */
+  bottomPaddingWordsOnly: 16,
+  suggestedLabelGap: 8,
+  suggestedLabelPadX: 20,
   rowLabels: { words: 48, type: 116, role: 152, links: 232, phrases: 316 },
+
+  /** Popovers (Labelling and Split frames): width, and caret offset from the popover's left. */
+  popoverGap: 16,
+  rolePopover: { width: 480, caret: 120 },
+  splitPopover: { width: 520, caret: 420 },
+  hiddenPopover: { width: 360, caret: 180 },
 } as const;
+
+/** Placeholder on the role chip of a part that has a type but no role yet. */
+export const ROLE_PLACEHOLDER = 'الدور؟';
+export const SUGGESTED_CAPTION = 'suggested · Enter';
 
 export const ceil8 = (n: number) => Math.ceil(n / 8) * 8;
 

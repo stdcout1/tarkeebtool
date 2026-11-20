@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import type { WordType } from '@tarkeeb/core';
 import { Link } from 'react-router';
 import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon, type IconName } from '../ui/Icon.tsx';
@@ -6,7 +6,7 @@ import styles from './Toolbar.module.css';
 
 export type Tool = 'select' | 'split' | 'connect' | 'hidden' | 'phrase' | 'erase';
 
-const TOOLS: { id: Tool; label: string; key: string; icon: IconName }[] = [
+export const TOOLS: { id: Tool; label: string; key: string; icon: IconName }[] = [
   { id: 'select', label: 'Select', key: 'v', icon: 'select' },
   { id: 'split', label: 'Split', key: 's', icon: 'split' },
   { id: 'connect', label: 'Connect', key: 'c', icon: 'connect' },
@@ -15,34 +15,37 @@ const TOOLS: { id: Tool; label: string; key: string; icon: IconName }[] = [
   { id: 'erase', label: 'Erase', key: 'e', icon: 'erase' },
 ];
 
-const WORD_TYPES = ['اسم', 'فعل', 'حرف'] as const;
+const WORD_TYPES: { id: WordType; ar: string }[] = [
+  { id: 'ism', ar: 'اسم' },
+  { id: 'fil', ar: 'فعل' },
+  { id: 'harf', ar: 'حرف' },
+];
 
 export interface ToolbarProps {
   tool: Tool;
   onTool: (t: Tool) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
   bookTitle: string;
   position: number;
   total: number;
   prevHref: string | null;
   nextHref: string | null;
   complete: boolean;
-  /** Nothing is selected in read-only mode, so the labelling tools are disabled. */
-  hasSelection: boolean;
+  /** Labelling tools act on the selected part; null when nothing is selected. */
+  selectedType: WordType | undefined | null;
+  onType: (t: WordType) => void;
+  roleOpen: boolean;
+  onRole: () => void;
+  notesOpen: boolean;
+  notesEnabled: boolean;
+  onNotes: () => void;
 }
 
 export function Toolbar(p: ToolbarProps) {
-  const { onTool } = p;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      const t = TOOLS.find((x) => x.key === e.key.toLowerCase());
-      if (t) onTool(t.id);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onTool]);
-
+  const hasSelection = p.selectedType !== null;
   return (
     <header className={styles.bar}>
       <div role="toolbar" aria-label="Analysis tools" className={styles.group}>
@@ -54,14 +57,30 @@ export function Toolbar(p: ToolbarProps) {
             aria-keyshortcuts={t.key.toUpperCase()}
             title={`${t.label} (${t.key.toUpperCase()})`}
             icon={<Icon name={t.icon} />}
-            onClick={() => onTool(t.id)}
+            onClick={() => p.onTool(t.id)}
           >
             {t.label}
           </Button>
         ))}
         <span aria-hidden="true" className={styles.divider} />
-        <Button variant="tool" iconOnly aria-label="Undo" disabled icon={<Icon name="undo" />} />
-        <Button variant="tool" iconOnly aria-label="Redo" disabled icon={<Icon name="redo" />} />
+        <Button
+          variant="tool"
+          iconOnly
+          aria-label="Undo"
+          aria-keyshortcuts="Control+Z Meta+Z"
+          disabled={!p.canUndo}
+          icon={<Icon name="undo" />}
+          onClick={p.onUndo}
+        />
+        <Button
+          variant="tool"
+          iconOnly
+          aria-label="Redo"
+          aria-keyshortcuts="Shift+Control+Z Shift+Meta+Z"
+          disabled={!p.canRedo}
+          icon={<Icon name="redo" />}
+          onClick={p.onRedo}
+        />
       </div>
 
       <nav aria-label="Sentences" className={styles.nav}>
@@ -84,26 +103,34 @@ export function Toolbar(p: ToolbarProps) {
           <legend className="visually-hidden">Word type</legend>
           {WORD_TYPES.map((t) => (
             <button
-              key={t}
+              key={t.id}
               type="button"
               lang="ar"
               className={styles.segment}
-              aria-pressed={false}
-              disabled={!p.hasSelection}
+              aria-pressed={p.selectedType === t.id}
+              disabled={!hasSelection}
+              onClick={() => p.onType(t.id)}
             >
-              {t}
+              {t.ar}
             </button>
           ))}
         </fieldset>
-        <Button variant="toolbar" aria-expanded={false} disabled={!p.hasSelection} icon={null}>
+        <Button
+          variant="toolbar"
+          aria-expanded={p.roleOpen}
+          disabled={!hasSelection}
+          onClick={p.onRole}
+        >
           Role
           <Icon name="chevronDown" size={16} strokeWidth={2} />
         </Button>
         <Button
           variant="toolbar"
-          aria-pressed={false}
-          disabled={!p.hasSelection}
+          aria-pressed={p.notesOpen}
+          disabled={!p.notesEnabled}
+          title={hasSelection && !p.notesEnabled ? 'Give the part a type first' : undefined}
           icon={<Icon name="notes" />}
+          onClick={p.onNotes}
         >
           Notes
         </Button>
@@ -127,13 +154,14 @@ function NavLink({
   icon: IconName;
   primary: boolean;
 }) {
-  const cls = buttonClass(primary ? 'primary' : 'toolbar', true);
   const glyph = <Icon name={icon} size={20} strokeWidth={2} />;
-  if (!href) {
-    return <Button variant="toolbar" iconOnly aria-label={label} disabled icon={glyph} />;
-  }
+  if (!href) return <Button variant="toolbar" iconOnly aria-label={label} disabled icon={glyph} />;
   return (
-    <Link to={href} aria-label={label} className={cls}>
+    <Link
+      to={href}
+      aria-label={label}
+      className={buttonClass(primary ? 'primary' : 'toolbar', true)}
+    >
       {glyph}
     </Link>
   );

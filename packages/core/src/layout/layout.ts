@@ -2,7 +2,7 @@ import { caseResolver } from '../colour/case.ts';
 import { phraseSpan, segmentIndex } from '../graph/nodes.ts';
 import type { Analysis, Case, Id } from '../schema/analysis.ts';
 import { phraseTags, relationLabel, roleById, typeLabel } from '../tagsets/index.ts';
-import { ceil8, G, letterRoom } from './constants.ts';
+import { ceil8, G, letterRoom, ROLE_PLACEHOLDER, SUGGESTED_CAPTION } from './constants.ts';
 
 /** Text widths measured by the host (browser canvas, or a stub in tests). */
 export interface Measure {
@@ -14,6 +14,8 @@ export interface Measure {
   roleChip(text: string): number;
   /** Amiri 16/24 bold — link and phrase labels. */
   label(text: string): number;
+  /** Inter 12/16 semibold — the "suggested · Enter" caption. Optional; estimated if absent. */
+  caption?(text: string): number;
 }
 
 export interface PartBox {
@@ -26,6 +28,8 @@ export interface PartBox {
   case: Case;
   typeLabel: string;
   roleLabel: string;
+  /** Has a type but no role yet: draw the dashed الدور؟ chip. */
+  rolePlaceholder: boolean;
   centre: number;
 }
 
@@ -39,6 +43,8 @@ export interface GroupBox {
 
 export interface LabelBox {
   text: string;
+  /** Suggested links carry a wider, dashed label with a "suggested · Enter" caption. */
+  suggested?: boolean;
   x: number;
   y: number;
   width: number;
@@ -73,6 +79,8 @@ export interface PhraseGeom {
 export interface Layout {
   width: number;
   height: number;
+  /** Bottom of the lowest drawn element (before padding); popovers open below it. */
+  contentBottom: number;
   /** Vertical offset applied to the phrase band (when nested segment links push it down). */
   phraseOffset: number;
   groups: GroupBox[];
@@ -82,9 +90,23 @@ export interface Layout {
   rows: { id: keyof typeof G.rowLabels; y: number }[];
 }
 
-const labelBox = (text: string, cx: number, y: number, m: Measure): LabelBox => {
-  const width = ceil8(m.label(text) + 2 * G.labelPadX);
-  return { text, x: cx - width / 2, y, width, height: G.labelHeight };
+const labelBox = (text: string, cx: number, y: number, m: Measure, suggested = false): LabelBox => {
+  const width = suggested
+    ? ceil8(
+        m.label(text) +
+          G.suggestedLabelGap +
+          (m.caption?.(SUGGESTED_CAPTION) ?? SUGGESTED_CAPTION.length * 6.6) +
+          2 * G.suggestedLabelPadX,
+      )
+    : ceil8(m.label(text) + 2 * G.labelPadX);
+  return {
+    text,
+    x: cx - width / 2,
+    y,
+    width,
+    height: G.labelHeight,
+    ...(suggested && { suggested }),
+  };
 };
 
 /** U-path with rounded corners from (x1, y1) down to `bottom`, across, and up to (x2, y2). */
@@ -113,12 +135,13 @@ export function layout(a: Analysis, m: Measure): Layout {
     const parts = w.segments.map((s) => {
       const role = roleById(s.role)?.ar ?? '';
       const type = typeLabel(s.type, s.pos);
+      const chip = role || (type ? ROLE_PLACEHOLDER : '');
       const text = w.kind === 'hidden' ? `(${s.text})` : s.text;
       const width = ceil8(
         Math.max(
           G.minPartWidth,
           m.sentence(text) + 2 * G.tilePadX + letterRoom(s.text),
-          role ? m.roleChip(role) + 2 * G.chipPadX : 0,
+          chip ? m.roleChip(chip) + 2 * G.chipPadX : 0,
           type ? m.typeChip(type) + 2 * G.chipPadX : 0,
         ),
       );
@@ -161,6 +184,7 @@ export function layout(a: Analysis, m: Measure): Layout {
         case: caseOf(p.s.id),
         typeLabel: p.type,
         roleLabel: p.role,
+        rolePlaceholder: !p.role && p.type !== '',
         centre: x + p.width / 2,
       });
       x -= G.partGap;
@@ -264,7 +288,13 @@ export function layout(a: Analysis, m: Measure): Layout {
       from: { x: p.x1, y: y1 },
       port: { x: p.x2, y: G.linkStartY },
       bottom,
-      label: labelBox(relationLabel(p.e.relation), (p.x1 + p.x2) / 2, bottom + G.labelGap, m),
+      label: labelBox(
+        relationLabel(p.e.relation),
+        (p.x1 + p.x2) / 2,
+        bottom + G.labelGap,
+        m,
+        p.e.status === 'suggested',
+      ),
     };
   });
 
@@ -294,22 +324,24 @@ export function layout(a: Analysis, m: Measure): Layout {
   const anyType = parts.some((p) => p.typeLabel);
   const anyRole = parts.some((p) => p.roleLabel);
   const contentBottom = Math.max(
-    G.groupY + G.groupHeight,
-    anyType ? G.typeY + G.typeHeight : 0,
-    anyRole || links.length ? G.barY + G.barHeight : 0,
+    G.tileY + G.tileHeight,
+    parts.length !== words.length ? G.groupY + G.groupHeight : 0,
+    anyType || anyRole || links.length ? G.barY + G.barHeight : 0,
     ...links.map((l) => l.label.y + l.label.height),
     ...phrases.map((p) => p.dot.y + p.dot.size),
   );
 
   const rows: Layout['rows'] = [{ id: 'words', y: G.rowLabels.words }];
   if (anyType) rows.push({ id: 'type', y: G.rowLabels.type });
-  if (anyRole) rows.push({ id: 'role', y: G.rowLabels.role });
+  if (anyType || anyRole) rows.push({ id: 'role', y: G.rowLabels.role });
   if (links.length) rows.push({ id: 'links', y: G.rowLabels.links });
   if (phrases.length) rows.push({ id: 'phrases', y: G.rowLabels.phrases + phraseOffset });
 
+  const wordsOnly = !anyType && !anyRole && !links.length && !phrases.length;
   return {
     width,
-    height: contentBottom + G.bottomPadding,
+    contentBottom,
+    height: contentBottom + (wordsOnly ? G.bottomPaddingWordsOnly : G.bottomPadding),
     phraseOffset,
     groups,
     parts,

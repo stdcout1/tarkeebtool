@@ -1,19 +1,608 @@
-import { Link, useParams } from 'react-router';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  complexForms,
+  type IsmEntry,
+  type ParticleEntry,
+  simplePatterns,
+  stripMarks,
+  type VerbEntry,
+} from '@tarkeeb/core';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router';
+import { api, type BankSlug, type EntryTypes, type SeenIn, type VocabRecord } from '../app/api.ts';
+import { lastSentence } from '../app/lastSentence.ts';
 import shell from '../app/Shell.module.css';
+import { Button, buttonClass } from '../ui/Button.tsx';
+import { Icon } from '../ui/Icon.tsx';
+import { Tabs } from '../ui/Tabs.tsx';
+import { cleanEntry, IsmForm, ParticleForm, VerbForm } from './forms.tsx';
+import styles from './VocabPage.module.css';
 
-const TITLES: Record<string, string> = { isms: 'Isms', verbs: 'Verbs', particles: 'Particles' };
+const BANKS: { id: BankSlug; label: string; ar: string; kind: string; kindAr: string }[] = [
+  { id: 'isms', label: 'Isms', ar: 'أسماء', kind: 'Ism', kindAr: 'اسم' },
+  { id: 'verbs', label: 'Verbs', ar: 'أفعال', kind: 'Verb', kindAr: 'فعل' },
+  { id: 'particles', label: 'Particles', ar: 'حروف', kind: 'Particle', kindAr: 'حرف' },
+];
 
-/** Placeholder until the vocab milestone. */
+const blank: { [B in BankSlug]: EntryTypes[B] } = {
+  isms: { singular: '', soundPlurals: [], brokenPlurals: [], english: '', root: [] },
+  verbs: {
+    past: '',
+    present: '',
+    masdars: [],
+    english: '',
+    root: [],
+    formKind: 'simple',
+    simplePattern: 1,
+  },
+  particles: { particle: '', meaning: '' },
+};
+
+const NEW = 'new';
+const norm = (s: string) => stripMarks(s).toLowerCase();
+
+function haystack(bank: BankSlug, e: EntryTypes[BankSlug]): string {
+  if (bank === 'isms') {
+    const i = e as IsmEntry;
+    return [i.singular, ...i.soundPlurals, ...i.brokenPlurals, i.english, i.root.join('')].join(
+      ' ',
+    );
+  }
+  if (bank === 'verbs') {
+    const v = e as VerbEntry;
+    return [v.past, v.present, ...v.masdars, v.english, v.root.join('')].join(' ');
+  }
+  const p = e as ParticleEntry;
+  return [p.particle, p.meaning].join(' ');
+}
+
+const headword = (bank: BankSlug, e: EntryTypes[BankSlug]) =>
+  bank === 'isms'
+    ? (e as IsmEntry).singular
+    : bank === 'verbs'
+      ? (e as VerbEntry).past
+      : (e as ParticleEntry).particle;
+
+function download(name: string, data: unknown) {
+  const url = URL.createObjectURL(
+    new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: 'application/json' }),
+  );
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  URL.revokeObjectURL(url);
+}
+
 export function VocabPage() {
-  const { bank = 'isms' } = useParams();
+  const { bank: raw = 'isms' } = useParams();
+  if (!BANKS.some((b) => b.id === raw)) return <Navigate replace to="/vocab/isms" />;
+  return <Bank key={raw} bank={raw as BankSlug} />;
+}
+
+function Bank({ bank }: { bank: BankSlug }) {
+  const meta = BANKS.find((b) => b.id === bank) as (typeof BANKS)[number];
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<string | null>(null);
+  const list = useQuery({ queryKey: ['vocab', bank], queryFn: () => api.vocab(bank) });
+  const counts = useQuery({ queryKey: ['vocab', 'counts'], queryFn: api.vocabCounts });
+  const back = lastSentence();
+
+  const rows = useMemo(() => {
+    const q = norm(query.trim());
+    return (list.data ?? []).filter((r) => !q || norm(haystack(bank, r.entry)).includes(q));
+  }, [list.data, query, bank]);
+
+  // Open the first entry by default, as in the frames.
+  useEffect(() => {
+    if (selected === null && list.data?.[0]) setSelected(list.data[0].id);
+  }, [list.data, selected]);
+
+  const current = selected === NEW ? null : (list.data?.find((r) => r.id === selected) ?? null);
+
   return (
-    <main className={shell.workspace}>
-      <div className={shell.message}>
-        <h1>Vocab bank: {TITLES[bank] ?? bank}</h1>
-        <p>
-          Not built yet. <Link to="/">Back to the editor</Link>
-        </p>
+    <>
+      <header className={styles.bar}>
+        <Link to={back?.href ?? '/'} className={buttonClass('toolbar', false, styles.back)}>
+          <Icon name="back" />
+          {back ? `Back to sentence ${back.position}` : 'Back to the editor'}
+        </Link>
+        <div className={styles.titleBlock}>
+          <span className={styles.bookTitle}>{back?.bookTitle ?? 'Tarkeeb'}</span>
+          <h1 className={styles.pageTitle}>Vocab bank</h1>
+        </div>
+        <div className={styles.tools}>
+          <label className={styles.search}>
+            <Icon name="search" />
+            <span className="visually-hidden">Search the vocab bank</span>
+            <input
+              type="search"
+              placeholder="Word, root or English"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <Button
+            variant="toolbar"
+            iconOnly
+            aria-label="Export vocab bank"
+            title={`Download the ${meta.label.toLowerCase()} as JSON`}
+            icon={<Icon name="download" />}
+            disabled={!list.data}
+            onClick={() => download(`vocab-${bank}.json`, list.data)}
+          />
+        </div>
+      </header>
+      <main className={shell.workspace}>
+        <div className={styles.page}>
+          <Tabs
+            label="Vocab banks"
+            value={bank}
+            items={BANKS.map((b) => ({
+              id: b.id,
+              label: b.label,
+              labelAr: b.ar,
+              count: counts.data?.[b.id] ?? 0,
+              href: `/vocab/${b.id}`,
+            }))}
+          />
+          {list.error ? (
+            <p className={shell.message}>Could not load the bank: {list.error.message}</p>
+          ) : (
+            <div className={styles.layout}>
+              {bank === 'particles' ? (
+                <ParticleGrid
+                  rows={rows as VocabRecord<'particles'>[]}
+                  selected={selected}
+                  onSelect={setSelected}
+                />
+              ) : (
+                <EntryTable
+                  bank={bank}
+                  rows={rows}
+                  loading={list.isPending}
+                  query={query}
+                  selected={selected}
+                  onSelect={setSelected}
+                  addLabel={`Add ${meta.kind.toLowerCase()}`}
+                />
+              )}
+              {(current || selected === NEW) && (
+                <DetailPanel
+                  key={current?.id ?? NEW}
+                  bank={bank}
+                  record={current}
+                  onClose={() => setSelected(null)}
+                  onSaved={(id) => setSelected(id)}
+                  onRemoved={() => setSelected(null)}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}
+
+/* ---------- Table (isms, verbs) ---------- */
+
+function EntryTable(p: {
+  bank: BankSlug;
+  rows: VocabRecord<BankSlug>[];
+  loading: boolean;
+  query: string;
+  selected: string | null;
+  onSelect: (id: string) => void;
+  addLabel: string;
+}) {
+  const verbs = p.bank === 'verbs';
+  const head = (en: string, ar?: string) => (
+    <th scope="col">
+      {en}
+      {ar && (
+        <>
+          {' '}
+          <span lang="ar" className={styles.thAr}>
+            {ar}
+          </span>
+        </>
+      )}
+    </th>
+  );
+  const dash = (
+    <>
+      <span aria-hidden="true" className={styles.none}>
+        —
+      </span>
+      <span className="visually-hidden">none</span>
+    </>
+  );
+  const ar = (v: string, cls = styles.cellAr) => (
+    <td lang="ar" dir="rtl" className={cls}>
+      {v}
+    </td>
+  );
+  const list = (vs: string[]) => (vs.length ? ar(vs.join('، ')) : <td>{dash}</td>);
+  const columns = verbs ? 7 : 6;
+
+  return (
+    <section aria-label={verbs ? 'Verbs' : 'Isms'} className={styles.listCard}>
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              {verbs ? (
+                <>
+                  {head('Past', 'الماضي')}
+                  {head('Present / future', 'المضارع')}
+                  {head('Source noun', 'المصدر')}
+                  {head('Form', 'الوزن')}
+                </>
+              ) : (
+                <>
+                  {head('Word', 'المفرد')}
+                  {head('Sound plural', 'جمع سالم')}
+                  {head('Broken plural', 'جمع تكسير')}
+                </>
+              )}
+              {head('English')}
+              {head('Root', 'الجذر')}
+              {head('Seen in')}
+            </tr>
+          </thead>
+          <tbody>
+            {p.rows.map((r) => {
+              const e = r.entry;
+              return (
+                <tr key={r.id} aria-selected={r.id === p.selected} onClick={() => p.onSelect(r.id)}>
+                  <td lang="ar" dir="rtl" className={styles.cellStrong}>
+                    <button
+                      type="button"
+                      className={styles.cellWord}
+                      onClick={() => p.onSelect(r.id)}
+                    >
+                      {headword(p.bank, e)}
+                    </button>
+                  </td>
+                  {verbs ? (
+                    <>
+                      {(e as VerbEntry).present ? ar((e as VerbEntry).present) : <td>{dash}</td>}
+                      {list((e as VerbEntry).masdars)}
+                      <td>
+                        <FormCell verb={e as VerbEntry} />
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      {list((e as IsmEntry).soundPlurals)}
+                      {list((e as IsmEntry).brokenPlurals)}
+                    </>
+                  )}
+                  <td>{(e as IsmEntry).english || dash}</td>
+                  {(e as IsmEntry).root.length ? (
+                    ar((e as IsmEntry).root.join(' '), styles.cellRoot)
+                  ) : (
+                    <td>{dash}</td>
+                  )}
+                  <td className={styles.seenLink}>
+                    {r.seenIn.length ? (
+                      <Link
+                        to={`/books/${r.seenIn[0]?.bookSlug}/${r.seenIn[0]?.position}`}
+                        onClick={(ev) => ev.stopPropagation()}
+                      >
+                        Sentence {r.seenIn[0]?.position}
+                        {r.seenIn.length > 1 && ` +${r.seenIn.length - 1}`}
+                      </Link>
+                    ) : (
+                      dash
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+            {!p.loading && p.rows.length === 0 && (
+              <tr className={styles.empty}>
+                <td colSpan={columns}>
+                  {p.query
+                    ? `Nothing matches “${p.query}”.`
+                    : 'Nothing here yet. Save a word from Notes in the editor.'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
-    </main>
+      <div className={styles.listFooter}>
+        <p className={styles.muted}>Words arrive here from Notes in the editor.</p>
+        <Button variant="secondary" icon={<Icon name="plus" />} onClick={() => p.onSelect(NEW)}>
+          {p.addLabel}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+function FormCell({ verb }: { verb: VerbEntry }) {
+  const pattern =
+    verb.formKind === 'simple'
+      ? simplePatterns.find((s) => s.n === verb.simplePattern)?.example
+      : complexForms.find((f) => f.n === verb.complexForm)?.pattern;
+  return (
+    <span className={styles.formCell}>
+      <span className={styles.formChip}>{verb.formKind === 'simple' ? 'Simple' : 'Complex'}</span>
+      <span lang="ar" className={styles.formAr}>
+        {pattern}
+      </span>
+    </span>
+  );
+}
+
+/* ---------- Particles grid ---------- */
+
+function ParticleGrid(p: {
+  rows: VocabRecord<'particles'>[];
+  selected: string | null;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <section aria-label="Particles" className={styles.particles}>
+      <div dir="rtl" className={styles.particleGrid}>
+        {p.rows.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            aria-pressed={r.id === p.selected}
+            className={styles.particleCard}
+            onClick={() => p.onSelect(r.id)}
+          >
+            <span lang="ar" className={styles.particleAr}>
+              {r.entry.particle}
+            </span>
+            <span dir="ltr" className={styles.particleMeaning}>
+              {r.entry.meaning}
+            </span>
+            <span dir="ltr" className={styles.seenMeta}>
+              Seen in {r.seenIn.length} {r.seenIn.length === 1 ? 'sentence' : 'sentences'}
+            </span>
+          </button>
+        ))}
+        <button type="button" className={styles.addCard} onClick={() => p.onSelect(NEW)}>
+          <Icon name="plus" />
+          <span dir="ltr">Add particle</span>
+          <span dir="ltr" className={styles.addCardHint}>
+            A word or a single letter, like{' '}
+            <span lang="ar" className={styles.inlineAr}>
+              بِ
+            </span>
+          </span>
+        </button>
+      </div>
+      <p className={styles.note}>Particles arrive here from Notes in the editor.</p>
+    </section>
+  );
+}
+
+/* ---------- Detail panel ---------- */
+
+function DetailPanel({
+  bank,
+  record,
+  onClose,
+  onSaved,
+  onRemoved,
+}: {
+  bank: BankSlug;
+  record: VocabRecord<BankSlug> | null;
+  onClose: () => void;
+  onSaved: (id: string) => void;
+  onRemoved: () => void;
+}) {
+  const meta = BANKS.find((b) => b.id === bank) as (typeof BANKS)[number];
+  const qc = useQueryClient();
+  const [draft, setDraft] = useState<EntryTypes[BankSlug]>(record?.entry ?? blank[bank]);
+  // Verbs open read-only with Edit (Verbs frame); isms and particles open as forms.
+  const [editing, setEditing] = useState(bank !== 'verbs' || record === null);
+
+  const save = useMutation({
+    mutationFn: () => {
+      const entry = cleanEntry(draft) as never;
+      return record ? api.updateVocab(bank, record.id, entry) : api.createVocab(bank, entry);
+    },
+    onSuccess: ({ id }) => {
+      void qc.invalidateQueries({ queryKey: ['vocab'] });
+      if (bank === 'verbs') setEditing(false);
+      onSaved(id);
+    },
+  });
+  const remove = useMutation({
+    mutationFn: () => api.deleteVocab(bank, record?.id as string),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['vocab'] });
+      void qc.invalidateQueries({ queryKey: ['analysis'] });
+      onRemoved();
+    },
+  });
+
+  const title = headword(bank, record?.entry ?? draft) || `New ${meta.kind.toLowerCase()}`;
+  let body: ReactNode;
+  if (bank === 'isms') {
+    body = (
+      <IsmForm
+        layout="panel"
+        value={draft as IsmEntry}
+        onChange={setDraft}
+        showSingular={record === null}
+      />
+    );
+  } else if (bank === 'particles') {
+    body = <ParticleForm layout="panel" value={draft as ParticleEntry} onChange={setDraft} />;
+  } else if (editing) {
+    body = <VerbForm layout="panel" value={draft as VerbEntry} onChange={setDraft} />;
+  } else {
+    body = <VerbSummary verb={draft as VerbEntry} />;
+  }
+
+  return (
+    <section aria-label={`Entry: ${title}`} className={styles.panel}>
+      <div className={styles.panelHead}>
+        <div className={styles.panelTitleBlock}>
+          <span className={styles.kind}>
+            {meta.kind}{' '}
+            <span lang="ar" className={styles.kindAr}>
+              {meta.kindAr}
+            </span>
+          </span>
+          <h2 lang="ar" className={styles.entryTitle}>
+            {title}
+          </h2>
+        </div>
+        <Button
+          variant="ghost"
+          iconOnly
+          aria-label="Close entry"
+          icon={<Icon name="close" />}
+          onClick={onClose}
+        />
+      </div>
+
+      {body}
+
+      {record && <SeenInList seenIn={record.seenIn} />}
+
+      <div className={styles.panelFoot}>
+        {record ? (
+          <Button
+            variant="text"
+            disabled={remove.isPending}
+            onClick={() => {
+              if (window.confirm(`Remove ${title} from the ${meta.label.toLowerCase()} bank?`))
+                remove.mutate();
+            }}
+          >
+            Remove from bank
+          </Button>
+        ) : (
+          <span />
+        )}
+        {(save.error || remove.error) && (
+          <span role="alert" className={styles.error}>
+            {(save.error ?? remove.error)?.message}
+          </span>
+        )}
+        {editing ? (
+          <Button variant="primary" disabled={save.isPending} onClick={() => save.mutate()}>
+            {save.isPending ? 'Saving…' : 'Save'}
+          </Button>
+        ) : (
+          <Button variant="primary" onClick={() => setEditing(true)}>
+            Edit
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function VerbSummary({ verb }: { verb: VerbEntry }) {
+  const tile = (ar: string, value: string, en: string) => (
+    <div className={styles.formTile}>
+      <span lang="ar" className={styles.formTileAr}>
+        {ar}
+      </span>
+      <span lang="ar" className={styles.formTileValue}>
+        {value || '—'}
+      </span>
+      <span dir="ltr" className={styles.formTileEn}>
+        {en}
+      </span>
+    </div>
+  );
+  const simple =
+    verb.formKind === 'simple' ? simplePatterns.find((s) => s.n === verb.simplePattern) : undefined;
+  const complex =
+    verb.formKind === 'complex' ? complexForms.find((f) => f.n === verb.complexForm) : undefined;
+  return (
+    <>
+      <div dir="rtl" className={styles.forms}>
+        {tile('الماضي', verb.past, 'Past')}
+        {tile('المضارع', verb.present, 'Present / future')}
+        {tile('المصدر', verb.masdars.join('، '), 'Source noun')}
+      </div>
+      <div className={styles.readField}>
+        <span className={styles.subLabel}>
+          Form{' '}
+          <span lang="ar" className={styles.kindAr}>
+            الوزن
+          </span>
+        </span>
+        <div className={styles.formBox}>
+          <span className={styles.formKind}>
+            {simple ? 'Simple' : 'Complex'}{' '}
+            <span lang="ar" className={styles.formKindAr}>
+              {simple ? 'ثلاثي مجرد' : 'مزيد'}
+            </span>
+          </span>
+          <span className={styles.formPattern}>
+            <span lang="ar" className={styles.formPatternMain}>
+              {simple?.example ?? complex?.pattern}
+            </span>
+            <span lang="ar" className={styles.formPatternSub}>
+              {simple?.pattern ?? (complex && `Form ${complex.roman}`)}
+            </span>
+          </span>
+        </div>
+      </div>
+      <div className={styles.pair}>
+        <div className={styles.readField}>
+          <span className={styles.subLabel}>English</span>
+          <span className={styles.readValue}>{verb.english || '—'}</span>
+        </div>
+        <div className={styles.readField}>
+          <span className={styles.subLabel}>
+            Root{' '}
+            <span lang="ar" className={styles.kindAr}>
+              الجذر
+            </span>
+          </span>
+          <span dir="rtl" lang="ar" className={styles.rootLetters}>
+            {verb.root.map((l, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: root letters are positional.
+              <span key={i} className={styles.rootLetter}>
+                {l}
+              </span>
+            ))}
+          </span>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function SeenInList({ seenIn }: { seenIn: SeenIn[] }) {
+  if (seenIn.length === 0) return null;
+  return (
+    <div className={styles.readField}>
+      <span className={styles.subLabel}>Seen in</span>
+      <div className={styles.seenList}>
+        {seenIn.map((s) => (
+          <Link
+            key={`${s.sentenceId}-${s.segmentId}`}
+            to={`/books/${s.bookSlug}/${s.position}`}
+            className={styles.seen}
+          >
+            <span className={styles.seenMeta}>
+              {s.bookTitle} · Sentence {s.position}
+            </span>
+            <span lang="ar" dir="rtl" className={styles.seenText}>
+              {s.text.split(' ').map((w, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: words are positional.
+                <span key={i}>
+                  {i > 0 && ' '}
+                  {i === s.wordIndex ? <b>{w}</b> : w}
+                </span>
+              ))}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }

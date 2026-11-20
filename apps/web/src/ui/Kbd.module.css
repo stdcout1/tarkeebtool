@@ -1,13 +1,21 @@
 .kbd {
   display: inline-flex;
   align-items: center;
-  min-width: var(--size-kbd);
-  height: var(--size-kbd);
-  padding: 0 var(--space-xs);
-  border: var(--border-thin) solid var(--border-default);
-  border-bottom-width: var(--border-tile);
+  height: var(--size-kbd-lg);
+  padding: 0 var(--space-sm);
+  border: var(--border-control) solid var(--border-default);
+  border-bottom-width: var(--kbd-depth);
   border-radius: var(--space-xs);
   background: var(--surface-paper);
+  color: var(--text-ink);
   font: var(--text-caption);
   letter-spacing: 0;
+}
+
+/* Inside a filled (ink) button. */
+.onInk {
+  border-color: var(--kbd-on-ink-edge);
+  border-bottom-width: var(--border-control);
+  background: transparent;
+  color: var(--text-on-ink);
 }

@@ -21,6 +21,12 @@ function fontFor(token: string, root: CSSStyleDeclaration, bold = false): string
   return `${bold ? 700 : weight} ${size} ${family}`;
 }
 
+function uiFont(token: string, root: CSSStyleDeclaration): string {
+  const family = root.getPropertyValue('--font-ui').trim();
+  const [weight, sizeLine] = root.getPropertyValue(token).trim().split(/\s+/);
+  return `${weight} ${sizeLine?.split('/')[0]} ${family}`;
+}
+
 /** Canvas-based text measurement, available once the Arabic fonts have loaded. */
 export function useMeasure(): Measure | null {
   const [measure, setMeasure] = useState<Measure | null>(null);
@@ -33,9 +39,12 @@ export function useMeasure(): Measure | null {
       typeChip: fontFor(SPECS.typeChip, root),
       roleChip: fontFor(SPECS.roleChip, root),
       label: fontFor(SPECS.label, root, true),
+      caption: uiFont('--text-caption', root),
     };
     const sample = 'ذَهَبْتُ مِنَ';
-    void Promise.all(Object.values(fonts).map((f) => document.fonts.load(f, sample))).then(() => {
+    void Promise.all(
+      Object.values(fonts).map((f) => document.fonts.load(f, `${sample} suggested`)),
+    ).then(() => {
       if (cancelled) return;
       const ctx = document.createElement('canvas').getContext('2d');
       if (!ctx) return;
@@ -56,6 +65,7 @@ export function useMeasure(): Measure | null {
         typeChip: m(fonts.typeChip),
         roleChip: m(fonts.roleChip),
         label: m(fonts.label),
+        caption: m(fonts.caption),
       });
     });
     return () => {

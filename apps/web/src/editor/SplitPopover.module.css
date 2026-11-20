@@ -1,0 +1,201 @@
+.popover {
+  padding: var(--space-lg);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* The body only holds focus for the keyboard model; the selected keys show where it is. */
+.body:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.title {
+  margin: 0;
+  font: var(--text-subhead);
+}
+
+.hint {
+  margin: 0;
+  font: var(--text-small);
+  color: var(--text-muted);
+}
+
+.well {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) 0 var(--space-md);
+  border-radius: var(--radius-chip);
+  background: var(--fill-subtle);
+}
+
+.keys {
+  display: flex;
+  gap: var(--space-sm);
+  touch-action: none;
+  user-select: none;
+}
+
+.key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-key-w);
+  height: var(--size-key-h);
+  padding: 0;
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  font: var(--ar-sentence);
+  cursor: pointer;
+}
+
+/* An existing cut sits before this key (keys run right-to-left). */
+.cut {
+  margin-right: var(--space-sm);
+}
+
+.on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--text-on-ink);
+}
+
+.handleStart,
+.handleEnd {
+  position: absolute;
+  width: var(--size-handle);
+  height: var(--size-handle);
+  border: var(--border-tile) solid var(--surface-paper);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.handleStart {
+  top: calc(-1 * var(--space-sm));
+  right: calc(-1 * var(--space-sm));
+}
+
+.handleEnd {
+  bottom: calc(-1 * var(--space-sm));
+  left: calc(-1 * var(--space-sm));
+}
+
+.selected {
+  font: var(--text-caption);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.selectedAr {
+  font: var(--ar-label);
+  font-weight: 700;
+  color: var(--text-ink);
+}
+
+.row,
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.footer {
+  padding-top: var(--space-sm);
+}
+
+.caption {
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.preview,
+.previewItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.part {
+  display: inline-flex;
+  align-items: center;
+  height: var(--hit-target);
+  padding: 0 var(--space-md);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-paper);
+  font: var(--ar-title);
+  font-weight: 400;
+}
+
+.partOn {
+  border: var(--border-selected) solid var(--ink);
+}
+
+.plus {
+  font: var(--text-body);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-control) dashed var(--border-default);
+  border-radius: var(--radius-chip);
+}
+
+.exampleAr {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font: var(--ar-chip);
+  font-weight: 400;
+}
+
+.keysHint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--text-caption);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.keysHint > span {
+  margin-inline-start: var(--space-xs);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+}

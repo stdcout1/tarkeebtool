@@ -1,5 +1,16 @@
-import { type Analysis, type Case, G, type Layout, layout, relationLabel } from '@tarkeeb/core';
-import { useMemo } from 'react';
+import {
+  type Analysis,
+  type Case,
+  G,
+  type Id,
+  type Layout,
+  layout,
+  relationLabel,
+  roleById,
+  SUGGESTED_CAPTION,
+  type Suggestion,
+} from '@tarkeeb/core';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { Chip } from '../ui/Chip.tsx';
 import { Tile } from '../ui/Tile.tsx';
 import { caseStyle } from './caseStyle.ts';
@@ -17,27 +28,83 @@ const ROW_NAMES: Record<Layout['rows'][number]['id'], string> = {
 const CASES: Case[] = ['raf', 'nasb', 'jarr', 'jazm', 'none'];
 const markerId = (c: Case) => `arrow-${c}`;
 
-/** Read-only drawing of an analysis: tiles, chips, links and phrases from core's layout. */
-export function Diagram({ analysis }: { analysis: Analysis }) {
+export interface DiagramProps {
+  analysis: Analysis;
+  /** Suggested links, drawn dashed (they are not part of the analysis yet). */
+  suggestions?: Suggestion[];
+  selected?: Id | null;
+  /** Source of a pending Connect/Phrase. */
+  pending?: Id | null;
+  onPart?: (id: Id) => void;
+  onRoleChip?: (id: Id) => void;
+  /** Link labels become buttons when set (Erase; accepting a suggestion). */
+  onLink?: (edgeId: Id, suggested: boolean) => void;
+  onPhrase?: (id: Id) => void;
+  onBackground?: () => void;
+  /** Popovers, positioned in host coordinates. Call `reportBottom` so the host grows to fit. */
+  overlay?: (L: Layout, reportBottom: (px: number) => void) => ReactNode;
+}
+
+/** The sentence diagram: tiles, chips, links and phrases from core's layout. */
+export function Diagram({
+  analysis,
+  suggestions = [],
+  selected = null,
+  pending = null,
+  onPart,
+  onRoleChip,
+  onLink,
+  onPhrase,
+  onBackground,
+  overlay,
+}: DiagramProps) {
   const measure = useMeasure();
-  const L = useMemo(() => (measure ? layout(analysis, measure) : null), [analysis, measure]);
+  const display = useMemo(
+    () =>
+      suggestions.length
+        ? { ...analysis, edges: [...analysis.edges, ...suggestions.map((s) => s.edge)] }
+        : analysis,
+    [analysis, suggestions],
+  );
+  const L = useMemo(() => {
+    if (!measure) return null;
+    const out = layout(display, measure);
+    // A suggestion is drawn in the colour of the role it suggests (the part has no role yet).
+    const suggestedCase = new Map(
+      suggestions.map((s) => {
+        const c = roleById(s.role)?.case;
+        return [s.edge.id, c && c !== 'follow' ? c : 'none'] as const;
+      }),
+    );
+    return {
+      ...out,
+      links: out.links.map((l) =>
+        l.suggested ? { ...l, case: suggestedCase.get(l.edgeId) ?? l.case } : l,
+      ),
+    };
+  }, [display, measure, suggestions]);
+  const [overlayBottom, setOverlayBottom] = useState(0);
+  const reportBottom = useCallback((px: number) => setOverlayBottom(px), []);
+
   if (!L) return <div className={styles.scroller} aria-busy="true" />;
 
   const segText = new Map(analysis.words.flatMap((w) => w.segments.map((s) => [s.id, s.text])));
-  const phraseText = new Map(
-    analysis.phrases.map((p) => [p.id, L.phrases.find((g) => g.id === p.id)?.label.text ?? p.tag]),
-  );
+  const phraseText = new Map(L.phrases.map((p) => [p.id, p.label.text]));
   const nodeName = (id: string) => segText.get(id) ?? phraseText.get(id) ?? id;
   const labelled = new Set(
     analysis.words.flatMap((w) => w.segments.filter((s) => s.type && s.role).map((s) => s.id)),
   );
+  const height = Math.max(L.height, overlayBottom ? overlayBottom + G.bottomPadding : 0);
 
   return (
     <div className={styles.scroller}>
       <div
         className={styles.host}
         data-testid="diagram-host"
-        style={{ width: L.width, height: L.height }}
+        style={{ width: L.width, height }}
+        onPointerDown={(e) => {
+          if (e.target === e.currentTarget) onBackground?.();
+        }}
       >
         {L.groups.map((g) => (
           <div
@@ -94,6 +161,13 @@ export function Diagram({ analysis }: { analysis: Analysis }) {
         {L.parts.map((p) => {
           const cs = caseStyle(p.case);
           const barWidth = p.width - 2 * G.barInset;
+          const roleChip = p.roleLabel ? (
+            <Chip kind="role" case={p.case}>
+              {p.roleLabel}
+            </Chip>
+          ) : p.rolePlaceholder ? (
+            <Chip kind="rolePlaceholder">{'الدور؟'}</Chip>
+          ) : null;
           return (
             <div
               key={p.id}
@@ -106,8 +180,12 @@ export function Diagram({ analysis }: { analysis: Analysis }) {
                 edge={p.roleLabel ? cs.edge : undefined}
                 textColour={cs.text}
                 labelled={labelled.has(p.id)}
+                selected={selected === p.id}
+                pending={pending === p.id}
                 hiddenWord={p.hidden}
+                inBank={analysis.notes[p.id] !== undefined}
                 aria-label={[p.text, p.typeLabel, p.roleLabel].filter(Boolean).join('، ')}
+                onClick={onPart ? () => onPart(p.id) : undefined}
               >
                 {p.text}
               </Tile>
@@ -116,61 +194,108 @@ export function Diagram({ analysis }: { analysis: Analysis }) {
                   {p.typeLabel}
                 </Chip>
               )}
-              {p.roleLabel && (
-                <Chip kind="role" case={p.case} style={{ top: G.roleY }}>
-                  {p.roleLabel}
-                </Chip>
-              )}
-              {p.roleLabel && (
+              {roleChip &&
+                (onRoleChip ? (
+                  <button
+                    type="button"
+                    className={styles.chipButton}
+                    style={{ top: G.roleY }}
+                    aria-label={`Role for ${p.text}: ${p.roleLabel || 'not set'}`}
+                    onClick={() => onRoleChip(p.id)}
+                  >
+                    {roleChip}
+                  </button>
+                ) : (
+                  <span className={styles.chipSlot} style={{ top: G.roleY }}>
+                    {roleChip}
+                  </span>
+                ))}
+              {(p.roleLabel || p.typeLabel) && (
                 <span
                   aria-hidden="true"
                   className={styles.bar}
-                  style={{ top: G.barY, width: barWidth, background: cs.stroke }}
+                  style={{
+                    top: G.barY,
+                    width: barWidth,
+                    background: p.roleLabel ? cs.stroke : 'var(--border-subtle)',
+                  }}
                 />
               )}
             </div>
           );
         })}
 
-        {L.phrases.map((p) => (
-          <div key={p.id}>
-            <div
-              lang="ar"
-              dir="rtl"
-              className={styles.phraseLabel}
-              style={{ left: p.label.x, top: p.label.y, width: p.label.width }}
-            >
-              {p.label.text}
+        {L.phrases.map((p) => {
+          const box = { left: p.label.x, top: p.label.y, width: p.label.width };
+          return (
+            <div key={p.id}>
+              {onPhrase ? (
+                <button
+                  type="button"
+                  lang="ar"
+                  dir="rtl"
+                  className={`${styles.phraseLabel} ${pending === p.id ? styles.pendingLabel : ''}`}
+                  style={box}
+                  onClick={() => onPhrase(p.id)}
+                >
+                  {p.label.text}
+                </button>
+              ) : (
+                <div lang="ar" dir="rtl" className={styles.phraseLabel} style={box}>
+                  {p.label.text}
+                </div>
+              )}
+              <div
+                aria-hidden="true"
+                className={styles.dot}
+                style={{ left: p.dot.x, top: p.dot.y, width: p.dot.size, height: p.dot.size }}
+              />
             </div>
-            <div
-              aria-hidden="true"
-              className={styles.dot}
-              style={{ left: p.dot.x, top: p.dot.y, width: p.dot.size, height: p.dot.size }}
-            />
-          </div>
-        ))}
+          );
+        })}
 
-        {L.links.map((l) => (
-          <div
-            key={l.edgeId}
-            lang="ar"
-            dir="rtl"
-            className={styles.linkLabel}
-            style={{
-              left: l.label.x,
-              top: l.label.y,
-              width: l.label.width,
-              color: caseStyle(l.case).stroke,
-            }}
-          >
-            {l.label.text}
-          </div>
-        ))}
+        {L.links.map((l) => {
+          const cs = caseStyle(l.case);
+          const style = {
+            left: l.label.x,
+            top: l.label.y,
+            width: l.label.width,
+            color: cs.stroke,
+            borderColor: l.suggested ? cs.edge : undefined,
+          };
+          const body = l.suggested ? (
+            <>
+              <span lang="ar">{l.label.text}</span>
+              <span className={styles.suggestedCaption}>{SUGGESTED_CAPTION}</span>
+            </>
+          ) : (
+            l.label.text
+          );
+          const cls = `${styles.linkLabel} ${l.suggested ? styles.suggestedLabel : ''}`;
+          return onLink ? (
+            <button
+              key={l.edgeId}
+              type="button"
+              lang={l.suggested ? undefined : 'ar'}
+              className={cls}
+              style={style}
+              onClick={() => onLink(l.edgeId, l.suggested)}
+            >
+              {body}
+            </button>
+          ) : (
+            <div key={l.edgeId} lang={l.suggested ? undefined : 'ar'} className={cls} style={style}>
+              {body}
+            </div>
+          );
+        })}
+
+        {overlay?.(L, reportBottom)}
 
         <ul className="visually-hidden">
-          {analysis.edges.map((e) => (
+          {display.edges.map((e) => (
             <li key={e.id} lang="ar">
-              {`${nodeName(e.dep)} ← ${nodeName(e.head)}: ${relationLabel(e.relation)}`}
+              {`${e.status === 'suggested' ? 'Suggested: ' : ''}${nodeName(e.dep)} ← ${nodeName(e.head)}: ${relationLabel(e.relation)}`}
             </li>
           ))}
         </ul>

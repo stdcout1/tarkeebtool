@@ -1,0 +1,246 @@
+import { nanoid } from 'nanoid';
+import { stripMarks } from '../irab/arabic.ts';
+import type { Analysis, Edge, Id, PhraseTag, Segment, WordType } from '../schema/analysis.ts';
+import { type Role, roleById } from '../tagsets/index.ts';
+import { headEdges, nodeKinds, phraseSpan, segmentIndex, segmentsInOrder } from './nodes.ts';
+import { validate } from './validate.ts';
+
+/**
+ * Pure editing operations. Each returns a new Analysis (or the same object when the edit
+ * doesn't apply), so the editor's undo history is just a list of graphs.
+ */
+
+const newId = () => nanoid(10);
+
+/** Attached pronouns (bare letters) that make a non-initial ism part a ضمير. */
+const PRONOUN_SUFFIXES = new Set([
+  'ت',
+  'تما',
+  'تم',
+  'تن',
+  'نا',
+  'ه',
+  'ها',
+  'هما',
+  'هم',
+  'هن',
+  'ك',
+  'كما',
+  'كم',
+  'كن',
+  'ي',
+  'ني',
+  'وا',
+  'ا',
+  'ن',
+]);
+
+const HARF_POS: Record<string, string> = {
+  harf_jarr: 'P',
+  harf_atf: 'CONJ',
+  harf_nasb: 'ACC',
+  harf_nafy: 'NEG',
+};
+
+function mapSegment(
+  a: Analysis,
+  id: Id,
+  fn: (s: Segment, partIndex: number, hidden: boolean) => Segment,
+): Analysis {
+  let changed = false;
+  const words = a.words.map((w) => {
+    if (!w.segments.some((s) => s.id === id)) return w;
+    changed = true;
+    return {
+      ...w,
+      segments: w.segments.map((s, i) => (s.id === id ? fn(s, i, w.kind === 'hidden') : s)),
+    };
+  });
+  return changed ? { ...a, words } : a;
+}
+
+/** The QAC part-of-speech tag implied by a part's type, role and position. */
+export function inferPos(s: Segment, partIndex: number, hidden: boolean): string | undefined {
+  if (s.type === 'fil') return 'V';
+  if (s.type === 'harf') return s.role ? HARF_POS[s.role] : undefined;
+  if (s.type === 'ism') {
+    if (hidden) return 'PRON';
+    if (partIndex > 0 && PRONOUN_SUFFIXES.has(stripMarks(s.text))) return 'PRON';
+    return 'N';
+  }
+  return undefined;
+}
+
+const withPos = (s: Segment, i: number, hidden: boolean): Segment => {
+  const pos = inferPos(s, i, hidden);
+  const { pos: _old, ...rest } = s;
+  return pos === undefined ? rest : { ...rest, pos };
+};
+
+export function findSegment(a: Analysis, id: Id): Segment | undefined {
+  for (const w of a.words) for (const s of w.segments) if (s.id === id) return s;
+  return undefined;
+}
+
+/** Set a part's type. A role that doesn't allow the new type is cleared. */
+export function setType(a: Analysis, segId: Id, type: WordType): Analysis {
+  return mapSegment(a, segId, (s, i, hidden) => {
+    const role = roleById(s.role);
+    const next: Segment = { ...s, type };
+    if (role && !role.types.includes(type)) delete next.role;
+    return withPos(next, i, hidden);
+  });
+}
+
+/** Set a part's role (and its type, if unset). Its outgoing link takes the role's relation. */
+export function setRole(a: Analysis, segId: Id, roleId: string): Analysis {
+  const role = roleById(roleId);
+  if (!role) return a;
+  let out = mapSegment(a, segId, (s, i, hidden) => {
+    const type = s.type && role.types.includes(s.type) ? s.type : role.types[0];
+    return withPos({ ...s, type, role: roleId }, i, hidden);
+  });
+  if (role.relation) {
+    const rel = role.relation;
+    out = {
+      ...out,
+      edges: out.edges.map((e) =>
+        e.dep === segId && e.status === 'confirmed' ? { ...e, relation: rel } : e,
+      ),
+    };
+  }
+  return out;
+}
+
+/** Default relation for a link from this node (Connect tool). */
+export function defaultRelation(a: Analysis, depId: Id): string {
+  if (a.phrases.some((p) => p.id === depId)) return 'link';
+  const role: Role | undefined = roleById(findSegment(a, depId)?.role);
+  return role?.relation ?? 'link';
+}
+
+function wouldCycle(a: Analysis, dep: Id, head: Id): boolean {
+  const heads = headEdges(a);
+  const seen = new Set<Id>();
+  let cur: Id | undefined = head;
+  while (cur !== undefined && !seen.has(cur)) {
+    if (cur === dep) return true;
+    seen.add(cur);
+    cur = heads.get(cur)?.head;
+  }
+  return false;
+}
+
+/**
+ * Link dependent → head. Replaces the dependent's previous head (one head per node).
+ * Refuses self-links, unknown nodes and links that would close a loop.
+ */
+export function addEdge(
+  a: Analysis,
+  dep: Id,
+  head: Id,
+  relation = defaultRelation(a, dep),
+): Analysis {
+  const kinds = nodeKinds(a);
+  if (dep === head || !kinds.has(dep) || !kinds.has(head)) return a;
+  const without = { ...a, edges: a.edges.filter((e) => e.dep !== dep) };
+  if (wouldCycle(without, dep, head)) return a;
+  const edge: Edge = { id: newId(), dep, head, relation, status: 'confirmed' };
+  return { ...without, edges: [...without.edges, edge] };
+}
+
+export function removeEdge(a: Analysis, edgeId: Id): Analysis {
+  const edges = a.edges.filter((e) => e.id !== edgeId);
+  return edges.length === a.edges.length ? a : { ...a, edges };
+}
+
+/** Drop edges, phrases and notes that point at ids no longer in the graph. */
+function prune(a: Analysis): Analysis {
+  const segIds = new Set(segmentsInOrder(a).map((s) => s.id));
+  const index = segmentIndex(a);
+  const phrases = a.phrases.filter(
+    (p) => segIds.has(p.from) && segIds.has(p.to) && phraseSpan(p, index),
+  );
+  const nodes = new Set([
+    ...segIds,
+    ...phrases.map((p) => p.id),
+    ...a.words.filter((w) => w.kind === 'hidden').map((w) => w.id),
+  ]);
+  const edges = a.edges.filter((e) => nodes.has(e.dep) && nodes.has(e.head));
+  const notes = Object.fromEntries(Object.entries(a.notes).filter(([id]) => segIds.has(id)));
+  return { ...a, phrases, edges, notes };
+}
+
+/**
+ * Split a word into parts (texts must concatenate to the word). A part that keeps the same
+ * text at the same position keeps its id, labels, links and notes.
+ */
+export function splitWord(a: Analysis, wordId: Id, parts: string[]): Analysis {
+  const word = a.words.find((w) => w.id === wordId);
+  if (word?.kind !== 'token' || parts.join('') !== word.text || parts.some((p) => !p)) return a;
+  const old = new Map<string, Segment>();
+  let offset = 0;
+  for (const s of word.segments) {
+    old.set(`${offset}:${s.text}`, s);
+    offset += s.text.length;
+  }
+  offset = 0;
+  const segments = parts.map((text) => {
+    const kept = old.get(`${offset}:${text}`);
+    offset += text.length;
+    return kept ?? { id: newId(), text };
+  });
+  const words = a.words.map((w) => (w.id === wordId ? { ...w, segments } : w));
+  return prune({ ...a, words });
+}
+
+/** Insert an implied word (e.g. ضمير مستتر هُوَ) after `afterWordId`. */
+export function insertHidden(a: Analysis, afterWordId: Id, text: string): Analysis {
+  const i = a.words.findIndex((w) => w.id === afterWordId);
+  if (i < 0 || !text.trim()) return a;
+  const seg: Segment = { id: newId(), text: text.trim(), type: 'ism', pos: 'PRON' };
+  const words = [...a.words];
+  words.splice(i + 1, 0, { id: newId(), kind: 'hidden', text: seg.text, segments: [seg] });
+  return { ...a, words };
+}
+
+/** Group a contiguous run of parts into a phrase. PP when it opens with a حرف جر. */
+export function addPhrase(a: Analysis, fromSeg: Id, toSeg: Id, tag?: PhraseTag): Analysis {
+  const index = segmentIndex(a);
+  const fi = index.get(fromSeg);
+  const ti = index.get(toSeg);
+  if (fi === undefined || ti === undefined) return a;
+  const [from, to] = fi <= ti ? [fromSeg, toSeg] : [toSeg, fromSeg];
+  if (a.phrases.some((p) => p.from === from && p.to === to)) return a;
+  const first = findSegment(a, from);
+  const resolved: PhraseTag = tag ?? (first?.role === 'harf_jarr' ? 'PP' : 'S');
+  const next = { ...a, phrases: [...a.phrases, { id: newId(), tag: resolved, from, to }] };
+  return validate(next).some((w) => w.code === 'phrase-overlap') ? a : next;
+}
+
+export function removePhrase(a: Analysis, phraseId: Id): Analysis {
+  if (!a.phrases.some((p) => p.id === phraseId)) return a;
+  return prune({ ...a, phrases: a.phrases.filter((p) => p.id !== phraseId) });
+}
+
+/** Erase a part's analysis: its labels and links. A hidden word is removed entirely. */
+export function clearPart(a: Analysis, segId: Id): Analysis {
+  const hidden = a.words.find((w) => w.kind === 'hidden' && w.segments.some((s) => s.id === segId));
+  if (hidden) return prune({ ...a, words: a.words.filter((w) => w !== hidden) });
+  const cleared = mapSegment(a, segId, (s) => ({ id: s.id, text: s.text }));
+  return { ...cleared, edges: cleared.edges.filter((e) => e.dep !== segId && e.head !== segId) };
+}
+
+export function setNote(a: Analysis, segId: Id, note: Analysis['notes'][string] | null): Analysis {
+  const notes = { ...a.notes };
+  if (note) notes[segId] = note;
+  else delete notes[segId];
+  return { ...a, notes };
+}
+
+export function setIrabOverride(a: Analysis, segId: Id, irab: string | null): Analysis {
+  return mapSegment(a, segId, (s) => {
+    const { irab: _old, ...rest } = s;
+    return irab ? { ...rest, irab } : rest;
+  });
+}

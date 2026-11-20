@@ -1,12 +1,37 @@
-import type { Analysis } from '@tarkeeb/core';
-import { analysisStatus } from '@tarkeeb/core';
-import { useState } from 'react';
+import {
+  type Analysis,
+  addEdge,
+  addPhrase,
+  analysisStatus,
+  clearPart,
+  findSegment,
+  G,
+  type Id,
+  insertHidden,
+  type Layout,
+  removeEdge,
+  removePhrase,
+  type Suggestion,
+  setRole,
+  setType,
+  splitWord,
+  suggestions,
+  type WordType,
+} from '@tarkeeb/core';
+import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
 import shell from '../app/Shell.module.css';
+import { Diagram } from '../render/Diagram.tsx';
+import { Kbd } from '../ui/Kbd.tsx';
+import { HiddenPopover } from './HiddenPopover.tsx';
+import { NotesCard } from './NotesCard.tsx';
+import { RolePopover } from './RolePopover.tsx';
+import cardStyles from './SentenceCard.module.css';
 import { SentenceCard } from './SentenceCard.tsx';
-import { type Tool, Toolbar } from './Toolbar.tsx';
+import { SplitPopover } from './SplitPopover.tsx';
+import { redo, undo, useDoc, useHistory, useUi } from './store.ts';
+import { TOOLS, Toolbar } from './Toolbar.tsx';
 
 export interface EditorViewProps {
-  analysis: Analysis;
   bookTitle: string;
   position: number;
   total: number;
@@ -14,25 +39,316 @@ export interface EditorViewProps {
   nextHref: string | null;
 }
 
-/** The editor page for one sentence. Read-only for now (no selection or editing yet). */
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const isTyping = (t: EventTarget | null) =>
+  t instanceof HTMLElement &&
+  (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
+
+function download(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/** The editor for one sentence: toolbar, sentence card, popovers and notes. */
 export function EditorView(p: EditorViewProps) {
-  const [tool, setTool] = useState<Tool>('select');
+  const analysis = useDoc((s) => s.analysis) as Analysis;
+  const apply = useDoc((s) => s.apply);
+  const { canUndo, canRedo } = useHistory();
+  const ui = useUi();
+
+  const sugg = useMemo(() => suggestions(analysis, ui.dismissed), [analysis, ui.dismissed]);
+  const selected = ui.selected ? findSegment(analysis, ui.selected) : undefined;
+  const selectedSuggestion = sugg.find((s) => s.edge.dep === ui.selected);
+  const wordOf = useCallback(
+    (segId: Id) => analysis.words.find((w) => w.segments.some((s) => s.id === segId)),
+    [analysis],
+  );
+
+  // A selection can vanish (erase, undo, re-split): drop it.
+  useEffect(() => {
+    if (ui.selected && !selected) ui.select(null);
+  }, [ui, selected]);
+
+  const accept = useCallback(
+    (s: Suggestion) => {
+      apply((a) => {
+        const withRole = findSegment(a, s.edge.dep)?.role ? a : setRole(a, s.edge.dep, s.role);
+        return addEdge(withRole, s.edge.dep, s.edge.head, s.edge.relation);
+      });
+      ui.closePopover();
+    },
+    [apply, ui],
+  );
+
+  /** Two-click tools: Connect (dependent → head) and Phrase (first → last part). */
+  const twoClick = (id: Id) => {
+    if (!ui.pending) {
+      ui.setPending(id);
+      return;
+    }
+    if (ui.pending !== id) {
+      const first = ui.pending;
+      apply((a) => (ui.tool === 'connect' ? addEdge(a, first, id) : addPhrase(a, first, id)));
+    }
+    ui.setPending(null);
+  };
+
+  const onPart = (id: Id) => {
+    const word = wordOf(id);
+    switch (ui.tool) {
+      case 'select':
+        ui.select(id);
+        if (ui.popover && ui.popover.id !== id) ui.closePopover();
+        break;
+      case 'split':
+        ui.select(id);
+        if (word?.kind === 'token') ui.openPopover('split', word.id);
+        break;
+      case 'connect':
+      case 'phrase':
+        ui.select(id);
+        twoClick(id);
+        break;
+      case 'hidden':
+        if (word) ui.openPopover('hidden', word.id);
+        break;
+      case 'erase':
+        apply((a) => clearPart(a, id));
+        break;
+    }
+  };
+
+  const onPhrase = (id: Id) => {
+    if (ui.tool === 'erase') apply((a) => removePhrase(a, id));
+    else if (ui.tool === 'connect') twoClick(id);
+  };
+
+  const onLink = (edgeId: Id, suggested: boolean) => {
+    const s = sugg.find((x) => x.edge.id === edgeId);
+    if (suggested && s) {
+      if (ui.tool === 'erase') ui.dismiss(s.key);
+      else accept(s);
+    } else if (ui.tool === 'erase') apply((a) => removeEdge(a, edgeId));
+  };
+
+  const onType = (t: WordType) => {
+    if (!selected) return;
+    const id = selected.id;
+    apply((a) => setType(a, id, t));
+    if (!selected.role) ui.openPopover('role', id);
+  };
+
+  // Keyboard: tools, undo/redo, Enter accepts a suggestion, Esc steps back.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
+        if (isTyping(e.target)) return;
+        e.preventDefault();
+        if (e.shiftKey || e.key.toLowerCase() === 'y') redo();
+        else undo();
+        return;
+      }
+      if (mod || e.altKey || isTyping(e.target)) return;
+      if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return;
+      const st = useUi.getState();
+      const tool = TOOLS.find((t) => t.key === e.key.toLowerCase());
+      if (tool) {
+        st.setTool(tool.id);
+        const word = st.selected ? wordOf(st.selected) : undefined;
+        if (tool.id === 'split' && word?.kind === 'token') st.openPopover('split', word.id);
+      } else if (e.key === 'Enter' && selectedSuggestion && !st.popover) {
+        e.preventDefault();
+        accept(selectedSuggestion);
+      } else if (e.key === 'Escape') {
+        if (st.pending) st.setPending(null);
+        else if (st.popover) st.closePopover();
+        else if (selectedSuggestion) st.dismiss(selectedSuggestion.key);
+        else st.select(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [accept, selectedSuggestion, wordOf]);
+
+  const overlay = (L: Layout, reportBottom: (px: number) => void): ReactNode => {
+    const pop = ui.popover;
+    if (!pop) return null;
+    if (pop.kind === 'role') {
+      const part = L.parts.find((x) => x.id === pop.id);
+      const seg = findSegment(analysis, pop.id);
+      if (!part || !seg) return null;
+      const { width, caret } = G.rolePopover;
+      const left = clamp(part.centre - caret, 0, L.width - width);
+      return (
+        <RolePopover
+          key={seg.id}
+          segment={seg}
+          suggestion={sugg.find((s) => s.edge.dep === seg.id)}
+          top={L.contentBottom + G.popoverGap}
+          left={left}
+          caretX={part.centre - left}
+          onPick={(r) => {
+            apply((a) => setRole(a, seg.id, r));
+            ui.closePopover();
+          }}
+          onAccept={() => {
+            const s = sugg.find((x) => x.edge.dep === seg.id);
+            if (s) accept(s);
+          }}
+          onClose={ui.closePopover}
+          onBottom={reportBottom}
+        />
+      );
+    }
+    const word = analysis.words.find((w) => w.id === pop.id);
+    const boxes = L.parts.filter((x) => x.wordId === pop.id);
+    if (!word || boxes.length === 0) return null;
+    const centre =
+      (Math.min(...boxes.map((b) => b.x)) + Math.max(...boxes.map((b) => b.x + b.width))) / 2;
+    const geo = pop.kind === 'split' ? G.splitPopover : G.hiddenPopover;
+    const left = clamp(centre - geo.caret, 0, L.width - geo.width);
+    const top = G.tileY + G.tileHeight + G.popoverGap;
+    return pop.kind === 'split' ? (
+      <SplitPopover
+        key={word.id}
+        word={word}
+        top={top}
+        left={left}
+        caretX={centre - left}
+        onSplit={(parts) => apply((a) => splitWord(a, word.id, parts))}
+        onClose={ui.closePopover}
+        onBottom={reportBottom}
+      />
+    ) : (
+      <HiddenPopover
+        key={word.id}
+        afterText={word.text}
+        top={top}
+        left={left}
+        caretX={centre - left}
+        onAdd={(text) => {
+          apply((a) => insertHidden(a, word.id, text));
+          ui.closePopover();
+        }}
+        onClose={ui.closePopover}
+        onBottom={reportBottom}
+      />
+    );
+  };
+
+  const status = analysisStatus(analysis);
+  const splittingWord =
+    ui.popover?.kind === 'split' ? analysis.words.find((w) => w.id === ui.popover?.id) : undefined;
+  const pendingName = ui.pending ? (findSegment(analysis, ui.pending)?.text ?? 'the phrase') : null;
+  const hint = toolHint(ui.tool, status === 'not_started' && !ui.selected, pendingName);
+
   return (
     <>
       <Toolbar
-        tool={tool}
-        onTool={setTool}
+        tool={ui.tool}
+        onTool={ui.setTool}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={undo}
+        onRedo={redo}
         bookTitle={p.bookTitle}
         position={p.position}
         total={p.total}
         prevHref={p.prevHref}
         nextHref={p.nextHref}
-        complete={analysisStatus(p.analysis) === 'complete'}
-        hasSelection={false}
+        complete={status === 'complete'}
+        selectedType={selected ? selected.type : null}
+        onType={onType}
+        roleOpen={ui.popover?.kind === 'role'}
+        onRole={() =>
+          selected &&
+          (ui.popover?.kind === 'role' ? ui.closePopover() : ui.openPopover('role', selected.id))
+        }
+        notesOpen={ui.notesOpen && !!selected?.type}
+        notesEnabled={!!selected?.type}
+        onNotes={() => ui.toggleNotes()}
       />
       <main className={shell.workspace}>
-        <SentenceCard analysis={p.analysis} position={p.position} />
+        <SentenceCard
+          analysis={analysis}
+          position={p.position}
+          splitting={splittingWord?.text}
+          saveError={ui.saveError}
+          onExport={() =>
+            download(
+              `sentence-${p.position}.json`,
+              `${JSON.stringify(analysis, null, 2)}\n`,
+              'application/json',
+            )
+          }
+          hint={hint}
+        >
+          <Diagram
+            analysis={analysis}
+            suggestions={sugg}
+            selected={ui.selected}
+            pending={ui.pending}
+            onPart={onPart}
+            onRoleChip={(id) => {
+              ui.select(id);
+              ui.openPopover('role', id);
+            }}
+            onLink={onLink}
+            onPhrase={ui.tool === 'connect' || ui.tool === 'erase' ? onPhrase : undefined}
+            onBackground={() => {
+              ui.select(null);
+              ui.setPending(null);
+              ui.closePopover();
+            }}
+            overlay={overlay}
+          />
+        </SentenceCard>
+        {ui.notesOpen && selected?.type && (
+          <NotesCard key={selected.id} segment={{ ...selected, type: selected.type }} />
+        )}
       </main>
     </>
   );
+}
+
+function toolHint(tool: string, fresh: boolean, pending: string | null): ReactNode {
+  const ar = (t: string) => (
+    <span lang="ar" className={cardStyles.hintAr}>
+      {t}
+    </span>
+  );
+  switch (tool) {
+    case 'split':
+      return <span>Click a word to cut it into parts.</span>;
+    case 'connect':
+      return pending ? (
+        <span>Now click the head of {ar(pending)}. Esc cancels.</span>
+      ) : (
+        <span>Connect: click the dependent, then its head.</span>
+      );
+    case 'phrase':
+      return pending ? (
+        <span>Now click the last part of the phrase. Esc cancels.</span>
+      ) : (
+        <span>Phrase: click the first part, then the last.</span>
+      );
+    case 'hidden':
+      return <span>Click a word to add an implied word after it.</span>;
+    case 'erase':
+      return <span>Click a part, link or phrase to erase it. Undo brings it back.</span>;
+    default:
+      return fresh ? (
+        <>
+          <span>
+            Select a word to begin. Each layer of the analysis appears underneath as you add it.
+          </span>
+          <span>
+            <Kbd>S</Kbd>splits a word into parts
+          </span>
+        </>
+      ) : null;
+  }
 }

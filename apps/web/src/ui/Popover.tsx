@@ -1,26 +1,47 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import styles from './Popover.module.css';
 
 export interface PopoverProps {
-  open: boolean;
   onClose: () => void;
-  /** Position relative to the positioned parent (anchor's bottom edge, caret x). */
+  /** Position in the positioned parent (the anchor's bottom edge). */
   top: number;
   left: number;
-  caretX?: number;
+  width?: number;
+  /** Caret x, relative to the popover's left edge (points at the anchor). */
+  caretX: number;
   label: string;
+  className?: string;
+  /** Reports the popover's bottom edge so the parent can grow to fit it. */
+  onBottom?: (bottom: number) => void;
+  /** Close on a click outside (default true). */
+  closeOnOutside?: boolean;
   children: ReactNode;
 }
 
-/** Anchored panel that closes on Escape or an outside click. */
-export function Popover({ open, onClose, top, left, caretX, label, children }: PopoverProps) {
+/** Anchored panel with a caret; closes on Escape or an outside click. */
+export function Popover({
+  onClose,
+  top,
+  left,
+  width,
+  caretX,
+  label,
+  className,
+  onBottom,
+  closeOnOutside = true,
+  children,
+}: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
     const onDown = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+      if (closeOnOutside && ref.current && !ref.current.contains(e.target as Node)) onClose();
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
@@ -28,16 +49,40 @@ export function Popover({ open, onClose, top, left, caretX, label, children }: P
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown);
     };
-  }, [open, onClose]);
+  }, [onClose, closeOnOutside]);
 
-  if (!open) return null;
-  const style = {
-    top,
-    left,
-    '--caret-x': caretX === undefined ? undefined : `${caretX}px`,
-  } as CSSProperties;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !onBottom) return;
+    const report = () => onBottom(el.offsetTop + el.offsetHeight);
+    report();
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      onBottom(0);
+    };
+  }, [onBottom]);
+
+  const style: CSSProperties = { top, left, width };
   return (
-    <div ref={ref} role="dialog" aria-label={label} className={styles.popover} style={style}>
+    <div
+      ref={ref}
+      role="dialog"
+      aria-label={label}
+      className={[styles.popover, className].filter(Boolean).join(' ')}
+      style={style}
+    >
+      <svg
+        aria-hidden="true"
+        className={styles.caret}
+        width="18"
+        height="10"
+        viewBox="0 0 18 10"
+        style={{ left: caretX - 9 }}
+      >
+        <path d="M0 10 L9 1 L18 10" />
+      </svg>
       {children}
     </div>
   );

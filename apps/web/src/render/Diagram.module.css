@@ -59,6 +59,8 @@
 
 .linkLabel {
   position: absolute;
+  padding: 0;
+  border: 0;
   height: var(--size-chip-sm);
   border-radius: var(--radius-chip);
   background: var(--surface-paper);
@@ -69,6 +71,7 @@
 
 .phraseLabel {
   position: absolute;
+  padding: 0;
   height: var(--size-chip-sm);
   border: var(--border-control) solid var(--border-default);
   border-radius: var(--radius-chip);
@@ -84,4 +87,40 @@
   position: absolute;
   border-radius: 50%;
   background: var(--link-neutral);
+}
+
+button.linkLabel,
+button.phraseLabel {
+  cursor: pointer;
+}
+
+.suggestedLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  border: var(--border-control) dashed;
+  line-height: var(--space-lg);
+}
+
+.suggestedCaption {
+  font: var(--text-caption);
+}
+
+.pendingLabel {
+  border-color: var(--selected-ring);
+  border-style: dashed;
+}
+
+.chipButton,
+.chipSlot {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: transparent;
+}
+
+.chipButton {
+  cursor: pointer;
 }

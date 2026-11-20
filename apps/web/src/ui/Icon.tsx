@@ -59,6 +59,15 @@ const paths = {
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6" />
+      <path d="M20 20l-4.5-4.5" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  back: <path d="M15 6l-6 6 6 6" />,
   download: (
     <>
       <path d="M12 4v11" />

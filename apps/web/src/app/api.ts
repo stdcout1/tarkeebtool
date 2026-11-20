@@ -1,4 +1,4 @@
-import type { Analysis, AnalysisStatus } from '@tarkeeb/core';
+import type { Analysis, AnalysisStatus, IsmEntry, ParticleEntry, VerbEntry } from '@tarkeeb/core';
 
 export interface BookSummary {
   id: string;
@@ -30,13 +30,54 @@ export class ApiError extends Error {
   }
 }
 
-async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`/api${path}`);
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    ...init,
+    headers: init?.body ? { 'content-type': 'application/json' } : undefined,
+  });
   if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new ApiError(res.status, body?.error ?? res.statusText);
+    const body = (await res.json().catch(() => null)) as {
+      error?: string;
+      message?: string;
+    } | null;
+    throw new ApiError(res.status, body?.message ?? body?.error ?? res.statusText);
   }
-  return (await res.json()) as T;
+  return (res.status === 204 ? undefined : await res.json()) as T;
+}
+
+const get = <T>(path: string) => request<T>(path);
+const send = <T>(method: string, path: string, body?: unknown) =>
+  request<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+
+export type BankSlug = 'isms' | 'verbs' | 'particles';
+export const BANK_SLUG = { ism: 'isms', fil: 'verbs', harf: 'particles' } as const;
+
+export interface EntryTypes {
+  isms: IsmEntry;
+  verbs: VerbEntry;
+  particles: ParticleEntry;
+}
+
+export interface SeenIn {
+  sentenceId: string;
+  segmentId: string;
+  position: number;
+  text: string;
+  bookSlug: string;
+  bookTitle: string;
+  /** Index of the word (among printed words) to underline, or null if it was re-split. */
+  wordIndex: number | null;
+}
+
+export interface VocabRecord<B extends BankSlug> {
+  id: string;
+  entry: EntryTypes[B];
+  seenIn: SeenIn[];
+}
+
+export interface Occurrence {
+  sentenceId: string;
+  segmentId: string;
 }
 
 export const api = {
@@ -44,4 +85,20 @@ export const api = {
   sentence: (slug: string, position: number) =>
     get<SentenceResponse>(`/books/${encodeURIComponent(slug)}/sentences/${position}`),
   analysis: (sentenceId: string) => get<AnalysisResponse>(`/analyses/${sentenceId}`),
+  saveAnalysis: (sentenceId: string, graph: Analysis) =>
+    send<AnalysisResponse>('PUT', `/analyses/${sentenceId}`, graph),
+
+  vocabCounts: () => get<Record<BankSlug, number>>('/vocab/counts'),
+  vocab: <B extends BankSlug>(bank: B) => get<VocabRecord<B>[]>(`/vocab/${bank}`),
+  vocabEntry: <B extends BankSlug>(bank: B, id: string) =>
+    get<VocabRecord<B>>(`/vocab/${bank}/${id}`),
+  createVocab: <B extends BankSlug>(bank: B, entry: EntryTypes[B], occurrence?: Occurrence) =>
+    send<{ id: string }>('POST', `/vocab/${bank}`, { entry, occurrence }),
+  updateVocab: <B extends BankSlug>(
+    bank: B,
+    id: string,
+    entry: EntryTypes[B],
+    occurrence?: Occurrence,
+  ) => send<{ id: string }>('PUT', `/vocab/${bank}/${id}`, { entry, occurrence }),
+  deleteVocab: (bank: BankSlug, id: string) => send<void>('DELETE', `/vocab/${bank}/${id}`),
 };

@@ -6,7 +6,10 @@ type TileProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   textColour?: string;
   labelled?: boolean;
   selected?: boolean;
+  pending?: boolean;
   hiddenWord?: boolean;
+  /** Shows the small ink dot: this part is in a vocab bank. */
+  inBank?: boolean;
 };
 
 /** A word part as a pressable tile. Colours are CSS variable references. */
@@ -15,9 +18,12 @@ export function Tile({
   textColour,
   labelled = true,
   selected = false,
+  pending = false,
   hiddenWord = false,
+  inBank = false,
   className,
   style,
+  children,
   ...rest
 }: TileProps) {
   const vars = { '--tile-edge': edge, '--tile-text': textColour } as CSSProperties;
@@ -31,6 +37,7 @@ export function Tile({
         styles.tile,
         !labelled && styles.unlabelled,
         selected && styles.selected,
+        pending && !selected && styles.pending,
         hiddenWord && styles.hidden,
         className,
       ]
@@ -38,6 +45,14 @@ export function Tile({
         .join(' ')}
       style={{ ...vars, ...style }}
       {...rest}
-    />
+    >
+      {inBank && (
+        <>
+          <span aria-hidden="true" className={styles.dot} />
+          <span className="visually-hidden">, in vocab bank</span>
+        </>
+      )}
+      {children}
+    </button>
   );
 }

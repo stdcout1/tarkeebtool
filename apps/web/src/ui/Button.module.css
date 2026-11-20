@@ -45,6 +45,14 @@
   color: var(--text-ink);
 }
 
+.toolbar[aria-pressed="true"],
+.toolbar[aria-expanded="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--text-on-ink);
+  font-weight: 600;
+}
+
 .toolbar:disabled {
   background: transparent;
   border-color: var(--toolbar-control-edge-subtle);
@@ -71,4 +79,19 @@
   color: var(--text-ink);
   text-decoration: underline;
   text-underline-offset: var(--space-xs);
+}
+
+/* Quiet icon button (close, remove) on paper. */
+.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-ink);
+}
+
+/* Dashed "add" control. */
+.add {
+  border-style: dashed;
+  border-color: var(--border-default);
+  background: var(--surface-paper);
+  color: var(--text-ink);
 }

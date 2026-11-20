@@ -1,7 +1,9 @@
 .popover {
   position: absolute;
   z-index: 10;
-  min-width: var(--size-popover-min);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
   padding: var(--space-md);
   border: var(--border-thin) solid var(--border-subtle);
   border-radius: var(--radius-panel);
@@ -9,16 +11,14 @@
   box-shadow: var(--shadow-pop);
 }
 
-/* Caret pointing up at the anchor. */
-.popover::before {
-  content: "";
+.caret {
   position: absolute;
-  top: calc(-1 * var(--space-sm));
-  left: var(--caret-x, 50%);
-  width: var(--space-md);
-  height: var(--space-md);
-  border-top: var(--border-thin) solid var(--border-subtle);
-  border-left: var(--border-thin) solid var(--border-subtle);
-  background: var(--surface-paper);
-  transform: translateX(-50%) rotate(45deg);
+  top: calc(var(--border-thin) - var(--caret-height));
+  overflow: visible;
+}
+
+.caret path {
+  fill: var(--surface-paper);
+  stroke: var(--border-subtle);
+  stroke-width: var(--border-thin);
 }

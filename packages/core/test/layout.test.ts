@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Analysis, G, layout, letterCount, type Measure, newAnalysis } from '../src/index.ts';
+import { Analysis, layout, letterCount, type Measure, newAnalysis } from '../src/index.ts';
 import sample from './fixtures/sample-1.json';
 
 const a = Analysis.parse(sample);
@@ -10,8 +10,8 @@ const measured = {
   roleChip: { 'فعل ماضٍ': 67.7, فاعل: 31.2, 'حرف جر': 59.8, 'اسم مجرور': 62.5 },
   typeChip: { فعل: 20.9, ضمير: 22, حرف: 29.8, اسم: 18 },
   label: { فاعل: 24.9, مجرور: 28, متعلق: 30.1, 'شبه جملة': 44.2 },
-} as Record<keyof Measure, Record<string, number>>;
-const look = (k: keyof Measure) => (t: string) => measured[k][t] ?? 40;
+} as Record<Exclude<keyof Measure, 'caption'>, Record<string, number>>;
+const look = (k: Exclude<keyof Measure, 'caption'>) => (t: string) => measured[k][t] ?? 40;
 const frameMeasure: Measure = {
   sentence: look('sentence'),
   typeChip: look('typeChip'),
@@ -116,7 +116,7 @@ describe('layout rules', () => {
   it('only takes the height of layers that have content', () => {
     const bare = newAnalysis('ذَهَبْتُ مِنَ البَيْتِ');
     const L = layout(bare, frameMeasure);
-    expect(L.height).toBe(G.groupY + G.groupHeight + G.bottomPadding);
+    expect(L.height).toBe(112); // the Start frame's host height
     expect(L.rows.map((r) => r.id)).toEqual(['words']);
   });
 
@@ -128,6 +128,32 @@ describe('layout rules', () => {
       label: () => 1,
     };
     expect(Math.min(...layout(a, tiny).parts.map((p) => p.width))).toBe(56);
+  });
+});
+
+describe('labelling states (Labelling frame)', () => {
+  it('shows a dashed الدور؟ chip and a bar for a typed part without a role', () => {
+    const b = structuredClone(a);
+    const seg = b.words[4]?.segments[0] as { role?: string };
+    delete seg.role;
+    b.edges = b.edges.filter((e) => e.dep !== 's6');
+    const L = layout(b, frameMeasure);
+    const s6 = L.parts.find((p) => p.id === 's6');
+    expect([s6?.roleLabel, s6?.rolePlaceholder, s6?.x, s6?.width]).toEqual(['', true, 80, 160]);
+  });
+
+  it('draws suggested links with the wide dashed label', () => {
+    const b = structuredClone(a);
+    const e3 = b.edges.find((e) => e.id === 'e3');
+    if (e3) e3.status = 'suggested';
+    const L = layout(b, { ...frameMeasure, caption: () => 112 });
+    const l = L.links.find((x) => x.edgeId === 'e3');
+    expect([l?.suggested, l?.label.suggested, l?.label.x, l?.label.width]).toEqual([
+      true,
+      true,
+      148,
+      192,
+    ]);
   });
 });
 

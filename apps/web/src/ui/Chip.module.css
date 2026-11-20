@@ -23,6 +23,16 @@
   font: var(--ar-chip);
 }
 
+.rolePlaceholder {
+  height: var(--size-chip);
+  border: var(--border-tile) dashed var(--border-default);
+  border-radius: var(--radius-panel);
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  font: var(--ar-chip);
+  font-weight: 400;
+}
+
 .status {
   gap: var(--space-sm);
   height: var(--size-chip);

@@ -1,7 +1,12 @@
 import { z } from 'zod';
 
 const text = z.string().trim().min(1);
-const root = z.array(z.string().trim().min(1)).min(3).max(4);
+/** Root letters: empty while unknown, otherwise 3 or 4 letters. */
+const root = z
+  .array(z.string().trim().min(1))
+  .max(4)
+  .refine((r) => r.length === 0 || r.length >= 3, 'A root has 3 or 4 letters')
+  .default([]);
 
 export const IsmEntry = z.object({
   singular: text,
