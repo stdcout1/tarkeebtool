@@ -12,8 +12,8 @@ Full spec: `docs/HANDOFF.md`. Decision log: `docs/decisions.md`.
 - `npm run build` · `npm test` · `npm run lint` (`lint:fix` to apply)
 - `npm run db:generate` → review SQL → `npm run db:migrate` · `db:seed` · `db:studio`
 - Single workspace: `npm run test -w @tarkeeb/core`
-- E2E: `npm run e2e -w @tarkeeb/web` (browsers come from devenv; golden fixture page:
-  http://localhost:5173/preview/sample-1). Keep `@playwright/test` pinned to nixpkgs' version.
+- E2E: `npm run e2e -w @tarkeeb/web` (browsers come from devenv; runs on the unsaved previews
+  `/preview/sample-1` and `/preview/blank`). Keep `@playwright/test` pinned to nixpkgs' version.
 
 ## Rules
 

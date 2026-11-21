@@ -14,7 +14,8 @@ const router = createBrowserRouter([
   { path: '/books/:bookSlug/:position', element: <EditorPage /> },
   { path: '/vocab', element: <Navigate replace to="/vocab/isms" /> },
   { path: '/vocab/:bank', element: <VocabPage /> },
-  { path: '/preview/sample-1', element: <FixturePreview /> },
+  { path: '/preview/sample-1', element: <FixturePreview key="complete" mode="complete" /> },
+  { path: '/preview/blank', element: <FixturePreview key="blank" mode="blank" /> },
 ]);
 
 export function App() {

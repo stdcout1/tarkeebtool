@@ -76,7 +76,6 @@
 }
 
 .input {
-  flex: 1;
   width: 100%;
   min-width: 0;
   height: var(--size-input);
@@ -86,6 +85,10 @@
   background: var(--surface-paper);
   font: var(--text-body);
   text-align: start;
+}
+
+.row .input {
+  flex: 1;
 }
 
 .input[lang="ar"] {

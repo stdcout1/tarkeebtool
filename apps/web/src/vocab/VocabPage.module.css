@@ -312,6 +312,8 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: calc(var(--space-sm) - var(--space-2xs));
+  /* Harakat and descenders would otherwise break the line under short words like مِنَ. */
+  text-decoration-skip-ink: none;
 }
 
 /* Verb detail (read-only) */

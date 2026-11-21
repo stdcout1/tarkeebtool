@@ -58,6 +58,16 @@ bottom at y400, y456 … (+56). Short links first; height map so lines never cro
 separate ports per head. Stroke 2.5, suggestions dashed `6 6`, arrowhead at the head.
 Text widths are measured in the browser and passed into layout (core stays DOM-free).
 
+## Editor state and interaction
+
+- `editor/store.ts`: `useDoc` (analysis + zundo history; `loadDoc` resets history) and `useUi`
+  (tool, selection, pending two-click source, open popover, notes, dismissed suggestions).
+- Every edit goes through `apply(coreOp)` — add new behaviour as a pure op in
+  `packages/core/src/graph/edit.ts` with a test, not as ad-hoc state changes.
+- Keys: V S C H P E tools, Ctrl/Cmd+Z / Shift+Ctrl/Cmd+Z, Enter accepts the selected part's
+  suggestion, Esc cancels pending → closes popover → dismisses suggestion → deselects.
+- Previews: `/preview/sample-1` (golden fixture) and `/preview/blank` (bare sentence); neither saves.
+
 ## Type scale
 
 caption Inter 12/16·600 uppercase +0.05em · small 14/20 · body 16/24 · subhead 20/28·600 ·

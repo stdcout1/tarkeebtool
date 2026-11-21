@@ -87,6 +87,38 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 - **`/preview/sample-1`** renders the golden fixture through the real editor view, for visual checks.
 - **`GET /api/books` returns `firstUnfinished`** so `/` can redirect to the first unfinished sentence.
 
+## Editor and vocab bank, from the design canvas (2026-11-20)
+
+- **Editing is pure core ops** (`graph/edit.ts`): setType/setRole (POS inferred: V, P, PRON for an
+  attached pronoun after the first part, N…), addEdge (one head, no loops), splitWord (unchanged
+  parts keep ids and labels), addPhrase (PP when it opens with a حرف جر), insertHidden, erase.
+  The web store holds only the analysis under zundo, so every edit is one undo step.
+- **Suggestions are derived, not stored** (`graph/suggest.ts`): the v1 rule is re-evaluated on
+  every edit; dismissals live in UI state for the session. Accepting = set role + add the edge,
+  in one undo step. A suggested link is drawn in the suggested role's colour.
+- **Role popover**: roles allowed for the part's type, grouped by case, four per group (as drawn);
+  search shows the full list. Typing a part with no role opens it.
+- **Generated i'rab appears once the sentence is complete** — the Labelling frame shows none
+  mid-analysis, and the growth rule lists it as the last layer.
+- **Popover geometry lives in core `G`** with the rest of the diagram geometry (widths and caret
+  offsets from the frames); the host grows to fit an open popover.
+- **Hidden tool** (not drawn in the design): a small popover asks for the implied word (default
+  هُوَ) and inserts it after the clicked word.
+- **Export** in the card header downloads the analysis as JSON; SVG and CoNLL-U are not built yet.
+- **Autosave**: 600 ms after the last edit, and on leaving the sentence. Errors show in the card
+  header.
+- **Vocab API** (`/api/vocab`): list (with "seen in", including which word to underline), get,
+  create/update (optionally linking the part it came from; one entry per part), delete (also
+  clears the mark from saved analyses), counts. Roots may be empty while unknown, otherwise 3–4.
+- **Notes card prefills** from the part: past tense in citation form (ذَهَبْ → ذَهَبَ), root guessed
+  from a triliteral past, isms without ال and case ending (البَيْتِ → بَيْت), particles by name (مِن).
+  The verb pattern follows the vowels until the learner picks one.
+- **Verb detail in the bank is read-only until Edit** (Verbs frame); isms and particles open as
+  forms (Isms/Particles frames). Remove asks for confirmation.
+- **"Back to sentence n"** uses the last sentence opened in the editor (localStorage).
+- **E2E runs on `/preview/blank`** so tests never overwrite real work in the dev database; vocab
+  saving is covered by the API tests (which clean up after themselves).
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·
