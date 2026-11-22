@@ -3,10 +3,9 @@ import {
   type IsmEntry,
   type ParticleEntry,
   simplePatterns,
-  suggestPattern,
   type VerbEntry,
 } from '@tarkeeb/core';
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { type ReactNode, useId } from 'react';
 import { Icon } from '../ui/Icon.tsx';
 import styles from './forms.module.css';
 
@@ -286,26 +285,7 @@ export function VerbForm({
   layout?: Layout;
 }) {
   const name = useId();
-  const touched = useRef(false);
   const set = (patch: Partial<VerbEntry>) => onChange({ ...value, ...patch } as VerbEntry);
-  const suggested = suggestPattern(value.past, value.present);
-
-  // Follow the vowels until the learner picks a pattern themselves.
-  useEffect(() => {
-    if (
-      !touched.current &&
-      suggested &&
-      value.formKind === 'simple' &&
-      value.simplePattern !== suggested
-    ) {
-      onChange({ ...value, simplePattern: suggested });
-    }
-  }, [suggested, value, onChange]);
-
-  const pick = (patch: Partial<VerbEntry>) => {
-    touched.current = true;
-    set(patch);
-  };
 
   return (
     <div className={formClass(layout)}>
@@ -354,9 +334,7 @@ export function VerbForm({
               type="button"
               className={styles.segment}
               aria-pressed={value.formKind === 'simple'}
-              onClick={() =>
-                pick({ formKind: 'simple', simplePattern: suggested ?? 1 } as Partial<VerbEntry>)
-              }
+              onClick={() => set({ formKind: 'simple', simplePattern: 1 } as Partial<VerbEntry>)}
             >
               Simple{' '}
               <span lang="ar" className={styles.segmentAr}>
@@ -367,7 +345,7 @@ export function VerbForm({
               type="button"
               className={styles.segment}
               aria-pressed={value.formKind === 'complex'}
-              onClick={() => pick({ formKind: 'complex', complexForm: 2 } as Partial<VerbEntry>)}
+              onClick={() => set({ formKind: 'complex', complexForm: 2 } as Partial<VerbEntry>)}
             >
               Complex{' '}
               <span lang="ar" className={styles.segmentAr}>
@@ -375,18 +353,6 @@ export function VerbForm({
               </span>
             </button>
           </fieldset>
-          {value.formKind === 'simple' && suggested && (
-            <span className={styles.suggestion}>
-              Suggested from the vowels of{' '}
-              <span lang="ar" className={styles.suggestionAr}>
-                {value.past}
-              </span>{' '}
-              and{' '}
-              <span lang="ar" className={styles.suggestionAr}>
-                {value.present}
-              </span>
-            </span>
-          )}
         </div>
         <div dir="rtl" className={styles.patterns}>
           {value.formKind === 'simple'
@@ -397,7 +363,7 @@ export function VerbForm({
                     name={name}
                     className="visually-hidden"
                     checked={value.simplePattern === p.n}
-                    onChange={() => pick({ simplePattern: p.n } as Partial<VerbEntry>)}
+                    onChange={() => set({ simplePattern: p.n } as Partial<VerbEntry>)}
                   />
                   {value.simplePattern === p.n && (
                     <Icon name="check" className={styles.patternCheck} />
@@ -417,7 +383,7 @@ export function VerbForm({
                     name={name}
                     className="visually-hidden"
                     checked={value.formKind === 'complex' && value.complexForm === f.n}
-                    onChange={() => pick({ complexForm: f.n } as Partial<VerbEntry>)}
+                    onChange={() => set({ complexForm: f.n } as Partial<VerbEntry>)}
                   />
                   {value.formKind === 'complex' && value.complexForm === f.n && (
                     <Icon name="check" className={styles.patternCheck} />

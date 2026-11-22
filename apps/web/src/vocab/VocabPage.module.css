@@ -503,3 +503,7 @@
   font: var(--text-small);
   font-weight: 500;
 }
+
+.toastAr {
+  font: var(--ar-label);
+}

@@ -15,7 +15,9 @@ import shell from '../app/Shell.module.css';
 import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
+import { Toast } from '../ui/Toast.tsx';
 import { cleanEntry, IsmForm, ParticleForm, VerbForm } from './forms.tsx';
+import { useDeferredRemove } from './useDeferredRemove.ts';
 import styles from './VocabPage.module.css';
 
 const BANKS: { id: BankSlug; label: string; ar: string; kind: string; kindAr: string }[] = [
@@ -84,18 +86,25 @@ function Bank({ bank }: { bank: BankSlug }) {
   const list = useQuery({ queryKey: ['vocab', bank], queryFn: () => api.vocab(bank) });
   const counts = useQuery({ queryKey: ['vocab', 'counts'], queryFn: api.vocabCounts });
   const back = lastSentence();
+  const removal = useDeferredRemove(bank);
+  const removing = removal.pending?.id;
 
+  // Entries waiting to be removed are already gone from view.
+  const visible = useMemo(
+    () => (list.data ?? []).filter((r) => r.id !== removing),
+    [list.data, removing],
+  );
   const rows = useMemo(() => {
     const q = norm(query.trim());
-    return (list.data ?? []).filter((r) => !q || norm(haystack(bank, r.entry)).includes(q));
-  }, [list.data, query, bank]);
+    return visible.filter((r) => !q || norm(haystack(bank, r.entry)).includes(q));
+  }, [visible, query, bank]);
 
   // Open the first entry by default, as in the frames.
   useEffect(() => {
-    if (selected === null && list.data?.[0]) setSelected(list.data[0].id);
-  }, [list.data, selected]);
+    if (selected === null && visible[0]) setSelected(visible[0].id);
+  }, [visible, selected]);
 
-  const current = selected === NEW ? null : (list.data?.find((r) => r.id === selected) ?? null);
+  const current = selected === NEW ? null : (visible.find((r) => r.id === selected) ?? null);
 
   return (
     <>
@@ -139,7 +148,7 @@ function Bank({ bank }: { bank: BankSlug }) {
               id: b.id,
               label: b.label,
               labelAr: b.ar,
-              count: counts.data?.[b.id] ?? 0,
+              count: (counts.data?.[b.id] ?? 0) - (b.id === bank && removing ? 1 : 0),
               href: `/vocab/${b.id}`,
             }))}
           />
@@ -171,13 +180,28 @@ function Bank({ bank }: { bank: BankSlug }) {
                   record={current}
                   onClose={() => setSelected(null)}
                   onSaved={(id) => setSelected(id)}
-                  onRemoved={() => setSelected(null)}
+                  onRemove={(id, title) => {
+                    removal.remove(id, title);
+                    setSelected(null);
+                  }}
                 />
               )}
             </div>
           )}
         </div>
       </main>
+      {removal.pending && (
+        <Toast action={{ label: 'Undo', onClick: removal.undo }}>
+          Removed{' '}
+          <span lang="ar" className={styles.toastAr}>
+            {removal.pending.title}
+          </span>{' '}
+          from the {meta.label.toLowerCase()}
+        </Toast>
+      )}
+      {removal.error && (
+        <Toast action={{ label: 'Dismiss', onClick: removal.dismissError }}>{removal.error}</Toast>
+      )}
     </>
   );
 }
@@ -387,13 +411,13 @@ function DetailPanel({
   record,
   onClose,
   onSaved,
-  onRemoved,
+  onRemove,
 }: {
   bank: BankSlug;
   record: VocabRecord<BankSlug> | null;
   onClose: () => void;
   onSaved: (id: string) => void;
-  onRemoved: () => void;
+  onRemove: (id: string, title: string) => void;
 }) {
   const meta = BANKS.find((b) => b.id === bank) as (typeof BANKS)[number];
   const qc = useQueryClient();
@@ -410,14 +434,6 @@ function DetailPanel({
       void qc.invalidateQueries({ queryKey: ['vocab'] });
       if (bank === 'verbs') setEditing(false);
       onSaved(id);
-    },
-  });
-  const remove = useMutation({
-    mutationFn: () => api.deleteVocab(bank, record?.id as string),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['vocab'] });
-      void qc.invalidateQueries({ queryKey: ['analysis'] });
-      onRemoved();
     },
   });
 
@@ -469,22 +485,15 @@ function DetailPanel({
 
       <div className={styles.panelFoot}>
         {record ? (
-          <Button
-            variant="text"
-            disabled={remove.isPending}
-            onClick={() => {
-              if (window.confirm(`Remove ${title} from the ${meta.label.toLowerCase()} bank?`))
-                remove.mutate();
-            }}
-          >
+          <Button variant="text" onClick={() => onRemove(record.id, title)}>
             Remove from bank
           </Button>
         ) : (
           <span />
         )}
-        {(save.error || remove.error) && (
+        {save.error && (
           <span role="alert" className={styles.error}>
-            {(save.error ?? remove.error)?.message}
+            {save.error.message}
           </span>
         )}
         {editing ? (

@@ -116,11 +116,16 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 - **Vocab API** (`/api/vocab`): list (with "seen in", including which word to underline), get,
   create/update (optionally linking the part it came from; one entry per part), delete (also
   clears the mark from saved analyses), counts. Roots may be empty while unknown, otherwise 3–4.
-- **Notes card prefills** from the part: past tense in citation form (ذَهَبْ → ذَهَبَ), root guessed
-  from a triliteral past, isms without ال and case ending (البَيْتِ → بَيْت), particles by name (مِن).
-  The verb pattern follows the vowels until the learner picks one.
+- ~~Notes card prefills from the part (citation forms, guessed root, pattern from the vowels)~~ —
+  **changed (user, 2026-11-22):** only the word itself is filled in, exactly as written
+  (`blankEntry` in core); the learner types root, pattern and the rest. The verb pattern starts
+  at باب 1 because the schema needs one, and no longer follows the vowels.
 - **Verb detail in the bank is read-only until Edit** (Verbs frame); isms and particles open as
-  forms (Isms/Particles frames). Remove asks for confirmation.
+  forms (Isms/Particles frames).
+- ~~Remove asks for confirmation~~ — **changed (user, 2026-11-22):** Remove hides the entry at once
+  and shows "Removed … · Undo" for 6 s. The DELETE is held back until the message runs out,
+  another entry is removed or the page is left (sent with `keepalive`), so Undo never has to
+  restore notes the server would have cleared from analyses.
 - *Confirmed (user, 2026-11-22):* **"Back to sentence n"** uses the last sentence opened in the editor (localStorage).
 - **E2E runs on `/preview/blank`** so tests never overwrite real work in the dev database; vocab
   saving is covered by the API tests (which clean up after themselves).

@@ -4,13 +4,11 @@ import {
   addEdge,
   addPhrase,
   analysisStatus,
-  citationIsm,
+  blankEntry,
   clearPart,
   dismissSuggestion,
-  draftVerb,
   findSegment,
   generateIrab,
-  guessRoot,
   insertHidden,
   newAnalysis,
   removeEdge,
@@ -19,7 +17,6 @@ import {
   setType,
   splitWord,
   suggestions,
-  suggestPattern,
   validate,
 } from '../src/index.ts';
 import sample from './fixtures/sample-1.json';
@@ -146,19 +143,9 @@ describe('edit rules', () => {
 });
 
 describe('vocab helpers', () => {
-  it('suggests the pattern from the middle-radical vowels', () => {
-    expect(suggestPattern('ذَهَبَ', 'يَذْهَبُ')).toBe(3);
-    expect(suggestPattern('نَصَرَ', 'يَنْصُرُ')).toBe(1);
-    expect(suggestPattern('سَمِعَ', 'يَسْمَعُ')).toBe(4);
-  });
-
-  it('drafts a verb from its past-tense part', () => {
-    const v = draftVerb({ id: 's', text: 'ذَهَبْ', role: 'fil_madi' });
-    expect([v.past, v.root]).toEqual(['ذَهَبَ', ['ذ', 'ه', 'ب']]);
-    expect(guessRoot('اِسْتَفْعَلَ')).toEqual([]);
-  });
-
-  it('cites isms without the article or case ending', () => {
-    expect(['البَيْتِ', 'المَسْجِدِ', 'كِتَابٌ'].map(citationIsm)).toEqual(['بَيْت', 'مَسْجِد', 'كِتَاب']);
+  it('starts an entry with only the word, as written', () => {
+    expect(blankEntry('fil', 'ذَهَبْ')).toMatchObject({ past: 'ذَهَبْ', present: '', root: [] });
+    expect(blankEntry('ism', 'البَيْتِ').singular).toBe('البَيْتِ');
+    expect(blankEntry('harf', 'مِنَ')).toEqual({ particle: 'مِنَ', meaning: '' });
   });
 });

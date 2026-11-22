@@ -1,9 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   type Bank,
-  draftIsm,
-  draftParticle,
-  draftVerb,
+  blankEntry,
   type IsmEntry,
   type ParticleEntry,
   type Segment,
@@ -22,9 +20,6 @@ import { useDoc } from './store.ts';
 const BANK_NAME: Record<Bank, string> = { ism: 'Isms', fil: 'Verbs', harf: 'Particles' };
 type Draft = IsmEntry | VerbEntry | ParticleEntry;
 
-const draftFor = (bank: Bank, s: Segment): Draft =>
-  bank === 'ism' ? draftIsm(s) : bank === 'fil' ? draftVerb(s) : draftParticle(s);
-
 /** Notes for the selected part, filed into the bank that matches its type (Notes frame). */
 export function NotesCard({ segment }: { segment: Segment & { type: Bank } }) {
   const bank = segment.type;
@@ -40,7 +35,7 @@ export function NotesCard({ segment }: { segment: Segment & { type: Bank } }) {
     enabled: note !== undefined && note.bank === bank,
   });
 
-  const [draft, setDraft] = useState<Draft>(() => draftFor(bank, segment));
+  const [draft, setDraft] = useState<Draft>(() => blankEntry(bank, segment.text));
   const [saved, setSaved] = useState(false);
 
   // Start from the stored entry when the part is already in the bank — once, so a refetch

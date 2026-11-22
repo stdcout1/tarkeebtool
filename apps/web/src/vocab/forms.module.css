@@ -198,16 +198,6 @@
   font-weight: 400;
 }
 
-.suggestion {
-  font: var(--text-small);
-  color: var(--text-muted);
-}
-
-.suggestionAr {
-  font: var(--ar-chip);
-  color: var(--text-ink);
-}
-
 .patterns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(var(--min-col-pattern), 100%), 1fr));
