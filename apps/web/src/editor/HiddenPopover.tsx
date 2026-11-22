@@ -1,8 +1,9 @@
-import { G } from '@tarkeeb/core';
+import { G, hiddenPresets } from '@tarkeeb/core';
 import { useState } from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Field } from '../ui/Field.tsx';
 import { Popover } from '../ui/Popover.tsx';
+import styles from './HiddenPopover.module.css';
 
 /** Hidden tool: add an implied word (e.g. the ضمير مستتر هُوَ) after the clicked word. */
 export function HiddenPopover(p: {
@@ -14,7 +15,7 @@ export function HiddenPopover(p: {
   onClose: () => void;
   onBottom: (px: number) => void;
 }) {
-  const [text, setText] = useState('هُوَ');
+  const [text, setText] = useState('');
   return (
     <Popover
       label={`Add a hidden word after ${p.afterText}`}
@@ -25,23 +26,41 @@ export function HiddenPopover(p: {
       onClose={p.onClose}
       onBottom={p.onBottom}
     >
+      <fieldset className={styles.presets}>
+        <legend className={styles.caption}>Implied word</legend>
+        <div dir="rtl" className={styles.row}>
+          {hiddenPresets.map((h, i) => (
+            <button
+              key={h.ar}
+              type="button"
+              lang="ar"
+              title={h.en}
+              className={styles.preset}
+              // biome-ignore lint/a11y/noAutofocus: the popover opens to pick a word; Enter takes هُوَ.
+              autoFocus={i === 0}
+              onClick={() => p.onAdd(h.ar)}
+            >
+              {h.ar}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <form
-        style={{ display: 'contents' }}
+        className={styles.other}
         onSubmit={(e) => {
           e.preventDefault();
           p.onAdd(text);
         }}
       >
         <Field
-          label="Hidden word"
-          hint="An implied word, shown in brackets. It has no letters in the text."
+          label="Another word"
+          hint="Shown in brackets. It has no letters in the text."
           arabic
           value={text}
-          autoFocus
           onChange={(e) => setText(e.target.value)}
         />
-        <Button type="submit" variant="primary" disabled={!text.trim()}>
-          Add hidden word
+        <Button type="submit" variant="secondary" disabled={!text.trim()}>
+          Add
         </Button>
       </form>
     </Popover>

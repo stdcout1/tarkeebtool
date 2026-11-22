@@ -94,5 +94,13 @@ test('analyse the sample sentence by hand', async ({ page: p }) => {
 
   await p.keyboard.press('v');
   await p.screenshot({ path: 'test-results/editing-complete.png', fullPage: true });
+
+  // Hidden (H): pick a common implied word from the list; undo removes it.
+  await p.keyboard.press('h');
+  await tile(p, 'ذَهَبْ').click();
+  await p.getByRole('dialog').getByRole('button', { name: 'هِيَ', exact: true }).click();
+  await expect(host(p).getByText('هِيَ')).toBeVisible();
+  await p.keyboard.press('Control+z');
+  await expect(host(p).getByText('هِيَ')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

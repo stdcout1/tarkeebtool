@@ -62,6 +62,15 @@
   color: var(--text-ink);
 }
 
+.saveText {
+  font: var(--text-small);
+  color: var(--text-muted);
+}
+
+.live {
+  display: contents;
+}
+
 .error {
   font: var(--text-small);
   color: var(--case-nasb-text);

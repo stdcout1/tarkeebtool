@@ -16,5 +16,6 @@ export function newAnalysis(sentence: string, id: () => string = () => nanoid(10
     phrases: [],
     edges: [],
     notes: {},
+    dismissed: [],
   };
 }

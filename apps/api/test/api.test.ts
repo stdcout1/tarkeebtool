@@ -81,7 +81,8 @@ describe.skipIf(!process.env.DATABASE_URL)('api', () => {
     const get = (await (await app.request(`/api/analyses/${s.sentence.id}`)).json()) as {
       graph: unknown;
     };
-    expect(get.graph).toEqual(graph);
+    // Stored as validated: fields the client left out get their defaults.
+    expect(get.graph).toEqual({ ...graph, dismissed: [] });
     await db.delete(analyses).where(eq(analyses.sentenceId, s.sentence.id));
   });
 });

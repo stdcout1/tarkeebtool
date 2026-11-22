@@ -43,7 +43,7 @@ export const caseColours: Record<Case, CaseColours> = {
   nasb: { text: '#861B12', fill: '#FADCD5', edge: '#C2584B' },
   jarr: { text: '#5C2170', fill: '#EEDDF4', edge: '#9A5BB0' },
   jazm: { text: '#084651', fill: '#D3ECEF', edge: '#3E8A96' },
-  none: { text: '#3D2C0B', fill: '#FCEFCB', edge: '#B08519' },
+  none: { text: '#3D2C0B', fill: '#FCEFCB', edge: '#AC8218' },
 };
 
 /** CSS custom-property names, for code that emits var() references. */

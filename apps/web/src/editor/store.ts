@@ -45,6 +45,13 @@ export function useHistory() {
 
 export type PopoverKind = 'role' | 'split' | 'hidden';
 
+/** Autosave state, shown quietly in the card header. */
+export type SaveState =
+  | { state: 'idle' }
+  | { state: 'saving' }
+  | { state: 'saved' }
+  | { state: 'error'; error: string };
+
 /** Editor UI state (not part of undo history). */
 interface UiState {
   tool: Tool;
@@ -54,16 +61,14 @@ interface UiState {
   pending: Id | null;
   popover: { kind: PopoverKind; id: Id } | null;
   notesOpen: boolean;
-  dismissed: Set<string>;
-  saveError: string | null;
+  save: SaveState;
   setTool: (t: Tool) => void;
   select: (id: Id | null) => void;
   setPending: (id: Id | null) => void;
   openPopover: (kind: PopoverKind, id: Id) => void;
   closePopover: () => void;
   toggleNotes: (open?: boolean) => void;
-  dismiss: (key: string) => void;
-  setSaveError: (e: string | null) => void;
+  setSave: (s: SaveState) => void;
   reset: () => void;
 }
 
@@ -73,8 +78,7 @@ const initialUi = {
   pending: null,
   popover: null,
   notesOpen: false,
-  dismissed: new Set<string>(),
-  saveError: null,
+  save: { state: 'idle' } as SaveState,
 };
 
 export const useUi = create<UiState>()((set) => ({
@@ -85,7 +89,6 @@ export const useUi = create<UiState>()((set) => ({
   openPopover: (kind, id) => set({ popover: { kind, id } }),
   closePopover: () => set({ popover: null }),
   toggleNotes: (open) => set((s) => ({ notesOpen: open ?? !s.notesOpen })),
-  dismiss: (key) => set((s) => ({ dismissed: new Set(s.dismissed).add(key) })),
-  setSaveError: (saveError) => set({ saveError }),
-  reset: () => set({ ...initialUi, dismissed: new Set() }),
+  setSave: (save) => set({ save }),
+  reset: () => set(initialUi),
 }));

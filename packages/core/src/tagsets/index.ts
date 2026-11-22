@@ -1,4 +1,5 @@
 import type { Case, PhraseTag, WordType } from '../schema/analysis.ts';
+import hiddenJson from './hidden.json';
 import phrasesJson from './phrases.json';
 import posJson from './pos.json';
 import relationsJson from './relations.json';
@@ -27,6 +28,8 @@ export const phraseTags = phrasesJson as Record<
 >;
 export const relations = relationsJson as Record<string, string>;
 export const roles = rolesJson as Role[];
+/** Common implied words offered by the Hidden tool (the ضمير مستتر), most common first. */
+export const hiddenPresets = hiddenJson as { ar: string; en: string }[];
 
 const rolesById = new Map(roles.map((r) => [r.id, r]));
 export const roleById = (id: string | undefined): Role | undefined =>

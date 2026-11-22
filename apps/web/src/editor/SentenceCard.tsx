@@ -5,13 +5,15 @@ import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { IrabList } from './IrabList.tsx';
 import styles from './SentenceCard.module.css';
+import type { SaveState } from './store.ts';
 
 export interface SentenceCardProps {
   analysis: Analysis;
   position: number;
   /** Word being split, shown in the header instead of the status. */
   splitting?: string | null;
-  saveError?: string | null;
+  /** Autosave state; omitted for previews, which never save. */
+  save?: SaveState;
   onExport: () => void;
   /** The diagram. */
   children: ReactNode;
@@ -23,7 +25,7 @@ export function SentenceCard({
   analysis,
   position,
   splitting,
-  saveError,
+  save,
   onExport,
   children,
   hint,
@@ -44,10 +46,20 @@ export function SentenceCard({
           </span>
         </div>
         <div className={styles.actions}>
-          {saveError && (
+          {save?.state === 'error' ? (
             <span role="alert" className={styles.error}>
-              Not saved: {saveError}
+              Not saved: {save.error}
             </span>
+          ) : (
+            save && (
+              <span aria-live="polite" className={styles.live}>
+                {save.state !== 'idle' && (
+                  <span className={styles.saveText}>
+                    {save.state === 'saving' ? 'Saving…' : 'Saved'}
+                  </span>
+                )}
+              </span>
+            )
           )}
           {splitting ? (
             <span className={styles.statusText}>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Analysis,
+  Analysis,
   analysisStatus,
   caseResolver,
   completeness,
@@ -10,7 +10,7 @@ import {
 } from '../src/index.ts';
 import sample from './fixtures/sample-1.json';
 
-const base = (): Analysis => structuredClone(sample) as Analysis;
+const base = (): Analysis => Analysis.parse(structuredClone(sample));
 const codes = (a: Analysis) => validate(a).map((w) => w.code);
 
 describe('validate', () => {
@@ -87,6 +87,7 @@ describe('completeness and status', () => {
       phrases: [],
       edges: [],
       notes: {},
+      dismissed: [],
     };
     expect(analysisStatus(a)).toBe('not_started');
   });

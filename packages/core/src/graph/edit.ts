@@ -238,6 +238,11 @@ export function setNote(a: Analysis, segId: Id, note: Analysis['notes'][string] 
   return { ...a, notes };
 }
 
+/** Turn down a suggestion (by its key); it stays hidden, saved with the analysis. */
+export function dismissSuggestion(a: Analysis, key: string): Analysis {
+  return a.dismissed.includes(key) ? a : { ...a, dismissed: [...a.dismissed, key] };
+}
+
 export function setIrabOverride(a: Analysis, segId: Id, irab: string | null): Analysis {
   return mapSegment(a, segId, (s) => {
     const { irab: _old, ...rest } = s;

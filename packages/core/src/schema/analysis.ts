@@ -63,6 +63,8 @@ export const Analysis = z.object({
   phrases: z.array(Phrase),
   edges: z.array(Edge),
   notes: z.record(Id, NoteRef),
+  /** Keys of suggestions the learner turned down; they stay hidden. Older analyses have none. */
+  dismissed: z.array(z.string()).default([]),
 });
 export type Analysis = z.infer<typeof Analysis>;
 

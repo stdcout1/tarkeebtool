@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Analysis,
+  Analysis,
   addEdge,
   addPhrase,
   analysisStatus,
   citationIsm,
   clearPart,
+  dismissSuggestion,
   draftVerb,
   findSegment,
   generateIrab,
@@ -71,7 +72,7 @@ describe('editing the sample sentence by hand', () => {
   });
 
   it("generates the same i'rab as the golden fixture", () => {
-    const golden = generateIrab(sample as Analysis).map((l) => l.text);
+    const golden = generateIrab(Analysis.parse(sample)).map((l) => l.text);
     expect(generateIrab(a).map((l) => l.text)).toEqual(golden);
   });
 
@@ -82,7 +83,7 @@ describe('editing the sample sentence by hand', () => {
 });
 
 describe('edit rules', () => {
-  const g = () => structuredClone(sample) as Analysis;
+  const g = () => Analysis.parse(structuredClone(sample));
 
   it('a node keeps one head; relinking replaces the old head', () => {
     const a = addEdge(g(), 's2', 's3', 'subj');
@@ -136,7 +137,11 @@ describe('edit rules', () => {
     expect(suggestions(g())).toEqual([]);
     const a = removeEdge(g(), 'e3');
     expect(suggestions(a).map((s) => s.edge.dep)).toEqual(['s6']);
-    expect(suggestions(a, new Set([suggestions(a)[0]?.key as string]))).toEqual([]);
+    const key = suggestions(a)[0]?.key as string;
+    const dismissed = dismissSuggestion(a, key);
+    expect(suggestions(dismissed)).toEqual([]);
+    expect(dismissed.dismissed).toEqual([key]);
+    expect(dismissSuggestion(dismissed, key)).toBe(dismissed);
   });
 });
 

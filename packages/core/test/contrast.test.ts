@@ -43,6 +43,11 @@ describe('token contrast (HANDOFF §7)', () => {
       caseColours[c].edge,
       paper,
     ]),
+    ...cases.map((c): [string, string, string] => [
+      `${c} edge on ${c} fill`,
+      caseColours[c].edge,
+      caseColours[c].fill,
+    ]),
   ];
 
   it.each(textPairs)('%s ≥ 7:1', (_, fg, bg) => {

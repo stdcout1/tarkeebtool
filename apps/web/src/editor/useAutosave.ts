@@ -19,20 +19,24 @@ export function useAutosave(sentenceId: string | null) {
       const graph = useDoc.getState().analysis;
       if (!graph || graph === saved || useDoc.getState().sentenceId !== sentenceId) return;
       const sending = graph;
+      const { setSave } = useUi.getState();
+      setSave({ state: 'saving' });
       api
         .saveAnalysis(sentenceId, sending)
         .then((res) => {
           saved = sending;
-          useUi.getState().setSaveError(null);
+          // A newer edit is waiting for its own save: leave the state to that one.
+          if (useDoc.getState().analysis === sending) setSave({ state: 'saved' });
           qc.setQueryData(['analysis', sentenceId], res);
           void qc.invalidateQueries({ queryKey: ['books'] });
         })
-        .catch((e: Error) => useUi.getState().setSaveError(e.message));
+        .catch((e: Error) => setSave({ state: 'error', error: e.message }));
     };
 
     const unsubscribe = useDoc.subscribe((s, prev) => {
       if (s.analysis !== prev.analysis) {
         clearTimeout(timer);
+        if (useUi.getState().save.state === 'saved') useUi.getState().setSave({ state: 'idle' });
         timer = setTimeout(flush, DELAY_MS);
       }
     });

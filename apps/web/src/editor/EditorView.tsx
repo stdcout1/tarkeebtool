@@ -4,6 +4,7 @@ import {
   addPhrase,
   analysisStatus,
   clearPart,
+  dismissSuggestion,
   findSegment,
   G,
   type Id,
@@ -55,10 +56,11 @@ function download(name: string, text: string, type: string) {
 export function EditorView(p: EditorViewProps) {
   const analysis = useDoc((s) => s.analysis) as Analysis;
   const apply = useDoc((s) => s.apply);
+  const sentenceId = useDoc((s) => s.sentenceId);
   const { canUndo, canRedo } = useHistory();
   const ui = useUi();
 
-  const sugg = useMemo(() => suggestions(analysis, ui.dismissed), [analysis, ui.dismissed]);
+  const sugg = useMemo(() => suggestions(analysis), [analysis]);
   const selected = ui.selected ? findSegment(analysis, ui.selected) : undefined;
   const selectedSuggestion = sugg.find((s) => s.edge.dep === ui.selected);
   const wordOf = useCallback(
@@ -128,7 +130,7 @@ export function EditorView(p: EditorViewProps) {
   const onLink = (edgeId: Id, suggested: boolean) => {
     const s = sugg.find((x) => x.edge.id === edgeId);
     if (suggested && s) {
-      if (ui.tool === 'erase') ui.dismiss(s.key);
+      if (ui.tool === 'erase') apply((a) => dismissSuggestion(a, s.key));
       else accept(s);
     } else if (ui.tool === 'erase') apply((a) => removeEdge(a, edgeId));
   };
@@ -165,8 +167,10 @@ export function EditorView(p: EditorViewProps) {
       } else if (e.key === 'Escape') {
         if (st.pending) st.setPending(null);
         else if (st.popover) st.closePopover();
-        else if (selectedSuggestion) st.dismiss(selectedSuggestion.key);
-        else st.select(null);
+        else if (selectedSuggestion) {
+          const { key } = selectedSuggestion;
+          useDoc.getState().apply((a) => dismissSuggestion(a, key));
+        } else st.select(null);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -276,7 +280,7 @@ export function EditorView(p: EditorViewProps) {
           analysis={analysis}
           position={p.position}
           splitting={splittingWord?.text}
-          saveError={ui.saveError}
+          save={sentenceId ? ui.save : undefined}
           onExport={() =>
             download(
               `sentence-${p.position}.json`,

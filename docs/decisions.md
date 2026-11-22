@@ -38,9 +38,9 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 
 ## Changes made during init (2026-11-20)
 
-- **npm workspaces instead of pnpm** — devenv provides Node 24 + npm 11 (`languages.javascript.npm`),
+- *Confirmed (user, 2026-11-22):* **npm workspaces instead of pnpm** — devenv provides Node 24 + npm 11 (`languages.javascript.npm`),
   not pnpm; layout unchanged (`apps/*`, `packages/*`, no `pnpm-workspace.yaml`).
-- **Internal packages export TS source** (`exports: ./src/index.ts`) — Vite and tsx consume it
+- *Confirmed (user, 2026-11-22):* **Internal packages export TS source** (`exports: ./src/index.ts`) — Vite and tsx consume it
   directly; no per-package emit step. `build` in core/db/api is a strict type-check; the API runs
   via `tsx` (`npm start -w @tarkeeb/api`). Add a bundler for the API only when we deploy.
 - **TS config**: `module: preserve` + `moduleResolution: bundler`, `.ts` extensions in imports,
@@ -63,22 +63,22 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 
 - **Segment `irab?: string`** — the per-part i'rab override from §5e; replaces the generated
   line verbatim. Sign variants (مقدرة، فرعية) stay manual until §12 Q5 is answered.
-- **Particle names in i'rab come from a lexicon** in `irab/templates.json` (e.g. من → «مِن»,
+- *Confirmed (user, 2026-11-22):* **Particle names in i'rab come from a lexicon** in `irab/templates.json` (e.g. من → «مِن»,
   إلى → «إلى») — the golden text quotes particles in citation form, not as vocalised in context.
-- **Phrase-internal heads aren't roots** — a headless part inside a phrase is represented by the
+- *Confirmed (user, 2026-11-22):* **Phrase-internal heads aren't roots** — a headless part inside a phrase is represented by the
   phrase (e.g. مِنَ inside its PP), which is how the fixture has a single root `s1`.
 - **Core tests may use Node** — `src` is type-checked with no ambient types; `test/` has its own
   tsconfig with Node types.
-- **Contrast** — every pair meets its target against paper. Near miss: the `none` chip edge on its
-  own fill is 2.95:1 (3.22:1 on paper). Worth a look in the design if chip edges should hold 3:1
-  against their fill too.
+- **Contrast** — every pair meets its target against paper. **Changed (user, 2026-11-22):**
+  chip edges must also hold 3:1 against their own fill; `--case-none-edge` darkened
+  #B08519 → #AC8218 (was 2.95:1 on its fill, now ≥ 3:1), and the contrast test checks every case.
 
 - **Tile width rule: extra room for long words (user, 2026-11-20)** —
   `ceil8(max(text + 16 + max(0, 16 × letters − 40), role chip + 16, type chip + 16, 56))`, where
   letters are grapheme clusters (a letter plus its harakat). With the widths measured in Chromium
   this reproduces all six frame widths and the §11 positions exactly; asserted in
   `packages/core/test/layout.test.ts` and in the e2e spec.
-- **Link colour = case *text* colour; neutral = `--link-neutral`** — as drawn in the frame (bars,
+- *Confirmed (user, 2026-11-22):* **Link colour = case *text* colour; neutral = `--link-neutral`** — as drawn in the frame (bars,
   links, labels, i'rab dots). Tile/chip outlines use the case *edge* colour.
 - **PP phrase label reads شبه جملة** (`phrases.json` `label`), as in the frame.
 - **Extra tokens** in `tokens.css` (disabled text, subtle toolbar edge, workspace dot, border/stroke
@@ -94,20 +94,25 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
   parts keep ids and labels), addPhrase (PP when it opens with a حرف جر), insertHidden, erase.
   The web store holds only the analysis under zundo, so every edit is one undo step.
 - **Suggestions are derived, not stored** (`graph/suggest.ts`): the v1 rule is re-evaluated on
-  every edit; dismissals live in UI state for the session. Accepting = set role + add the edge,
+  every edit. **Dismissals changed (user, 2026-11-22):** they are saved in the analysis
+  (`dismissed: string[]`, default `[]` so older rows still load) by the `dismissSuggestion` op,
+  so turning a suggestion down is one undo step and holds across reloads. Accepting = set role + add the edge,
   in one undo step. A suggested link is drawn in the suggested role's colour.
 - **Role popover**: roles allowed for the part's type, grouped by case, four per group (as drawn);
-  search shows the full list. Typing a part with no role opens it.
+  search shows the full list. Typing a part with no role opens it. *Confirmed (user, 2026-11-22).*
 - ~~Generated i'rab appears once the sentence is complete~~ — **changed (user, 2026-11-22):** the
   i'rab shows while you work. It appears with the first role and lists only the parts that have a
   role, so you see the i'rab build up as you label.
 - **Popover geometry lives in core `G`** with the rest of the diagram geometry (widths and caret
   offsets from the frames); the host grows to fit an open popover.
-- **Hidden tool** (not drawn in the design): a small popover asks for the implied word (default
-  هُوَ) and inserts it after the clicked word.
+- **Hidden tool** (not drawn in the design): a small popover inserts an implied word after the
+  clicked word. **Changed (user, 2026-11-22):** it offers the common ones as one-click choices
+  (هُوَ، هِيَ، أَنْتَ، أَنَا، نَحْنُ from `tagsets/hidden.json`) plus a free-text field for anything else.
 - **Export** in the card header downloads the analysis as JSON; SVG and CoNLL-U are not built yet.
+  *Confirmed (user, 2026-11-22): JSON only for now.*
 - **Autosave**: 600 ms after the last edit, and on leaving the sentence. Errors show in the card
-  header.
+  header. **Changed (user, 2026-11-22):** the header also shows a quiet "Saving… / Saved", so
+  you can see the work was kept.
 - **Vocab API** (`/api/vocab`): list (with "seen in", including which word to underline), get,
   create/update (optionally linking the part it came from; one entry per part), delete (also
   clears the mark from saved analyses), counts. Roots may be empty while unknown, otherwise 3–4.
@@ -116,7 +121,7 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
   The verb pattern follows the vowels until the learner picks one.
 - **Verb detail in the bank is read-only until Edit** (Verbs frame); isms and particles open as
   forms (Isms/Particles frames). Remove asks for confirmation.
-- **"Back to sentence n"** uses the last sentence opened in the editor (localStorage).
+- *Confirmed (user, 2026-11-22):* **"Back to sentence n"** uses the last sentence opened in the editor (localStorage).
 - **E2E runs on `/preview/blank`** so tests never overwrite real work in the dev database; vocab
   saving is covered by the API tests (which clean up after themselves).
 

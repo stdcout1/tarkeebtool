@@ -53,7 +53,7 @@ export const G = {
   popoverGap: 16,
   rolePopover: { width: 480, caret: 120 },
   splitPopover: { width: 520, caret: 420 },
-  hiddenPopover: { width: 360, caret: 180 },
+  hiddenPopover: { width: 432, caret: 216 },
 } as const;
 
 /** Placeholder on the role chip of a part that has a type but no role yet. */

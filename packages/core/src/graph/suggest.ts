@@ -15,7 +15,8 @@ export interface Suggestion {
  * Suggestions (HANDOFF §3b, v1 rule): an ism right after a حرف جر that has no dependent
  * yet is its مجرور — suggest role ism_majrur and a `gen` link to the preposition.
  */
-export function suggestions(a: Analysis, dismissed: ReadonlySet<string> = new Set()): Suggestion[] {
+export function suggestions(a: Analysis): Suggestion[] {
+  const dismissed = new Set(a.dismissed);
   const heads = headEdges(a);
   const hasDependent = new Set([...heads.values()].map((e) => e.head));
   const segs = segmentsInOrder(a);
@@ -43,5 +44,5 @@ export function suggestions(a: Analysis, dismissed: ReadonlySet<string> = new Se
   return out;
 }
 
-export const suggestionFor = (a: Analysis, segId: Id, dismissed?: ReadonlySet<string>) =>
-  suggestions(a, dismissed).find((s) => s.edge.dep === segId);
+export const suggestionFor = (a: Analysis, segId: Id) =>
+  suggestions(a).find((s) => s.edge.dep === segId);
