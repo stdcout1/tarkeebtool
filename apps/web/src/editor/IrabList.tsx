@@ -1,10 +1,9 @@
-import { type Analysis, generateIrab } from '@tarkeeb/core';
-import { useMemo } from 'react';
+import type { IrabLine } from '@tarkeeb/core';
 import { caseStyle } from '../render/caseStyle.ts';
 import styles from './IrabList.module.css';
 
-export function IrabList({ analysis }: { analysis: Analysis }) {
-  const lines = useMemo(() => generateIrab(analysis), [analysis]);
+/** The generated i'rab: one line per part that has a role, plus summary lines. */
+export function IrabList({ lines }: { lines: IrabLine[] }) {
   return (
     <section aria-label="Generated i'rab" className={styles.section}>
       <div className={styles.header}>

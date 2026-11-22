@@ -1,5 +1,5 @@
-import { type Analysis, analysisStatus, progress } from '@tarkeeb/core';
-import type { ReactNode } from 'react';
+import { type Analysis, analysisStatus, generateIrab, progress } from '@tarkeeb/core';
+import { type ReactNode, useMemo } from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
@@ -30,6 +30,7 @@ export function SentenceCard({
 }: SentenceCardProps) {
   const status = analysisStatus(analysis);
   const { labelled, total } = progress(analysis);
+  const irab = useMemo(() => generateIrab(analysis), [analysis]);
   const words = analysis.words.filter((w) => w.kind === 'token').length;
 
   return (
@@ -71,8 +72,8 @@ export function SentenceCard({
 
       {children}
       {hint && <div className={styles.hint}>{hint}</div>}
-      {/* Growth rule: the generated i'rab is the last layer, shown once the analysis is complete. */}
-      {status === 'complete' && <IrabList analysis={analysis} />}
+      {/* Growth rule: the i'rab is the last layer; it appears with the first role and grows as you label. */}
+      {irab.length > 0 && <IrabList lines={irab} />}
     </section>
   );
 }

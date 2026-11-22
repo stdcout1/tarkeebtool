@@ -36,7 +36,12 @@ test('analyse the sample sentence by hand', async ({ page: p }) => {
   await expect(tile(p, 'ذَهَبْ')).toBeVisible();
   await expect(tile(p, 'تُ')).toBeVisible();
 
+  // The i'rab grows as you label: nothing before the first role, one line after it.
+  const irab = p.locator('ol[lang="ar"] > li');
+  await expect(irab).toHaveCount(0);
   await label(p, 'ذَهَبْ', 'فعل', 'فعل ماضٍ');
+  await expect(irab).toHaveCount(1);
+  await expect(irab.first()).toContainText('ذَهَبْ:');
   await label(p, 'تُ', 'اسم', 'فاعل');
   await p.keyboard.press('c');
   await tile(p, 'تُ').click();
@@ -71,7 +76,6 @@ test('analyse the sample sentence by hand', async ({ page: p }) => {
   await p.keyboard.press('v');
 
   await expect(p.getByText('Complete', { exact: true })).toBeVisible();
-  const irab = p.locator('ol[lang="ar"] > li');
   await expect(irab).toHaveCount(7);
   await expect(irab.last()).toContainText('متعلقان بالفعل «ذَهَبَ»');
 

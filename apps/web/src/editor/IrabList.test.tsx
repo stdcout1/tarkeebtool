@@ -7,7 +7,7 @@ import { IrabList } from './IrabList.tsx';
 describe('IrabList', () => {
   it("renders one RTL Arabic line per generated i'rab line", () => {
     const a = Analysis.parse(sample);
-    render(<IrabList analysis={a} />);
+    render(<IrabList lines={generateIrab(a)} />);
     const list = screen.getByRole('list');
     expect(list.getAttribute('dir')).toBe('rtl');
     expect(list.getAttribute('lang')).toBe('ar');

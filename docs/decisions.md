@@ -98,8 +98,9 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
   in one undo step. A suggested link is drawn in the suggested role's colour.
 - **Role popover**: roles allowed for the part's type, grouped by case, four per group (as drawn);
   search shows the full list. Typing a part with no role opens it.
-- **Generated i'rab appears once the sentence is complete** — the Labelling frame shows none
-  mid-analysis, and the growth rule lists it as the last layer.
+- ~~Generated i'rab appears once the sentence is complete~~ — **changed (user, 2026-11-22):** the
+  i'rab shows while you work. It appears with the first role and lists only the parts that have a
+  role, so you see the i'rab build up as you label.
 - **Popover geometry lives in core `G`** with the rest of the diagram geometry (widths and caret
   offsets from the frames); the host grows to fit an open popover.
 - **Hidden tool** (not drawn in the design): a small popover asks for the implied word (default
