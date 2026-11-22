@@ -16,6 +16,8 @@ in
   # https://devenv.sh/basics/
   env = {
     DATABASE_URL = "postgresql://${db.user}:${db.password}@${db.host}:${toString db.port}/${db.name}";
+    # Separate database for the API tests and e2e, so test runs never touch your work.
+    TEST_DATABASE_URL = "postgresql://${db.user}:${db.password}@${db.host}:${toString db.port}/${db.name}_test";
     PGPASSWORD = db.password;
     # PGHOST / PGPORT / PGDATA are exported by services.postgres.
     # No PGUSER / PGDATABASE: devenv's first-run initialDatabases script would connect as the
@@ -58,11 +60,12 @@ in
     package = pkgs.postgresql_17;
     listen_addresses = db.host;
     port = db.port;
-    initialDatabases = [{
-      name = db.name;
-      user = db.user;
-      pass = db.password;
-    }];
+    # Only created on a fresh data dir; on an existing one create the test DB once with
+    # `createdb -h 127.0.0.1 -p 5433 -O tarkeebtool tarkeebtool_test`.
+    initialDatabases = [
+      { name = db.name; user = db.user; pass = db.password; }
+      { name = "${db.name}_test"; user = db.user; pass = db.password; }
+    ];
   };
 
   # https://devenv.sh/processes/

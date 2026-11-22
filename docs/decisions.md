@@ -127,8 +127,12 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
   another entry is removed or the page is left (sent with `keepalive`), so Undo never has to
   restore notes the server would have cleared from analyses.
 - *Confirmed (user, 2026-11-22):* **"Back to sentence n"** uses the last sentence opened in the editor (localStorage).
-- **E2E runs on `/preview/blank`** so tests never overwrite real work in the dev database; vocab
-  saving is covered by the API tests (which clean up after themselves).
+- ~~E2E runs only on the unsaved previews~~ — **changed (user, 2026-11-22):** a separate
+  `tarkeebtool_test` database (devenv.nix, approved) for e2e and the API tests. Playwright starts its
+  own API (:8788) and web (:5174) on it, migrates, seeds and empties it first, so the real editor
+  route, saving and the vocab banks are tested end to end without touching dev data.
+- **Unlinked مجرور in the i'rab** — with the i'rab shown mid-work, a مجرور can have its role
+  before its link; the line then leaves out «head» instead of printing «».
 
 ## Settings, info and icons (user, 2026-11-22)
 

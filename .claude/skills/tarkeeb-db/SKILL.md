@@ -55,3 +55,11 @@ The `graph` column is validated with the core Zod `Analysis` schema at the API b
 book slug and (book_id, position)). Source: `data/books/*.json`. Ask the user before
 adding new books; Qur'an text must be Tanzil Uthmani (CC BY 3.0, unaltered, attributed in
 `books.license`).
+
+## Test database
+
+`tarkeebtool_test` on the same devenv Postgres (`TEST_DATABASE_URL`). The API tests and e2e use it;
+`npm run reset-test -w @tarkeeb/db` empties analyses and vocab and refuses any database whose name
+doesn't end in `_test`. devenv only creates it on a fresh data dir; on an existing one run
+`createdb -U $USER -h 127.0.0.1 -p 5433 -O tarkeebtool tarkeebtool_test`, then migrate and seed it
+with `DATABASE_URL=$TEST_DATABASE_URL`. A new migration must be applied to both databases.

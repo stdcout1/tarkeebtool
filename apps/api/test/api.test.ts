@@ -3,8 +3,8 @@ import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 
-// Runs against the devenv Postgres (migrated + seeded). Skipped without DATABASE_URL.
-describe.skipIf(!process.env.DATABASE_URL)('api', () => {
+// Runs against the devenv test database (see vitest.config.ts), migrated + seeded.
+describe('api', () => {
   const { db, client } = createDb();
   const app = createApp(db);
   afterAll(() => client.end());

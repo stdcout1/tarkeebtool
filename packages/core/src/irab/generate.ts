@@ -65,6 +65,11 @@ export function generateIrab(a: Analysis): IrabLine[] {
   const conditions: Record<string, (s: Segment) => boolean> = {
     subjectPronoun: (s) => attachedSubject(s) !== null,
     pronoun: (s) => s.pos === 'PRON',
+    // While you work a part can have its role before its link; don't name a head that isn't there.
+    hasHead: (s) => {
+      const h = heads.get(s.id)?.head;
+      return h !== undefined && segById.has(h);
+    },
   };
 
   const varsFor = (s: Segment): Record<string, string> => {

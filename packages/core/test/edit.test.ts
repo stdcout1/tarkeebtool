@@ -130,6 +130,12 @@ describe('edit rules', () => {
     expect(addPhrase(a, 's4', 's5')).toBe(a);
   });
 
+  it("writes the i'rab of an unlinked مجرور without naming a head", () => {
+    const a = removeEdge(g(), 'e3');
+    const line = generateIrab(a).find((l) => l.segmentId === 's6');
+    expect(line?.body).toBe('اسم مجرور وعلامة جره الكسرة الظاهرة على آخره.');
+  });
+
   it('only suggests while the preposition has no dependent', () => {
     expect(suggestions(g())).toEqual([]);
     const a = removeEdge(g(), 'e3');

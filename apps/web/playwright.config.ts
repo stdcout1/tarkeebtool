@@ -2,12 +2,26 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Browsers come from devenv (PLAYWRIGHT_BROWSERS_PATH = pkgs.playwright-driver.browsers);
 // keep @playwright/test pinned to the same version as nixpkgs' playwright-driver.
+//
+// e2e never touches your dev servers or data: it starts its own API (:8788) and web (:5174)
+// against the devenv test database (TEST_DATABASE_URL), migrated, seeded and emptied first.
+
+const testDb = process.env.TEST_DATABASE_URL;
+if (!testDb) {
+  throw new Error('TEST_DATABASE_URL is not set. Run e2e inside the devenv shell.');
+}
+const API_PORT = '8788';
+const WEB_PORT = '5174';
+const root = '../..';
 
 export default defineConfig({
   testDir: './e2e',
   outputDir: './test-results',
+  globalSetup: './e2e/global-setup.ts',
+  // Specs that save share one test database: run them one at a time.
+  workers: 1,
   use: {
-    baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5173',
+    baseURL: `http://localhost:${WEB_PORT}`,
     viewport: { width: 1440, height: 1320 },
   },
   projects: [
@@ -19,9 +33,20 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
-    reuseExistingServer: true,
-  },
+  webServer: [
+    {
+      command: 'npm start -w @tarkeeb/api',
+      cwd: root,
+      env: { DATABASE_URL: testDb, API_PORT },
+      url: `http://localhost:${API_PORT}/api/health`,
+      reuseExistingServer: false,
+    },
+    {
+      command: 'npm run dev -w @tarkeeb/web',
+      cwd: root,
+      env: { API_PORT, WEB_PORT },
+      url: `http://localhost:${WEB_PORT}`,
+      reuseExistingServer: false,
+    },
+  ],
 });

@@ -12,7 +12,8 @@
     "generate": "drizzle-kit generate",
     "migrate": "drizzle-kit migrate",
     "seed": "tsx src/seed.ts",
-    "studio": "drizzle-kit studio"
+    "studio": "drizzle-kit studio",
+    "reset-test": "tsx src/reset.ts"
   },
   "dependencies": {
     "@tarkeeb/core": "^0.0.0",

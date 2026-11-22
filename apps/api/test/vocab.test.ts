@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 
-describe.skipIf(!process.env.DATABASE_URL)('vocab api', () => {
+describe('vocab api', () => {
   const { db, client } = createDb();
   const app = createApp(db);
   afterAll(() => client.end());

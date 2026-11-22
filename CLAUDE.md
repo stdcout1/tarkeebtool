@@ -12,8 +12,10 @@ Full spec: `docs/HANDOFF.md`. Decision log: `docs/decisions.md`.
 - `npm run build` · `npm test` · `npm run lint` (`lint:fix` to apply)
 - `npm run db:generate` → review SQL → `npm run db:migrate` · `db:seed` · `db:studio`
 - Single workspace: `npm run test -w @tarkeeb/core`
-- E2E: `npm run e2e -w @tarkeeb/web` (browsers come from devenv; runs on the unsaved previews
-  `/preview/sample-1` and `/preview/blank`). Keep `@playwright/test` pinned to nixpkgs' version.
+- E2E: `npm run e2e -w @tarkeeb/web` — starts its own API (:8788) and web (:5174) on the test
+  database (`TEST_DATABASE_URL`, `tarkeebtool_test`; migrated, seeded and emptied first), so it
+  never touches your dev data. Browsers come from devenv; keep `@playwright/test` pinned to
+  nixpkgs' version. API tests (`npm test`) also use the test database.
 
 ## Rules
 
