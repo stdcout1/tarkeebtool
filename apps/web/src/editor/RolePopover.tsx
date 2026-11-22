@@ -1,29 +1,13 @@
-import {
-  type Case,
-  G,
-  type Role,
-  roles,
-  type Segment,
-  type Suggestion,
-  stripMarks,
-} from '@tarkeeb/core';
+import { G, type Role, roles, type Segment, type Suggestion, stripMarks } from '@tarkeeb/core';
 import { type CSSProperties, useMemo, useState } from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
 import { Popover } from '../ui/Popover.tsx';
+import { CASE_GROUPS, type CaseGroup } from './caseGroups.ts';
 import styles from './RolePopover.module.css';
 
-type Group = Case | 'follow';
-
-const GROUPS: { id: Group; ar: string; en: string }[] = [
-  { id: 'raf', ar: 'مرفوع', en: "raf' · nominative" },
-  { id: 'nasb', ar: 'منصوب', en: 'nasb · accusative' },
-  { id: 'jarr', ar: 'مجرور', en: 'jarr · genitive' },
-  { id: 'jazm', ar: 'مجزوم', en: 'jazm · jussive' },
-  { id: 'none', ar: 'مبني', en: 'no case of its own' },
-  { id: 'follow', ar: 'تابع', en: "follower · takes its head's colour" },
-];
+type Group = CaseGroup;
 
 /** Roles shown per group before searching (the rest are a search away). */
 const PER_GROUP = 4;
@@ -61,7 +45,7 @@ export function RolePopover(p: RolePopoverProps) {
     const fits = (r: Role) => !p.segment.type || r.types.includes(p.segment.type);
     const match = (r: Role) =>
       !q || stripMarks(r.ar).includes(q) || r.en.toLowerCase().includes(q) || r.id.includes(q);
-    return GROUPS.map((g) => {
+    return CASE_GROUPS.map((g) => {
       const all = roles.filter((r) => r.case === g.id && fits(r) && match(r));
       return { ...g, roles: q ? all : all.slice(0, PER_GROUP) };
     }).filter((g) => g.roles.length > 0);

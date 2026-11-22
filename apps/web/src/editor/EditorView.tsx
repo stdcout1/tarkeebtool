@@ -21,8 +21,10 @@ import {
 } from '@tarkeeb/core';
 import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
 import shell from '../app/Shell.module.css';
+import { useSettings } from '../app/settings.ts';
 import { Diagram } from '../render/Diagram.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
+import { CornerControls } from './CornerControls.tsx';
 import { HiddenPopover } from './HiddenPopover.tsx';
 import { NotesCard } from './NotesCard.tsx';
 import { RolePopover } from './RolePopover.tsx';
@@ -60,7 +62,9 @@ export function EditorView(p: EditorViewProps) {
   const { canUndo, canRedo } = useHistory();
   const ui = useUi();
 
-  const sugg = useMemo(() => suggestions(analysis), [analysis]);
+  const suggestOn = useSettings((st) => st.suggestions);
+  // With suggestions off there are none: no dashed links, no Suggested row, Enter does nothing.
+  const sugg = useMemo(() => (suggestOn ? suggestions(analysis) : []), [analysis, suggestOn]);
   const selected = ui.selected ? findSegment(analysis, ui.selected) : undefined;
   const selectedSuggestion = sugg.find((s) => s.edge.dep === ui.selected);
   const wordOf = useCallback(
@@ -314,6 +318,7 @@ export function EditorView(p: EditorViewProps) {
           <NotesCard key={selected.id} segment={{ ...selected, type: selected.type }} />
         )}
       </main>
+      <CornerControls />
     </>
   );
 }

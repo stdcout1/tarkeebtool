@@ -1,0 +1,37 @@
+.modal {
+  width: min(var(--modal-width), calc(100vw - 2 * var(--space-md)));
+  max-height: calc(100vh - 2 * var(--space-2xl));
+  padding: 0;
+  border: var(--border-thin) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  box-shadow: var(--shadow-pop);
+}
+
+.modal::backdrop {
+  background: var(--modal-backdrop);
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-md) var(--space-sm) var(--space-lg);
+  background: var(--surface-paper);
+}
+
+.title {
+  margin: 0;
+  font: var(--text-subhead);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: 0 var(--space-lg) var(--space-lg);
+}

@@ -6,7 +6,9 @@ description: Use when building or changing any tarkeeb screen or component in ap
 # Tarkeeb UI
 
 Depth: `docs/HANDOFF.md` §3 (structure), §6 (layout geometry), §7 (tokens).
-Design canvas (private): https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4
+Design canvas (private): https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4 (artifact slug
+`02028cf0-17b3-4bdf-95a4-f5d6962122a3`). **Every UI change must also be made in its frames**
+(`project/*.dc.html`); read the type's `SKILL.md` before editing them.
 Related third-party skills: `frontend-design`, `color-system`, `accessibility-audit`,
 `localization-design`, `design-token`, `typography-scale`, `visual-hierarchy`.
 
@@ -46,6 +48,9 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
   `Intl.Segmenter({granularity:'grapheme'})`, drag or Shift+←/→, Enter = Make part),
   Role (Suggested row first, then grouped by case, search).
 - **Notes card** opens below the sentence card; primary = Save to vocab bank.
+- **Corner controls** (bottom-left, fixed): Info (modal: steps, keys, colour key) and Settings
+  (popover above the gear; Suggestions switch, off by default, kept in localStorage).
+- Icons: Lucide via `ui/Icon` names only. Modals: `ui/Modal` (native `<dialog>`).
 
 ## Diagram geometry (computed in `core/layout`, drawn by `render/`)
 

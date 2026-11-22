@@ -106,6 +106,9 @@
   --size-input: 48px;
   --size-input-lg: 56px;
   --size-tab: 48px;
+  --size-corner-button: 48px;
+  --modal-width: 640px;
+  --modal-backdrop: rgba(42, 26, 11, 0.4);
   --size-key-w: 72px;
   --size-key-h: 88px;
   --size-pattern-card: 96px;

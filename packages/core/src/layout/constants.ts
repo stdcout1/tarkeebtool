@@ -54,6 +54,8 @@ export const G = {
   rolePopover: { width: 480, caret: 120 },
   splitPopover: { width: 520, caret: 420 },
   hiddenPopover: { width: 432, caret: 216 },
+  /** Settings, opened upwards from the floating gear in the workspace corner. */
+  settingsPopover: { width: 336 },
 } as const;
 
 /** Placeholder on the role chip of a part that has a type but no role yet. */

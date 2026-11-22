@@ -3,8 +3,10 @@ import styles from './Popover.module.css';
 
 export interface PopoverProps {
   onClose: () => void;
-  /** Position in the positioned parent (the anchor's bottom edge). */
-  top: number;
+  /** Position in the positioned parent: below an anchor (`top`, its bottom edge) or above one
+   * (`bottom`, distance from the parent's bottom edge; the caret then points down). */
+  top?: number;
+  bottom?: number;
   left: number;
   width?: number;
   /** Caret x, relative to the popover's left edge (points at the anchor). */
@@ -22,6 +24,7 @@ export interface PopoverProps {
 export function Popover({
   onClose,
   top,
+  bottom,
   left,
   width,
   caretX,
@@ -64,13 +67,14 @@ export function Popover({
     };
   }, [onBottom]);
 
-  const style: CSSProperties = { top, left, width };
+  const above = bottom !== undefined;
+  const style: CSSProperties = above ? { bottom, left, width } : { top, left, width };
   return (
     <div
       ref={ref}
       role="dialog"
       aria-label={label}
-      className={[styles.popover, className].filter(Boolean).join(' ')}
+      className={[styles.popover, above && styles.above, className].filter(Boolean).join(' ')}
       style={style}
     >
       <svg

@@ -130,9 +130,21 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 - **E2E runs on `/preview/blank`** so tests never overwrite real work in the dev database; vocab
   saving is covered by the API tests (which clean up after themselves).
 
+## Settings, info and icons (user, 2026-11-22)
+
+- **Settings gear + Info button float in the workspace's bottom-left corner** — the top bar is
+  full at 1440px, so a gear there would wrap it (user picked the corner over shrinking the bar).
+  Settings open upwards in a popover; Info opens a modal (native `<dialog>`) with the steps, keys
+  and colour key.
+- **Suggestions switch, off by default** — per browser (`localStorage` `tarkeeb.settings`, Zustand
+  `persist`), not per sentence. Off means no dashed links, no Suggested row and Enter does
+  nothing; saved dismissals stay and apply again when it's on.
+- **Icons are Lucide** (`lucide-react`), behind the same `ui/Icon` names, so a swap is one file.
+- **Modals use the native `<dialog>`** (`ui/Modal`): focus trap, Escape and focus return for free.
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·
 Vitest 5 · TanStack Query 5 · Zustand 5 · Immer 11 · zundo 2 · Zod 4 · nanoid 6 · Hono 4 ·
 @hono/node-server 2 · drizzle-orm 0.45 · drizzle-kit 0.31 · postgres.js 4 · Biome 2 ·
-Playwright 1.64 (pinned to nixpkgs) · jsdom 31 · Testing Library React 16 · Fontsource 5 · PostgreSQL 17.
+Playwright 1.64 (pinned to nixpkgs) · lucide-react 1 · jsdom 31 · Testing Library React 16 · Fontsource 5 · PostgreSQL 17.

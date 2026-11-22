@@ -17,6 +17,12 @@
   overflow: visible;
 }
 
+.above .caret {
+  top: auto;
+  bottom: calc(var(--border-thin) - var(--caret-height));
+  rotate: 180deg;
+}
+
 .caret path {
   fill: var(--surface-paper);
   stroke: var(--border-subtle);

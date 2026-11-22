@@ -1,0 +1,41 @@
+/* The button is the 44px hit target; the drawn track sits inside it. */
+.switch {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: var(--hit-target);
+  height: var(--hit-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  width: var(--space-2xl);
+  height: var(--space-lg);
+  padding: var(--space-2xs);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--space-lg);
+  background: var(--fill-subtle);
+}
+
+.thumb {
+  width: calc(var(--space-lg) - 2 * var(--space-2xs) - 2 * var(--border-control));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--border-default);
+}
+
+[aria-checked="true"] .track {
+  justify-content: flex-end;
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+[aria-checked="true"] .thumb {
+  background: var(--surface-paper);
+}
