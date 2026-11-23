@@ -146,9 +146,43 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 - **Icons are Lucide** (`lucide-react`), behind the same `ui/Icon` names, so a swap is one file.
 - **Modals use the native `<dialog>`** (`ui/Modal`): focus trap, Escape and focus return for free.
 
+## Labelling flow and motion (handoff, 2026-11-22)
+
+`docs/HANDOFF-labelling-flow.md` decides most of this; recorded here are its defaults and what
+differs in the build.
+
+- **User's answers to its open questions:** after any role pick the flow jumps to the next
+  unlabelled part; when everything is labelled but not linked it only announces "connect them (C)";
+  and **the role step has a search field instead of the "All roles" toggle** (it searches every role
+  of the part's type by Arabic, English or id).
+- **Kept from §2b:** CSS keyframes/transitions + `usePresence`, no animation library; Floating UI
+  (`@floating-ui/react` 0.27) with `transform: false` so the popover can glide; flow state outside
+  undo history; type and role are separate undo steps; Role ▾ opens the same popover.
+- **Common roles show under their main type only** (`types[0]`): معطوف is common for اسم but is
+  allowed for فعل too; without this the verb menu would show six roles instead of five.
+- **`setType` clears the role whenever the type changes** (was: only when the role no longer fit).
+- **The label popover anchors to the part's column**, which ends at the tile until a type/role row
+  exists, then at the case bar; the popover rides down with it.
+- **Split "done" = closing the split popover after at least one cut** (each Make part commits at
+  once); then the type step opens on the word's first unlabelled part. Closing with no cut just
+  closes (rule 15).
+- **The exiting popover is `inert`**, so keys pressed during its 100 ms exit reach the editor
+  instead of being swallowed.
+- **Suggestions setting key is `tarkeeb.suggestions`** ("true"/"false"), per the handoff §3f
+  (was a zustand-persist JSON blob under `tarkeeb.settings`).
+- **I'rab e2e (§7 test 2):** with no links the two مجرور lines can't name their حرف جر, so the
+  test checks the four link-free lines after labelling, then connects and checks all six against
+  HANDOFF §11.
+- **Simplified motion, for now:** removed bank rows and i'rab lines disappear without the
+  fade-then-collapse (new ones do rise in); a changed i'rab line comes in again rather than
+  crossfading; split/hidden popovers pop in but close at once; a new tile fades in without the
+  0.96 scale.
+- **Vocab tab pill** slides from where it was last drawn, since each bank remounts on a tab change.
+- **Disabled primary button** now drops its ink fill (its text was invisible).
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·
 Vitest 5 · TanStack Query 5 · Zustand 5 · Immer 11 · zundo 2 · Zod 4 · nanoid 6 · Hono 4 ·
 @hono/node-server 2 · drizzle-orm 0.45 · drizzle-kit 0.31 · postgres.js 4 · Biome 2 ·
-Playwright 1.64 (pinned to nixpkgs) · lucide-react 1 · jsdom 31 · Testing Library React 16 · Fontsource 5 · PostgreSQL 17.
+Playwright 1.64 (pinned to nixpkgs) · lucide-react 1 · @floating-ui/react 0.27 · jsdom 31 · Testing Library React 16 · Fontsource 5 · PostgreSQL 17.

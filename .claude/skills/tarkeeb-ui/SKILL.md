@@ -44,9 +44,13 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
   when it has content: Words → Type → Role → Links → Phrases → generated i'rab.
   Uppercase caption row labels on the left. Header: "Sentence n", word/part count,
   status (Not started / "4 of 6 parts labelled" + bar / Complete pill), Export.
-- **Popovers** anchored under the word with a caret: Split (one key per grapheme via
-  `Intl.Segmenter({granularity:'grapheme'})`, drag or Shift+←/→, Enter = Make part),
-  Role (Suggested row first, then grouped by case, search).
+- **Labelling flow** (`docs/HANDOFF-labelling-flow.md`): clicking a part with no role opens the
+  label popover (`editor/label/`) — type step (1 2 3, S splits) → role step (common roles by group,
+  a search field for the rest, Backspace = back) → the next unlabelled part opens by itself.
+  State is the pure reducer in `label/labelFlow.ts` (rules numbered as in the handoff §3b);
+  `label/runtime.ts` dispatches and runs effects. Positioned with Floating UI, portalled to body.
+- **Split popover**: one key per grapheme via `Intl.Segmenter({granularity:'grapheme'})`, drag or
+  Shift+←/→, Enter = Make part; closing after a cut opens the type step on the word's first part.
 - **Notes card** opens below the sentence card; primary = Save to vocab bank.
 - **Corner controls** (bottom-left, fixed): Info (modal: steps, keys, colour key) and Settings
   (popover above the gear; Suggestions switch, off by default, kept in localStorage).
@@ -72,6 +76,27 @@ Text widths are measured in the browser and passed into layout (core stays DOM-f
 - Keys: V S C H P E tools, Ctrl/Cmd+Z / Shift+Ctrl/Cmd+Z, Enter accepts the selected part's
   suggestion, Esc cancels pending → closes popover → dismisses suggestion → deselects.
 - Previews: `/preview/sample-1` (golden fixture) and `/preview/blank` (bare sentence); neither saves.
+
+## Motion
+
+Full spec: `docs/HANDOFF-labelling-flow.md` §5. Principles: purposeful (show where things come
+from), quick (≤ 300 ms each, most 200), physical (arrive decelerating, leave accelerating and twice
+as fast; the spring only for a role chip landing), still text (Arabic letters never move on their
+own; containers do).
+
+- **Never hard-code a duration, delay or easing.** Tokens and primitives live only in
+  `styles/motion.css` (`--dur-instant|fast|normal|moderate`, `--ease-standard|enter|exit|spring`,
+  `--stagger`, `--advance-pause`) and mirror in `ui/motion.ts` (`DUR`, `ADVANCE_PAUSE`,
+  `TOAST_HOLD`); a drift test keeps them equal.
+- Presence: `usePresence(open, exitMs)` + `data-motion="pop|pop-up|modal|toast"` and
+  `data-state`. One-shots: `.m-land .m-rise .m-line .m-fade`; staggered children: `data-stagger` +
+  `staggerIndex(i)`. Transitions: `.m-glide .m-grow .m-fill .m-move .m-tile .m-state .m-press`
+  (every button gets `m-state m-press` from `buttonClass`).
+- `render/appear.tsx`: `<Appear as cls>` animates only elements that mount after the first
+  paint — nothing animates on page load, and a re-render never replays an entrance.
+- Links fade, never draw on, and hide while words move. Reduced motion: one `:root` override
+  zeroes every duration; appearing things still fade over 100 ms; JS timers use
+  `useReducedMotion()`.
 
 ## Type scale
 
