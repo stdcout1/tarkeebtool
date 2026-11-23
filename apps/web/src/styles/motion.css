@@ -231,6 +231,7 @@
   .m-rise,
   .m-line,
   .m-fade {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component's animation (§5f). */
     animation: fade-in 100ms var(--ease-enter) both !important;
   }
   .m-press:active {

@@ -152,7 +152,7 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
     case 'PICK_TYPE': {
       // Rule 5.
       const pop = s.popover;
-      if (!pop || pop.step !== 'type') return done(s);
+      if (pop?.step !== 'type') return done(s);
       const id = pop.partId;
       effects.push({ kind: 'commit', op: (x) => setType(x, id, ev.wordType) });
       return done({ ...s, popover: { ...pop, step: 'role', dir: 'fwd', query: '' } });
@@ -178,7 +178,7 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
     case 'BACK': {
       // Rule 6: no data change.
       const pop = s.popover;
-      if (!pop || pop.step !== 'role') return done(s);
+      if (pop?.step !== 'role') return done(s);
       return done({ ...s, popover: { ...pop, step: 'type', dir: 'back', query: '' } });
     }
 
@@ -237,9 +237,9 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
     case 'SPLIT': {
       // Rule 13.
       const pop = s.popover;
-      if (!pop || pop.step !== 'type') return done(s);
+      if (pop?.step !== 'type') return done(s);
       const word = wordOfPart(a, pop.partId);
-      if (!word || word.kind !== 'token' || letterCount(word.text) < 2) return done(s);
+      if (word?.kind !== 'token' || letterCount(word.text) < 2) return done(s);
       return done({
         ...s,
         popover: exiting(pop),
@@ -249,7 +249,7 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
 
     case 'OPEN_SPLIT': {
       const word = a.words.find((w) => w.id === ev.wordId);
-      if (!word || word.kind !== 'token') return done(s);
+      if (word?.kind !== 'token') return done(s);
       return done({
         ...s,
         popover: exiting(s.popover),
