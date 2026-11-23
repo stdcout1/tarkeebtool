@@ -63,6 +63,9 @@
 }
 
 .saveText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
   font: var(--text-small);
   color: var(--text-muted);
 }

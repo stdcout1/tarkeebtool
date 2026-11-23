@@ -72,6 +72,7 @@ export function TypeStep({
             type="button"
             className={`${styles.type} m-state m-press`}
             style={staggerIndex(i)}
+            aria-label={`${t.ar} ${t.en}`}
             aria-keyshortcuts={t.key}
             aria-pressed={part.type === t.id}
             onClick={() => pick(t.id)}

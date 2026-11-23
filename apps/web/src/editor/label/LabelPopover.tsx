@@ -141,6 +141,8 @@ export function LabelPopover({ analysis, suggestionFor }: LabelPopoverProps) {
         aria-label={label}
         data-motion={above ? 'pop-up' : 'pop'}
         data-state={presence.state}
+        // While it plays its exit it takes no focus or keys: they go to the editor at once.
+        inert={presence.state === 'exit'}
         className={[styles.popover, glide && 'm-glide'].filter(Boolean).join(' ')}
         style={
           {

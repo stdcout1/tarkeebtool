@@ -1,11 +1,14 @@
 import type { IrabLine } from '@tarkeeb/core';
+import { Appear } from '../render/appear.tsx';
 import { caseStyle } from '../render/caseStyle.ts';
 import styles from './IrabList.module.css';
 
 /** The generated i'rab: one line per part that has a role, plus summary lines. */
 export function IrabList({ lines }: { lines: IrabLine[] }) {
   return (
-    <section aria-label="Generated i'rab" className={styles.section}>
+    // The section rises in with its first line; each new line rises in, and a changed line
+    // (new key: its text) comes in again. Nothing animates on page load (§5d rows 13–14).
+    <Appear as="section" cls="m-rise" aria-label="Generated i'rab" className={styles.section}>
       <div className={styles.header}>
         <h2 className={styles.title}>
           Generated i'rab{' '}
@@ -19,7 +22,12 @@ export function IrabList({ lines }: { lines: IrabLine[] }) {
         {lines.map((l, i) => {
           const cs = caseStyle(l.case);
           return (
-            <li key={l.segmentId ?? `summary-${i}`} className={styles.line}>
+            <Appear
+              as="li"
+              cls="m-line"
+              key={`${l.segmentId ?? `summary-${i}`}:${l.text}`}
+              className={styles.line}
+            >
               <span
                 aria-hidden="true"
                 className={`${styles.dot} ${l.label === null ? styles.summaryDot : ''}`}
@@ -33,10 +41,10 @@ export function IrabList({ lines }: { lines: IrabLine[] }) {
                 )}{' '}
                 {l.body}
               </span>
-            </li>
+            </Appear>
           );
         })}
       </ol>
-    </section>
+    </Appear>
   );
 }

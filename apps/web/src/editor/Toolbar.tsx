@@ -106,7 +106,7 @@ export function Toolbar(p: ToolbarProps) {
               key={t.id}
               type="button"
               lang="ar"
-              className={styles.segment}
+              className={`${styles.segment} m-state m-press`}
               aria-pressed={p.selectedType === t.id}
               disabled={!hasSelection}
               onClick={() => p.onType(t.id)}
@@ -160,6 +160,7 @@ function NavLink({
     <Link
       to={href}
       aria-label={label}
+      data-next-sentence={icon === 'next' ? '' : undefined}
       className={buttonClass(primary ? 'primary' : 'toolbar', true)}
     >
       {glyph}

@@ -11,7 +11,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export function buttonClass(variant: ButtonVariant, iconOnly = false, extra?: string) {
-  return [styles.button, styles[variant], iconOnly && styles.iconOnly, extra]
+  // Every button presses (scale 0.97) and eases its colours (§5d rows 31–32).
+  return [styles.button, styles[variant], iconOnly && styles.iconOnly, 'm-state m-press', extra]
     .filter(Boolean)
     .join(' ');
 }

@@ -10,9 +10,11 @@ import {
   SUGGESTED_CAPTION,
   type Suggestion,
 } from '@tarkeeb/core';
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chip } from '../ui/Chip.tsx';
+import { DUR, useReducedMotion } from '../ui/motion.ts';
 import { Tile } from '../ui/Tile.tsx';
+import { Appear, AppearProvider } from './appear.tsx';
 import { caseStyle } from './caseStyle.ts';
 import styles from './Diagram.module.css';
 import { useMeasure } from './measure.ts';
@@ -47,8 +49,43 @@ export interface DiagramProps {
   overlay?: (L: Layout, reportBottom: (px: number) => void) => ReactNode;
 }
 
+/**
+ * Links are hidden while the words move to new places (split, insert, erase and their undo), then
+ * fade in at their final positions, so they are never seen stretched (§5e F).
+ */
+function useRelayout(L: Layout | null): boolean {
+  const reduced = useReducedMotion();
+  const key = L ? L.parts.map((p) => `${p.id}:${p.x}`).join('|') : '';
+  const last = useRef(key);
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (!key) return;
+    if (!last.current) {
+      last.current = key;
+      return;
+    }
+    if (key === last.current) return;
+    last.current = key;
+    if (reduced) return;
+    setMoving(true);
+    const t = window.setTimeout(() => setMoving(false), DUR.moderate);
+    return () => window.clearTimeout(t);
+  }, [key, reduced]);
+  return moving;
+}
+
 /** The sentence diagram: tiles, chips, links and phrases from core's layout. */
-export function Diagram({
+export function Diagram(props: DiagramProps) {
+  const measure = useMeasure();
+  // Nothing animates until the first real layout has been shown.
+  return (
+    <AppearProvider ready={measure !== null}>
+      <DiagramBody {...props} measure={measure} />
+    </AppearProvider>
+  );
+}
+
+function DiagramBody({
   analysis,
   suggestions = [],
   selected = null,
@@ -60,8 +97,8 @@ export function Diagram({
   onBackground,
   openPart = null,
   overlay,
-}: DiagramProps) {
-  const measure = useMeasure();
+  measure,
+}: DiagramProps & { measure: ReturnType<typeof useMeasure> }) {
   const display = useMemo(
     () =>
       suggestions.length
@@ -88,6 +125,7 @@ export function Diagram({
   }, [display, measure, suggestions]);
   const [overlayBottom, setOverlayBottom] = useState(0);
   const reportBottom = useCallback((px: number) => setOverlayBottom(px), []);
+  const moving = useRelayout(L);
 
   if (!L) return <div className={styles.scroller} aria-busy="true" />;
 
@@ -106,8 +144,9 @@ export function Diagram({
 
   return (
     <div className={styles.scroller}>
+      {/* Height comes from core layout, so the card grows (and shrinks on undo) smoothly. */}
       <div
-        className={styles.host}
+        className={`${styles.host} m-grow`}
         data-testid="diagram-host"
         style={{ width: L.width, height }}
         onPointerDown={(e) => {
@@ -115,56 +154,161 @@ export function Diagram({
         }}
       >
         {L.groups.map((g) => (
-          <div
+          <Appear
             key={g.wordId}
+            as="div"
+            cls="m-fade"
             aria-hidden="true"
-            className={styles.group}
-            style={{ left: g.x, top: g.y, width: g.width, height: g.height }}
+            className={`${styles.group} m-move`}
+            style={{
+              transform: `translateX(${g.x}px)`,
+              top: g.y,
+              width: g.width,
+              height: g.height,
+            }}
           />
         ))}
 
         {L.rows.map((r) => (
-          <div key={r.id} aria-hidden="true" className={styles.rowLabel} style={{ top: r.y }}>
+          <Appear
+            key={r.id}
+            as="div"
+            cls="m-rise"
+            aria-hidden="true"
+            className={styles.rowLabel}
+            style={{ top: r.y }}
+          >
             {ROW_NAMES[r.id]}
-          </div>
+          </Appear>
         ))}
 
-        <svg
-          className={styles.svg}
-          width={L.width}
-          height={L.height}
-          viewBox={`0 0 ${L.width} ${L.height}`}
-          aria-hidden="true"
+        <div
+          key={moving ? 'moving' : 'still'}
+          className={`${styles.links} ${moving ? styles.linksMoving : 'm-fade'}`}
         >
-          <defs>
-            {CASES.map((c) => (
-              <marker
-                key={c}
-                id={markerId(c)}
-                orient="auto"
-                markerWidth="5"
-                markerHeight="5"
-                refX="2"
-                refY="2"
-                overflow="visible"
-              >
-                <path d="M0 0 L4 2 L0 4 Z" style={{ fill: caseStyle(c).stroke, stroke: 'none' }} />
-              </marker>
+          <svg
+            className={styles.svg}
+            width={L.width}
+            height={L.height}
+            viewBox={`0 0 ${L.width} ${L.height}`}
+            aria-hidden="true"
+          >
+            <defs>
+              {CASES.map((c) => (
+                <marker
+                  key={c}
+                  id={markerId(c)}
+                  orient="auto"
+                  markerWidth="5"
+                  markerHeight="5"
+                  refX="2"
+                  refY="2"
+                  overflow="visible"
+                >
+                  <path
+                    d="M0 0 L4 2 L0 4 Z"
+                    style={{ fill: caseStyle(c).stroke, stroke: 'none' }}
+                  />
+                </marker>
+              ))}
+            </defs>
+            {L.phrases.map((p) => (
+              <Appear
+                key={p.id}
+                as="path"
+                cls="m-fade"
+                d={p.d}
+                style={{ stroke: 'var(--link-neutral)' }}
+              />
             ))}
-          </defs>
-          {L.phrases.map((p) => (
-            <path key={p.id} d={p.d} style={{ stroke: 'var(--link-neutral)' }} />
-          ))}
-          {L.links.map((l) => (
-            <path
-              key={l.edgeId}
-              d={l.d}
-              className={l.suggested ? styles.suggested : undefined}
-              style={{ stroke: caseStyle(l.case).stroke }}
-              markerEnd={`url(#${markerId(l.case)})`}
-            />
-          ))}
-        </svg>
+            {L.links.map((l) => (
+              // Never drawn on: a link fades in; accepting a suggestion swaps dashed for solid.
+              <Appear
+                key={l.edgeId}
+                as="path"
+                cls="m-fade"
+                d={l.d}
+                className={`${l.suggested ? styles.suggested : ''} ${styles.linkPath}`}
+                style={{ stroke: caseStyle(l.case).stroke }}
+                markerEnd={`url(#${markerId(l.case)})`}
+              />
+            ))}
+          </svg>
+
+          {L.phrases.map((p) => {
+            const box = { left: p.label.x, top: p.label.y, width: p.label.width };
+            return (
+              <div key={p.id}>
+                {onPhrase ? (
+                  <button
+                    type="button"
+                    lang="ar"
+                    dir="rtl"
+                    className={`${styles.phraseLabel} ${pending === p.id ? styles.pendingLabel : ''} m-state m-press`}
+                    style={box}
+                    onClick={() => onPhrase(p.id)}
+                  >
+                    {p.label.text}
+                  </button>
+                ) : (
+                  <div lang="ar" dir="rtl" className={styles.phraseLabel} style={box}>
+                    {p.label.text}
+                  </div>
+                )}
+                <div
+                  aria-hidden="true"
+                  className={styles.dot}
+                  style={{ left: p.dot.x, top: p.dot.y, width: p.dot.size, height: p.dot.size }}
+                />
+              </div>
+            );
+          })}
+
+          {L.links.map((l) => {
+            const cs = caseStyle(l.case);
+            const style = {
+              left: l.label.x,
+              top: l.label.y,
+              width: l.label.width,
+              color: cs.stroke,
+              borderColor: l.suggested ? cs.edge : undefined,
+            };
+            const body = l.suggested ? (
+              <>
+                <span lang="ar">{l.label.text}</span>
+                <span className={styles.suggestedCaption}>{SUGGESTED_CAPTION}</span>
+              </>
+            ) : (
+              l.label.text
+            );
+            const cls = `${styles.linkLabel} ${l.suggested ? styles.suggestedLabel : ''}`;
+            return onLink ? (
+              <Appear
+                key={l.edgeId}
+                as="button"
+                cls="m-fade"
+                type="button"
+                lang={l.suggested ? undefined : 'ar'}
+                className={`${cls} m-press`}
+                style={style}
+                onClick={() => onLink(l.edgeId, l.suggested)}
+              >
+                {body}
+              </Appear>
+            ) : (
+              <Appear
+                key={l.edgeId}
+                as="div"
+                cls="m-fade"
+                lang={l.suggested ? undefined : 'ar'}
+                className={cls}
+                style={style}
+              >
+                {body}
+              </Appear>
+            );
+          })}
+        </div>
 
         {L.parts.map((p) => {
           const cs = caseStyle(p.case);
@@ -176,19 +320,28 @@ export function Diagram({
           ) : p.rolePlaceholder ? (
             <Chip kind="rolePlaceholder">{'الدور؟'}</Chip>
           ) : null;
+          // A changed role re-keys the chip, so it lands again (§5d row 9).
+          const chipKey = p.roleLabel || 'placeholder';
           return (
-            <div
+            <Appear
               key={p.id}
+              as="div"
+              cls="m-fade"
               data-part-column={p.id}
-              className={styles.part}
-              style={{ left: p.x, top: 0, width: p.width, height: columnHeight }}
+              className={`${styles.part} m-move`}
+              style={{
+                transform: `translateX(${p.x}px)`,
+                width: p.width,
+                height: columnHeight,
+              }}
             >
               <Tile
-                className={styles.tile}
+                className={`${styles.tile} m-tile m-press`}
                 style={{ top: G.tileY, width: p.width }}
                 edge={p.roleLabel ? cs.edge : undefined}
                 textColour={cs.text}
                 labelled={labelled.has(p.id)}
+                typed={!!p.typeLabel}
                 selected={selected === p.id}
                 pending={pending === p.id}
                 hiddenWord={p.hidden}
@@ -202,28 +355,39 @@ export function Diagram({
                 {p.text}
               </Tile>
               {p.typeLabel && (
-                <Chip kind="type" style={{ top: G.typeY }}>
-                  {p.typeLabel}
-                </Chip>
+                <Appear as="span" cls="m-rise" className={styles.slot} style={{ top: G.typeY }}>
+                  <Chip kind="type">{p.typeLabel}</Chip>
+                </Appear>
               )}
               {roleChip &&
                 (onRoleChip ? (
-                  <button
+                  <Appear
+                    key={chipKey}
+                    as="button"
+                    cls={p.roleLabel ? 'm-land' : 'm-rise'}
                     type="button"
-                    className={styles.chipButton}
+                    className={`${styles.chipButton} m-press`}
                     style={{ top: G.roleY }}
                     aria-label={`Role for ${p.text}: ${p.roleLabel || 'not set'}`}
                     onClick={() => onRoleChip(p.id)}
                   >
                     {roleChip}
-                  </button>
+                  </Appear>
                 ) : (
-                  <span className={styles.chipSlot} style={{ top: G.roleY }}>
+                  <Appear
+                    key={chipKey}
+                    as="span"
+                    cls={p.roleLabel ? 'm-land' : 'm-rise'}
+                    className={styles.chipSlot}
+                    style={{ top: G.roleY }}
+                  >
                     {roleChip}
-                  </span>
+                  </Appear>
                 ))}
               {(p.roleLabel || p.typeLabel) && (
-                <span
+                <Appear
+                  as="span"
+                  cls="m-rise"
                   aria-hidden="true"
                   className={styles.bar}
                   style={{
@@ -233,72 +397,7 @@ export function Diagram({
                   }}
                 />
               )}
-            </div>
-          );
-        })}
-
-        {L.phrases.map((p) => {
-          const box = { left: p.label.x, top: p.label.y, width: p.label.width };
-          return (
-            <div key={p.id}>
-              {onPhrase ? (
-                <button
-                  type="button"
-                  lang="ar"
-                  dir="rtl"
-                  className={`${styles.phraseLabel} ${pending === p.id ? styles.pendingLabel : ''}`}
-                  style={box}
-                  onClick={() => onPhrase(p.id)}
-                >
-                  {p.label.text}
-                </button>
-              ) : (
-                <div lang="ar" dir="rtl" className={styles.phraseLabel} style={box}>
-                  {p.label.text}
-                </div>
-              )}
-              <div
-                aria-hidden="true"
-                className={styles.dot}
-                style={{ left: p.dot.x, top: p.dot.y, width: p.dot.size, height: p.dot.size }}
-              />
-            </div>
-          );
-        })}
-
-        {L.links.map((l) => {
-          const cs = caseStyle(l.case);
-          const style = {
-            left: l.label.x,
-            top: l.label.y,
-            width: l.label.width,
-            color: cs.stroke,
-            borderColor: l.suggested ? cs.edge : undefined,
-          };
-          const body = l.suggested ? (
-            <>
-              <span lang="ar">{l.label.text}</span>
-              <span className={styles.suggestedCaption}>{SUGGESTED_CAPTION}</span>
-            </>
-          ) : (
-            l.label.text
-          );
-          const cls = `${styles.linkLabel} ${l.suggested ? styles.suggestedLabel : ''}`;
-          return onLink ? (
-            <button
-              key={l.edgeId}
-              type="button"
-              lang={l.suggested ? undefined : 'ar'}
-              className={cls}
-              style={style}
-              onClick={() => onLink(l.edgeId, l.suggested)}
-            >
-              {body}
-            </button>
-          ) : (
-            <div key={l.edgeId} lang={l.suggested ? undefined : 'ar'} className={cls} style={style}>
-              {body}
-            </div>
+            </Appear>
           );
         })}
 

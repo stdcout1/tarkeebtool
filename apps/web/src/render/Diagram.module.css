@@ -19,18 +19,44 @@
 
 .group {
   position: absolute;
+  left: 0;
   border-radius: var(--radius-card);
   background: var(--fill-subtle);
 }
 
 .part {
   position: absolute;
+  top: 0;
+  left: 0;
 }
 
+/* Centred with auto margins, not a transform, so entrance keyframes can use transform. */
 .part > * {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.slot {
+  display: inline-flex;
+}
+
+/* Links, phrases and their labels: one layer, hidden while the words move (§5e F). */
+.links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.links > *:not(svg),
+.links > div > * {
+  pointer-events: auto;
+}
+
+.linksMoving {
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
 }
 
 .tile {

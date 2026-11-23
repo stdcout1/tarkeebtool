@@ -5,6 +5,8 @@ type TileProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   edge?: string;
   textColour?: string;
   labelled?: boolean;
+  /** Has a type but no role yet: solid no-case edge (§4a). */
+  typed?: boolean;
   selected?: boolean;
   pending?: boolean;
   hiddenWord?: boolean;
@@ -17,6 +19,7 @@ export function Tile({
   edge,
   textColour,
   labelled = true,
+  typed = false,
   selected = false,
   pending = false,
   hiddenWord = false,
@@ -35,7 +38,7 @@ export function Tile({
       aria-pressed={selected}
       className={[
         styles.tile,
-        !labelled && styles.unlabelled,
+        !labelled && (typed ? styles.typed : styles.unlabelled),
         selected && styles.selected,
         pending && !selected && styles.pending,
         hiddenWord && styles.hidden,
