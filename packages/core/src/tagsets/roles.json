@@ -5,7 +5,8 @@
     "en": "Subject (doer)",
     "types": ["ism"],
     "case": "raf",
-    "relation": "subj"
+    "relation": "subj",
+    "common": true
   },
   {
     "id": "naib_fail",
@@ -13,7 +14,8 @@
     "en": "Deputy subject",
     "types": ["ism"],
     "case": "raf",
-    "relation": "pass"
+    "relation": "pass",
+    "common": true
   },
   {
     "id": "mubtada",
@@ -21,7 +23,8 @@
     "en": "Subject of nominal sentence",
     "types": ["ism"],
     "case": "raf",
-    "relation": null
+    "relation": null,
+    "common": true
   },
   {
     "id": "khabar",
@@ -29,7 +32,8 @@
     "en": "Predicate",
     "types": ["ism"],
     "case": "raf",
-    "relation": "pred"
+    "relation": "pred",
+    "common": true
   },
   {
     "id": "ism_kana",
@@ -48,12 +52,49 @@
     "relation": "predx"
   },
   {
+    "id": "fil_madi",
+    "ar": "فعل ماضٍ",
+    "en": "Past verb",
+    "types": ["fil"],
+    "case": "none",
+    "relation": null,
+    "common": true
+  },
+  {
     "id": "fil_mudari_marfu",
     "ar": "فعل مضارع مرفوع",
     "en": "Present verb, indicative",
     "types": ["fil"],
     "case": "raf",
-    "relation": null
+    "relation": null,
+    "common": true
+  },
+  {
+    "id": "fil_mudari_mansub",
+    "ar": "فعل مضارع منصوب",
+    "en": "Present verb, subjunctive",
+    "types": ["fil"],
+    "case": "nasb",
+    "relation": null,
+    "common": true
+  },
+  {
+    "id": "fil_mudari_majzum",
+    "ar": "فعل مضارع مجزوم",
+    "en": "Present verb, jussive",
+    "types": ["fil"],
+    "case": "jazm",
+    "relation": null,
+    "common": true
+  },
+  {
+    "id": "fil_amr",
+    "ar": "فعل أمر",
+    "en": "Imperative verb",
+    "types": ["fil"],
+    "case": "none",
+    "relation": null,
+    "common": true
   },
   {
     "id": "maful_bihi",
@@ -61,7 +102,8 @@
     "en": "Direct object",
     "types": ["ism"],
     "case": "nasb",
-    "relation": "obj"
+    "relation": "obj",
+    "common": true
   },
   {
     "id": "hal",
@@ -69,7 +111,8 @@
     "en": "Circumstantial",
     "types": ["ism"],
     "case": "nasb",
-    "relation": "circ"
+    "relation": "circ",
+    "common": true
   },
   {
     "id": "tamyiz",
@@ -77,7 +120,8 @@
     "en": "Specification",
     "types": ["ism"],
     "case": "nasb",
-    "relation": "spec"
+    "relation": "spec",
+    "common": true
   },
   {
     "id": "maful_mutlaq",
@@ -128,20 +172,13 @@
     "relation": "link"
   },
   {
-    "id": "fil_mudari_mansub",
-    "ar": "فعل مضارع منصوب",
-    "en": "Present verb, subjunctive",
-    "types": ["fil"],
-    "case": "nasb",
-    "relation": null
-  },
-  {
     "id": "ism_majrur",
     "ar": "اسم مجرور",
     "en": "Object of preposition",
     "types": ["ism"],
     "case": "jarr",
-    "relation": "gen"
+    "relation": "gen",
+    "common": true
   },
   {
     "id": "mudaf_ilayh",
@@ -149,31 +186,8 @@
     "en": "Possessive (genitive)",
     "types": ["ism"],
     "case": "jarr",
-    "relation": "poss"
-  },
-  {
-    "id": "fil_mudari_majzum",
-    "ar": "فعل مضارع مجزوم",
-    "en": "Present verb, jussive",
-    "types": ["fil"],
-    "case": "jazm",
-    "relation": null
-  },
-  {
-    "id": "fil_madi",
-    "ar": "فعل ماضٍ",
-    "en": "Past verb",
-    "types": ["fil"],
-    "case": "none",
-    "relation": null
-  },
-  {
-    "id": "fil_amr",
-    "ar": "فعل أمر",
-    "en": "Imperative verb",
-    "types": ["fil"],
-    "case": "none",
-    "relation": null
+    "relation": "poss",
+    "common": true
   },
   {
     "id": "harf_jarr",
@@ -181,7 +195,8 @@
     "en": "Preposition",
     "types": ["harf"],
     "case": "none",
-    "relation": null
+    "relation": null,
+    "common": true
   },
   {
     "id": "harf_atf",
@@ -189,7 +204,8 @@
     "en": "Coordinating conjunction",
     "types": ["harf"],
     "case": "none",
-    "relation": null
+    "relation": null,
+    "common": true
   },
   {
     "id": "harf_nasb",
@@ -197,7 +213,8 @@
     "en": "Accusative particle",
     "types": ["harf"],
     "case": "none",
-    "relation": null
+    "relation": null,
+    "common": true
   },
   {
     "id": "harf_jazm",
@@ -205,7 +222,8 @@
     "en": "Jussive particle",
     "types": ["harf"],
     "case": "none",
-    "relation": null
+    "relation": null,
+    "common": true
   },
   {
     "id": "harf_nafy",
@@ -213,7 +231,8 @@
     "en": "Negative particle",
     "types": ["harf"],
     "case": "none",
-    "relation": "neg"
+    "relation": "neg",
+    "common": true
   },
   {
     "id": "naat",
@@ -221,7 +240,8 @@
     "en": "Adjective (follower)",
     "types": ["ism"],
     "case": "follow",
-    "relation": "adj"
+    "relation": "adj",
+    "common": true
   },
   {
     "id": "badal",
@@ -229,7 +249,8 @@
     "en": "Substitute (follower)",
     "types": ["ism"],
     "case": "follow",
-    "relation": "app"
+    "relation": "app",
+    "common": true
   },
   {
     "id": "matuf",
@@ -237,7 +258,8 @@
     "en": "Conjoined (follower)",
     "types": ["ism", "fil"],
     "case": "follow",
-    "relation": "conj"
+    "relation": "conj",
+    "common": true
   },
   {
     "id": "tawkid",
@@ -245,6 +267,7 @@
     "en": "Emphasis (follower)",
     "types": ["ism"],
     "case": "follow",
-    "relation": "emph"
+    "relation": "emph",
+    "common": true
   }
 ]

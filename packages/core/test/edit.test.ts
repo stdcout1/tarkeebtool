@@ -11,8 +11,10 @@ import {
   generateIrab,
   insertHidden,
   newAnalysis,
+  nextUnlabelled,
   removeEdge,
   removePhrase,
+  rolesFor,
   setRole,
   setType,
   splitWord,
@@ -153,5 +155,60 @@ describe('vocab helpers', () => {
     expect(blankEntry('fil', 'ذَهَبْ')).toMatchObject({ past: 'ذَهَبْ', present: '', root: [] });
     expect(blankEntry('ism', 'البَيْتِ').singular).toBe('البَيْتِ');
     expect(blankEntry('harf', 'مِنَ')).toEqual({ particle: 'مِنَ', meaning: '' });
+  });
+});
+
+describe('labelling flow helpers', () => {
+  const blank = () => {
+    const a = newAnalysis('ذَهَبْتُ مِنَ البَيْتِ', () => Math.random().toString(36).slice(2));
+    const w = a.words[0]?.id as string;
+    return splitWord(a, w, ['ذَهَبْ', 'تُ']);
+  };
+  const ids = (a: Analysis) => a.words.flatMap((w) => w.segments.map((s) => s.id));
+
+  it('nextUnlabelled goes in reading order, skips labelled parts and wraps', () => {
+    let a = blank();
+    const [p0, p1, p2, p3] = ids(a) as [string, string, string, string];
+    expect(nextUnlabelled(a, p0)).toBe(p1);
+    a = setRole(a, p1, 'fail');
+    expect(nextUnlabelled(a, p0)).toBe(p2);
+    expect(nextUnlabelled(a, p3)).toBe(p0);
+  });
+
+  it('nextUnlabelled includes hidden words and returns null when all are labelled', () => {
+    let a = blank();
+    a = insertHidden(a, a.words[0]?.id as string, 'هُوَ');
+    const all = ids(a);
+    expect(nextUnlabelled(a, all[1] as string)).toBe(all[2]);
+    for (const id of all) a = setRole(a, id, 'harf_jarr');
+    expect(nextUnlabelled(a, all[0] as string)).toBeNull();
+  });
+
+  it('rolesFor gives the verb roles in order, four ism groups, and searches the rest', () => {
+    expect(rolesFor('fil').map((g) => g.roles.map((r) => [r.id, r.case]))).toEqual([
+      [
+        ['fil_madi', 'none'],
+        ['fil_mudari_marfu', 'raf'],
+        ['fil_mudari_mansub', 'nasb'],
+        ['fil_mudari_majzum', 'jazm'],
+        ['fil_amr', 'none'],
+      ],
+    ]);
+    expect(rolesFor('ism').map((g) => g.id)).toEqual(['raf', 'nasb', 'jarr', 'follow']);
+    expect(rolesFor('harf')[0]?.roles).toHaveLength(5);
+    const found = rolesFor('ism', 'كان');
+    expect(found.flatMap((g) => g.roles.map((r) => r.id)).sort()).toEqual([
+      'ism_kana',
+      'khabar_kana',
+    ]);
+    expect(found.find((g) => g.id === 'nasb')?.roles.map((r) => r.id)).toEqual(['khabar_kana']);
+  });
+
+  it('setType clears the role when the type changes and keeps it otherwise', () => {
+    const start = blank();
+    const id = ids(start)[0] as string;
+    const a = setRole(start, id, 'fil_madi');
+    expect(findSegment(setType(a, id, 'fil'), id)?.role).toBe('fil_madi');
+    expect(findSegment(setType(a, id, 'ism'), id)?.role).toBeUndefined();
   });
 });

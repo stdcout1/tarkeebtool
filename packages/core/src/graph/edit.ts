@@ -85,9 +85,9 @@ export function findSegment(a: Analysis, id: Id): Segment | undefined {
 /** Set a part's type. A role that doesn't allow the new type is cleared. */
 export function setType(a: Analysis, segId: Id, type: WordType): Analysis {
   return mapSegment(a, segId, (s, i, hidden) => {
-    const role = roleById(s.role);
     const next: Segment = { ...s, type };
-    if (role && !role.types.includes(type)) delete next.role;
+    // A new type starts its role afresh; the same type keeps it.
+    if (s.type !== type) delete next.role;
     return withPos(next, i, hidden);
   });
 }

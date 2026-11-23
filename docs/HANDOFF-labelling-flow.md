@@ -1,0 +1,608 @@
+# Tarkeeb — labelling flow and motion handoff
+
+> **For the coding agent.** Read this whole file before writing code. It adds two things to the app that `docs/HANDOFF.md` set up:
+> 1. A **new labelling flow**: clicking a word that isn't labelled asks for its type, then its role, then moves on to the next word by itself.
+> 2. A **motion system**: one set of durations and curves, and an exact animation spec for every menu and state change.
+>
+> Where this file and `docs/HANDOFF.md` disagree, **this file wins** for the topics it covers (§9 lists every change). The ground rules in `docs/HANDOFF.md` §0 still apply. Stop and ask the user wherever it says **ASK**.
+>
+> Save this file as `docs/HANDOFF-labelling-flow.md` and add a pointer to it in `CLAUDE.md`.
+
+> **Answers to §10 (user, 2026-11-22):** 1 — jump to the next unlabelled part (default). 2 — don't
+> switch to Connect; only announce it (default). 3 — **a search field** in the role step for the full
+> role list, instead of the All roles toggle. Where §2b, §4d and §7 mention "All roles", read
+> "search field".
+
+---
+
+## Links
+
+The design canvas is private to the user until they share it. If you can't open it, this file is the full spec: every number you need is written here.
+
+| What | Link | Look at |
+|---|---|---|
+| Canvas | https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4 | All pages |
+| **Labelling flow** page | https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4#page-flow | Everything in this handoff |
+| Working prototype (press Play) | https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4#play-FlowPrototype | The flow and its timing, end to end |
+| A · Click a word: pick its type | https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4#artboard-FlowType | Type step, exact layout |
+| B · Pick its role | https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4#artboard-FlowRole | Role step for a verb, toolbar mirroring |
+| C · The next part opens by itself | https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4#artboard-FlowNext | State right after a role is picked |
+| Labelling flow · states | https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4#artboard-FlowStates | State diagram (§3b is the full table) |
+| Every menu, animated | https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4#artboard-MotionGallery | 12 looping demos at the real timings |
+| Motion spec | https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4#artboard-MotionSpec | Tokens, curves, component table |
+| Editor frames (existing) | `#artboard-Labelling`, `#artboard-Split`, `#artboard-Hidden`, `#artboard-Settings`, `#artboard-Info`, `#artboard-Notes`, `#artboard-Vocab`, `#artboard-Tokens`, `#artboard-ColourKey` (append to the canvas link) | Screens the motion spec also covers |
+
+**Where the prototype is simpler than the build** (build it as this file says, not as the prototype behaves):
+
+- Keys 1 / 2 / 3, S, Backspace and Esc are not wired in the prototype; the canvas forbids page-wide key handlers.
+- "Split into parts" does nothing there; the sample word ذَهَبْتُ is already split.
+- The prototype says "Complete" once every part has a role. In the app a sentence is complete only when links are done too (`docs/HANDOFF.md` §5b). See §3d.
+- The toolbar's type switch only mirrors the choice there; in the app it also edits.
+- The popover jumps between two fixed heights there; in the app it follows its word (§4b).
+
+---
+
+## 1. Goal
+
+**Before:** select a word, set its type in the toolbar, open Role ▾, pick a role, click the next word, repeat. Four or five clicks per part, half of them on the toolbar.
+
+**After:** click a word that isn't labelled → pick its type → pick its role → the next unlabelled part's type picker is already open. Labelling the sample sentence is 13 clicks with the pointer never leaving the sentence. The toolbar stays for **changes**: split, connect, hidden word, phrase, erase, and re-typing a part.
+
+Why it works (design-skills rationale):
+
+- **Hick's law** (`.claude/skills/hicks-law`): asking for the type first cuts the role list from 23 to at most 13 (اسم) or 5 (فعل, حرف).
+- **Doherty threshold** (`.claude/skills/doherty-threshold`): the next picker is ready 380 ms after a role is picked, under the 400 ms threshold.
+- **State machine** (`.claude/skills/state-machine`): one explicit machine with guards (§3b), so no click lands in an undefined state.
+
+---
+
+## 2. Decisions
+
+### 2a. Decided by the user / in the design
+
+| Area | Decision |
+|---|---|
+| Trigger | Clicking a part with **no role** opens the label popover. A part with no type opens on the **type** step; a part with a type but no role opens on the **role** step |
+| Steps | Type (اسم / فعل / حرف) → role menu filtered to that type, in **one popover** that changes step |
+| Advance | After a role is picked, the **next unlabelled part** (reading order, wrapping) opens by itself |
+| Labelled parts | Clicking a labelled part only **selects** it. Clicking its **role chip** reopens the role step |
+| Toolbar | Still there for specific changes; its type switch mirrors the popover |
+| Motion | Every menu and state change animates, following the designer-skills motion guidance (`motion-system`, `animation-principles`, `micro-interaction-spec`) |
+| Suggestions | Off by default (Settings switch, remembered per browser). When on, the role step starts with a Suggested row |
+
+### 2b. Decided in this handoff (change them if you disagree, and log the change in `docs/decisions.md`)
+
+| Area | Default | Why |
+|---|---|---|
+| Animation tech | **CSS keyframes and transitions + one small React hook** (`usePresence`, §5c). No animation library | Tokens stay in CSS; reduced motion is handled in one media query; nothing here needs physics or gestures |
+| Popover positioning | **`@floating-ui/react`** (`offset`, `flip`, `shift`, `arrow`, `autoUpdate`, `transform: false`) | Handles viewport flipping and the caret; `transform: false` positions with `left/top`, which CSS can transition for the glide |
+| Popover state | UI-only Zustand slice, **not** in zundo history | Undo should undo grammar, not menus |
+| Undo granularity | Picking a type is one undo step; picking a role is another | Matches "every edit is a pure graph transform" |
+| Role list | Show roles marked `common: true` (the ones on the canvas). An **All roles** text button at the bottom reveals the rest | The canvas shows the common set; the full `roles.json` set needs a way in. Replaces the old "search field" idea |
+| Toolbar Role ▾ | Opens the **same popover** on the role step, under the selected part | One role menu in the app, not two |
+| All labelled, not linked | No popover; the last part stays selected; announce "All parts labelled. Next: connect them (C)" | A sentence isn't complete until it's linked; don't jump tools on the user |
+| Sentence change, route change | Content fades (§5d rows 27–28) | Not drawn on the canvas; kept deliberately plain |
+| Links | **Fade**, never draw on; hidden while words move (§5e F) | The diagram never shows a wrong in-between state |
+
+---
+
+## 3. Interaction spec
+
+### 3a. Terms
+
+- **Part**: a segment (`Segment` in `docs/HANDOFF.md` §5b), including a hidden word's segment.
+- **Unlabelled**: the part has no `role`. (It may already have a `type`.)
+- **Reading order**: `analysis.words.flatMap(w => w.segments)` in array order. On screen that is right to left.
+
+### 3b. State machine
+
+UI state lives in `apps/web/src/editor/label/labelFlow.ts`:
+
+```ts
+type Step = 'type' | 'role';
+type Phase = 'enter' | 'exit';
+interface LabelFlowState {
+  selectedId: Id | null;                    // the ring
+  popover: null | {
+    partId: Id;
+    step: Step;
+    dir: 'none' | 'fwd' | 'back';           // which step animation to play
+    phase: Phase;                           // drives data-state for usePresence
+    showAllRoles: boolean;
+  };
+  split: null | { wordId: Id; phase: Phase };
+  advanceTimer: number | null;              // pending auto-advance, cancellable
+}
+```
+
+Write the transitions as a pure function `reduce(state, event, analysis) → { state, effects }`, where effects are commits to the analysis store, timers to start or cancel, focus moves and announcements. Test it table-driven from this table:
+
+| # | From | Event | Guard | Action | To |
+|---|---|---|---|---|---|
+| 1 | Idle, Selected | `CLICK_PART(p)` | `!p.type && !p.role` | select p; open popover `step: 'type'`, `dir: 'none'` | Type step |
+| 2 | Idle, Selected | `CLICK_PART(p)` | `p.type && !p.role` | select p; open popover `step: 'role'` | Role step |
+| 3 | Idle, Selected | `CLICK_PART(p)` | `p.role` | select p | Selected |
+| 4 | any | `CLICK_ROLE_CHIP(p)` | `p.type` | select p; open popover `step: 'role'` | Role step |
+| 5 | Type step | `PICK_TYPE(t)` | — | commit `setType(p, t)` (clears `role` if the type changed); `step: 'role'`, `dir: 'fwd'` | Role step |
+| 6 | Role step | `BACK` | — | `step: 'type'`, `dir: 'back'`; no data change | Type step |
+| 7 | Role step | `PICK_ROLE(r)` | `r.types` includes `p.type` | commit `setRole(p, r)`; `phase: 'exit'`; start advance timer (§3d) | Advancing |
+| 8 | Advancing | timer fires | `next !== null` | select next; open popover for next (rule 1 or 2) | Type or Role step |
+| 9 | Advancing | timer fires | `next === null` | close; keep p selected; announce (§3d) | Selected (all labelled) |
+| 10 | Type, Role step | `ESC`, close button, click outside the card | — | `phase: 'exit'`; selection kept; focus → p's tile | Selected |
+| 11 | Type, Role step | `CLICK_PART(q)`, q ≠ p | `!q.role` | popover **glides** to q; step by rule 1/2; `dir: 'none'` | Type or Role step |
+| 12 | Type, Role step | `CLICK_PART(q)` | `q.role` | `phase: 'exit'`; select q | Selected |
+| 13 | Type step | `SPLIT` (S key or button) | p's word has ≥ 2 graphemes | label popover exits; split popover enters for p's word | Split |
+| 14 | Split | parts made (all letters assigned) | — | commit split; open type step on the **first new part** | Type step |
+| 15 | Split | `ESC` | — | close split | Selected |
+| 16 | Advancing | any `CLICK_PART`, `ESC`, tool change, undo | — | **cancel the timer**, then handle the event as if Selected | per event |
+| 17 | any | toolbar tool other than Select | — | close popover (`exit`) | that tool's state |
+| 18 | any | `UNDO`, `REDO` | — | close popover **instantly** (no exit animation); select the affected part | Selected |
+
+Every animation is interruptible: an event during a running animation applies at once and the next animation starts from wherever the last one was (CSS transitions retarget; keyframes restart).
+
+### 3c. Keyboard
+
+When a popover opens, focus moves to its first option (type step: اسم; role step: the first chip, or the Suggested chip when Suggestions is on).
+
+| Where | Key | Does |
+|---|---|---|
+| Type step | `1` `2` `3` | Pick اسم, فعل, حرف (shown as small key chips on the buttons) |
+| Type step | `←` `→` | Move focus between the three (← goes to the next one in reading order, which is visually to the left) |
+| Type step | `S` | Split into parts (rule 13) |
+| Role step | `←` `→` `↑` `↓` | Move focus through the chips (roving tabindex, row-major, right to left) |
+| Role step | `Backspace` | Back to the type step |
+| Both | `Enter` / `Space` | Pick the focused option |
+| Both | `Esc` | Close; focus returns to the part's tile |
+| Both | `Tab` / `Shift+Tab` | Move through the popover's controls (non-modal; no focus trap) |
+| Sentence | `Enter` / `Space` on a focused tile | Same as clicking it (tiles are `<button>`s) |
+| Sentence | `Enter` with no popover open | Accept the dashed suggested link (Suggestions on only); unchanged from `docs/HANDOFF.md` |
+
+The existing tool keys (V S C H P E, Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z) are unchanged. While a popover is open, `S` means Split and the popover handles `Enter` first.
+
+### 3d. Next part, completion, status
+
+```ts
+// packages/core/src/graph/next.ts — pure, framework-free
+export function nextUnlabelled(a: Analysis, afterId: Id): Id | null {
+  const parts = a.words.flatMap(w => w.segments);
+  const start = parts.findIndex(s => s.id === afterId);
+  for (let k = 1; k <= parts.length; k++) {
+    const s = parts[(start + k) % parts.length];
+    if (!s.role) return s.id;
+  }
+  return null;
+}
+```
+
+- The advance happens after **every** role pick, including a changed role on an already-labelled part. (**ASK** if the user would rather stay on the edited part; default is to advance.)
+- `next === null`: no popover. If the sentence is also fully linked (`status === 'complete'`), Next sentence becomes the one filled button and focus moves to it, announcing "Sentence complete". Otherwise announce "All parts labelled. Next: connect them (C)" and keep the last part selected.
+- The card header status reads "n of N parts labelled" with a 64×4 px bar, then a Complete pill once complete. "Saved" with a check icon appears after the autosave of each commit.
+
+### 3e. Screen reader
+
+- Tile: `<button aria-haspopup="dialog" aria-expanded={open}>`; its accessible name is the part text plus its labels ("ذَهَبْ, فعل, فعل ماضٍ").
+- Popover: `role="dialog" aria-modal="false"`, `aria-label="Choose the type of ذَهَبْ"` or `"Choose the role of ذَهَبْ"`.
+- Type buttons: `aria-keyshortcuts="1"` (2, 3). Role chips sit in `role="group"` with `aria-label` = the group name ("مرفوع, nominative").
+- One polite live region in the editor. On a role pick, announce: "ذَهَبْ: فعل ماضٍ. Next: تُ, choose its type."
+
+### 3f. Suggestions (setting on)
+
+- The role step starts with a **Suggested** row (label "SUGGESTED" in caps, then the chip), focused, so `Enter` takes it.
+- Dashed suggested links behave as in `docs/HANDOFF.md` §3b.
+- Setting stored in `localStorage` under `tarkeeb.suggestions`, default `false`.
+
+---
+
+## 4. Components (visual spec)
+
+Values are tokens from `docs/HANDOFF.md` §7 (with §9's change to `--case-none-edge`). Px are on the 8 px grid.
+
+### 4a. Word tile states
+
+| State | Border | Text | Extra |
+|---|---|---|---|
+| Unlabelled | 2px **dashed** `--border-default` (#B08519) | `--text-ink` | — |
+| Typed, no role | 2px solid `--case-none-edge` (#AC8218) | ink | Type chip below |
+| Labelled | 2px solid `--case-<case>-edge` | `--case-<case>-text` (`none` → ink) | Type chip, role chip, case bar |
+| Selected | border colour ink, plus `box-shadow: inset 0 0 0 0.5px var(--ink), 0 0 0 5px var(--selected-glow)` | as above | Reads as the 2.5px ring in the frames; the inset shadow keeps the border width constant so it can animate |
+
+Tile: height 80, radius 16, `--surface-paper`, Amiri 40/56. Parts of one word sit 8 px apart on a `--fill-subtle` group background, radius 20.
+
+### 4b. Label popover (container)
+
+| Property | Value |
+|---|---|
+| Surface | `--surface-paper`, 1px `--border-subtle`, radius 16, padding 16, gap 16, `--shadow-pop` |
+| Width | Type step **336**. Role step **400** for فعل and حرف, **456** for اسم |
+| Anchor | The part's **column** (tile + chips + bar), so it rides down when layers are added |
+| Placement | `bottom`, `offset(8)`; centred on the part; `shift` inside the 960 px card host; `flip` to `top` with 16 px padding when it doesn't fit below |
+| Caret | 18×10 svg, top −9 px, fill paper, 1px `--border-subtle` stroke; x from Floating UI `arrow`. Flipped: at the bottom, rotated 180° |
+| Layer | Portal to `document.body`, above the card and toolbar |
+| Close | 44×44 icon button (Lucide `x`, 18 px, stroke 1.75), `aria-label="Close"` |
+
+### 4c. Type step
+
+- **Header:** "TYPE OF" (Inter 12/16, 600, uppercase, +0.05em, `--text-muted`) over the part (Amiri 24/32, 700). Close button on the right.
+- **Options:** grid of 3, gap 8, `dir="rtl"` so اسم is on the right. Each is a `<button>`: height 88, 1.5px `--border-default`, radius 12, paper. Arabic Amiri 32/40, 700; English under it, Inter 12/16, 500, muted: **noun**, **verb**, **particle**. Key chip in the top-left corner: 20 px tall, padding 0 6, 1.5px border with a 2.5px bottom, radius 4, Inter 12/14, 600: **1**, **2**, **3**.
+- Hover: background `--fill-subtle`. Focus: 2.5px ink outline, offset 2.
+- **Footer:** 1.5px `--border-subtle` top rule, padding-top 8. On the left, a 44 px text button: Lucide `scissors` 16 + "Split into parts" + key chip **S**. On the right, muted 12/16: key chip **Esc** + "later".
+
+### 4d. Role step
+
+- **Header:** Back button (44×44, 1.5px `--border-default`, radius 8, Lucide `arrow-left` 18), then "ROLE · فعل" (caps; the type in Amiri, no caps) over the part (Amiri 24/32, 700). Close on the right.
+- **Groups** (gap 16). Each group row: an 8 px dot, the group name (Amiri 16, 700), its English (Inter 12/16, 500, muted). Then the chips: `dir="rtl"`, wrap, gap 8.
+  - Dot: filled with the case text colour. Followers: a hollow 2px ring in `--case-none-edge`. The فعل and حرف groups: filled `--case-none-edge`.
+- **Chips:** `<button>`, height 44, radius 22, padding 0 16, Amiri 20/28, 700, 1.5px border in the case edge colour, case fill, case text colour. Followers are drawn in `none` colours until linked (they take the head's colour, `docs/HANDOFF.md` §5c).
+- **All roles:** a text button under the last group (Inter 14/20, 500, underlined, 44 px tall). It reveals the non-common roles in their case groups, and changes to "Common roles".
+
+**Role menu by type** (ids from `roles.json`; add `common: true` to each of these):
+
+| Type | Group (label · English) | Case | Roles, in order: id · Arabic |
+|---|---|---|---|
+| اسم | مرفوع · raf' · nominative | raf | `fail` فاعل · `naib_fail` نائب فاعل · `mubtada` مبتدأ · `khabar` خبر |
+| اسم | منصوب · nasb · accusative | nasb | `maful_bihi` مفعول به · `hal` حال · `tamyiz` تمييز |
+| اسم | مجرور · jarr · genitive | jarr | `ism_majrur` اسم مجرور · `mudaf_ilayh` مضاف إليه |
+| اسم | تابع · follower · takes its head's colour | follow | `naat` نعت · `badal` بدل · `matuf` معطوف · `tawkid` توكيد |
+| فعل | فعل · verb · case shown where it has one | per role | `fil_madi` فعل ماضٍ (none) · `fil_mudari_marfu` فعل مضارع مرفوع (raf) · `fil_mudari_mansub` فعل مضارع منصوب (nasb) · `fil_mudari_majzum` فعل مضارع مجزوم (jazm) · `fil_amr` فعل أمر (none) |
+| حرف | حرف · particle · no case of its own | none | `harf_jarr` حرف جر · `harf_atf` حرف عطف · `harf_nasb` حرف نصب · `harf_jazm` حرف جزم · `harf_nafy` حرف نفي |
+
+Behind **All roles**: every other role whose `types` includes the part's type (اسم: `ism_kana`, `khabar_inna`, `maful_mutlaq`, `maful_lahu`, `maful_maahu`, `khabar_kana`, `ism_inna`, `zarf`), in its case group.
+
+`roles.json` entry shape: `{ "id", "ar", "en", "types": ["ism"], "case": "raf" | … | "follow", "relation": "subj" | null, "common": true }`.
+
+### 4e. Toolbar mirroring
+
+The right-hand toolbar group acts on the selected part. When the popover changes a part, the type switch shows the new type at once (the selected button turns ink: background and text colour 100 ms, standard). Role ▾ opens this popover on the role step (§2b).
+
+---
+
+## 5. Motion system
+
+### 5a. Principles
+
+1. **Purposeful.** Motion shows where a thing came from or went: a menu grows from its word, a label lands under it.
+2. **Quick.** Nothing waits on animation. Most moves are 200 ms. No single animation is longer than 300 ms.
+3. **Physical.** Arrivals decelerate, departures accelerate, and leaving is twice as fast as arriving. The spring is used for one moment only: a role chip landing.
+4. **Still text.** Arabic letters and harakat never move or fade on their own. Containers move; the script stays put.
+
+### 5b. Tokens — `apps/web/src/styles/motion.css`
+
+This file and `motion.ts` (§5c) are the **only** places a duration, delay or easing may be written. Import it after `tokens.css`.
+
+```css
+:root {
+  /* durations */
+  --dur-instant: 50ms;   /* press feedback */
+  --dur-fast: 100ms;     /* exits, selection ring, switch, key selection */
+  --dur-normal: 200ms;   /* most enters, step changes, chips, lines, tabs */
+  --dur-moderate: 300ms; /* label landing, card growth, glide, notes card, modal */
+
+  /* easing */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);     /* moving between states */
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);        /* arriving (decelerate) */
+  --ease-exit: cubic-bezier(0.3, 0, 1, 0.3);       /* leaving (accelerate) */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* role chip landing only */
+
+  /* choreography */
+  --stagger: 30ms;        /* per item; capped at 4 steps (120ms) */
+  --advance-pause: 80ms;  /* between closing one picker and opening the next */
+}
+
+/* ---------- keyframes (a missing "to" means: the element's own style) ---------- */
+@keyframes pop-in        { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@keyframes pop-out       { to   { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@keyframes pop-up-in     { from { opacity: 0; transform: translateY(4px) scale(0.98); } }  /* opens upward */
+@keyframes pop-up-out    { to   { opacity: 0; transform: translateY(4px) scale(0.98); } }
+@keyframes step-in-fwd   { from { opacity: 0; transform: translateX(16px); } }
+@keyframes step-out-fwd  { to   { opacity: 0; transform: translateX(-16px); } }
+@keyframes step-in-back  { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes step-out-back { to   { opacity: 0; transform: translateX(16px); } }
+@keyframes land          { from { opacity: 0; transform: scale(0.6); } }
+@keyframes rise          { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes line-in       { from { opacity: 0; transform: translateY(8px); } }
+@keyframes toast-in      { from { opacity: 0; transform: translateY(16px); } }
+@keyframes modal-in      { from { opacity: 0; transform: scale(0.96); } }
+@keyframes modal-out     { to   { opacity: 0; transform: scale(0.96); } }
+@keyframes fade-in       { from { opacity: 0; } }
+@keyframes fade-out      { to   { opacity: 0; } }
+
+/* ---------- presence: usePresence sets data-state="enter" | "exit" ---------- */
+[data-motion="pop"][data-state="enter"]    { animation: pop-in var(--dur-normal) var(--ease-enter) both; }
+[data-motion="pop"][data-state="exit"]     { animation: pop-out var(--dur-fast) var(--ease-exit) both; }
+[data-motion="pop-up"][data-state="enter"] { animation: pop-up-in var(--dur-normal) var(--ease-enter) both; }
+[data-motion="pop-up"][data-state="exit"]  { animation: pop-up-out var(--dur-fast) var(--ease-exit) both; }
+[data-motion="modal"][data-state="enter"]  { animation: modal-in var(--dur-moderate) var(--ease-enter) both; }
+[data-motion="modal"][data-state="exit"]   { animation: modal-out var(--dur-normal) var(--ease-exit) both; }
+[data-motion="scrim"][data-state="enter"]  { animation: fade-in var(--dur-normal) var(--ease-enter) both; }
+[data-motion="scrim"][data-state="exit"]   { animation: fade-out var(--dur-normal) var(--ease-exit) both; }
+[data-motion="toast"][data-state="enter"]  { animation: toast-in var(--dur-normal) var(--ease-enter) both; }
+[data-motion="toast"][data-state="exit"]   { animation: fade-out var(--dur-fast) var(--ease-exit) both; }
+
+/* ---------- popover steps (dir from the label-flow state) ---------- */
+[data-step-dir="fwd"][data-state="enter"]  { animation: step-in-fwd var(--dur-normal) var(--ease-enter) both; }
+[data-step-dir="fwd"][data-state="exit"]   { animation: step-out-fwd var(--dur-fast) var(--ease-exit) both; }
+[data-step-dir="back"][data-state="enter"] { animation: step-in-back var(--dur-normal) var(--ease-enter) both; }
+[data-step-dir="back"][data-state="exit"]  { animation: step-out-back var(--dur-fast) var(--ease-exit) both; }
+
+/* ---------- one-shot entrances ---------- */
+.m-land { animation: land var(--dur-moderate) var(--ease-spring) both; transform-origin: 50% 0; }
+.m-rise { animation: rise var(--dur-normal) var(--ease-enter) both; }
+.m-line { animation: line-in var(--dur-normal) var(--ease-enter) both; }
+.m-fade { animation: fade-in var(--dur-normal) var(--ease-enter) both; }
+
+/* stagger: children carry style="--i: <index>" */
+[data-stagger] > * {
+  animation: rise var(--dur-normal) var(--ease-enter) both;
+  animation-delay: calc(min(var(--i, 0), 4) * var(--stagger));
+}
+
+/* ---------- transitions ---------- */
+.m-glide { transition: left var(--dur-moderate) var(--ease-standard), top var(--dur-moderate) var(--ease-standard), width var(--dur-normal) var(--ease-standard); }
+.m-grow  { transition: height var(--dur-moderate) var(--ease-standard); }
+.m-fill  { transition: width var(--dur-normal) var(--ease-standard); }
+.m-move  { transition: transform var(--dur-moderate) var(--ease-standard); }
+.m-tile  { transition: color var(--dur-normal) var(--ease-standard), border-color var(--dur-normal) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard); }
+.m-state { transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
+.m-press:active { transform: scale(0.97); transition: transform var(--dur-instant) var(--ease-standard); }
+
+/* ---------- reduced motion: one switch, at the root ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms; --dur-fast: 0ms; --dur-normal: 0ms; --dur-moderate: 0ms;
+    --stagger: 0ms; --advance-pause: 0ms;
+  }
+  /* things that appear still fade in briefly so the change is visible */
+  [data-state="enter"], [data-stagger] > *, .m-land, .m-rise, .m-line, .m-fade {
+    animation: fade-in 100ms var(--ease-enter) both !important;
+  }
+  .m-press:active { transform: none; }
+}
+```
+
+### 5c. TypeScript side — `apps/web/src/ui/motion.ts`
+
+```ts
+// Mirrors motion.css. A Vitest test parses motion.css and fails if these drift.
+export const DUR = { instant: 50, fast: 100, normal: 200, moderate: 300 } as const;
+export const STAGGER = 30;
+export const STAGGER_CAP = 4;
+export const ADVANCE_PAUSE = 80;
+export const TOAST_HOLD = 5000;
+
+export function useReducedMotion(): boolean {
+  const q = '(prefers-reduced-motion: reduce)';
+  const [reduced, setReduced] = useState(() => matchMedia(q).matches);
+  useEffect(() => {
+    const m = matchMedia(q);
+    const on = () => setReduced(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return reduced;
+}
+
+/** Keeps an element mounted through its exit animation. Interruptible:
+ *  reopening during the exit cancels the unmount and goes back to "enter". */
+export function usePresence(open: boolean, exitMs: number) {
+  const [mounted, setMounted] = useState(open);
+  const [state, setState] = useState<'enter' | 'exit'>('enter');
+  useEffect(() => {
+    if (open) { setMounted(true); setState('enter'); return; }
+    setState('exit');
+    const t = window.setTimeout(() => setMounted(false), exitMs);
+    return () => window.clearTimeout(t);
+  }, [open, exitMs]);
+  return { mounted, state };
+}
+// usage: const reduced = useReducedMotion();
+//        const p = usePresence(open, reduced ? 0 : DUR.fast);
+//        {p.mounted && <div data-motion="pop" data-state={p.state}>…</div>}
+```
+
+Auto-advance (effect of rule 7 in §3b):
+
+```ts
+const exitMs = reduced ? 0 : DUR.fast;
+const pauseMs = reduced ? 0 : ADVANCE_PAUSE;
+commit(setRole(partId, roleId));                 // one undo step
+ui.setPopoverPhase('exit');                      // popover plays pop-out
+ui.cancelAdvance();
+ui.advanceTimer = window.setTimeout(() => {
+  const next = nextUnlabelled(store.analysis, partId);
+  next ? ui.open(next) : ui.allLabelled();
+}, exitMs + pauseMs);                            // 180ms, or 0 with reduced motion
+```
+
+Step change inside the popover: render the outgoing step with `data-step-dir={dir} data-state="exit"` for `DUR.fast`, then the incoming step with `data-state="enter"` (key the step element by `step` so it remounts). The popover container itself does **not** replay `pop-in` on a step change or a glide.
+
+### 5d. Every animation
+
+Property changes are written *from → to*. "enter / exit / standard / spring" are the easing tokens. Delays are from the trigger.
+
+| # | Element | Trigger | Enter | Exit | Notes |
+|---|---|---|---|---|---|
+| 1 | Label popover | Click an unlabelled part; auto-advance | opacity 0→1, translateY −4→0, scale 0.98→1 · 200 · enter · origin at the caret tip (x = caret centre, y = 0) | to opacity 0, translateY −4, scale 0.98 · 100 · exit | Flipped above the word: use `pop-up`, origin at the bottom |
+| 2 | Type options | Type step mounts | each: opacity 0→1, translateY −4→0 · 200 · enter · delay 0 / 30 / 60 ms | with the popover | `data-stagger`, `--i` = 0, 1, 2 in reading order |
+| 3 | Type → role | Pick a type | Roles: translateX +16→0, opacity 0→1 · 200 · enter, starting at 100 ms | Types: translateX 0→−16, opacity →0 · 100 · exit | Container width 336→400/456 and height · 200 · standard, starting at 100 ms. Back mirrors it (types in from −16, roles out to +16) |
+| 4 | Role chips | Role step mounts | each: rise · 200 · enter · delay `min(i, 4) × 30` ms, counted **per group** | with the popover | Suggested row (if on) has `--i: 0` and comes first |
+| 5 | Popover glide | Click another unlabelled part while open; the anchor moves (card grows) | `left`, `top` · 300 · standard; caret x · 300 · standard; width · 200 · standard | — | Content swaps with no step animation. `.m-glide` on the container and caret |
+| 6 | Selection ring | Selection changes | box-shadow `0 0 0 0 glow` → `inset 0 0 0 0.5px ink, 0 0 0 5px glow`; border colour → ink · 100 · standard | reverse · 100 · standard | `.m-tile` |
+| 7 | Tile colour | Type or role set | border-color, color → case colours · 200 · standard | — | Border style dashed → solid switches instantly at 0 ms |
+| 8 | Type chip | Type set | opacity 0→1, translateY −4→0 · 200 · enter | fade · 100 · exit (type cleared) | `.m-rise` |
+| 9 | Role chip lands | Role set | opacity 0→1, scale 0.6→1 · **300 · spring** · origin 50% 0 | fade · 100 · exit | `.m-land`. A changed role re-keys the chip, so it lands again |
+| 10 | Case bar | Role set | opacity 0→1, translateY −4→0 · 200 · enter; later colour changes · 200 · standard | fade · 100 · exit | Under the role chip, 8 px tall |
+| 11 | Card grows | First type, first role, first link, first phrase | layer host `height` → new value from core layout · 300 · standard | shrinks the same way on undo | `.m-grow` with an explicit px height (core layout knows it; no measuring) |
+| 12 | Row labels | A layer first appears | rise · 200 · enter | fade · 100 · exit | Words, Type, Role, Links, Phrases |
+| 13 | I'rab line | A role is set | opacity 0→1, translateY +8→0 · 200 · enter | opacity →0 · 100 · exit, then height collapses · 200 · standard | `.m-line`. Text change on a role change: crossfade, out 100 · exit, in 200 · enter. No animation on first page load |
+| 14 | I'rab section | First line appears | rise · 200 · enter | — | Heading and rule |
+| 15 | Status bar | Count changes | fill `width` · 200 · standard | — | `.m-fill` |
+| 16 | "Saved" | Autosave succeeds | fade in · 200 · enter | — | Stays until the next edit |
+| 17 | Next sentence turns primary | Sentence complete | background, text, border colours → ink / paper · 200 · standard | reverse · 200 · standard | Complete pill: fade in · 200 · enter |
+| 18 | Link (arc + label) | Link created, suggestion shown | opacity 0→1 · 200 · enter | opacity →0 · 100 · exit | Never draw the path on. Accepting a suggestion: dashed → solid instantly, colour · 200 · standard |
+| 19 | Relayout | Split, hidden word inserted, erase, and their undo | words, chips, brackets: `transform: translateX` to the new x · 300 · standard; a new tile: opacity 0→1, scale 0.96→1 · 300 · standard | removed tile: fade · 100 · exit | Links hide during the move: see §5e F. Render x as `transform` with `.m-move` |
+| 20 | Split popover | S, or Split into parts | container as row 1 | as row 1 | Letter keys: rise, stagger 30 ms (cap 120). Drag selection fill: background, colour · 100 · standard. New part in the preview: land · 300 · spring. Undo cut: the part fades out · 100 · exit |
+| 21 | Hidden-word popover | Hidden tool, click a word | container as row 1 | as row 1 | The five common-word chips: stagger 30 ms |
+| 22 | Notes card | Notes | height 0 → content height · 300 · standard; content opacity 0→1 · 200 · enter, delay 100 | content fade · 100 · exit, then height → 0 · 200 · exit | Opens below the card; nothing moves sideways |
+| 23 | Settings popover | Settings button | opacity 0→1, translateY +4→0, scale 0.98→1 · 200 · enter · origin bottom-left at the button's centre | to opacity 0, translateY +4, scale 0.98 · 100 · exit | `data-motion="pop-up"` |
+| 24 | Switch | Toggle | thumb translateX 0 ↔ 24px; track #FCEFCB ↔ ink; thumb #B08519 ↔ paper · 100 · standard | same | `role="switch"`, 48×24 track, 17 px thumb |
+| 25 | How it works (info modal) | Info button | scrim opacity 0→1 · 200 · enter; dialog opacity 0→1, scale 0.96→1 · 300 · enter; both start at 0 | both · 200 · exit | Focus moves into the dialog at 0 ms, not after the animation |
+| 26 | Removed · Undo toast | Remove in a vocab bank | opacity 0→1, translateY +16→0 · 200 · enter | opacity →0 · 100 · exit | Holds 5000 ms, **paused while hovered or focused**. Undo: toast exits at once and the row comes back (row 30) |
+| 27 | Sentence change | ‹ / › | new card content opacity 0→1 · 200 · enter | old content opacity →0 · 100 · exit | No slide |
+| 28 | Route change | Vocab ↔ editor | page content opacity 0→1 · 200 · enter | none | |
+| 29 | Vocab tabs | Pick a tab | paper pill `transform` and `width` to the chosen tab · 200 · standard | — | One pill element that moves; it doesn't fade between tabs |
+| 30 | Bank row | Add / remove / undo | add: height 0→row height, opacity 0→1 · 200 · enter | opacity →0 · 100 · exit, then height → 0 · 200 · standard | |
+| 31 | Buttons | Press | `:active` scale 0.97 · 50 · standard | back · 50 | `.m-press` on every button |
+| 32 | Button colours | Hover, tool or segment selected, enabled | background, colour, border · 100 · standard | same | `.m-state`. Toolbar tools, type switch, chips, Next |
+
+### 5e. Choreography timelines
+
+**A. Click an unlabelled part (popover closed)**
+
+| t (ms) | What happens |
+|---|---|
+| 0 | Selection ring in (100, standard). Popover mounts: pop-in (200, enter). Focus → first option |
+| 0 / 30 / 60 | Type options rise (200 each) |
+| 260 | Settled |
+
+**B. Pick a type**
+
+| t (ms) | What happens |
+|---|---|
+| 0 | `setType` committed. Tile border → none-edge, dashed → solid (200). Type chip rises (200). If this is the sentence's first type: card grows 40 px (300) and the popover glides down with its anchor (300). Types slide out (100, exit) |
+| 100 | Roles slide in (200, enter); width and height change (200, standard); chips stagger 30 ms per group (cap 120) |
+| 300 | First chips readable; focus on the first chip |
+| 420 | Last staggered chip settled |
+
+**C. Pick a role → the next part opens** (the core of the flow)
+
+| t (ms) | What happens |
+|---|---|
+| 0 | `setRole` committed (one undo step). Popover pop-out (100, exit). Role chip lands (300, spring). Case bar rises (200). Tile colour → case (200). I'rab line rises (200). Status bar fills (200). Card grows if a new row appeared (300). Live region announces |
+| 100 | Popover unmounted |
+| 180 | (= 100 exit + 80 pause) Ring moves to the next part (100). Next popover pops in (200, enter). Focus → its first option |
+| 180 / 210 / 240 | Its type options rise |
+| 380 | Next picker fully in. **Under the 400 ms threshold** |
+
+If there is no next part: at 100 ms nothing else opens. If the sentence is complete, Next sentence turns primary (200) and the Complete pill fades in (200), focus → Next.
+
+**D. Esc / close / click outside**: pop-out (100, exit) at 0; focus → the tile at 0; the selection ring stays.
+
+**E. Click another unlabelled part while the popover is open**: ring moves (100); popover glides to the new anchor (300, standard), switching content at 0 with no step animation; width animates if the step changes (200). If an advance timer was pending, it is cancelled first.
+
+**F. Relayout (split, insert, erase, and undo of those)**
+
+| t (ms) | What happens |
+|---|---|
+| 0 | Links layer fades out (100, exit). Words, chips and brackets move to their new x (300, standard). New tile scales in (300); removed tile fades (100) |
+| 300 | Links redrawn at their final positions while hidden |
+| 300–500 | Links layer fades in (200, enter) |
+
+The whole sequence is 500 ms, the skills' upper limit for a sequence. Links are never visible in a stretched or detached in-between state.
+
+### 5f. Reduced motion
+
+- All durations, the stagger and the advance pause become 0 through the one `:root` override in §5b. Exits are instant; moves and height changes jump to their end value.
+- Things that **appear** still fade in over 100 ms so the change is noticeable.
+- JS reads `useReducedMotion()` for its timeouts (exit 0, pause 0). Focus moves, announcements and the flow itself are unchanged.
+
+### 5g. Never animates
+
+- Arabic letters, harakat and word order.
+- Links during a relayout (§5e F).
+- Scrolling, the toolbar's position and the page layout outside the card.
+- Nothing loops in the app, and nothing runs longer than 300 ms (the toast's 5 s is a hold, not motion).
+
+---
+
+## 6. Build plan
+
+Do this as the **first editor milestone** (it replaces milestone 1 in `docs/HANDOFF.md` §10, "Selection plus the type and role tools"). Each step ends with a check.
+
+1. **Tokens.** Add `motion.css` and `motion.ts` (§5b–5c). Apply the `--case-none-edge` change (§9). **Check:** the drift test passes; `prefers-reduced-motion` emulation sets every `--dur-*` to 0ms.
+2. **Core.** Add `nextUnlabelled` (§3d), `common` on roles, `rolesFor(type)` returning groups as in §4d. **Check:** unit tests in §7.
+3. **Label flow state.** `labelFlow.ts`: the reducer and effects from §3b, the advance timer, cancellation. **Check:** table-driven tests cover all 18 rows.
+4. **Popover.** `ui/Popover.tsx` (Floating UI + `usePresence` + caret) and `editor/label/LabelPopover.tsx`, `TypeStep.tsx`, `RoleStep.tsx`. **Check:** matches frames A and B at 1440 px (screenshot with the `webapp-testing` skill).
+5. **Tile, chips, card motion.** Rows 6–17 of §5d. **Check:** frame C at 1440 px; timeline C measured in Playwright (§7).
+6. **Keyboard and screen reader.** §3c, §3e. **Check:** the sample sentence can be labelled with the keyboard only.
+7. **Apply motion to the existing screens.** Rows 18–32 (split, hidden word, notes, settings, info, toast, tabs, rows, buttons). **Check:** compare against the gallery frame's loops.
+8. **Skill.** Add a "Motion" section to `.claude/skills/tarkeeb-ui/SKILL.md`: the four principles, the token names, "never hard-code ms or curves", and a pointer to this file.
+
+---
+
+## 7. Tests and acceptance
+
+**Vitest (core and state):**
+
+- `nextUnlabelled`: next in order; wraps to the start; skips labelled parts; includes hidden-word segments; returns `null` when all are labelled.
+- `rolesFor('fil')` returns the five verb roles in order with their cases; `rolesFor('ism')` returns four groups; `showAll` adds the non-common roles to the right groups.
+- Label flow reducer: one test per row of §3b, including the cancel in row 16 and the instant close in row 18.
+- `setType` with a different type clears `role`; with the same type keeps it.
+- Motion drift: parse `motion.css` and compare `--dur-*`, `--stagger` and `--advance-pause` with `motion.ts`.
+
+**Playwright (fixture: the sample sentence split into its six parts, no types or roles):**
+
+1. **Flow, 13 clicks.** Click ذَهَبْ → فعل → فعل ماضٍ → (auto) اسم → فاعل → حرف → حرف جر → اسم → اسم مجرور → حرف → حرف جر → اسم → اسم مجرور. After each role pick, `expect(getByRole('dialog', { name: 'Choose the type of <next>' })).toBeVisible({ timeout: 400 })`. At the end: no dialog, status "6 of 6 parts labelled", live region says "All parts labelled".
+2. **I'rab.** The six lines match `docs/HANDOFF.md` §11, in order.
+3. **Esc.** Opens on مِنَ, Esc → dialog gone, مِنَ still dashed, focus on its tile.
+4. **Back.** Type → role → Back → the type step shows; the part's type is unchanged by Back.
+5. **Labelled part.** Clicking a labelled tile opens no dialog; clicking its role chip opens "Choose the role of …".
+6. **Undo.** After a role pick, Ctrl/Cmd+Z removes the role, keeps the type, and closes any dialog.
+7. **Interrupt.** Pick a role, then within 150 ms click a different unlabelled part: that part's dialog opens, not the auto-advance target.
+8. **Keyboard.** Label the whole sentence using only Tab, Enter, 1/2/3 and arrows.
+9. **Reduced motion.** `page.emulateMedia({ reducedMotion: 'reduce' })`. Open a popover: computed `animation-name` is `fade-in` with `0.1s` duration. Press Esc: the dialog is detached within 50 ms. Pick a role: the next dialog is visible within 150 ms.
+10. **Visual.** Screenshots at 1440 px compared by eye against frames A, B and C (links above).
+
+**Done when:** all of the above pass, Biome is clean, and the phase report includes the three screenshots.
+
+---
+
+## 8. Files touched
+
+```
+apps/web/src/styles/motion.css            new (§5b)
+apps/web/src/styles/tokens.css            --case-none-edge → #AC8218
+apps/web/src/ui/motion.ts                 new (§5c)
+apps/web/src/ui/Popover.tsx               new or reworked: Floating UI + presence + caret
+apps/web/src/editor/label/labelFlow.ts    new: UI slice, reducer, effects
+apps/web/src/editor/label/LabelPopover.tsx, TypeStep.tsx, RoleStep.tsx   new
+apps/web/src/editor/…                     tiles, chips, i'rab list, status: motion classes
+packages/core/src/graph/next.ts           new
+packages/core/src/tagsets/roles.json      add "types", "common"
+packages/core/src/colour/tokens.ts        none edge → #AC8218
+.claude/skills/tarkeeb-ui/SKILL.md        add a Motion section
+docs/decisions.md                         log §2b
+```
+
+---
+
+## 9. Changes to `docs/HANDOFF.md` and the earlier design
+
+These happened on the canvas after `docs/HANDOFF.md` was written. Apply them:
+
+1. **§7 token:** `--case-none-edge: #AC8218` (was `#B08519`). Same in `packages/core/src/colour/tokens.ts` and the contrast test.
+2. **§3b "Popovers → Role":** replaced by the label popover in §3–§4 of this file. The Suggested row appears only when the Suggestions setting is on.
+3. **§3b Suggestions:** off by default; a Settings switch turns them on (stored per browser). Off means no dashed links, no Suggested row, and Enter does nothing outside a popover.
+4. **Icons:** Lucide (`lucide-react`) everywhere, stroke 1.75 at 18 px (chevrons stroke 2 at 20 px). Toolbar: Select `mouse-pointer-2`, Split `scissors`, Connect `spline`, Hidden `square-dashed`, Phrase `brackets`, Erase `eraser`, Undo `undo-2`, Redo `redo-2`. Others: `chevron-left`, `chevron-right`, `chevron-down`, `notebook-pen` (Notes), `book` (Vocab), `download` (Export), `info`, `settings`, `x`, `check` (Saved), `arrow-left` (Back), `rotate-ccw`.
+5. **Corner buttons:** Info and Settings sit in the bottom-left corner of every editor screen: 48 px round, 1.5px `--border-default`, paper, `--shadow-pop`, 24 px from the edges, 8 px apart. Info opens the "How Tarkeeb works" modal; Settings opens a popover above the button.
+6. **Header:** "Saved" with a check icon next to the status after each autosave.
+7. **Hidden-word popover:** five one-click chips (هُوَ، هِيَ، أَنْتَ، أَنَا، نَحْنُ) and an "Another word" field; the word goes in after the clicked word, in brackets.
+8. **Vocab banks:** removing an entry shows "Removed … · Undo" for a few seconds (§5d row 26).
+9. **Info modal keys:** add `1 2 3` (pick a type), `Backspace` (back to types), and change the Label step to "Click a dashed word, pick its type, then its role. The next word opens by itself."
+
+---
+
+## 10. Open questions (ask; don't decide silently)
+
+1. After changing the role of a part that was already labelled, should the flow jump to the next unlabelled part (default) or stay on the edited part?
+2. When every part is labelled but not linked, should the app switch to the Connect tool by itself? Default: no, it only says so.
+3. **All roles** toggle (default) or a search field in the role step for the full role list?
+
+---
+
+## 11. Sources
+
+- Design canvas (private to the user): https://claude.ai/artifact/1FPwZndm87cAjMB7rDmYj4, page "Labelling flow"
+- Designer skills, installed in `.claude/skills/` (Owl-Listener/designer-skills @ `9a6930cf84a822eb458624bd11c61aac5bbdf224`): `motion-system`, `animation-principles`, `micro-interaction-spec`, `state-machine`, `doherty-threshold`, `hicks-law`, `feedback-patterns`
+- Floating UI — https://floating-ui.com/docs/react
+- Lucide icons — https://lucide.dev/icons/
+- MDN, `prefers-reduced-motion` — https://developer.mozilla.org/docs/Web/CSS/@media/prefers-reduced-motion

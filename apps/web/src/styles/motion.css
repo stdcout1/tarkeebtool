@@ -1,0 +1,239 @@
+/* Motion tokens and primitives (docs/HANDOFF-labelling-flow.md §5b). This file and
+   ui/motion.ts are the only places a duration, delay or easing may be written. */
+:root {
+  /* durations */
+  --dur-instant: 50ms; /* press feedback */
+  --dur-fast: 100ms; /* exits, selection ring, switch, key selection */
+  --dur-normal: 200ms; /* most enters, step changes, chips, lines, tabs */
+  --dur-moderate: 300ms; /* label landing, card growth, glide, notes card, modal */
+
+  /* easing */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* moving between states */
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1); /* arriving (decelerate) */
+  --ease-exit: cubic-bezier(0.3, 0, 1, 0.3); /* leaving (accelerate) */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* role chip landing only */
+
+  /* choreography */
+  --stagger: 30ms; /* per item; capped at 4 steps (120ms) */
+  --advance-pause: 80ms; /* between closing one picker and opening the next */
+}
+
+/* ---------- keyframes (a missing "to" means: the element's own style) ---------- */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes pop-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+} /* opens upward */
+@keyframes pop-up-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes step-in-fwd {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes step-out-fwd {
+  to {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@keyframes step-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@keyframes step-out-back {
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes modal-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- presence: usePresence sets data-state="enter" | "exit" ---------- */
+[data-motion="pop"][data-state="enter"] {
+  animation: pop-in var(--dur-normal) var(--ease-enter) both;
+}
+[data-motion="pop"][data-state="exit"] {
+  animation: pop-out var(--dur-fast) var(--ease-exit) both;
+}
+[data-motion="pop-up"][data-state="enter"] {
+  animation: pop-up-in var(--dur-normal) var(--ease-enter) both;
+}
+[data-motion="pop-up"][data-state="exit"] {
+  animation: pop-up-out var(--dur-fast) var(--ease-exit) both;
+}
+[data-motion="modal"][data-state="enter"] {
+  animation: modal-in var(--dur-moderate) var(--ease-enter) both;
+}
+[data-motion="modal"][data-state="exit"] {
+  animation: modal-out var(--dur-normal) var(--ease-exit) both;
+}
+[data-motion="scrim"][data-state="enter"] {
+  animation: fade-in var(--dur-normal) var(--ease-enter) both;
+}
+[data-motion="scrim"][data-state="exit"] {
+  animation: fade-out var(--dur-normal) var(--ease-exit) both;
+}
+[data-motion="toast"][data-state="enter"] {
+  animation: toast-in var(--dur-normal) var(--ease-enter) both;
+}
+[data-motion="toast"][data-state="exit"] {
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
+}
+
+/* ---------- popover steps (dir from the label-flow state) ---------- */
+[data-step-dir="fwd"][data-state="enter"] {
+  animation: step-in-fwd var(--dur-normal) var(--ease-enter) both;
+}
+[data-step-dir="fwd"][data-state="exit"] {
+  animation: step-out-fwd var(--dur-fast) var(--ease-exit) both;
+}
+[data-step-dir="back"][data-state="enter"] {
+  animation: step-in-back var(--dur-normal) var(--ease-enter) both;
+}
+[data-step-dir="back"][data-state="exit"] {
+  animation: step-out-back var(--dur-fast) var(--ease-exit) both;
+}
+
+/* ---------- one-shot entrances ---------- */
+.m-land {
+  animation: land var(--dur-moderate) var(--ease-spring) both;
+  transform-origin: 50% 0;
+}
+.m-rise {
+  animation: rise var(--dur-normal) var(--ease-enter) both;
+}
+.m-line {
+  animation: line-in var(--dur-normal) var(--ease-enter) both;
+}
+.m-fade {
+  animation: fade-in var(--dur-normal) var(--ease-enter) both;
+}
+
+/* stagger: children carry style="--i: <index>" */
+[data-stagger] > * {
+  animation: rise var(--dur-normal) var(--ease-enter) both;
+  animation-delay: calc(min(var(--i, 0), 4) * var(--stagger));
+}
+
+/* ---------- transitions ---------- */
+.m-glide {
+  transition:
+    left var(--dur-moderate) var(--ease-standard),
+    top var(--dur-moderate) var(--ease-standard),
+    width var(--dur-normal) var(--ease-standard);
+}
+.m-grow {
+  transition: height var(--dur-moderate) var(--ease-standard);
+}
+.m-fill {
+  transition: width var(--dur-normal) var(--ease-standard);
+}
+.m-move {
+  transition: transform var(--dur-moderate) var(--ease-standard);
+}
+.m-tile {
+  transition:
+    color var(--dur-normal) var(--ease-standard),
+    border-color var(--dur-normal) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+.m-state {
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+.m-press:active {
+  transform: scale(0.97);
+  transition: transform var(--dur-instant) var(--ease-standard);
+}
+
+/* ---------- reduced motion: one switch, at the root ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms;
+    --dur-fast: 0ms;
+    --dur-normal: 0ms;
+    --dur-moderate: 0ms;
+    --stagger: 0ms;
+    --advance-pause: 0ms;
+  }
+  /* things that appear still fade in briefly so the change is visible */
+  [data-state="enter"],
+  [data-stagger] > *,
+  .m-land,
+  .m-rise,
+  .m-line,
+  .m-fade {
+    animation: fade-in 100ms var(--ease-enter) both !important;
+  }
+  .m-press:active {
+    transform: none;
+  }
+}
