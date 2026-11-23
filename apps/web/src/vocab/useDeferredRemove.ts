@@ -1,12 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type BankSlug } from '../app/api.ts';
-
-const UNDO_MS = 6000;
+import { TOAST_HOLD } from '../ui/motion.ts';
 
 /**
  * Remove with Undo: the entry disappears at once, but the DELETE is only sent when the Undo
- * message runs out, another entry is removed, or the page is left. The server delete also clears
+ * message runs out (5 s, paused while it is hovered or focused), another entry is removed, or the
+ * page is left. The server delete also clears
  * notes from saved analyses, so holding it back means Undo never has to restore anything.
  */
 export function useDeferredRemove(bank: BankSlug) {
@@ -15,6 +15,8 @@ export function useDeferredRemove(bank: BankSlug) {
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const waiting = useRef<string | null>(null);
+  const left = useRef(TOAST_HOLD);
+  const since = useRef(0);
 
   const commit = useCallback(() => {
     clearTimeout(timer.current);
@@ -37,7 +39,9 @@ export function useDeferredRemove(bank: BankSlug) {
       setError(null);
       waiting.current = id;
       setPending({ id, title });
-      timer.current = setTimeout(commit, UNDO_MS);
+      left.current = TOAST_HOLD;
+      since.current = Date.now();
+      timer.current = setTimeout(commit, TOAST_HOLD);
     },
     [commit],
   );
@@ -48,6 +52,20 @@ export function useDeferredRemove(bank: BankSlug) {
     setPending(null);
   }, []);
 
+  /** Hover or focus on the message pauses the countdown; leaving it resumes what was left. */
+  const hold = useCallback(
+    (held: boolean) => {
+      if (!waiting.current) return;
+      clearTimeout(timer.current);
+      if (held) left.current -= Date.now() - since.current;
+      else {
+        since.current = Date.now();
+        timer.current = setTimeout(commit, Math.max(0, left.current));
+      }
+    },
+    [commit],
+  );
+
   // Leaving the bank (tab switch, back to the editor, closing the tab) sends the delete.
   useEffect(() => {
     window.addEventListener('pagehide', commit);
@@ -57,5 +75,5 @@ export function useDeferredRemove(bank: BankSlug) {
     };
   }, [commit]);
 
-  return { pending, error, remove, undo, dismissError: () => setError(null) };
+  return { pending, error, remove, undo, hold, dismissError: () => setError(null) };
 }

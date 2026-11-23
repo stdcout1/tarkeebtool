@@ -32,6 +32,11 @@
   font-weight: 600;
 }
 
+/* Disabled primary: no ink fill, or its disabled text would vanish into it. */
+.primary:disabled {
+  background: var(--fill-subtle);
+}
+
 .secondary {
   background: var(--surface-paper);
   border-color: var(--border-default);

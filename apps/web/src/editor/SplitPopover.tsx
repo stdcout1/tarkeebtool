@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
+import { staggerIndex } from '../ui/motion.ts';
 import { Popover } from '../ui/Popover.tsx';
 import styles from './SplitPopover.module.css';
 
@@ -145,7 +146,7 @@ export function SplitPopover({
         </div>
 
         <div className={styles.well}>
-          <div dir="rtl" lang="ar" className={styles.keys}>
+          <div dir="rtl" lang="ar" className={styles.keys} data-stagger="">
             {letters.map((l, i) => {
               const on = i >= from && i <= to;
               const cutBefore = i > 0 && cuts.includes(i);
@@ -157,9 +158,10 @@ export function SplitPopover({
                   tabIndex={-1}
                   aria-label={on ? `Selected: ${l}` : l}
                   aria-pressed={on}
-                  className={[styles.key, on && styles.on, cutBefore && styles.cut]
+                  className={[styles.key, on && styles.on, cutBefore && styles.cut, 'm-state']
                     .filter(Boolean)
                     .join(' ')}
+                  style={staggerIndex(i)}
                   onPointerDown={(e) => {
                     e.preventDefault();
                     dragging.current = true;

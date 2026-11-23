@@ -1,0 +1,10 @@
+.collapse {
+  display: grid;
+}
+
+/* Clip to the growing height, but leave room for the card's shadow. */
+.inner {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: var(--space-xl);
+}

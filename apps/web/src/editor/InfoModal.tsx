@@ -19,8 +19,8 @@ const STEPS: [string, ReactNode][] = [
   [
     'Label',
     <>
-      Give each part a type ({ar('اسم')}, {ar('فعل')} or {ar('حرف')}) and a role. The colour follows
-      the case.
+      Click a dashed word, pick its type ({ar('اسم')}, {ar('فعل')} or {ar('حرف')}), then its role.
+      The next word opens by itself.
     </>,
   ],
   ['Connect', 'Click a part, then its head. Followers take their head’s colour.'],
@@ -30,6 +30,8 @@ const STEPS: [string, ReactNode][] = [
 
 const KEYS: [string[], string][] = [
   ...TOOLS.map((t): [string[], string] => [[t.key.toUpperCase()], t.label]),
+  [['1', '2', '3'], 'Pick a type: noun, verb, particle'],
+  [['Backspace'], 'Back to the types'],
   [['Ctrl', 'Z'], 'Undo'],
   [['Ctrl', 'Shift', 'Z'], 'Redo'],
   [['Enter'], 'Accept the selected part’s suggestion'],
@@ -37,9 +39,9 @@ const KEYS: [string[], string][] = [
 ];
 
 /** How the editor works: the steps, the keys and the colour key. */
-export function InfoModal({ onClose }: { onClose: () => void }) {
+export function InfoModal({ onClose, state }: { onClose: () => void; state?: 'enter' | 'exit' }) {
   return (
-    <Modal title="How Tarkeeb works" onClose={onClose}>
+    <Modal title="How Tarkeeb works" onClose={onClose} state={state}>
       <section aria-labelledby="info-steps">
         <h3 id="info-steps" className={styles.caption}>
           Steps

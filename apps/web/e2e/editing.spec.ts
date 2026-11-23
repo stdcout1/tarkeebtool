@@ -23,12 +23,7 @@ test('analyse the sample sentence by hand', async ({ page: p }) => {
   const errors: string[] = [];
   p.on('pageerror', (e) => errors.push(e.message));
   // Suggestions are off by default; this flow uses them.
-  await p.addInitScript(() =>
-    localStorage.setItem(
-      'tarkeeb.settings',
-      JSON.stringify({ state: { suggestions: true }, version: 1 }),
-    ),
-  );
+  await p.addInitScript(() => localStorage.setItem('tarkeeb.suggestions', 'true'));
   await p.goto('/preview/blank');
   await expect(p.getByText('Not started')).toBeVisible();
   await expect(p.getByText('splits a word into parts')).toBeVisible();

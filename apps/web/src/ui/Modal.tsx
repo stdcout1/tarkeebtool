@@ -10,10 +10,13 @@ import styles from './Modal.module.css';
 export function Modal({
   title,
   onClose,
+  state = 'enter',
   children,
 }: {
   title: string;
   onClose: () => void;
+  /** Presence state: the dialog and its scrim play their exit before unmounting. */
+  state?: 'enter' | 'exit';
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -31,8 +34,15 @@ export function Modal({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      data-motion="modal"
+      data-state={state}
       className={styles.modal}
       onClose={onClose}
+      // Escape: let the exit play instead of the browser closing the dialog at once.
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

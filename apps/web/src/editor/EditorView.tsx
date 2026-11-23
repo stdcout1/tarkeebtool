@@ -18,11 +18,13 @@ import {
   suggestions,
   type WordType,
 } from '@tarkeeb/core';
-import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
 import shell from '../app/Shell.module.css';
 import { useSettings } from '../app/settings.ts';
 import { Diagram } from '../render/Diagram.tsx';
+import { Collapse } from '../ui/Collapse.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
+import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { CornerControls } from './CornerControls.tsx';
 import { HiddenPopover } from './HiddenPopover.tsx';
 import { LabelPopover } from './label/LabelPopover.tsx';
@@ -242,6 +244,13 @@ export function EditorView(p: EditorViewProps) {
     );
   };
 
+  // The notes card grows open under the sentence card and collapses after its content fades.
+  const reduced = useReducedMotion();
+  const notesOpen = ui.notesOpen && !!selected?.type;
+  const notes = usePresence(notesOpen, reduced ? 0 : DUR.fast + DUR.normal);
+  const notesPart = useRef(selected);
+  if (notesOpen) notesPart.current = selected;
+
   const status = analysisStatus(analysis);
   const splittingWord = split ? analysis.words.find((w) => w.id === split.wordId) : undefined;
   const pendingName = ui.pending ? (findSegment(analysis, ui.pending)?.text ?? 'the phrase') : null;
@@ -277,8 +286,9 @@ export function EditorView(p: EditorViewProps) {
         notesEnabled={!!selected?.type}
         onNotes={() => ui.toggleNotes()}
       />
-      <main className={shell.workspace}>
+      <main className={`${shell.workspace} m-fade`}>
         <SentenceCard
+          key={p.position}
           analysis={analysis}
           position={p.position}
           splitting={splittingWord?.text}
@@ -313,8 +323,13 @@ export function EditorView(p: EditorViewProps) {
             overlay={overlay}
           />
         </SentenceCard>
-        {ui.notesOpen && selected?.type && (
-          <NotesCard key={selected.id} segment={{ ...selected, type: selected.type }} />
+        {notes.mounted && notesPart.current && (
+          <Collapse state={notes.state}>
+            <NotesCard
+              key={notesPart.current.id}
+              segment={{ ...notesPart.current, type: notesPart.current.type as WordType }}
+            />
+          </Collapse>
         )}
       </main>
       <LabelPopover

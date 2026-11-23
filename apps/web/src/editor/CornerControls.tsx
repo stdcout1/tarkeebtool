@@ -3,6 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { useSettings } from '../app/settings.ts';
 import { buttonClass } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
+import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { Popover } from '../ui/Popover.tsx';
 import { Switch } from '../ui/Switch.tsx';
 import styles from './CornerControls.module.css';
@@ -15,6 +16,10 @@ import { InfoModal } from './InfoModal.tsx';
 export function CornerControls() {
   const [open, setOpen] = useState<'settings' | 'info' | null>(null);
   const settings = useSettings();
+  const reduced = useReducedMotion();
+  // Both play their exit before unmounting (§5d rows 23 and 25).
+  const settingsP = usePresence(open === 'settings', reduced ? 0 : DUR.fast);
+  const infoP = usePresence(open === 'info', reduced ? 0 : DUR.normal);
   const gear = useRef<HTMLButtonElement>(null);
   const labelId = useId();
   const hintId = useId();
@@ -48,8 +53,9 @@ export function CornerControls() {
         >
           <Icon name="settings" />
         </button>
-        {open === 'settings' && (
+        {settingsP.mounted && (
           <Popover
+            state={settingsP.state}
             label="Settings"
             bottom={G.popoverGap + (gear.current?.offsetHeight ?? 0)}
             left={0}
@@ -77,7 +83,7 @@ export function CornerControls() {
           </Popover>
         )}
       </span>
-      {open === 'info' && <InfoModal onClose={() => setOpen(null)} />}
+      {infoP.mounted && <InfoModal state={infoP.state} onClose={() => setOpen(null)} />}
     </div>
   );
 }

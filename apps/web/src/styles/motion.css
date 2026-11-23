@@ -214,6 +214,32 @@
   transition: transform var(--dur-instant) var(--ease-standard);
 }
 
+/* ---------- app additions (same tokens; §5d rows 22, 24, 29) ---------- */
+.m-collapse {
+  transition: grid-template-rows var(--dur-moderate) var(--ease-standard);
+}
+.m-collapse[data-state="exit"] {
+  transition-duration: var(--dur-normal);
+  transition-timing-function: var(--ease-exit);
+  transition-delay: var(--dur-fast);
+}
+.m-collapse > * > [data-collapse-content] {
+  animation: fade-in var(--dur-normal) var(--ease-enter) var(--dur-fast) both;
+}
+.m-collapse[data-state="exit"] > * > [data-collapse-content] {
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
+}
+.m-pill {
+  transition:
+    transform var(--dur-normal) var(--ease-standard),
+    width var(--dur-normal) var(--ease-standard);
+}
+.m-thumb {
+  transition:
+    transform var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+
 /* ---------- reduced motion: one switch, at the root ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root {

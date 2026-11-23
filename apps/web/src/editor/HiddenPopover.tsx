@@ -2,6 +2,7 @@ import { G, hiddenPresets } from '@tarkeeb/core';
 import { useState } from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Field } from '../ui/Field.tsx';
+import { staggerIndex } from '../ui/motion.ts';
 import { Popover } from '../ui/Popover.tsx';
 import styles from './HiddenPopover.module.css';
 
@@ -28,14 +29,15 @@ export function HiddenPopover(p: {
     >
       <fieldset className={styles.presets}>
         <legend className={styles.caption}>Implied word</legend>
-        <div dir="rtl" className={styles.row}>
+        <div dir="rtl" className={styles.row} data-stagger="">
           {hiddenPresets.map((h, i) => (
             <button
               key={h.ar}
               type="button"
               lang="ar"
               title={h.en}
-              className={styles.preset}
+              className={`${styles.preset} m-state m-press`}
+              style={staggerIndex(i)}
               // biome-ignore lint/a11y/noAutofocus: the popover opens to pick a word; Enter takes هُوَ.
               autoFocus={i === 0}
               onClick={() => p.onAdd(h.ar)}

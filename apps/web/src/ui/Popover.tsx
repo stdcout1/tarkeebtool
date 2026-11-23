@@ -17,6 +17,8 @@ export interface PopoverProps {
   onBottom?: (bottom: number) => void;
   /** Close on a click outside (default true). */
   closeOnOutside?: boolean;
+  /** Presence state from usePresence; a popover with none just pops in on mount. */
+  state?: 'enter' | 'exit';
   children: ReactNode;
 }
 
@@ -32,6 +34,7 @@ export function Popover({
   className,
   onBottom,
   closeOnOutside = true,
+  state = 'enter',
   children,
 }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -68,12 +71,21 @@ export function Popover({
   }, [onBottom]);
 
   const above = bottom !== undefined;
-  const style: CSSProperties = above ? { bottom, left, width } : { top, left, width };
+  // Grows from the caret: opening downward from its top edge, upward from its bottom edge.
+  const style: CSSProperties = {
+    ...(above ? { bottom } : { top }),
+    left,
+    width,
+    transformOrigin: `${caretX}px ${above ? '100%' : '0'}`,
+  };
   return (
     <div
       ref={ref}
       role="dialog"
       aria-label={label}
+      data-motion={above ? 'pop-up' : 'pop'}
+      data-state={state}
+      inert={state === 'exit'}
       className={[styles.popover, above && styles.above, className].filter(Boolean).join(' ')}
       style={style}
     >

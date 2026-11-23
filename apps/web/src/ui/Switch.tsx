@@ -21,8 +21,8 @@ export function Switch({
       onClick={() => onChange(!checked)}
       {...aria}
     >
-      <span aria-hidden="true" className={styles.track}>
-        <span className={styles.thumb} />
+      <span aria-hidden="true" className={`${styles.track} m-state`}>
+        <span className={`${styles.thumb} m-thumb`} />
       </span>
     </button>
   );

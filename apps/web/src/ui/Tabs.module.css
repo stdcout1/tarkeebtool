@@ -1,10 +1,12 @@
 .tabs {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
 
 .tab {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-sm);
@@ -21,9 +23,18 @@
 }
 
 .tab[aria-selected="true"] {
+  font-weight: 600;
+}
+
+/* The one paper pill behind the chosen tab; it moves rather than fading between tabs. */
+.pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: var(--size-tab);
+  border-radius: calc(var(--size-tab) / 2);
   background: var(--surface-paper);
   box-shadow: var(--shadow-card);
-  font-weight: 600;
 }
 
 .labelAr {

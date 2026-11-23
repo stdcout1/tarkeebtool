@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import styles from './Tabs.module.css';
 
@@ -12,7 +12,13 @@ export interface TabItem {
   href?: string;
 }
 
-/** Pill tabs. Route tabs pass `href`; in-page tabs pass `onChange`. */
+type Box = { x: number; y: number; w: number };
+/** Where the pill was last drawn, per tab list, so a route tab change (which remounts the page)
+ * can still slide the pill from the old tab to the new one (§5d row 29). */
+const lastPill = new Map<string, Box>();
+
+/** Pill tabs with one paper pill that moves to the chosen tab. Route tabs pass `href`; in-page
+ * tabs pass `onChange`. */
 export function Tabs({
   items,
   value,
@@ -24,8 +30,40 @@ export function Tabs({
   onChange?: (id: string) => void;
   label: string;
 }) {
+  const list = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<(Box & { moving: boolean }) | null>(null);
+
+  useLayoutEffect(() => {
+    const root = list.current;
+    if (!root) return;
+    const measure = (from?: Box) => {
+      const el = root.querySelector<HTMLElement>(`[data-tab="${CSS.escape(value)}"]`);
+      if (!el) return;
+      const to = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth };
+      lastPill.set(label, to);
+      if (!from || (from.x === to.x && from.y === to.y && from.w === to.w)) {
+        setPill((p) => ({ ...to, moving: p !== null }));
+        return;
+      }
+      // Start where it was, then slide.
+      setPill({ ...from, moving: false });
+      requestAnimationFrame(() => setPill({ ...to, moving: true }));
+    };
+    measure(lastPill.get(label));
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(root);
+    return () => ro.disconnect();
+  }, [value, label]);
+
   return (
-    <div role="tablist" aria-label={label} className={styles.tabs}>
+    <div ref={list} role="tablist" aria-label={label} className={styles.tabs}>
+      {pill && (
+        <span
+          aria-hidden="true"
+          className={`${styles.pill} ${pill.moving ? 'm-pill' : ''}`}
+          style={{ transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w }}
+        />
+      )}
       {items.map((t) => {
         const body = (
           <>
@@ -35,28 +73,21 @@ export function Tabs({
               </span>
             )}
             {t.label}
-            {t.count !== undefined && <span className={styles.badge}>{t.count}</span>}
+            {t.count !== undefined && <span className={`${styles.badge} m-state`}>{t.count}</span>}
           </>
         );
+        const common = {
+          role: 'tab',
+          'data-tab': t.id,
+          'aria-selected': t.id === value,
+          className: `${styles.tab} m-state m-press`,
+        } as const;
         return t.href ? (
-          <Link
-            key={t.id}
-            to={t.href}
-            role="tab"
-            aria-selected={t.id === value}
-            className={styles.tab}
-          >
+          <Link key={t.id} to={t.href} {...common}>
             {body}
           </Link>
         ) : (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={t.id === value}
-            className={styles.tab}
-            onClick={() => onChange?.(t.id)}
-          >
+          <button key={t.id} type="button" {...common} onClick={() => onChange?.(t.id)}>
             {body}
           </button>
         );

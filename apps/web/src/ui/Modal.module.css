@@ -13,6 +13,15 @@
   background: var(--modal-backdrop);
 }
 
+/* The scrim fades with the dialog (§5d row 25); ::backdrop can't take data-motion itself. */
+.modal[data-state="enter"]::backdrop {
+  animation: fade-in var(--dur-normal) var(--ease-enter) both;
+}
+
+.modal[data-state="exit"]::backdrop {
+  animation: fade-out var(--dur-normal) var(--ease-exit) both;
+}
+
 .head {
   position: sticky;
   top: 0;

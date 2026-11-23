@@ -31,11 +31,11 @@
 }
 
 [aria-checked="true"] .track {
-  justify-content: flex-end;
   border-color: var(--ink);
   background: var(--ink);
 }
 
 [aria-checked="true"] .thumb {
+  transform: translateX(var(--space-lg));
   background: var(--surface-paper);
 }

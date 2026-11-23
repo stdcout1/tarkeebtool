@@ -38,7 +38,7 @@ export function SentenceCard({
 
   return (
     <AppearProvider>
-      <section aria-label="Sentence analysis" className={styles.card}>
+      <section aria-label="Sentence analysis" className={`${styles.card} m-fade`}>
         <div className={styles.header}>
           <div className={styles.heading}>
             <h1 className={styles.title}>Sentence {position}</h1>

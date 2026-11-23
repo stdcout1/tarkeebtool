@@ -7,13 +7,15 @@ import {
   stripMarks,
   type VerbEntry,
 } from '@tarkeeb/core';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { api, type BankSlug, type EntryTypes, type SeenIn, type VocabRecord } from '../app/api.ts';
 import { lastSentence } from '../app/lastSentence.ts';
 import shell from '../app/Shell.module.css';
+import { Appear, AppearProvider } from '../render/appear.tsx';
 import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
+import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { Tabs } from '../ui/Tabs.tsx';
 import { Toast } from '../ui/Toast.tsx';
 import { cleanEntry, IsmForm, ParticleForm, VerbForm } from './forms.tsx';
@@ -88,6 +90,11 @@ function Bank({ bank }: { bank: BankSlug }) {
   const back = lastSentence();
   const removal = useDeferredRemove(bank);
   const removing = removal.pending?.id;
+  const reduced = useReducedMotion();
+  // The message plays its exit (Undo, or the countdown ends) with its last text (§5d row 26).
+  const toast = usePresence(removal.pending !== null, reduced ? 0 : DUR.fast);
+  const lastRemoved = useRef(removal.pending);
+  if (removal.pending) lastRemoved.current = removal.pending;
 
   // Entries waiting to be removed are already gone from view.
   const visible = useMemo(
@@ -139,7 +146,7 @@ function Bank({ bank }: { bank: BankSlug }) {
           />
         </div>
       </header>
-      <main className={shell.workspace}>
+      <main className={`${shell.workspace} m-fade`}>
         <div className={styles.page}>
           <Tabs
             label="Vocab banks"
@@ -155,46 +162,53 @@ function Bank({ bank }: { bank: BankSlug }) {
           {list.error ? (
             <p className={shell.message}>Could not load the bank: {list.error.message}</p>
           ) : (
-            <div className={styles.layout}>
-              {bank === 'particles' ? (
-                <ParticleGrid
-                  rows={rows as VocabRecord<'particles'>[]}
-                  selected={selected}
-                  onSelect={setSelected}
-                />
-              ) : (
-                <EntryTable
-                  bank={bank}
-                  rows={rows}
-                  loading={list.isPending}
-                  query={query}
-                  selected={selected}
-                  onSelect={setSelected}
-                  addLabel={`Add ${meta.kind.toLowerCase()}`}
-                />
-              )}
-              {(current || selected === NEW) && (
-                <DetailPanel
-                  key={current?.id ?? NEW}
-                  bank={bank}
-                  record={current}
-                  onClose={() => setSelected(null)}
-                  onSaved={(id) => setSelected(id)}
-                  onRemove={(id, title) => {
-                    removal.remove(id, title);
-                    setSelected(null);
-                  }}
-                />
-              )}
-            </div>
+            // New rows rise in; the rows already there on load don't (§5d row 30).
+            <AppearProvider ready={!list.isPending}>
+              <div className={styles.layout}>
+                {bank === 'particles' ? (
+                  <ParticleGrid
+                    rows={rows as VocabRecord<'particles'>[]}
+                    selected={selected}
+                    onSelect={setSelected}
+                  />
+                ) : (
+                  <EntryTable
+                    bank={bank}
+                    rows={rows}
+                    loading={list.isPending}
+                    query={query}
+                    selected={selected}
+                    onSelect={setSelected}
+                    addLabel={`Add ${meta.kind.toLowerCase()}`}
+                  />
+                )}
+                {(current || selected === NEW) && (
+                  <DetailPanel
+                    key={current?.id ?? NEW}
+                    bank={bank}
+                    record={current}
+                    onClose={() => setSelected(null)}
+                    onSaved={(id) => setSelected(id)}
+                    onRemove={(id, title) => {
+                      removal.remove(id, title);
+                      setSelected(null);
+                    }}
+                  />
+                )}
+              </div>
+            </AppearProvider>
           )}
         </div>
       </main>
-      {removal.pending && (
-        <Toast action={{ label: 'Undo', onClick: removal.undo }}>
+      {toast.mounted && lastRemoved.current && (
+        <Toast
+          state={toast.state}
+          onHold={removal.hold}
+          action={{ label: 'Undo', onClick: removal.undo }}
+        >
           Removed{' '}
           <span lang="ar" className={styles.toastAr}>
-            {removal.pending.title}
+            {lastRemoved.current.title}
           </span>{' '}
           from the {meta.label.toLowerCase()}
         </Toast>
@@ -276,7 +290,13 @@ function EntryTable(p: {
             {p.rows.map((r) => {
               const e = r.entry;
               return (
-                <tr key={r.id} aria-selected={r.id === p.selected} onClick={() => p.onSelect(r.id)}>
+                <Appear
+                  as="tr"
+                  cls="m-rise"
+                  key={r.id}
+                  aria-selected={r.id === p.selected}
+                  onClick={() => p.onSelect(r.id)}
+                >
                   <td lang="ar" dir="rtl" className={styles.cellStrong}>
                     <button
                       type="button"
@@ -319,7 +339,7 @@ function EntryTable(p: {
                       dash
                     )}
                   </td>
-                </tr>
+                </Appear>
               );
             })}
             {!p.loading && p.rows.length === 0 && (
@@ -370,11 +390,13 @@ function ParticleGrid(p: {
     <section aria-label="Particles" className={styles.particles}>
       <div dir="rtl" className={styles.particleGrid}>
         {p.rows.map((r) => (
-          <button
+          <Appear
+            as="button"
+            cls="m-rise"
             key={r.id}
             type="button"
             aria-pressed={r.id === p.selected}
-            className={styles.particleCard}
+            className={`${styles.particleCard} m-state m-press`}
             onClick={() => p.onSelect(r.id)}
           >
             <span lang="ar" className={styles.particleAr}>
@@ -386,7 +408,7 @@ function ParticleGrid(p: {
             <span dir="ltr" className={styles.seenMeta}>
               Seen in {r.seenIn.length} {r.seenIn.length === 1 ? 'sentence' : 'sentences'}
             </span>
-          </button>
+          </Appear>
         ))}
         <button type="button" className={styles.addCard} onClick={() => p.onSelect(NEW)}>
           <Icon name="plus" />
