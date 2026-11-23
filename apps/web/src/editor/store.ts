@@ -46,6 +46,15 @@ export function useHistory() {
 /** Popovers outside the label flow (label and split popovers live in label/runtime.ts). */
 export type PopoverKind = 'hidden';
 
+/** The phrase popover: pick the phrase's kind, then (for kinds that take one) its role. */
+export interface PhrasePopoverState {
+  id: Id;
+  step: 'kind' | 'role';
+  /** 'back' when returning to the kind step (the step animation's direction). */
+  dir: 'none' | 'fwd' | 'back';
+  query: string;
+}
+
 /** Autosave state, shown quietly in the card header. */
 export type SaveState =
   | { state: 'idle' }
@@ -61,6 +70,7 @@ interface UiState {
   /** First click of a Connect or Phrase (segment or phrase id). */
   pending: Id | null;
   popover: { kind: PopoverKind; id: Id } | null;
+  phrase: PhrasePopoverState | null;
   notesOpen: boolean;
   save: SaveState;
   setTool: (t: Tool) => void;
@@ -68,6 +78,9 @@ interface UiState {
   setPending: (id: Id | null) => void;
   openPopover: (kind: PopoverKind, id: Id) => void;
   closePopover: () => void;
+  openPhrase: (id: Id, step?: PhrasePopoverState['step']) => void;
+  setPhrase: (patch: Partial<PhrasePopoverState>) => void;
+  closePhrase: () => void;
   toggleNotes: (open?: boolean) => void;
   setSave: (s: SaveState) => void;
   reset: () => void;
@@ -78,17 +91,21 @@ const initialUi = {
   selected: null,
   pending: null,
   popover: null,
+  phrase: null as PhrasePopoverState | null,
   notesOpen: false,
   save: { state: 'idle' } as SaveState,
 };
 
 export const useUi = create<UiState>()((set) => ({
   ...initialUi,
-  setTool: (tool) => set({ tool, pending: null, popover: null }),
+  setTool: (tool) => set({ tool, pending: null, popover: null, phrase: null }),
   select: (selected) => set((s) => ({ selected, notesOpen: selected ? s.notesOpen : false })),
   setPending: (pending) => set({ pending }),
   openPopover: (kind, id) => set({ popover: { kind, id } }),
   closePopover: () => set({ popover: null }),
+  openPhrase: (id, step = 'kind') => set({ phrase: { id, step, dir: 'none', query: '' } }),
+  setPhrase: (patch) => set((s) => (s.phrase ? { phrase: { ...s.phrase, ...patch } } : {})),
+  closePhrase: () => set({ phrase: null }),
   toggleNotes: (open) => set((s) => ({ notesOpen: open ?? !s.notesOpen })),
   setSave: (save) => set({ save }),
   reset: () => set(initialUi),

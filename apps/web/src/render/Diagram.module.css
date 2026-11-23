@@ -150,3 +150,8 @@ button.phraseLabel {
 .chipButton {
   cursor: pointer;
 }
+
+/* Not classified yet: dashed, like an unlabelled tile. */
+.phraseUnclassified {
+  border-style: dashed;
+}

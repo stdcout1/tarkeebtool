@@ -3,7 +3,6 @@ import {
   type RoleGroupId,
   roleById,
   rolesFor,
-  type Segment,
   type Suggestion,
   type WordType,
 } from '@tarkeeb/core';
@@ -58,34 +57,52 @@ function moveFocus(chips: HTMLElement[], from: HTMLElement, key: string): HTMLEl
   return best;
 }
 
+/** What the step's choices do. The label flow is the default; the phrase popover passes its own. */
+export interface RoleStepActions {
+  pick: (roleId: string, link?: { head: string; relation: string }) => void;
+  back: () => void;
+  query: (q: string) => void;
+}
+
+const flowActions: RoleStepActions = {
+  pick: (roleId, link) => dispatch({ type: 'PICK_ROLE', roleId, link }),
+  back: () => dispatch({ type: 'BACK' }),
+  query: (query) => dispatch({ type: 'SET_QUERY', query }),
+};
+
 /** Role step (§4d): the type's common roles by group, a search field for the rest. */
 export function RoleStep({
-  part,
+  nodeId,
+  current,
   type,
   query,
   suggestion,
   active,
+  actions = flowActions,
 }: {
-  part: Segment;
+  /** The part or phrase being labelled (focus moves to the first chip when it changes). */
+  nodeId: string;
+  /** Its current role, shown pressed. */
+  current: string | undefined;
   type: WordType;
   query: string;
   suggestion: Suggestion | undefined;
   active: boolean;
+  actions?: RoleStepActions;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const groups = rolesFor(type, query);
   const suggested = suggestion ? roleById(suggestion.role) : undefined;
 
   // Focus the first option (the Suggested chip when there is one) on open and on a glide.
-  const focusOn = active ? part.id : null;
+  const focusOn = active ? nodeId : null;
   useEffect(() => {
     if (focusOn) {
       root.current?.querySelector<HTMLElement>('[data-role-chip]')?.focus({ preventScroll: true });
     }
   }, [focusOn]);
 
-  const pick = (roleId: string, link?: { head: string; relation: string }) =>
-    dispatch({ type: 'PICK_ROLE', roleId, link });
+  const pick = actions.pick;
 
   let roving = 0;
   return (
@@ -98,7 +115,7 @@ export function RoleStep({
         const inSearch = target.tagName === 'INPUT';
         if (e.key === 'Backspace' && !inSearch) {
           e.preventDefault();
-          dispatch({ type: 'BACK' });
+          actions.back();
           return;
         }
         if (inSearch || !target.hasAttribute('data-role-chip')) return;
@@ -165,7 +182,7 @@ export function RoleStep({
                 data-role-chip=""
                 tabIndex={roving++ === 0 ? 0 : -1}
                 title={r.en}
-                aria-pressed={part.role === r.id}
+                aria-pressed={current === r.id}
                 className={`${styles.chip} m-state m-press`}
                 style={{ ...chipVars(r), ...staggerIndex(i) }}
                 onClick={() => pick(r.id)}
@@ -185,7 +202,7 @@ export function RoleStep({
           type="search"
           placeholder="Search all roles"
           value={query}
-          onChange={(e) => dispatch({ type: 'SET_QUERY', query: e.target.value })}
+          onChange={(e) => actions.query(e.target.value)}
         />
       </label>
     </div>

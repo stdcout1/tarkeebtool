@@ -25,10 +25,18 @@ export interface Role {
 }
 
 export const posTags = posJson.tags as PosTag[];
-export const phraseTags = phrasesJson as Record<
-  PhraseTag,
-  { ar: string; en: string; label: string }
->;
+export interface PhraseKind {
+  ar: string;
+  en: string;
+  /** Drawn under the bracket. */
+  label: string;
+  group: 'phrase' | 'clause';
+  /** Links as متعلق (شبه جملة); takes no role. */
+  attaches: boolean;
+}
+export const phraseTags = phrasesJson as Record<PhraseTag, PhraseKind>;
+/** Bracket label for an unclassified phrase. */
+export const PHRASE_PLACEHOLDER = 'مركب؟';
 export const relations = relationsJson as Record<string, string>;
 export const roles = rolesJson as Role[];
 /** Common implied words offered by the Hidden tool (the ضمير مستتر), most common first. */

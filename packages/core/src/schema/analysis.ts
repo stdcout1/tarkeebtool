@@ -9,7 +9,8 @@ export type WordType = z.infer<typeof WordType>;
 export const Case = z.enum(['raf', 'nasb', 'jarr', 'jazm', 'none']);
 export type Case = z.infer<typeof Case>;
 
-export const PhraseTag = z.enum(['S', 'NS', 'VS', 'CS', 'PP', 'SC']);
+/** Phrase kinds (POSS DESC PP ADV) first, then clause kinds. */
+export const PhraseTag = z.enum(['POSS', 'DESC', 'PP', 'ADV', 'S', 'NS', 'VS', 'CS', 'SC']);
 export type PhraseTag = z.infer<typeof PhraseTag>;
 
 export const Segment = z.object({
@@ -31,10 +32,15 @@ export const Word = z.object({
 });
 export type Word = z.infer<typeof Word>;
 
-/** A contiguous run of segments, `from`..`to` inclusive (segment ids). */
+/**
+ * A contiguous run of segments, `from`..`to` inclusive (segment ids). `tag` is unset until the
+ * learner classifies it. `role` lets a phrase that isn't متعلق (e.g. an مركب إضافي) take a role,
+ * which colours it and names its link.
+ */
 export const Phrase = z.object({
   id: Id,
-  tag: PhraseTag,
+  tag: PhraseTag.optional(),
+  role: z.string().optional(),
   from: Id,
   to: Id,
 });

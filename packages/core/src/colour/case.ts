@@ -4,11 +4,13 @@ import { roleById } from '../tagsets/index.ts';
 
 /**
  * Case of a node (HANDOFF §5c): the role's case; a follower takes its head's case
- * (resolved through confirmed edges); phrases and unlabelled parts are `none`.
+ * (resolved through confirmed edges). A phrase with a role takes that role's case; phrases
+ * without one and unlabelled parts are `none`.
  */
 export function caseResolver(a: Analysis): (id: Id) => Case {
   const roleOf = new Map<Id, string | undefined>();
   for (const w of a.words) for (const s of w.segments) roleOf.set(s.id, s.role);
+  for (const p of a.phrases) roleOf.set(p.id, p.role);
   const heads = headEdges(a);
 
   const resolve = (id: Id, seen: Set<Id>): Case => {

@@ -1,7 +1,13 @@
 import { caseResolver } from '../colour/case.ts';
 import { phraseSpan, segmentIndex } from '../graph/nodes.ts';
-import type { Analysis, Case, Id } from '../schema/analysis.ts';
-import { phraseTags, relationLabel, roleById, typeLabel } from '../tagsets/index.ts';
+import type { Analysis, Case, Id, Phrase, PhraseTag } from '../schema/analysis.ts';
+import {
+  PHRASE_PLACEHOLDER,
+  phraseTags,
+  relationLabel,
+  roleById,
+  typeLabel,
+} from '../tagsets/index.ts';
 import { ceil8, G, letterRoom, ROLE_PLACEHOLDER, SUGGESTED_CAPTION } from './constants.ts';
 
 /** Text widths measured by the host (browser canvas, or a stub in tests). */
@@ -72,8 +78,19 @@ export interface PhraseGeom {
   centre: number;
   /** Bracket path (ticks up), absolute coordinates. */
   d: string;
+  /** Unset until the learner classifies the phrase. */
+  tag: PhraseTag | undefined;
+  /** The phrase's role's case (`none` without a role); colours its label and dot. */
+  case: Case;
   label: LabelBox;
   dot: { x: number; y: number; size: number };
+}
+
+/** Bracket label: the kind (or مركب؟), then the role when it has one. */
+export function phraseLabel(p: Phrase): string {
+  const kind = p.tag ? phraseTags[p.tag].label : PHRASE_PLACEHOLDER;
+  const role = roleById(p.role)?.ar;
+  return role ? `${kind} · ${role}` : kind;
 }
 
 export interface Layout {
@@ -212,15 +229,17 @@ export function layout(a: Analysis, m: Measure): Layout {
   const anchorX = (id: Id): number | undefined =>
     partById.get(id)?.centre ?? phraseX.get(id)?.centre;
 
-  // 4. Ports: links into one head enter at separate ports along its bar.
+  // 4. Ports: links into one head enter at separate ports along its bar (or under its phrase dot).
   //    Order left→right: left-side dependents nearest first, then right-side farthest first,
   //    so nested U-paths never cross.
-  const visible = a.edges.filter((e) => anchorX(e.dep) !== undefined && partById.has(e.head));
+  const visible = a.edges.filter(
+    (e) => anchorX(e.dep) !== undefined && anchorX(e.head) !== undefined,
+  );
   const portOf = new Map<Id, number>();
   const byHead = new Map<Id, typeof visible>();
   for (const e of visible) byHead.set(e.head, [...(byHead.get(e.head) ?? []), e]);
   for (const [headId, es] of byHead) {
-    const hx = (partById.get(headId) as PartBox).centre;
+    const hx = anchorX(headId) as number;
     const dx = (e: (typeof es)[number]) => anchorX(e.dep) as number;
     const left = es.filter((e) => dx(e) <= hx).sort((p, q) => dx(q) - dx(p));
     const rightSide = es.filter((e) => dx(e) > hx).sort((p, q) => dx(q) - dx(p));
@@ -231,13 +250,22 @@ export function layout(a: Analysis, m: Measure): Layout {
   }
 
   // 5. Levels via a height map: short links first; each link sits below anything it spans.
-  type Pending = { e: (typeof visible)[number]; x1: number; x2: number; fromPhrase: boolean };
+  type Pending = {
+    e: (typeof visible)[number];
+    x1: number;
+    x2: number;
+    fromPhrase: boolean;
+    toPhrase: boolean;
+  };
   const pending: Pending[] = visible.map((e) => ({
     e,
     x1: anchorX(e.dep) as number,
     x2: portOf.get(e.id) as number,
     fromPhrase: phraseX.has(e.dep),
+    toPhrase: phraseX.has(e.head),
   }));
+  // A link touching a phrase (either end) runs under the phrase band.
+  const lowerBand = (p: Pending) => p.fromPhrase || p.toPhrase;
   const span = (p: Pending) => Math.abs(p.x2 - p.x1);
   const overlaps = (p: Pending, q: { lo: number; hi: number }) => {
     const lo = Math.min(p.x1, p.x2);
@@ -254,7 +282,7 @@ export function layout(a: Analysis, m: Measure): Layout {
   };
 
   // 5a. Links from parts sit above the phrase band.
-  const upper = pending.filter((p) => !p.fromPhrase).sort((p, q) => span(p) - span(q));
+  const upper = pending.filter((p) => !lowerBand(p)).sort((p, q) => span(p) - span(q));
   for (const p of upper) {
     const bottom = level(p, G.linkStartY + G.levelDrop, placed);
     bottoms.set(p.e.id, bottom);
@@ -264,9 +292,9 @@ export function layout(a: Analysis, m: Measure): Layout {
   const deepestUpper = Math.max(firstBottom, ...[...bottoms.values()]);
   const phraseOffset = deepestUpper - firstBottom;
 
-  // 5b. Links from phrases start under the phrase dot.
+  // 5b. Links from or into phrases run under the phrase dots.
   const lowerPool: typeof placed = [];
-  const lower = pending.filter((p) => p.fromPhrase).sort((p, q) => span(p) - span(q));
+  const lower = pending.filter(lowerBand).sort((p, q) => span(p) - span(q));
   for (const p of lower) {
     const bottom = level(p, G.phraseLinkStartY + phraseOffset + G.levelDrop, lowerPool);
     bottoms.set(p.e.id, bottom);
@@ -276,17 +304,18 @@ export function layout(a: Analysis, m: Measure): Layout {
   // 6. Geometry.
   const links: LinkGeom[] = pending.map((p) => {
     const bottom = bottoms.get(p.e.id) as number;
-    const y1 = p.fromPhrase ? G.phraseLinkStartY + phraseOffset : G.linkStartY;
-    const y2 = G.linkStartY + G.arrowClearance;
+    const phraseY = G.phraseLinkStartY + phraseOffset;
+    const y1 = p.fromPhrase ? phraseY : G.linkStartY;
+    const portY = p.toPhrase ? phraseY : G.linkStartY;
     return {
       edgeId: p.e.id,
       dep: p.e.dep,
       head: p.e.head,
-      case: p.fromPhrase ? 'none' : caseOf(p.e.dep),
+      case: caseOf(p.e.dep),
       suggested: p.e.status === 'suggested',
-      d: uPath(p.x1, y1, p.x2, y2, bottom),
+      d: uPath(p.x1, y1, p.x2, portY + G.arrowClearance, bottom),
       from: { x: p.x1, y: y1 },
-      port: { x: p.x2, y: G.linkStartY },
+      port: { x: p.x2, y: portY },
       bottom,
       label: labelBox(
         relationLabel(p.e.relation),
@@ -310,7 +339,9 @@ export function layout(a: Analysis, m: Measure): Layout {
         id: p.id,
         ...box,
         d: `M ${l} ${top + 2} L ${l} ${bot} L ${r} ${bot} L ${r} ${top + 2}`,
-        label: labelBox(phraseTags[p.tag].label, box.centre, G.phraseLabelY + phraseOffset, m),
+        tag: p.tag,
+        case: caseOf(p.id),
+        label: labelBox(phraseLabel(p), box.centre, G.phraseLabelY + phraseOffset, m),
         dot: {
           x: box.centre - G.phraseDotSize / 2,
           y: G.phraseDotY + phraseOffset,

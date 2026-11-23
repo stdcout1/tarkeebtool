@@ -45,6 +45,8 @@ export interface DiagramProps {
   onBackground?: () => void;
   /** The part whose label popover is open (for aria-expanded). */
   openPart?: Id | null;
+  /** The phrase whose popover is open (for aria-expanded). */
+  openPhrase?: Id | null;
   /** Popovers, positioned in host coordinates. Call `reportBottom` so the host grows to fit. */
   overlay?: (L: Layout, reportBottom: (px: number) => void) => ReactNode;
 }
@@ -94,6 +96,7 @@ function DiagramBody({
   onRoleChip,
   onLink,
   onPhrase,
+  openPhrase,
   onBackground,
   openPart = null,
   overlay,
@@ -132,6 +135,16 @@ function DiagramBody({
   const segText = new Map(analysis.words.flatMap((w) => w.segments.map((s) => [s.id, s.text])));
   const phraseText = new Map(L.phrases.map((p) => [p.id, p.label.text]));
   const nodeName = (id: string) => segText.get(id) ?? phraseText.get(id) ?? id;
+  /** The words a phrase spans, for its label's accessible name. */
+  const phraseWords = (id: string) => {
+    const ph = analysis.phrases.find((x) => x.id === id);
+    const order = L.parts.map((x) => x.id); // reading order
+    const [i = 0, j = 0] = ph ? [order.indexOf(ph.from), order.indexOf(ph.to)] : [];
+    return order
+      .slice(Math.min(i, j), Math.max(i, j) + 1)
+      .map((x) => segText.get(x))
+      .join(' ');
+  };
   const labelled = new Set(
     analysis.words.flatMap((w) => w.segments.filter((s) => s.type && s.role).map((s) => s.id)),
   );
@@ -236,7 +249,16 @@ function DiagramBody({
           </svg>
 
           {L.phrases.map((p) => {
-            const box = { left: p.label.x, top: p.label.y, width: p.label.width };
+            // A phrase with a role is drawn in its case colours, like a role chip.
+            const cs = p.case === 'none' ? undefined : caseStyle(p.case);
+            const box = {
+              left: p.label.x,
+              top: p.label.y,
+              width: p.label.width,
+              color: cs?.text,
+              borderColor: cs?.edge,
+              background: cs?.fill,
+            };
             return (
               <div key={p.id}>
                 {onPhrase ? (
@@ -244,7 +266,11 @@ function DiagramBody({
                     type="button"
                     lang="ar"
                     dir="rtl"
-                    className={`${styles.phraseLabel} ${pending === p.id ? styles.pendingLabel : ''} m-state m-press`}
+                    data-phrase-label={p.id}
+                    aria-haspopup="dialog"
+                    aria-expanded={openPhrase === p.id}
+                    aria-label={`Phrase ${p.label.text}: ${phraseWords(p.id)}`}
+                    className={`${styles.phraseLabel} ${pending === p.id ? styles.pendingLabel : ''} ${p.tag ? '' : styles.phraseUnclassified} m-state m-press`}
                     style={box}
                     onClick={() => onPhrase(p.id)}
                   >
@@ -258,7 +284,13 @@ function DiagramBody({
                 <div
                   aria-hidden="true"
                   className={styles.dot}
-                  style={{ left: p.dot.x, top: p.dot.y, width: p.dot.size, height: p.dot.size }}
+                  style={{
+                    left: p.dot.x,
+                    top: p.dot.y,
+                    width: p.dot.size,
+                    height: p.dot.size,
+                    background: cs?.stroke,
+                  }}
                 />
               </div>
             );
@@ -282,6 +314,8 @@ function DiagramBody({
               l.label.text
             );
             const cls = `${styles.linkLabel} ${l.suggested ? styles.suggestedLabel : ''}`;
+            // Which nodes the link joins (for tests and debugging).
+            const ends = { 'data-dep': l.dep, 'data-head': l.head };
             return onLink ? (
               <Appear
                 key={l.edgeId}
@@ -291,6 +325,7 @@ function DiagramBody({
                 lang={l.suggested ? undefined : 'ar'}
                 className={`${cls} m-press`}
                 style={style}
+                {...ends}
                 onClick={() => onLink(l.edgeId, l.suggested)}
               >
                 {body}
@@ -303,6 +338,7 @@ function DiagramBody({
                 lang={l.suggested ? undefined : 'ar'}
                 className={cls}
                 style={style}
+                {...ends}
               >
                 {body}
               </Appear>

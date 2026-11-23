@@ -28,7 +28,7 @@ Depth: `docs/HANDOFF.md` §5 (domain), §11 (golden fixture). Code: `packages/co
 | Case | `raf` · `nasb` · `jarr` · `jazm` · `none` |
 | Follower (تابع) | نعت، بدل، معطوف، توكيد — take case and colour of their head |
 | Edge | dependent → head, `relation` tag, `status: confirmed \| suggested` |
-| Phrase | Contiguous run of segments (`from`..`to`) that links as one unit; tags S NS VS CS PP SC |
+| Phrase | Contiguous run of segments (`from`..`to`) that links as one unit. Kinds POSS مركب إضافي, DESC مركب وصفي, PP جار ومجرور, ADV شبه جملة ظرفية; clause tags S NS VS CS SC. Optional role; links either way |
 | Hidden word | Implied word (e.g. ضمير مستتر هُوَ), shown in brackets, no letters in the text |
 | متعلق | Relation `link`: a شبه جملة attaching to its verb/noun |
 
@@ -39,7 +39,7 @@ Zod schemas, types inferred with `z.infer`. Shape:
 ```ts
 Segment { id; text; type?; pos?; role? }
 Word    { id; kind: 'token'|'hidden'; text; segments: Segment[] }
-Phrase  { id; tag: 'S'|'NS'|'VS'|'CS'|'PP'|'SC'; from; to }   // segment ids
+Phrase  { id; tag?: 'POSS'|'DESC'|'PP'|'ADV'|'S'|'NS'|'VS'|'CS'|'SC'; role?; from; to }
 Edge    { id; dep; head; relation; status: 'confirmed'|'suggested' }
 Analysis { schemaVersion: 1; sentence; words; phrases; edges;
            notes: Record<segmentId, { bank: 'ism'|'fil'|'harf'; entryId }> }
@@ -62,7 +62,8 @@ Violations are returned as warnings (never thrown, never blocking):
 JSON, not TS enums (so smaller beginner tagsets can ship without code changes).
 
 - `pos.json` — Quranic Arabic Corpus POS tags with Arabic names.
-- `phrases.json` — S, NS, VS, CS, PP, SC.
+- `phrases.json` — POSS DESC PP ADV (`group: phrase`), S NS VS CS SC (`group: clause`);
+  `attaches: true` (PP, ADV) = links as متعلق, takes no role.
 - `relations.json` — the corpus's dependency tags → Arabic label drawn on the link.
 - `roles.json` — role chips: `id`, `ar`, `en`, allowed `types`, `case` (or `"follow"`),
   `relation` (default for Connect; `null` for roots / no-relation roles).
@@ -71,7 +72,7 @@ JSON, not TS enums (so smaller beginner tagsets can ship without code changes).
 
 - `caseOf(segment)` = its role's case.
 - Follower: `caseOf(head)`, resolved through its edge (recursively).
-- Phrase: `none`. Hidden word: from its segment's role.
+- Phrase: its role's case, else `none`. Hidden word: from its segment's role.
 - A link's colour = the colour of its **dependent**; `none` links use `--link-neutral`.
 - Colour is never the only signal: chips always name the role.
 - Case tokens live in `src/colour/tokens.ts` (mirrors `apps/web/src/styles/tokens.css`).

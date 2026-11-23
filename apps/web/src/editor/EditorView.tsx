@@ -10,6 +10,8 @@ import {
   type Id,
   insertHidden,
   type Layout,
+  phraseBetween,
+  phraseTags,
   removeEdge,
   removePhrase,
   type Suggestion,
@@ -28,6 +30,7 @@ import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { CornerControls } from './CornerControls.tsx';
 import { HiddenPopover } from './HiddenPopover.tsx';
 import { LabelPopover } from './label/LabelPopover.tsx';
+import { PhrasePopover } from './label/PhrasePopover.tsx';
 import { dispatch, useFlow } from './label/runtime.ts';
 import { NotesCard } from './NotesCard.tsx';
 import cardStyles from './SentenceCard.module.css';
@@ -102,7 +105,16 @@ export function EditorView(p: EditorViewProps) {
     }
     if (ui.pending !== id) {
       const first = ui.pending;
-      apply((a) => (ui.tool === 'connect' ? addEdge(a, first, id) : addPhrase(a, first, id)));
+      if (ui.tool === 'connect') apply((a) => addEdge(a, first, id));
+      else {
+        apply((a) => addPhrase(a, first, id));
+        // Unclassified: pick its kind. Guessed as a kind that takes a role: pick the role.
+        // Guessed جار ومجرور / ظرفية: nothing to ask (click its label to change it).
+        const doc = useDoc.getState().analysis;
+        const made = doc ? phraseBetween(doc, first, id) : undefined;
+        if (made && !made.tag) ui.openPhrase(made.id);
+        else if (made?.tag && !phraseTags[made.tag].attaches) ui.openPhrase(made.id, 'role');
+      }
     }
     ui.setPending(null);
   };
@@ -113,6 +125,7 @@ export function EditorView(p: EditorViewProps) {
       case 'select':
         // The labelling flow (docs/HANDOFF-labelling-flow.md §3b).
         ui.closePopover();
+        ui.closePhrase();
         dispatch({ type: 'CLICK_PART', id });
         break;
       case 'split':
@@ -136,6 +149,13 @@ export function EditorView(p: EditorViewProps) {
   const onPhrase = (id: Id) => {
     if (ui.tool === 'erase') apply((a) => removePhrase(a, id));
     else if (ui.tool === 'connect') twoClick(id);
+    else {
+      // Any other tool: open its kind / role popover (or close it on a second click).
+      ui.closePopover();
+      if (flowPopover?.phase === 'enter') dispatch({ type: 'CLOSE' });
+      if (ui.phrase?.id === id) ui.closePhrase();
+      else ui.openPhrase(id);
+    }
   };
 
   const onLink = (edgeId: Id, suggested: boolean) => {
@@ -191,6 +211,7 @@ export function EditorView(p: EditorViewProps) {
         if (st.pending) st.setPending(null);
         else if (flow.split) dispatch({ type: 'SPLIT_CLOSE' });
         else if (st.popover) st.closePopover();
+        else if (st.phrase) st.closePhrase();
         else if (flow.popover?.phase === 'enter') dispatch({ type: 'CLOSE' });
         else if (selectedSuggestion) {
           const { key } = selectedSuggestion;
@@ -314,10 +335,12 @@ export function EditorView(p: EditorViewProps) {
             }}
             openPart={flowPopover?.phase === 'enter' ? flowPopover.partId : null}
             onLink={onLink}
-            onPhrase={ui.tool === 'connect' || ui.tool === 'erase' ? onPhrase : undefined}
+            onPhrase={onPhrase}
+            openPhrase={ui.phrase?.id ?? null}
             onBackground={() => {
               ui.setPending(null);
               ui.closePopover();
+              ui.closePhrase();
               dispatch({ type: 'DESELECT' });
             }}
             overlay={overlay}
@@ -332,6 +355,7 @@ export function EditorView(p: EditorViewProps) {
           </Collapse>
         )}
       </main>
+      <PhrasePopover analysis={analysis} />
       <LabelPopover
         analysis={analysis}
         suggestionFor={(id) => sugg.find((x) => x.edge.dep === id)}
@@ -363,7 +387,7 @@ function toolHint(tool: string, fresh: boolean, pending: string | null): ReactNo
       return pending ? (
         <span>Now click the last part of the phrase. Esc cancels.</span>
       ) : (
-        <span>Phrase: click the first part, then the last.</span>
+        <span>Phrase: click the first part, then the last, then pick its kind.</span>
       );
     case 'hidden':
       return <span>Click a word to add an implied word after it.</span>;

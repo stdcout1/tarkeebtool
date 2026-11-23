@@ -180,6 +180,28 @@ differs in the build.
 - **Vocab tab pill** slides from where it was last drawn, since each bank remounts on a tab change.
 - **Disabled primary button** now drops its ink fill (its text was invisible).
 
+## Phrase kinds and phrase links (user, 2026-11-22)
+
+- **Four phrase kinds** (`phrases.json`, `group: "phrase"`): POSS مركب إضافي, DESC مركب وصفي,
+  PP جار ومجرور, ADV شبه جملة ظرفية. The clause tags S NS VS CS SC stay, under them
+  (`group: "clause"`). The user's choice.
+- **PP's bracket label is now جار ومجرور** (was شبه جملة), so it can't be confused with ADV.
+- **`Phrase.tag` is optional** (unclassified phrases are drawn dashed, labelled مركب؟) and
+  **`Phrase.role` is new** (optional). Old analyses still parse; `schemaVersion` stays 1.
+- **A phrase may take an اسم role** (user's choice): it colours the bracket label and dot by the
+  role's case, is shown as "kind · role", and names the phrase's outgoing link (relation from the
+  role, as for parts). PP and ADV (`attaches: true`) take no role and link as متعلق; choosing
+  one of those drops the role.
+- **Links go both ways** (user's choice): word → phrase is drawn under the phrase band and enters
+  the phrase dot from below; phrase → word as before.
+- **The kind is guessed** from roles already given (حرف جر first → PP, ظرف first → ADV, a
+  مضاف إليه inside → POSS, a نعت inside → DESC). Phrase tool: an unguessed phrase opens on the
+  kind step; a guessed POSS/DESC opens on the role step; a guessed PP/ADV opens nothing, so
+  Phrase → Connect stays two keys. Clicking a phrase label (any tool but Connect/Erase) opens
+  its popover.
+- **No i'rab line for a phrase's role** yet: traditional i'rab gives the role to the مضاف /
+  منعوت itself. ADV phrases get a متعلق summary line like PP.
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·

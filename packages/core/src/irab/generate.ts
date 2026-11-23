@@ -112,24 +112,30 @@ export function generateIrab(a: Analysis): IrabLine[] {
   return lines;
 }
 
-/** Summary lines for phrases that attach (متعلق) to a head, grouped by head. */
+/** Summary lines for شبه جملة phrases (PP, ADV) that attach (متعلق) to a head, by head and kind. */
 function attachmentLines(a: Analysis, segById: Map<Id, Segment>): IrabLine[] {
-  const byHead = new Map<Id, Analysis['phrases']>();
+  const groups = new Map<
+    string,
+    { headId: Id; kind: 'PP' | 'ADV'; phrases: Analysis['phrases'] }
+  >();
   for (const e of a.edges) {
     if (e.status !== 'confirmed' || e.relation !== 'link') continue;
     const p = a.phrases.find((x) => x.id === e.dep);
-    if (p?.tag !== 'PP') continue;
-    byHead.set(e.head, [...(byHead.get(e.head) ?? []), p]);
+    if (p?.tag !== 'PP' && p?.tag !== 'ADV') continue;
+    const key = `${e.head}|${p.tag}`;
+    const g = groups.get(key) ?? { headId: e.head, kind: p.tag, phrases: [] };
+    g.phrases.push(p);
+    groups.set(key, g);
   }
 
   const out: IrabLine[] = [];
-  for (const [headId, phrases] of byHead) {
+  for (const { headId, kind, phrases } of groups.values()) {
     const head = segById.get(headId);
     if (!head) continue;
     const name = head.role === 'fil_madi' ? withFinalMark(head.text, FATHA) : head.text;
     const targets = T.attachment.target as Record<string, string>;
     const target = fill(targets[head.type ?? 'other'] ?? targets.other ?? '', { name });
-    const pp = T.attachment.PP;
+    const pp = T.attachment[kind];
     const places = (pp.places as Record<string, string>)[String(phrases.length)] ?? pp.places.other;
     const tpl = phrases.length === 1 ? pp.one : pp.many;
     out.push(line(null, 'none', null, `${fill(tpl, { places, target })}.`));

@@ -1,7 +1,15 @@
 import { nanoid } from 'nanoid';
 import { stripMarks } from '../irab/arabic.ts';
-import type { Analysis, Edge, Id, PhraseTag, Segment, WordType } from '../schema/analysis.ts';
-import { type Role, roleById } from '../tagsets/index.ts';
+import type {
+  Analysis,
+  Edge,
+  Id,
+  Phrase,
+  PhraseTag,
+  Segment,
+  WordType,
+} from '../schema/analysis.ts';
+import { phraseTags, type Role, roleById } from '../tagsets/index.ts';
 import { headEdges, nodeKinds, phraseSpan, segmentIndex, segmentsInOrder } from './nodes.ts';
 import { validate } from './validate.ts';
 
@@ -96,26 +104,28 @@ export function setType(a: Analysis, segId: Id, type: WordType): Analysis {
 export function setRole(a: Analysis, segId: Id, roleId: string): Analysis {
   const role = roleById(roleId);
   if (!role) return a;
-  let out = mapSegment(a, segId, (s, i, hidden) => {
+  const out = mapSegment(a, segId, (s, i, hidden) => {
     const type = s.type && role.types.includes(s.type) ? s.type : role.types[0];
     return withPos({ ...s, type, role: roleId }, i, hidden);
   });
-  if (role.relation) {
-    const rel = role.relation;
-    out = {
-      ...out,
-      edges: out.edges.map((e) =>
-        e.dep === segId && e.status === 'confirmed' ? { ...e, relation: rel } : e,
-      ),
-    };
-  }
-  return out;
+  return role.relation ? relinkFrom(out, segId, role.relation) : out;
+}
+
+/** The node's confirmed outgoing link takes this relation. */
+function relinkFrom(a: Analysis, depId: Id, relation: string): Analysis {
+  return {
+    ...a,
+    edges: a.edges.map((e) =>
+      e.dep === depId && e.status === 'confirmed' ? { ...e, relation } : e,
+    ),
+  };
 }
 
 /** Default relation for a link from this node (Connect tool). */
 export function defaultRelation(a: Analysis, depId: Id): string {
-  if (a.phrases.some((p) => p.id === depId)) return 'link';
-  const role: Role | undefined = roleById(findSegment(a, depId)?.role);
+  const phrase = a.phrases.find((p) => p.id === depId);
+  const roleId = phrase ? phrase.role : findSegment(a, depId)?.role;
+  const role: Role | undefined = roleById(roleId);
   return role?.relation ?? 'link';
 }
 
@@ -204,7 +214,28 @@ export function insertHidden(a: Analysis, afterWordId: Id, text: string): Analys
   return { ...a, words };
 }
 
-/** Group a contiguous run of parts into a phrase. PP when it opens with a حرف جر. */
+/**
+ * Best guess at a new phrase's kind from the roles already given, or undefined: PP when it opens
+ * with a حرف جر, ADV with a ظرف, POSS when its second part is a مضاف إليه, DESC when a نعت.
+ * The learner confirms or changes it in the phrase popover.
+ */
+export function guessPhraseTag(a: Analysis, fromSeg: Id, toSeg: Id): PhraseTag | undefined {
+  const index = segmentIndex(a);
+  const order = segmentsInOrder(a);
+  const fi = index.get(fromSeg);
+  const ti = index.get(toSeg);
+  if (fi === undefined || ti === undefined) return undefined;
+  const run = order.slice(Math.min(fi, ti), Math.max(fi, ti) + 1);
+  const first = run[0]?.role;
+  if (first === 'harf_jarr') return 'PP';
+  if (first === 'zarf') return 'ADV';
+  const rest = run.slice(1).map((s) => s.role);
+  if (rest.includes('mudaf_ilayh')) return 'POSS';
+  if (rest.includes('naat')) return 'DESC';
+  return undefined;
+}
+
+/** Group a contiguous run of parts into a phrase, with `tag` or the guessed kind. */
 export function addPhrase(a: Analysis, fromSeg: Id, toSeg: Id, tag?: PhraseTag): Analysis {
   const index = segmentIndex(a);
   const fi = index.get(fromSeg);
@@ -212,10 +243,44 @@ export function addPhrase(a: Analysis, fromSeg: Id, toSeg: Id, tag?: PhraseTag):
   if (fi === undefined || ti === undefined) return a;
   const [from, to] = fi <= ti ? [fromSeg, toSeg] : [toSeg, fromSeg];
   if (a.phrases.some((p) => p.from === from && p.to === to)) return a;
-  const first = findSegment(a, from);
-  const resolved: PhraseTag = tag ?? (first?.role === 'harf_jarr' ? 'PP' : 'S');
-  const next = { ...a, phrases: [...a.phrases, { id: newId(), tag: resolved, from, to }] };
+  const resolved = tag ?? guessPhraseTag(a, from, to);
+  const phrase = { id: newId(), from, to, ...(resolved ? { tag: resolved } : {}) };
+  const next = { ...a, phrases: [...a.phrases, phrase] };
   return validate(next).some((w) => w.code === 'phrase-overlap') ? a : next;
+}
+
+/** The phrase that spans exactly these parts (either order), if any. */
+export function phraseBetween(a: Analysis, s1: Id, s2: Id): Phrase | undefined {
+  return a.phrases.find((p) => (p.from === s1 && p.to === s2) || (p.from === s2 && p.to === s1));
+}
+
+/**
+ * Classify a phrase. A شبه جملة kind (PP, ADV) takes no role: its role is dropped and its link
+ * becomes متعلق.
+ */
+export function setPhraseTag(a: Analysis, phraseId: Id, tag: PhraseTag): Analysis {
+  const p = a.phrases.find((x) => x.id === phraseId);
+  if (!p || p.tag === tag) return a;
+  const attaches = phraseTags[tag].attaches;
+  const phrases = a.phrases.map((x) => {
+    if (x.id !== phraseId) return x;
+    const { role: _drop, ...rest } = x;
+    return attaches ? { ...rest, tag } : { ...x, tag };
+  });
+  const out = { ...a, phrases };
+  return attaches && p.role ? relinkFrom(out, phraseId, 'link') : out;
+}
+
+/** Give a phrase a role (an اسم role); its outgoing link takes the role's relation. */
+export function setPhraseRole(a: Analysis, phraseId: Id, roleId: string): Analysis {
+  const role = roleById(roleId);
+  const p = a.phrases.find((x) => x.id === phraseId);
+  if (!role || !p || (p.tag && phraseTags[p.tag].attaches)) return a;
+  const out = {
+    ...a,
+    phrases: a.phrases.map((x) => (x.id === phraseId ? { ...x, role: roleId } : x)),
+  };
+  return role.relation ? relinkFrom(out, phraseId, role.relation) : out;
 }
 
 export function removePhrase(a: Analysis, phraseId: Id): Analysis {

@@ -219,7 +219,8 @@ export function LabelPopover({ analysis, suggestionFor }: LabelPopoverProps) {
           ) : (
             type && (
               <RoleStep
-                part={part}
+                nodeId={part.id}
+                current={part.role}
                 type={type}
                 query={shown.pop.query}
                 suggestion={suggestionFor(part.id)}

@@ -78,8 +78,8 @@ describe('layout of the golden fixture (real measurements)', () => {
     expect(
       L.phrases.map((p) => [p.id, p.x, p.width, p.label.text, p.label.y, p.dot.x, p.dot.y]),
     ).toEqual([
-      ['p1', 416, 256, 'شبه جملة', 312, 540, 344],
-      ['p2', 80, 288, 'شبه جملة', 312, 220, 344],
+      ['p1', 416, 256, 'جار ومجرور', 312, 540, 344],
+      ['p2', 80, 288, 'جار ومجرور', 312, 220, 344],
     ]);
     expect(L.phrases[0]?.d).toBe('M 417 296 L 417 304 L 671 304 L 671 296');
   });

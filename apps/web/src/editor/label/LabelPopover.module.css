@@ -312,3 +312,22 @@
   outline: none;
   box-shadow: none;
 }
+
+/* ---------- phrase popover: kind step ---------- */
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-sm);
+}
+
+.kindAr {
+  font: var(--ar-chip);
+  font-weight: 700;
+}
+
+.chipNeutral {
+  --role-edge: var(--border-default);
+  --role-fill: var(--surface-paper);
+  --role-text: var(--text-ink);
+}

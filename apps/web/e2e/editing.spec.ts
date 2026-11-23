@@ -69,7 +69,7 @@ test('analyse the sample sentence by hand', async ({ page: p }) => {
   await p.keyboard.press('p');
   for (const t of ['مِنَ', 'البَيْتِ', 'إِلَى', 'المَسْجِدِ']) await tile(p, t).click();
   await p.keyboard.press('c');
-  const phrases = host(p).getByRole('button', { name: 'شبه جملة' });
+  const phrases = host(p).getByRole('button', { name: /^Phrase جار ومجرور/ });
   await expect(phrases).toHaveCount(2);
   for (const i of [0, 1]) {
     await phrases.nth(i).click();

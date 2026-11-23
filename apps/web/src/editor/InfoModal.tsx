@@ -24,7 +24,13 @@ const STEPS: [string, ReactNode][] = [
     </>,
   ],
   ['Connect', 'Click a part, then its head. Followers take their head’s colour.'],
-  ['Group', <>Make phrases such as {ar('شبه جملة')} and attach them like any other part.</>],
+  [
+    'Group',
+    <>
+      Make a phrase, then pick its kind: {ar('مركب إضافي')}, {ar('مركب وصفي')}, {ar('جار ومجرور')}{' '}
+      or {ar('شبه جملة ظرفية')}. Give it a role and link it to words, either way.
+    </>,
+  ],
   ['Read', 'The i’rab is written from the diagram as you go.'],
 ];
 
