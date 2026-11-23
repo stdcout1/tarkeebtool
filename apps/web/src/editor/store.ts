@@ -43,7 +43,8 @@ export function useHistory() {
   return { canUndo, canRedo };
 }
 
-export type PopoverKind = 'role' | 'split' | 'hidden';
+/** Popovers outside the label flow (label and split popovers live in label/runtime.ts). */
+export type PopoverKind = 'hidden';
 
 /** Autosave state, shown quietly in the card header. */
 export type SaveState =

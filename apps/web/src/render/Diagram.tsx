@@ -41,6 +41,8 @@ export interface DiagramProps {
   onLink?: (edgeId: Id, suggested: boolean) => void;
   onPhrase?: (id: Id) => void;
   onBackground?: () => void;
+  /** The part whose label popover is open (for aria-expanded). */
+  openPart?: Id | null;
   /** Popovers, positioned in host coordinates. Call `reportBottom` so the host grows to fit. */
   overlay?: (L: Layout, reportBottom: (px: number) => void) => ReactNode;
 }
@@ -56,6 +58,7 @@ export function Diagram({
   onLink,
   onPhrase,
   onBackground,
+  openPart = null,
   overlay,
 }: DiagramProps) {
   const measure = useMeasure();
@@ -95,6 +98,11 @@ export function Diagram({
     analysis.words.flatMap((w) => w.segments.filter((s) => s.type && s.role).map((s) => s.id)),
   );
   const height = Math.max(L.height, overlayBottom ? overlayBottom + G.bottomPadding : 0);
+  // A part's column (the label popover's anchor) ends at its tile until the type and role rows
+  // exist, then at the case bar, so the popover rides down as layers are added.
+  const columnHeight = L.rows.some((r) => r.id === 'type' || r.id === 'role')
+    ? G.barY + G.barHeight
+    : G.tileY + G.tileHeight;
 
   return (
     <div className={styles.scroller}>
@@ -171,8 +179,9 @@ export function Diagram({
           return (
             <div
               key={p.id}
+              data-part-column={p.id}
               className={styles.part}
-              style={{ left: p.x, top: 0, width: p.width, height: G.barY + G.barHeight }}
+              style={{ left: p.x, top: 0, width: p.width, height: columnHeight }}
             >
               <Tile
                 className={styles.tile}
@@ -184,7 +193,10 @@ export function Diagram({
                 pending={pending === p.id}
                 hiddenWord={p.hidden}
                 inBank={analysis.notes[p.id] !== undefined}
-                aria-label={[p.text, p.typeLabel, p.roleLabel].filter(Boolean).join('، ')}
+                aria-label={[p.text, p.typeLabel, p.roleLabel].filter(Boolean).join(', ')}
+                data-part-id={p.id}
+                aria-haspopup={onPart ? 'dialog' : undefined}
+                aria-expanded={onPart ? openPart === p.id : undefined}
                 onClick={onPart ? () => onPart(p.id) : undefined}
               >
                 {p.text}

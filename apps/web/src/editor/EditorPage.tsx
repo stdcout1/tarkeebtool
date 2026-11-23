@@ -6,6 +6,7 @@ import { api } from '../app/api.ts';
 import { rememberSentence } from '../app/lastSentence.ts';
 import shell from '../app/Shell.module.css';
 import { EditorView } from './EditorView.tsx';
+import { resetFlow } from './label/runtime.ts';
 import { loadDoc, useDoc, useUi } from './store.ts';
 import { useAutosave } from './useAutosave.ts';
 
@@ -33,6 +34,7 @@ export function EditorPage() {
     const stored = analysis.data.graph ? Analysis.safeParse(analysis.data.graph) : null;
     loadDoc(sentenceId, stored?.success ? stored.data : newAnalysis(text));
     useUi.getState().reset();
+    resetFlow();
     setLoaded(sentenceId);
   }, [sentenceId, text, analysis.data, loaded]);
 

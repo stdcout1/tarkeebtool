@@ -1,0 +1,81 @@
+import { create } from 'zustand';
+import { ADVANCE_PAUSE, DUR, prefersReducedMotion } from '../../ui/motion.ts';
+import { useDoc, useUi } from '../store.ts';
+import {
+  type Effect,
+  type FlowEvent,
+  initialFlow,
+  type LabelFlowState,
+  reduce,
+} from './labelFlow.ts';
+
+/**
+ * The label flow's UI slice (not in undo history) and the dispatcher that runs the reducer and
+ * carries out its effects. The selection itself stays in `useUi.selected`, which the rest of the
+ * editor reads; the dispatcher keeps the two in step.
+ */
+interface FlowStore extends Omit<LabelFlowState, 'selectedId'> {
+  /** Polite live-region text; `n` changes so the same text is announced again. */
+  announcement: { text: string; n: number };
+}
+
+export const useFlow = create<FlowStore>()(() => ({
+  popover: initialFlow.popover,
+  split: initialFlow.split,
+  advancing: initialFlow.advancing,
+  announcement: { text: '', n: 0 },
+}));
+
+let timer: number | undefined;
+
+const run = (e: Effect) => {
+  switch (e.kind) {
+    case 'commit':
+      useDoc.getState().apply(e.op);
+      return;
+    case 'startAdvance': {
+      window.clearTimeout(timer);
+      // Exit (100) + pause (80) = 180 ms; the next picker is fully in by 380 ms (§5e C).
+      const ms = prefersReducedMotion() ? 0 : DUR.fast + ADVANCE_PAUSE;
+      timer = window.setTimeout(() => dispatch({ type: 'ADVANCE' }), ms);
+      return;
+    }
+    case 'cancelAdvance':
+      window.clearTimeout(timer);
+      return;
+    case 'focusTile':
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>(`[data-part-id="${CSS.escape(e.id)}"]`)?.focus(),
+      );
+      return;
+    case 'focusNext':
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('[data-next-sentence]')?.focus(),
+      );
+      return;
+    case 'announce':
+      useFlow.setState((s) => ({ announcement: { text: e.text, n: s.announcement.n + 1 } }));
+      return;
+  }
+};
+
+export function dispatch(ev: FlowEvent) {
+  const analysis = useDoc.getState().analysis;
+  if (!analysis) return;
+  const f = useFlow.getState();
+  const ui = useUi.getState();
+  const { state, effects } = reduce(
+    { selectedId: ui.selected, popover: f.popover, split: f.split, advancing: f.advancing },
+    ev,
+    analysis,
+  );
+  useFlow.setState({ popover: state.popover, split: state.split, advancing: state.advancing });
+  if (state.selectedId !== ui.selected) ui.select(state.selectedId);
+  for (const e of effects) run(e);
+}
+
+/** A fresh sentence: no popover, no pending advance. */
+export function resetFlow() {
+  window.clearTimeout(timer);
+  useFlow.setState({ popover: null, split: null, advancing: null });
+}

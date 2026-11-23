@@ -106,6 +106,7 @@
   --size-input: 48px;
   --size-input-lg: 56px;
   --size-tab: 48px;
+  --size-type-option: 88px;
   --size-corner-button: 48px;
   --modal-width: 640px;
   --modal-backdrop: rgba(42, 26, 11, 0.4);
@@ -141,5 +142,6 @@
   --ar-tab: 700 24px / 32px var(--font-ar);
   --ar-title: 700 24px / 32px var(--font-ar);
   --ar-entry: 700 40px / 56px var(--font-ar);
+  --ar-option: 700 32px / 40px var(--font-ar);
   --caption-tracking: 0.05em;
 }

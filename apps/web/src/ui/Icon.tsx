@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Book,
   Brackets,
   Check,
@@ -44,7 +45,7 @@ const icons = {
   settings: Settings,
   search: Search,
   plus: Plus,
-  back: ChevronLeft,
+  back: ArrowLeft,
   download: Download,
 } satisfies Record<string, LucideIcon>;
 

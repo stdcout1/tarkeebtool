@@ -1,5 +1,6 @@
 import {
   type Analysis,
+  addEdge,
   analysisStatus,
   findSegment,
   type Id,
@@ -53,7 +54,8 @@ export type FlowEvent =
   /** The toolbar's type switch, acting on the selected part. */
   | { type: 'TOOLBAR_TYPE'; wordType: WordType }
   | { type: 'BACK' }
-  | { type: 'PICK_ROLE'; roleId: string }
+  /** `link`: accepting the Suggested row also adds its link, in the same undo step. */
+  | { type: 'PICK_ROLE'; roleId: string; link?: { head: Id; relation: string } }
   | { type: 'SET_QUERY'; query: string }
   | { type: 'ADVANCE' }
   | { type: 'CLOSE' }
@@ -190,8 +192,13 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
       const role = roleById(ev.roleId);
       if (!pop || !p || !role || !p.type || !role.types.includes(p.type)) return done(s);
       const id = p.id;
-      effects.push({ kind: 'commit', op: (x) => setRole(x, id, ev.roleId) });
-      const after = setRole(a, id, ev.roleId);
+      const link = ev.link;
+      const op = (x: Analysis) => {
+        const withRole = setRole(x, id, ev.roleId);
+        return link ? addEdge(withRole, id, link.head, link.relation) : withRole;
+      };
+      effects.push({ kind: 'commit', op });
+      const after = op(a);
       const next = nextUnlabelled(after, id);
       const nextPart = next ? findSegment(after, next) : undefined;
       const then = nextPart

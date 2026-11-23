@@ -16,6 +16,7 @@ const router = createBrowserRouter([
   { path: '/vocab/:bank', element: <VocabPage /> },
   { path: '/preview/sample-1', element: <FixturePreview key="complete" mode="complete" /> },
   { path: '/preview/blank', element: <FixturePreview key="blank" mode="blank" /> },
+  { path: '/preview/split', element: <FixturePreview key="split" mode="split" /> },
 ]);
 
 export function App() {

@@ -14,7 +14,6 @@ import {
   removePhrase,
   type Suggestion,
   setRole,
-  setType,
   splitWord,
   suggestions,
   type WordType,
@@ -26,8 +25,9 @@ import { Diagram } from '../render/Diagram.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
 import { CornerControls } from './CornerControls.tsx';
 import { HiddenPopover } from './HiddenPopover.tsx';
+import { LabelPopover } from './label/LabelPopover.tsx';
+import { dispatch, useFlow } from './label/runtime.ts';
 import { NotesCard } from './NotesCard.tsx';
-import { RolePopover } from './RolePopover.tsx';
 import cardStyles from './SentenceCard.module.css';
 import { SentenceCard } from './SentenceCard.tsx';
 import { SplitPopover } from './SplitPopover.tsx';
@@ -61,6 +61,9 @@ export function EditorView(p: EditorViewProps) {
   const sentenceId = useDoc((s) => s.sentenceId);
   const { canUndo, canRedo } = useHistory();
   const ui = useUi();
+  const flowPopover = useFlow((s) => s.popover);
+  const split = useFlow((s) => s.split);
+  const announcement = useFlow((s) => s.announcement);
 
   const suggestOn = useSettings((st) => st.suggestions);
   // With suggestions off there are none: no dashed links, no Suggested row, Enter does nothing.
@@ -84,6 +87,7 @@ export function EditorView(p: EditorViewProps) {
         return addEdge(withRole, s.edge.dep, s.edge.head, s.edge.relation);
       });
       ui.closePopover();
+      dispatch({ type: 'CLOSE' });
     },
     [apply, ui],
   );
@@ -105,12 +109,13 @@ export function EditorView(p: EditorViewProps) {
     const word = wordOf(id);
     switch (ui.tool) {
       case 'select':
-        ui.select(id);
-        if (ui.popover && ui.popover.id !== id) ui.closePopover();
+        // The labelling flow (docs/HANDOFF-labelling-flow.md §3b).
+        ui.closePopover();
+        dispatch({ type: 'CLICK_PART', id });
         break;
       case 'split':
         ui.select(id);
-        if (word?.kind === 'token') ui.openPopover('split', word.id);
+        if (word?.kind === 'token') dispatch({ type: 'OPEN_SPLIT', wordId: word.id });
         break;
       case 'connect':
       case 'phrase':
@@ -139,11 +144,18 @@ export function EditorView(p: EditorViewProps) {
     } else if (ui.tool === 'erase') apply((a) => removeEdge(a, edgeId));
   };
 
-  const onType = (t: WordType) => {
-    if (!selected) return;
-    const id = selected.id;
-    apply((a) => setType(a, id, t));
-    if (!selected.role) ui.openPopover('role', id);
+  const onType = (t: WordType) => dispatch({ type: 'TOOLBAR_TYPE', wordType: t });
+  const onTool = (t: Parameters<typeof ui.setTool>[0]) => {
+    ui.setTool(t);
+    dispatch({ type: 'TOOL', tool: t });
+  };
+  const doUndo = () => {
+    undo();
+    dispatch({ type: 'UNDO' });
+  };
+  const doRedo = () => {
+    redo();
+    dispatch({ type: 'UNDO' });
   };
 
   // Keyboard: tools, undo/redo, Enter accepts a suggestion, Esc steps back.
@@ -155,26 +167,33 @@ export function EditorView(p: EditorViewProps) {
         e.preventDefault();
         if (e.shiftKey || e.key.toLowerCase() === 'y') redo();
         else undo();
+        dispatch({ type: 'UNDO' });
         return;
       }
       if (mod || e.altKey || isTyping(e.target)) return;
       if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return;
       const st = useUi.getState();
       const tool = TOOLS.find((t) => t.key === e.key.toLowerCase());
+      const flow = useFlow.getState();
       if (tool) {
         st.setTool(tool.id);
+        dispatch({ type: 'TOOL', tool: tool.id });
         const word = st.selected ? wordOf(st.selected) : undefined;
-        if (tool.id === 'split' && word?.kind === 'token') st.openPopover('split', word.id);
-      } else if (e.key === 'Enter' && selectedSuggestion && !st.popover) {
+        if (tool.id === 'split' && word?.kind === 'token') {
+          dispatch({ type: 'OPEN_SPLIT', wordId: word.id });
+        }
+      } else if (e.key === 'Enter' && selectedSuggestion && !st.popover && !flow.popover) {
         e.preventDefault();
         accept(selectedSuggestion);
       } else if (e.key === 'Escape') {
         if (st.pending) st.setPending(null);
+        else if (flow.split) dispatch({ type: 'SPLIT_CLOSE' });
         else if (st.popover) st.closePopover();
+        else if (flow.popover?.phase === 'enter') dispatch({ type: 'CLOSE' });
         else if (selectedSuggestion) {
           const { key } = selectedSuggestion;
           useDoc.getState().apply((a) => dismissSuggestion(a, key));
-        } else st.select(null);
+        } else dispatch({ type: 'DESELECT' });
       }
     };
     window.addEventListener('keydown', onKey);
@@ -182,35 +201,8 @@ export function EditorView(p: EditorViewProps) {
   }, [accept, selectedSuggestion, wordOf]);
 
   const overlay = (L: Layout, reportBottom: (px: number) => void): ReactNode => {
-    const pop = ui.popover;
+    const pop = split ? { kind: 'split' as const, id: split.wordId } : ui.popover;
     if (!pop) return null;
-    if (pop.kind === 'role') {
-      const part = L.parts.find((x) => x.id === pop.id);
-      const seg = findSegment(analysis, pop.id);
-      if (!part || !seg) return null;
-      const { width, caret } = G.rolePopover;
-      const left = clamp(part.centre - caret, 0, L.width - width);
-      return (
-        <RolePopover
-          key={seg.id}
-          segment={seg}
-          suggestion={sugg.find((s) => s.edge.dep === seg.id)}
-          top={L.contentBottom + G.popoverGap}
-          left={left}
-          caretX={part.centre - left}
-          onPick={(r) => {
-            apply((a) => setRole(a, seg.id, r));
-            ui.closePopover();
-          }}
-          onAccept={() => {
-            const s = sugg.find((x) => x.edge.dep === seg.id);
-            if (s) accept(s);
-          }}
-          onClose={ui.closePopover}
-          onBottom={reportBottom}
-        />
-      );
-    }
     const word = analysis.words.find((w) => w.id === pop.id);
     const boxes = L.parts.filter((x) => x.wordId === pop.id);
     if (!word || boxes.length === 0) return null;
@@ -226,8 +218,11 @@ export function EditorView(p: EditorViewProps) {
         top={top}
         left={left}
         caretX={centre - left}
-        onSplit={(parts) => apply((a) => splitWord(a, word.id, parts))}
-        onClose={ui.closePopover}
+        onSplit={(parts) => {
+          apply((a) => splitWord(a, word.id, parts));
+          dispatch({ type: 'SPLIT_MADE' });
+        }}
+        onClose={() => dispatch({ type: 'SPLIT_CLOSE' })}
         onBottom={reportBottom}
       />
     ) : (
@@ -248,8 +243,7 @@ export function EditorView(p: EditorViewProps) {
   };
 
   const status = analysisStatus(analysis);
-  const splittingWord =
-    ui.popover?.kind === 'split' ? analysis.words.find((w) => w.id === ui.popover?.id) : undefined;
+  const splittingWord = split ? analysis.words.find((w) => w.id === split.wordId) : undefined;
   const pendingName = ui.pending ? (findSegment(analysis, ui.pending)?.text ?? 'the phrase') : null;
   const hint = toolHint(ui.tool, status === 'not_started' && !ui.selected, pendingName);
 
@@ -257,11 +251,11 @@ export function EditorView(p: EditorViewProps) {
     <>
       <Toolbar
         tool={ui.tool}
-        onTool={ui.setTool}
+        onTool={onTool}
         canUndo={canUndo}
         canRedo={canRedo}
-        onUndo={undo}
-        onRedo={redo}
+        onUndo={doUndo}
+        onRedo={doRedo}
         bookTitle={p.bookTitle}
         position={p.position}
         total={p.total}
@@ -270,10 +264,14 @@ export function EditorView(p: EditorViewProps) {
         complete={status === 'complete'}
         selectedType={selected ? selected.type : null}
         onType={onType}
-        roleOpen={ui.popover?.kind === 'role'}
+        roleOpen={flowPopover?.phase === 'enter' && flowPopover.step === 'role'}
         onRole={() =>
           selected &&
-          (ui.popover?.kind === 'role' ? ui.closePopover() : ui.openPopover('role', selected.id))
+          dispatch(
+            flowPopover?.phase === 'enter' && flowPopover.step === 'role'
+              ? { type: 'CLOSE' }
+              : { type: 'OPEN_ROLE', id: selected.id },
+          )
         }
         notesOpen={ui.notesOpen && !!selected?.type}
         notesEnabled={!!selected?.type}
@@ -301,15 +299,16 @@ export function EditorView(p: EditorViewProps) {
             pending={ui.pending}
             onPart={onPart}
             onRoleChip={(id) => {
-              ui.select(id);
-              ui.openPopover('role', id);
+              ui.closePopover();
+              dispatch({ type: 'CLICK_ROLE_CHIP', id });
             }}
+            openPart={flowPopover?.phase === 'enter' ? flowPopover.partId : null}
             onLink={onLink}
             onPhrase={ui.tool === 'connect' || ui.tool === 'erase' ? onPhrase : undefined}
             onBackground={() => {
-              ui.select(null);
               ui.setPending(null);
               ui.closePopover();
+              dispatch({ type: 'DESELECT' });
             }}
             overlay={overlay}
           />
@@ -318,6 +317,13 @@ export function EditorView(p: EditorViewProps) {
           <NotesCard key={selected.id} segment={{ ...selected, type: selected.type }} />
         )}
       </main>
+      <LabelPopover
+        analysis={analysis}
+        suggestionFor={(id) => sugg.find((x) => x.edge.dep === id)}
+      />
+      <div aria-live="polite" className="visually-hidden">
+        <span key={announcement.n}>{announcement.text}</span>
+      </div>
       <CornerControls />
     </>
   );

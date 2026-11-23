@@ -51,7 +51,8 @@ export const G = {
 
   /** Popovers (Labelling and Split frames): width, and caret offset from the popover's left. */
   popoverGap: 16,
-  rolePopover: { width: 480, caret: 120 },
+  /** Label popover (docs/HANDOFF-labelling-flow.md §4b): widths per step, gap under the part. */
+  labelPopover: { type: 336, role: 400, roleIsm: 456, offset: 8, viewportPadding: 16 },
   splitPopover: { width: 520, caret: 420 },
   hiddenPopover: { width: 432, caret: 216 },
   /** Settings, opened upwards from the floating gear in the workspace corner. */
