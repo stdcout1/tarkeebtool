@@ -17,6 +17,8 @@ import {
 import { type ReactNode, useEffect, useRef } from 'react';
 import shell from '../app/Shell.module.css';
 import { Diagram } from '../render/Diagram.tsx';
+import { exportDiagramSvg } from '../render/exportSvg.ts';
+import { exportText } from '../render/exportText.ts';
 import { Button } from '../ui/Button.tsx';
 import { Collapse } from '../ui/Collapse.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
@@ -325,13 +327,20 @@ export function EditorView(p: EditorViewProps) {
           onRelations={ui.toggleAllRelations}
           generated={ui.generated}
           onGenerated={ui.setGenerated}
-          onExport={() =>
-            download(
-              `sentence-${p.position}.json`,
-              `${JSON.stringify(doc, null, 2)}\n`,
-              'application/json',
-            )
-          }
+          onExport={async (kind) => {
+            const name = `sentence-${p.position}`;
+            if (kind === 'json')
+              download(`${name}.json`, `${JSON.stringify(doc, null, 2)}\n`, 'application/json');
+            else if (kind === 'svg')
+              download(
+                `${name}.svg`,
+                await exportDiagramSvg(doc, view, { relations: ui.relations }),
+                'image/svg+xml',
+              );
+            else if (kind === 'text')
+              download(`${name}.txt`, exportText(doc, view), 'text/plain;charset=utf-8');
+            else await navigator.clipboard.writeText(exportText(doc, view));
+          }}
           hint={hint}
         >
           <Diagram

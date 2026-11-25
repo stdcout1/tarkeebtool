@@ -13,6 +13,7 @@ import { AppearProvider } from '../render/appear.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
+import { type ExportKind, ExportMenu } from './ExportMenu.tsx';
 import { GeneratedText } from './GeneratedText.tsx';
 import styles from './SentenceCard.module.css';
 import type { SaveState } from './store.ts';
@@ -24,7 +25,7 @@ export interface SentenceCardProps {
   splitting?: string | null;
   /** Autosave state; omitted for previews, which never save. */
   save?: SaveState;
-  onExport: () => void;
+  onExport: (kind: ExportKind) => Promise<void>;
   /** Named readings and the one shown (spec §10.1 views). */
   readingId?: string | null;
   onReading?: (id: string | null) => void;
@@ -136,14 +137,7 @@ export function SentenceCard({
             ) : (
               <Status status={status} labelled={labelled} total={parts} />
             )}
-            <Button
-              variant="secondary"
-              title="Download this sentence's analysis (spec JSON)"
-              icon={<Icon name="download" size={16} strokeWidth={2} />}
-              onClick={onExport}
-            >
-              Export
-            </Button>
+            <ExportMenu onExport={onExport} />
           </div>
         </div>
 

@@ -326,6 +326,11 @@ commit; each phase adds its own line below as it lands.
   filtered. A changed line crossfades in place (`ui/Crossfade`; lines are keyed by node, not
   text). Split and implicit popovers play `pop-out` (`useLinger`, inert while leaving). A new
   tile scales 0.96 → 1 over 300 ms on the tile itself (the column's transform is its position).
+- *Export (built):* Export ▾ in the card header: Diagram (SVG), Generated text (.txt), Copy
+  text, Analysis (JSON). The SVG is drawn from the core scene (`render/exportSvg.ts`), not
+  copied from the page (the editor's labels are HTML), with every token resolved and Amiri
+  400/700 embedded so it opens anywhere; interactive marks (selection, alternatives) are left
+  out. The text is the sentence, then the iʿrāb lines, then the tarkīb narrative.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
