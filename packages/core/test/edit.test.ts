@@ -191,3 +191,18 @@ describe('role menus for a part whose subclass is not known yet', () => {
     expect(fit.fit).not.toBe('unlisted');
   });
 });
+
+describe('a fresh sentence', () => {
+  it('leaves punctuation out of its words', () => {
+    const d = newDoc('قال إبراهيم: ﴿مَا لَكُمْ لَا تَنْطِقُونَ﴾ ؟');
+    expect(partsInOrder(makeView(d)).map((p) => p.text)).toEqual([
+      'قال',
+      'إبراهيم',
+      'مَا',
+      'لَكُمْ',
+      'لَا',
+      'تَنْطِقُونَ',
+    ]);
+    expect(integrityErrors(d)).toEqual([]);
+  });
+});

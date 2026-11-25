@@ -55,9 +55,12 @@ a save with a readable 400; grammar never does (advisories are not stored).
 
 `npm run db:seed` runs `packages/db/src/seed.ts`. It must be **idempotent** (upsert by
 book slug and (book_id, position)). A sentence may name a spec example (`"analysis":
-"ex01.json"`): it is inserted only if the sentence has no analysis yet (never overwrites). Source: `data/books/*.json`. Ask the user before
-adding new books; Qur'an text must be Tanzil Uthmani (CC BY 3.0, unaltered, attributed in
-`books.license`).
+"ex01.json"`): it is inserted only if the sentence has no analysis yet (never overwrites). Sources: `data/books/*.json` (committed)
+and `research/books/*.json` (private, gitignored: copyrighted texts the user supplied, e.g. the
+Qiṣaṣ sample). Any Arabic text is allowed (user, 2026-11-25), Qur'anic quotations included; say
+where it came from in `books.source`/`license`. Every sentence must pass core's
+`checkImportText` (gap G31) or the seed fails: never import from a PDF text layer — transcribe
+from the page images or use a clean source file.
 
 ## Test database
 

@@ -11,7 +11,29 @@
       "reference": "ex01",
       "analysis": "ex01.json"
     },
-    { "position": 2, "text": "زَيْدٌ قَامَ", "reference": "ex02", "analysis": "ex02.json" },
-    { "position": 3, "text": "زَيْدٌ فِي الدَّارِ", "reference": "ex05", "analysis": "ex05.json" }
+    {
+      "position": 2,
+      "text": "زَيْدٌ قَامَ",
+      "reference": "ex02",
+      "analysis": "ex02.json"
+    },
+    {
+      "position": 3,
+      "text": "زَيْدٌ فِي الدَّارِ",
+      "reference": "ex05",
+      "analysis": "ex05.json"
+    },
+    {
+      "position": 4,
+      "text": "فَلَا أُقْسِمُ بِمَوَاقِعِ النُّجُومِ ۝ وَإِنَّهُ لَقَسَمٌ لَوْ تَعْلَمُونَ عَظِيمٌ ۝ إِنَّهُ لَقُرْآنٌ كَرِيمٌ",
+      "reference": "ex03 · 56:75-77",
+      "analysis": "ex03.json"
+    },
+    {
+      "position": 5,
+      "text": "وَإِذْ يَرْفَعُ إِبْرَاهِيمُ الْقَوَاعِدَ مِنَ الْبَيْتِ وَإِسْمَاعِيلُ",
+      "reference": "ex04 · 2:127",
+      "analysis": "ex04.json"
+    }
   ]
 }

@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { checkIntegrity, docStatus, parseDoc } from '@tarkeeb/core';
+import { checkImportText, checkIntegrity, docStatus, parseDoc } from '@tarkeeb/core';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { createDb } from './client.ts';
@@ -26,6 +26,8 @@ const BookFile = z.object({
 });
 
 const booksDir = new URL('../../../data/books/', import.meta.url).pathname;
+/** Private books (copyrighted texts the user supplied; gitignored), seeded when present. */
+const privateBooksDir = new URL('../../../research/books/', import.meta.url).pathname;
 const examplesDir = new URL('../../../docs/tarkib-spec/examples/', import.meta.url).pathname;
 
 /** Reads a spec example and checks it fits its sentence and passes the integrity invariants. */
@@ -40,9 +42,23 @@ async function loadExample(file: string, text: string) {
 async function main() {
   const { db, client } = createDb();
   try {
-    const files = (await readdir(booksDir)).filter((f) => f.endsWith('.json')).sort();
+    const list = async (dir: string) =>
+      (await readdir(dir).catch(() => [] as string[]))
+        .filter((f) => f.endsWith('.json'))
+        .sort()
+        .map((f) => join(dir, f));
+    const files = [...(await list(booksDir)), ...(await list(privateBooksDir))];
     for (const file of files) {
-      const book = BookFile.parse(JSON.parse(await readFile(join(booksDir, file), 'utf8')));
+      const book = BookFile.parse(JSON.parse(await readFile(file, 'utf8')));
+      // Any Arabic text may be seeded, but never text damaged by PDF extraction (gap G31).
+      for (const s of book.sentences) {
+        const issues = checkImportText(s.text);
+        if (issues.length) {
+          throw new Error(
+            `${book.slug} sentence ${s.position}: ${issues.map((i) => i.message).join('; ')}\n  ${s.text}`,
+          );
+        }
+      }
       await db.transaction(async (tx) => {
         const [row] = await tx
           .insert(books)

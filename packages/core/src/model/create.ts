@@ -1,5 +1,6 @@
 /**
- * A fresh analysis of a sentence: the text, one segment per written word, one leaf per segment,
+ * A fresh analysis of a sentence: the text, one segment per written word (punctuation left out),
+ * one leaf per segment,
  * all in an untyped sentence group under a text root (cx/nass). Nothing is classified or labelled:
  * the app never analyses (spec §1). The learner splits, labels and groups from here.
  */
@@ -19,10 +20,20 @@ export function newDoc(text: string, makeId: () => Id = newId): AnalysisDoc {
   const children: { id: Id; childId: Id; role: null }[] = [];
   let wordIndex = 0;
   for (const m of t.matchAll(/\S+/gu)) {
+    // Punctuation is text, not a word: segments are stand-off spans and leave it out (§10.1).
+    const lead = (/^[\p{P}\p{S}]+/u.exec(m[0])?.[0] ?? '').length;
+    const trail = (/[\p{P}\p{S}]+$/u.exec(m[0])?.[0] ?? '').length;
+    if (lead >= m[0].length) continue;
     const sid = makeId();
-    const start = m.index as number;
-    const end = start + m[0].length;
-    segments[sid] = { id: sid, sourceId, span: { start, end }, quote: { exact: m[0] }, wordIndex };
+    const start = (m.index as number) + lead;
+    const end = (m.index as number) + m[0].length - trail;
+    segments[sid] = {
+      id: sid,
+      sourceId,
+      span: { start, end },
+      quote: { exact: t.slice(start, end) },
+      wordIndex,
+    };
     const nid = makeId();
     nodes[nid] = { id: nid, kind: 'leaf', segmentId: sid };
     children.push({ id: makeId(), childId: nid, role: null });

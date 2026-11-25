@@ -17,4 +17,5 @@ export * from './project/narrative.ts';
 export * from './registry/index.ts';
 export * from './schema/index.ts';
 export * from './text/arabic.ts';
+export * from './text/importCheck.ts';
 export * from './vocab/index.ts';
