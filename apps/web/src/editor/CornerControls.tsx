@@ -1,5 +1,6 @@
 import { G } from '@tarkeeb/core';
 import { useId, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { useSettings } from '../app/settings.ts';
 import { buttonClass } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
@@ -80,6 +81,18 @@ export function CornerControls() {
                 aria-labelledby={labelId}
                 aria-describedby={hintId}
               />
+            </div>
+            <div className={styles.row}>
+              <div className={styles.rowText}>
+                <span className={styles.rowLabel}>My terms</span>
+                <span className={styles.rowHint}>
+                  Your own roles, constructions and word classes, for what the registry has no name
+                  for.
+                </span>
+              </div>
+              <Link to="/terms" className={buttonClass('secondary')}>
+                Open
+              </Link>
             </div>
           </Popover>
         )}

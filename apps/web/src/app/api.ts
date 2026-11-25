@@ -5,6 +5,7 @@ import type {
   IsmEntry,
   LogEntry,
   ParticleEntry,
+  UserTerm,
   VerbEntry,
 } from '@tarkeeb/core';
 import type { VocabMarks } from '../editor/store.ts';
@@ -103,6 +104,10 @@ export const api = {
   sentence: (slug: string, position: number) =>
     get<SentenceResponse>(`/books/${encodeURIComponent(slug)}/sentences/${position}`),
   analysis: (sentenceId: string) => get<AnalysisResponse>(`/analyses/${sentenceId}`),
+  /** Custom terms (spec §12 user overlays). */
+  terms: () => get<UserTerm[]>('/terms'),
+  saveTerm: (t: UserTerm) => send<UserTerm>('PUT', '/terms', t),
+  deleteTerm: (id: string) => send<null>('DELETE', `/terms/${id.slice('user/'.length)}`),
   /** Role id → how often it is used across all saved analyses (gap G17). */
   roleUsage: () => get<Record<string, number>>('/analyses/role-usage'),
   saveAnalysis: (sentenceId: string, doc: AnalysisDoc, log: LogEntry[] = []) =>

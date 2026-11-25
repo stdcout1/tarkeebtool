@@ -33,7 +33,9 @@ test('a group cannot be dropped into itself; Escape cancels a drag', async ({ pa
   await p.goto('/preview/examples/ex01');
   const host = p.getByTestId('diagram-host');
   const idafa = host.getByRole('button', { name: /^Group مركب إضافي/ });
+  await expect(idafa).toBeVisible();
   const before = await host.locator('[data-group-label]').count();
+  expect(before).toBeGreaterThan(0);
   await dragTo(p, idafa, idafa);
   await expect(host.locator('[data-group-label]')).toHaveCount(before);
   await expect(idafa).toBeVisible();

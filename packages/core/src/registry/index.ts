@@ -289,3 +289,83 @@ export function searchTerms<T extends TermBase>(terms: T[], query: string): T[] 
   const q = searchKey(query);
   return q ? terms.filter((t) => haystack(t).includes(q)) : terms;
 }
+
+/**
+ * A custom term the learner defined (spec §12 "user overlays"): a role, construction or word
+ * class in the `user/` namespace, with only what menus and labels need. Stored per user (the
+ * `user_terms` table), merged into the registry at runtime by `applyOverlay`.
+ */
+export interface UserTerm {
+  id: TermId;
+  kind: 'role' | 'cx' | 'class';
+  ar: string;
+  en?: string | null;
+  /** Role: its family (a registry family id) and case; the constructions it is a slot of. */
+  family?: TermId | null;
+  case?: CaseSpec | null;
+  parents?: TermId[];
+  /** Class: its parent class (e.g. class/ism), which puts it under that type. */
+  parent?: TermId | null;
+}
+
+/** The slug part of a custom term id is lower-case Latin, digits and underscores. */
+export const USER_TERM_ID = /^user\/(role|cx|class)\/[a-z0-9_]+$/;
+
+const termOf = (t: UserTerm) => ({
+  id: t.id,
+  ar: t.ar,
+  ...(t.en ? { en: t.en } : {}),
+  status: 'core' as const,
+});
+
+/**
+ * Replaces the custom terms in the registry with `terms` (spec §12: overlays load after the core
+ * registry). Built-in terms are never touched; an id that clashes with one is ignored. Menus,
+ * labels, search and fit read the merged registry from then on.
+ */
+export function applyOverlay(terms: readonly UserTerm[]): void {
+  const keep = <T extends { id: string }>(xs: T[]) => {
+    const own = xs.filter((x) => !isUserTerm(x.id));
+    xs.length = 0;
+    xs.push(...own);
+  };
+  keep(registry.roles);
+  keep(registry.constructions);
+  keep(registry.classes);
+  for (const map of [roleMap, cxMap, classMap] as Map<string, unknown>[])
+    for (const id of [...map.keys()]) if (isUserTerm(id)) map.delete(id);
+  for (const t of terms) {
+    if (!USER_TERM_ID.test(t.id)) continue;
+    if (t.kind === 'role') {
+      const r: Role = {
+        ...termOf(t),
+        family: t.family ?? 'fam/umda',
+        case: t.case ?? 'none',
+        parents: t.parents ?? [],
+      };
+      registry.roles.push(r);
+      roleMap.set(r.id, r);
+    } else if (t.kind === 'cx') {
+      const c: Construction = {
+        ...termOf(t),
+        kind: 'phrase',
+        category: null,
+        head: null,
+        content: '',
+        order: 'free',
+        origin: 'E',
+      };
+      registry.constructions.push(c);
+      cxMap.set(c.id, c);
+    } else {
+      const c: WordClass = { ...termOf(t), ...(t.parent ? { parent: t.parent } : {}) };
+      registry.classes.push(c);
+      classMap.set(c.id, c);
+    }
+  }
+  overlayVersion++;
+}
+
+let overlayVersion = 0;
+/** Bumped by every `applyOverlay`, so memoised menus can recompute. */
+export const registryVersion = () => overlayVersion;

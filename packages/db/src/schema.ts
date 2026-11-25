@@ -170,3 +170,31 @@ export const vocabOccurrences = pgTable(
     index('vocab_occurrences_particle_idx').on(t.particleId),
   ],
 );
+
+/**
+ * Custom grammar terms the learner defined (spec §12 "user overlays"): roles, constructions and
+ * word classes in the `user/` namespace. The web app merges them into the registry at runtime;
+ * analyses refer to them by id like any other term.
+ */
+export const userTerms = pgTable(
+  'user_terms',
+  {
+    /** `user/role/<slug>`, `user/cx/<slug>` or `user/class/<slug>`. */
+    id: text('id').primaryKey(),
+    kind: text('kind', { enum: ['role', 'cx', 'class'] }).notNull(),
+    ar: text('ar').notNull(),
+    en: text('en'),
+    /** Role: its family and case, and the constructions it is a slot of. */
+    family: text('family'),
+    case: text('case'),
+    parents: textArray('parents'),
+    /** Class: its parent class. */
+    parent: text('parent'),
+    ...timestamps(),
+  },
+  (t) => [
+    check('user_terms_kind_check', sql`${t.kind} in ('role', 'cx', 'class')`),
+    check('user_terms_id_check', sql`${t.id} ~ '^user/(role|cx|class)/[a-z0-9_]+$'`),
+    check('user_terms_id_kind', sql`split_part(${t.id}, '/', 2) = ${t.kind}`),
+  ],
+);

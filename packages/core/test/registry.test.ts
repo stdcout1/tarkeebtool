@@ -51,3 +51,38 @@ describe('grammar registry', () => {
     }
   });
 });
+
+describe('custom terms (spec §12 user overlays)', async () => {
+  const { applyOverlay, roleOf, constructionOf, classOf, classAncestry, registry, termLabel } =
+    await import('../src/registry/index.ts');
+  const { rolesOfferedBy } = await import('../src/advise/compat.ts');
+  const before = registry.roles.length;
+
+  it('merges roles, constructions and classes, and replaces them on the next call', () => {
+    applyOverlay([
+      { id: 'user/cx/qasam', kind: 'cx', ar: 'جملة القسم' },
+      {
+        id: 'user/role/muqsam_bihi',
+        kind: 'role',
+        ar: 'مقسم به',
+        family: 'fam/umda',
+        case: 'jarr',
+        parents: ['user/cx/qasam'],
+      },
+      { id: 'user/class/harf_qasam', kind: 'class', ar: 'حرف قسم', parent: 'class/harf' },
+      { id: 'role/fail', kind: 'role', ar: 'clash' } as never,
+    ]);
+    expect(roleOf('user/role/muqsam_bihi')?.case).toBe('jarr');
+    expect(termLabel('user/cx/qasam')).toBe('جملة القسم');
+    expect(rolesOfferedBy('user/cx/qasam').map((r) => r.id)).toEqual(['user/role/muqsam_bihi']);
+    expect(classAncestry('user/class/harf_qasam').at(-1)).toBe('class/harf');
+    expect(roleOf('role/fail')?.ar).toBe('فاعل');
+    expect(registry.roles.length).toBe(before + 1);
+
+    applyOverlay([]);
+    expect(roleOf('user/role/muqsam_bihi')).toBeUndefined();
+    expect(constructionOf('user/cx/qasam')).toBeUndefined();
+    expect(classOf('user/class/harf_qasam')).toBeUndefined();
+    expect(registry.roles.length).toBe(before);
+  });
+});

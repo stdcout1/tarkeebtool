@@ -16,6 +16,7 @@ import {
   type View,
 } from '@tarkeeb/core';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { api } from '../../app/api.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { staggerIndex } from '../../ui/motion.ts';
@@ -248,7 +249,14 @@ export function RoleStep({
             </div>
           </fieldset>
         ))}
-        {groups.length === 0 && <p className={styles.empty}>No role matches “{query}”.</p>}
+        {groups.length === 0 && (
+          <p className={styles.empty}>
+            No role matches “{query}”.{' '}
+            <Link to={`/terms?kind=role&ar=${encodeURIComponent(query.trim())}`}>
+              Add it to my terms
+            </Link>
+          </p>
+        )}
       </div>
 
       <label className={styles.search}>

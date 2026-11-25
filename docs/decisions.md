@@ -360,6 +360,15 @@ commit; each phase adds its own line below as it lands.
   role (it belonged to the old construction). Moving into itself or a descendant is refused
   (I2); other integrity refusals show in the hint line. A drag swallows its click; Escape
   cancels. Keyboard alternative: Inspector → Move → "Move to group".
+- *Custom terms (built, spec §12 user overlays):* table `user_terms` (migration 0004; id
+  `user/role|cx|class/<slug>`, checked by the DB and the API), `GET/PUT /api/terms`,
+  `DELETE /api/terms/:kind/:slug`. The web app loads them before drawing any screen and core
+  `applyOverlay` merges them into the registry (roles: family, case, "a part of" constructions;
+  constructions: a free phrase with no content model; classes: under a parent class). A built-in
+  id can't be overridden. "My terms" page at `/terms`, linked from Settings and from a role
+  search with no match (prefilled). Use is marked by the existing `#custom` advisories. Not
+  done: `doc.registry.overlays` stays unset (user ids already name themselves); deleting a term
+  leaves analyses that use it showing its slug.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
@@ -367,7 +376,7 @@ commit; each phase adds its own line below as it lands.
 | --- | --- | --- |
 | G1 drawing style | Brackets per §15.2 (construction label, then role) | Test with tarkīb readers; adopt a convention if a drawn source turns up (SPEC §20 item 2) |
 | G2 شبه جملة label | Closed in the spec | — |
-| G3 112 roles enough? | Registry as shipped; custom `user/` terms are valid | QAC/MASAQ crosswalk; regression over the 106 Solving Tarkeeb items |
+| G3 112 roles enough? | Registry as shipped; custom `user/` terms can be defined in My terms | QAC/MASAQ crosswalk; regression over the 106 Solving Tarkeeb items |
 | G4 default school | Schools hidden, not checked (user, 2026-11-25); one label per term, ARAB1's | — |
 | G5 computed governors | Not shown at all; deferred (user, 2026-11-25) | Off-by-default dashed suggestions, stored only when accepted |
 | G6 restored forms | Inspector field; the iʿrāb uses it, the diagram and narrative show the written text | Segmentation UI for overlapping restored segments |
