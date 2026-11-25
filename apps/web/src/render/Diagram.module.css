@@ -185,3 +185,25 @@ button.arcLabel {
 .altSlot {
   position: absolute;
 }
+
+/* An empty slot (hole, spec §13.2): a dashed role chip waiting to be filled. */
+.hole {
+  position: absolute;
+  padding: 0;
+  height: var(--size-chip-sm);
+  border: var(--border-control) dashed var(--border-default);
+  border-radius: var(--radius-chip);
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  font: var(--ar-label);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hole[aria-pressed="true"] {
+  border-color: var(--selected-ring);
+  color: var(--text-ink);
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}

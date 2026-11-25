@@ -1,5 +1,6 @@
 import {
   eraseOp,
+  fillSlotOp,
   G,
   groupOp,
   type Id,
@@ -8,6 +9,8 @@ import {
   type Scene,
   splitWordOps,
   surfaceText,
+  TARKIB,
+  termLabel,
   type WordType,
   writtenWords,
 } from '@tarkeeb/core';
@@ -117,7 +120,8 @@ export function EditorView(p: EditorViewProps) {
       } else if (e.key.toLowerCase() === 'i' && canInspect(currentView(), st.selected)) {
         st.toggleInspector();
       } else if (e.key === 'Escape') {
-        if (st.pending) st.setPending(null);
+        if (st.filling) st.setFilling(null);
+        else if (st.pending) st.setPending(null);
         else if (flow.split) dispatch({ type: 'SPLIT_CLOSE' });
         else if (st.popover) st.closePopover();
         else if (flow.popover?.phase === 'enter') dispatch({ type: 'CLOSE' });
@@ -152,6 +156,12 @@ export function EditorView(p: EditorViewProps) {
   };
 
   const onNode = (id: Id, isGroup: boolean) => {
+    // A hole is waiting: this click fills it (any tool), then the tool carries on as before.
+    if (ui.filling) {
+      apply(fillSlotOp(ui.filling, id));
+      ui.setFilling(null);
+      return;
+    }
     switch (ui.tool) {
       case 'select':
         ui.closePopover();
@@ -237,7 +247,26 @@ export function EditorView(p: EditorViewProps) {
       (n.kind === 'leaf' && n.wordClass) ||
       (n.kind === 'composition' && n.children.some((c) => c.role)),
   );
-  const hint = toolHint(ui.tool, fresh && !ui.selected, pendingName, pickedNames, ui.refusal);
+  const fillingRole = (() => {
+    if (!ui.filling) return null;
+    for (const n of Object.values(doc.nodes)) {
+      if (n.kind !== 'composition') continue;
+      const e = n.children.find((x) => x.id === ui.filling);
+      if (e) return e.role ? termLabel(e.role, TARKIB) : '؟';
+    }
+    return null;
+  })();
+  const hint = fillingRole ? (
+    <span>
+      Click the part or group that fills{' '}
+      <span lang="ar" className={cardStyles.hintAr}>
+        {fillingRole}
+      </span>
+      . Esc cancels.
+    </span>
+  ) : (
+    toolHint(ui.tool, fresh && !ui.selected, pendingName, pickedNames, ui.refusal)
+  );
   const pop = ui.popover;
   const groupOpen = pop?.kind === 'groupLabel' ? pop.id : null;
 
@@ -317,6 +346,11 @@ export function EditorView(p: EditorViewProps) {
             onArc={(rid) => {
               if (ui.tool === 'erase') apply({ op: 'relation.remove', relationId: rid });
             }}
+            onHole={(edgeId) => {
+              if (ui.tool === 'erase') apply({ op: 'slot.remove', edgeId });
+              else ui.setFilling(ui.filling === edgeId ? null : edgeId);
+            }}
+            filling={ui.filling}
             onChoice={(choiceId) => {
               const target = view.resolve(choiceId);
               ui.select(target.id);

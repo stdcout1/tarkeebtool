@@ -16,7 +16,8 @@ import type {
   TermId,
 } from '../model/doc.ts';
 import type { View } from '../model/view.ts';
-import { rootClass } from '../registry/index.ts';
+import { cmOrder, cmRequired, contentModel } from '../advise/contentModel.ts';
+import { constructionOf, rootClass } from '../registry/index.ts';
 import type { Op } from './ops.ts';
 
 export type WordType = 'ism' | 'fiil' | 'harf';
@@ -374,3 +375,43 @@ export function addAlternativeOps(
   });
   return { op: { op: 'batch', label: 'alternative', ops }, choiceId, alternativeId };
 }
+
+export interface Slot {
+  role: TermId;
+  /** The content model requires it (at least once). */
+  required: boolean;
+  /** Children holding this role now (filled), and empty slots (holes) for it. */
+  filled: number;
+  holes: Id[];
+}
+
+/**
+ * A construction's slots for top-down building (spec §13.2): its content model's roles in
+ * canonical order, with how many children fill each and which holes are waiting.
+ */
+export function slotsOf(view: View, groupId: Id): Slot[] {
+  const g = view.doc.nodes[groupId];
+  if (g?.kind !== 'composition') return [];
+  const cm = contentModel(constructionOf(g.construction)?.content);
+  if (!cm) return [];
+  const required = cmRequired(cm);
+  return cmOrder(cm).map((slug) => {
+    const role = `role/${slug}`;
+    return {
+      role,
+      required: required.has(slug),
+      filled: view.children(g).filter((c) => c.role === role).length,
+      holes: g.children.filter((e) => e.childId === null && e.role === role).map((e) => e.id),
+    };
+  });
+}
+
+/** Add holes: for the given roles, or for every required role that is still empty. */
+export function addSlotsOps(view: View, groupId: Id, newId: () => Id, roles?: TermId[]): Op | null {
+  const want = roles ?? slotsOf(view, groupId).filter((s) => s.required && !s.filled && !s.holes.length).map((s) => s.role);
+  if (!want.length) return null;
+  return { op: 'batch', label: 'slots', ops: want.map((role) => ({ op: 'slot.add', parentId: groupId, edgeId: newId(), role })) };
+}
+
+/** Fill a hole with a part or group: it moves into the slot and takes the slot's role. */
+export const fillSlotOp = (edgeId: Id, nodeId: Id): Op => ({ op: 'slot.fill', edgeId, childId: nodeId });

@@ -4,6 +4,7 @@ import {
   constructionsFor,
   type Id,
   labelOf,
+  registry,
   searchTerms,
   setRoleOp,
   surfaceText,
@@ -133,11 +134,14 @@ function ConstructionStep({
       );
       return ranked.filter((r) => hits.has(r.cx.id));
     }
-    // Fits first: every child's role is a slot of the construction.
+    // With roles: the constructions whose content model takes every child's role. Without
+    // (building top-down), nothing to rank by: every construction, in registry order.
     const anyRoles = kids.some((k) => k.role);
-    return ranked
-      .filter((r) => (anyRoles ? r.unexpected === 0 && r.matched > 0 : r.cx.status !== 'draft'))
-      .slice(0, 12);
+    return anyRoles
+      ? ranked.filter((r) => r.unexpected === 0 && r.matched > 0)
+      : registry.constructions
+          .filter((cx) => cx.status !== 'draft' && cx.kind !== 'text')
+          .map((cx) => ranked.find((r) => r.cx.id === cx.id) as (typeof ranked)[number]);
   }, [ranked, query, kids]);
 
   useEffect(() => {

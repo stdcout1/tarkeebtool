@@ -63,6 +63,8 @@ export type Op =
   | { op: 'position.set'; edgeId: Id; position?: Position }
   | { op: 'slot.add'; parentId: Id; edgeId: Id; role: TermId; index?: number }
   | { op: 'slot.fill'; edgeId: Id; childId: Id }
+  /** Engine extension: remove an empty slot (a hole); the spec has no op for it. */
+  | { op: 'slot.remove'; edgeId: Id }
   | {
       op: 'reparent';
       nodeId: Id;
@@ -471,6 +473,13 @@ function run(d: AnalysisDoc, op: Op): void {
       unlink(d, op.childId);
       const again = findEdge(d, op.edgeId) ?? e;
       again.edge.childId = op.childId;
+      return;
+    }
+
+    case 'slot.remove': {
+      const e = findEdge(d, op.edgeId) ?? fail(op, 'no such edge');
+      if (e.edge.childId !== null) fail(op, 'only an empty slot can be removed');
+      (d.nodes[e.parent.id] as CompositionNode).children.splice(e.index, 1);
       return;
     }
 

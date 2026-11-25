@@ -55,6 +55,10 @@ export interface DiagramProps {
   onGroupRole?: (id: Id) => void;
   /** A relation arc's label (Erase removes it). */
   onArc?: (relationId: Id) => void;
+  /** An empty slot (hole) chip: fill it next, or remove it with Erase. */
+  onHole?: (edgeId: Id) => void;
+  /** The hole being filled (highlighted). */
+  filling?: Id | null;
   /** The alternatives marker on a node reached through a choice. */
   onChoice?: (choiceId: Id) => void;
   onBackground?: () => void;
@@ -115,6 +119,8 @@ function DiagramBody({
   onGroup,
   onGroupRole,
   onArc,
+  onHole,
+  filling = null,
   onChoice,
   onBackground,
   openPart = null,
@@ -235,6 +241,8 @@ function DiagramBody({
               onGroup={onGroup}
               onGroupRole={onGroupRole}
               onChoice={onChoice}
+              onHole={onHole}
+              filling={filling}
             />
           ))}
 
@@ -415,6 +423,8 @@ function BracketLabels({
   onGroup,
   onGroupRole,
   onChoice,
+  onHole,
+  filling,
 }: {
   b: Bracket;
   selected: boolean;
@@ -424,6 +434,8 @@ function BracketLabels({
   onGroup: ((id: Id) => void) | undefined;
   onGroupRole: ((id: Id) => void) | undefined;
   onChoice: ((id: Id) => void) | undefined;
+  onHole: ((edgeId: Id) => void) | undefined;
+  filling: Id | null;
 }) {
   const c = caseOfPosition(b.position);
   const box = { left: b.label.x, top: b.label.y, width: b.label.width };
@@ -458,6 +470,22 @@ function BracketLabels({
           {b.label.text}
         </div>
       )}
+      {b.holes.map((h) => (
+        <button
+          key={h.edgeId}
+          type="button"
+          lang="ar"
+          data-hole={h.edgeId}
+          aria-pressed={filling === h.edgeId}
+          aria-label={`Empty slot: ${h.text}`}
+          title="An empty slot: click it, then the part or group that fills it"
+          className={`${styles.hole} m-state m-press`}
+          style={{ left: h.x, top: h.y, width: h.width }}
+          onClick={() => onHole?.(h.edgeId)}
+        >
+          {h.text}
+        </button>
+      ))}
       {b.choiceId && (
         <span className={styles.altSlot} style={{ left: b.label.x - 24, top: b.label.y }}>
           <AltMarker choiceId={b.choiceId} top={0} onChoice={onChoice} />

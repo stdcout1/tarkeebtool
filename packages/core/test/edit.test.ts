@@ -206,3 +206,28 @@ describe('a fresh sentence', () => {
     expect(integrityErrors(d)).toEqual([]);
   });
 });
+
+describe('top-down slots (spec §13.2)', () => {
+  it('adds the required slots of a construction, fills one with a word, and removes a hole', async () => {
+    const { addSlotsOps, fillSlotOp, slotsOf } = await import('../src/ops/edit.ts');
+    const e = editor('زَيْدٌ قَائِمٌ');
+    const [z, q] = partsInOrder(e.view()).map((p) => p.id) as [string, string];
+    const sentence = e.view().parentOf.get(z)?.parent.id as string;
+    e.run({ op: 'construction.set', nodeId: sentence, construction: 'cx/jumla_ismiyya' });
+    e.run(addSlotsOps(e.view(), sentence, e.newId));
+    let slots = slotsOf(e.view(), sentence);
+    const mubtada = slots.find((s) => s.role === 'role/mubtada');
+    const khabar = slots.find((s) => s.role === 'role/khabar');
+    expect(mubtada?.holes).toHaveLength(1);
+    expect(khabar?.holes).toHaveLength(1);
+    e.run(fillSlotOp(mubtada?.holes[0] as string, z));
+    expect(e.view().parentOf.get(z)?.child.role).toBe('role/mubtada');
+    slots = slotsOf(e.view(), sentence);
+    expect(slots.find((s) => s.role === 'role/mubtada')).toMatchObject({ filled: 1, holes: [] });
+    e.run({ op: 'slot.remove', edgeId: khabar?.holes[0] as string });
+    expect(slotsOf(e.view(), sentence).find((s) => s.role === 'role/khabar')?.holes).toEqual([]);
+    // A word can't fill a slot of a group inside itself (I2), and a filled slot can't be removed.
+    expect(() => applyOp(e.doc, { op: 'slot.remove', edgeId: e.view().parentOf.get(z)?.child.edge.id as string })).toThrow();
+    void q;
+  });
+});

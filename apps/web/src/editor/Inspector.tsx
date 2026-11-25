@@ -1,11 +1,13 @@
 import {
   type Advisory,
   addAlternativeOps,
+  addSlotsOps,
   advisories,
   attributeOf,
   classAncestry,
   complexityOf,
   constructionLabel,
+  constructionOf,
   facetOf,
   findValue,
   type Id,
@@ -22,6 +24,7 @@ import {
   roleOf,
   rootClass,
   setClassOp,
+  slotsOf,
   surfaceText,
   TARKIB,
   termLabel,
@@ -102,6 +105,7 @@ export function Inspector({ view, id }: { view: View; id: Id }) {
         ) : (
           <PartFields node={node} />
         )}
+        {node.kind === 'composition' && node.construction && <SlotFields view={view} id={id} />}
         <EdgeFields view={view} id={id} />
         <RelationFields view={view} id={id} />
         <AlternativeFields view={view} id={id} />
@@ -245,7 +249,8 @@ function GroupFields({ view, node }: { view: View; node: Extract<Node, { kind: '
       </div>
       {node.construction && (
         <div className={styles.fields}>
-          {USER_FACETS.map((f) => {
+          {/* Facets classify clauses (spec §3); phrases have none. */}
+          {(constructionOf(node.construction)?.kind === 'clause' ? USER_FACETS : []).map((f) => {
             const def = facetOf(f);
             if (!def) return null;
             return (
@@ -653,3 +658,40 @@ function AdvisoryItem({
 /** For the toolbar: does the selection have anything to inspect? */
 export const canInspect = (view: View | null, id: Id | null) =>
   !!view && !!id && (!!partOf(view, id) || view.doc.nodes[id]?.kind === 'composition');
+
+/** Top-down building (spec §13.2): the construction's slots, and holes to fill. */
+function SlotFields({ view, id }: { view: View; id: Id }) {
+  const apply = useDoc((s) => s.apply);
+  const slots = slotsOf(view, id);
+  if (!slots.length) return null;
+  const missing = slots.filter((s) => s.required && !s.filled && !s.holes.length);
+  return (
+    <Section title="Slots">
+      <p className={styles.note}>
+        Add an empty slot, then click it in the diagram and click what fills it.
+      </p>
+      <div dir="rtl" className={styles.qualList}>
+        {slots.map((s) => (
+          <button
+            key={s.role}
+            type="button"
+            lang="ar"
+            title={`${s.required ? 'Required. ' : ''}${s.filled} filled${s.holes.length ? `, ${s.holes.length} empty` : ''}. Click to add an empty slot.`}
+            aria-label={`Add a slot: ${termLabel(s.role, TARKIB)}`}
+            aria-pressed={s.filled > 0}
+            className={`${styles.qual} m-state m-press`}
+            onClick={() => apply(addSlotsOps(view, id, newId, [s.role]))}
+          >
+            {termLabel(s.role, TARKIB)}
+            {s.required ? ' *' : ''}
+          </button>
+        ))}
+      </div>
+      {missing.length > 0 && (
+        <Button variant="secondary" onClick={() => apply(addSlotsOps(view, id, newId))}>
+          Add the missing required slots ({missing.length})
+        </Button>
+      )}
+    </Section>
+  );
+}

@@ -130,3 +130,31 @@ test('the inspector: class, attributes, position override and an advisory overri
   await expect(ins.getByText(/Overridden/).first()).toBeVisible();
   await p.screenshot({ path: 'test-results/inspector.png', fullPage: true });
 });
+
+test('top-down: a construction first, its slots, then the words that fill them', async ({ page: p }) => {
+  await p.goto('/preview/blank');
+  await expect(tile(p, 'مِنَ')).toBeVisible();
+  await p.keyboard.press('g');
+  await tile(p, 'مِنَ').click();
+  await tile(p, 'البَيْتِ').click();
+  await p.keyboard.press('Enter');
+  await p
+    .getByRole('dialog', { name: /^Choose the construction of the group/ })
+    .getByRole('button', { name: 'جار ومجرور', exact: true })
+    .click();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('v');
+  await p.getByRole('button', { name: 'Inspector' }).click();
+  const ins = p.getByRole('region', { name: /^Inspector for/ });
+  await ins.getByRole('button', { name: /Add the missing required slots/ }).click();
+  const hole = (r: string) => host(p).getByRole('button', { name: `Empty slot: ${r}` });
+  await expect(hole('حرف جر')).toBeVisible();
+  await hole('حرف جر').click();
+  await tile(p, 'مِنَ').click();
+  await hole('مجرور').click();
+  await tile(p, 'البَيْتِ').click();
+  await expect(host(p).locator('[data-hole]')).toHaveCount(0);
+  await expect(host(p).getByRole('button', { name: 'Role for مِنَ: حرف جر' })).toBeVisible();
+  await expect(host(p).getByRole('button', { name: 'Role for البَيْتِ: مجرور' })).toBeVisible();
+  await p.screenshot({ path: 'test-results/top-down.png', fullPage: true });
+});

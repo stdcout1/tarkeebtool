@@ -150,6 +150,8 @@ export interface Bracket {
   label: Box;
   /** Role in the parent, under the construction label. */
   role: Box | null;
+  /** Empty slots (holes) waiting to be filled, as dashed role chips beside the label (§13.2). */
+  holes: (Box & { edgeId: Id })[];
   position: Position | undefined;
   untyped: boolean;
   discontinuous: boolean;
@@ -335,7 +337,12 @@ export function scene(
     const p = view.parentOf.get(n.id);
     return !!p?.child.role || view.children(n).some((c) => !!c.role);
   };
-  const groups = view.reached.filter(drawn);
+  const hasTerminals = (n: Node): boolean =>
+    n.kind === 'leaf' || n.kind === 'implicit'
+      ? true
+      : n.kind === 'composition' && view.children(n).some((c) => hasTerminals(c.node));
+  // A group drawn needs something to bracket: a group of holes only waits until one is filled.
+  const groups = view.reached.filter((n): n is CompositionNode => drawn(n) && hasTerminals(n));
 
   // Relation arcs need a band above the words; compute after x positions.
   const showRel = (type: string) =>
@@ -596,6 +603,17 @@ export function scene(
           height: S.labelHeight,
         }
       : null;
+    let hx = label.x - S.labelGap;
+    const holes = g.children
+      .filter((e) => e.childId === null)
+      .map((e) => {
+        const text = e.role ? roleText({ edge: e, role: e.role, qualifiers: [], node: g }) : '؟';
+        const w = ceil8(m.roleChip(text) + 2 * S.chipPadX);
+        hx -= w;
+        const box = { text, x: hx, y: label.y, width: w, height: S.labelHeight, edgeId: e.id };
+        hx -= S.labelGap;
+        return box;
+      });
     const bottom = (role ?? label).y + S.labelHeight;
     anchors.set(g.id, { x: L.centre, y: bottom });
     const parent = view.parentOf.get(g.id);
@@ -610,6 +628,7 @@ export function scene(
       drops,
       label,
       role,
+      holes,
       position: positionOf(view, g.id),
       untyped: !g.construction,
       discontinuous: disc.has(g.id),

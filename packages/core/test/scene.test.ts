@@ -80,3 +80,14 @@ describe('diagram scene (spec §15)', () => {
     });
   }
 });
+
+describe('holes (top-down slots)', () => {
+  it('draws an empty slot as a dashed role chip beside its group label', async () => {
+    const { applyOp } = await import('../src/ops/ops.ts');
+    const doc = loadExample('ex01');
+    const withHole = applyOp(doc, { op: 'slot.add', parentId: 'ex01:n5', edgeId: 'hole', role: 'role/mudaf_ilayh' }).doc;
+    const b = scene(withHole, m).brackets.find((x) => x.nodeId === 'ex01:n5');
+    expect(b?.holes.map((h) => [h.edgeId, h.text])).toEqual([['hole', 'مضاف إليه']]);
+    expect((b?.holes[0]?.x ?? 0) + (b?.holes[0]?.width ?? 0)).toBeLessThanOrEqual(b?.label.x ?? 0);
+  });
+});

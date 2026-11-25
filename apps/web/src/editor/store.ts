@@ -190,6 +190,8 @@ interface UiState {
   picked: Id[];
   /** Relate tool: the first node clicked. */
   pending: Id | null;
+  /** A hole (empty slot edge) waiting for the next click to fill it (spec §13.2). */
+  filling: Id | null;
   popover: Popover | null;
   notesOpen: boolean;
   inspectorOpen: boolean;
@@ -204,6 +206,7 @@ interface UiState {
   togglePick: (id: Id) => void;
   clearPicked: () => void;
   setPending: (id: Id | null) => void;
+  setFilling: (edgeId: Id | null) => void;
   openPopover: (p: Popover) => void;
   closePopover: () => void;
   toggleNotes: (open?: boolean) => void;
@@ -221,6 +224,7 @@ const initialUi = {
   selected: null,
   picked: [] as Id[],
   pending: null,
+  filling: null as Id | null,
   popover: null as Popover | null,
   notesOpen: false,
   inspectorOpen: false,
@@ -232,7 +236,7 @@ const initialUi = {
 
 export const useUi = create<UiState>()((set) => ({
   ...initialUi,
-  setTool: (tool) => set({ tool, pending: null, popover: null, picked: [] }),
+  setTool: (tool) => set({ tool, pending: null, filling: null, popover: null, picked: [] }),
   select: (selected) => set((s) => ({ selected, notesOpen: selected ? s.notesOpen : false })),
   togglePick: (id) =>
     set((s) => ({
@@ -240,6 +244,7 @@ export const useUi = create<UiState>()((set) => ({
     })),
   clearPicked: () => set({ picked: [] }),
   setPending: (pending) => set({ pending }),
+  setFilling: (filling) => set({ filling }),
   openPopover: (popover) => set({ popover }),
   closePopover: () => set({ popover: null }),
   toggleNotes: (open) => set((s) => ({ notesOpen: open ?? !s.notesOpen })),
