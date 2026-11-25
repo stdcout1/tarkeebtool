@@ -243,3 +243,33 @@ button.arcLabel {
     var(--space-xs) var(--space-xs) 0 calc(-1 * var(--border-tile)) var(--surface-paper),
     var(--space-xs) var(--space-xs) 0 0 var(--tile-edge, var(--border-default));
 }
+
+/* ---------- drag to move (Select tool) ---------- */
+
+.host[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.dropZone {
+  position: absolute;
+  border: var(--border-control) dashed var(--selected-ring);
+  border-radius: var(--radius-panel);
+  background: var(--selected-glow);
+  pointer-events: none;
+}
+
+.ghost {
+  position: absolute;
+  z-index: 30;
+  padding: 0 var(--space-sm);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-chip);
+  background: var(--surface-paper);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-ink);
+  font: var(--ar-label);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}

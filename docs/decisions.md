@@ -353,6 +353,13 @@ commit; each phase adds its own line below as it lands.
 - *Fixes found on the way:* `useLinger` shows a value at once (only the exit waits): mounting
   one effect late let Enter reach the type popover. The e2e `label` helper now waits for the
   popover before checking its step (`isVisible()` doesn't wait; it was flaky before).
+- *Drag to reparent (built):* with Select, press a tile or group label and move 4 px to drag;
+  the deepest group whose bracket area is under the pointer is the target (dashed glow), and
+  the drop index is where the pointer sits among its children, right to left. Core `moveOp`:
+  within the same group it only reorders and keeps the role; into another group it clears the
+  role (it belonged to the old construction). Moving into itself or a descendant is refused
+  (I2); other integrity refusals show in the hint line. A drag swallows its click; Escape
+  cancels. Keyboard alternative: Inspector → Move → "Move to group".
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 

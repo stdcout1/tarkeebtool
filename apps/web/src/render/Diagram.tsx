@@ -26,6 +26,7 @@ import { Appear, AppearProvider, useAppear } from './appear.tsx';
 import { caseStyle } from './caseStyle.ts';
 import styles from './Diagram.module.css';
 import { useMeasure } from './measure.ts';
+import { type DragState, useDragMove } from './useDragMove.ts';
 
 const ROW_NAMES: Record<Scene['rows'][number]['id'], string> = {
   words: 'Words',
@@ -43,6 +44,8 @@ export interface DiagramProps {
   collapsed?: ReadonlySet<Id>;
   /** Collapse or expand a group. */
   onCollapse?: (id: Id) => void;
+  /** Drag a part or group onto a group to move it there (Select tool); absent: no dragging. */
+  onMove?: (nodeId: Id, groupId: Id, index: number) => void;
   /** Selected node: a part or a group. */
   selected?: Id | null;
   /** Nodes picked by the Group tool. */
@@ -116,6 +119,7 @@ function DiagramBody({
   relations,
   collapsed,
   onCollapse,
+  onMove,
   selected = null,
   picked = [],
   pending = null,
@@ -144,6 +148,8 @@ function DiagramBody({
   // A sentence wider than the card opens at its first word, on the right (RTL reading order);
   // a few pixels over (the host is 960 wide, the card slightly less) is not worth a scroll.
   const scroller = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const { drag, handlers } = useDragMove(S, view, hostRef, onMove);
   const width = S?.width ?? 0;
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -163,11 +169,15 @@ function DiagramBody({
   return (
     <div ref={scroller} className={styles.scroller}>
       <div
+        ref={hostRef}
         className={`${styles.host} m-grow`}
         data-testid="diagram-host"
+        data-dragging={drag ? '' : undefined}
         style={{ width: S.width, height }}
+        {...handlers}
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) onBackground?.();
+          handlers.onPointerDown(e);
         }}
       >
         {S.tints.map((g) => (
@@ -405,6 +415,8 @@ function DiagramBody({
           );
         })}
 
+        {drag && <DragLayer S={S} drag={drag} />}
+
         {overlay?.(S, reportBottom)}
 
         <ul className="visually-hidden">
@@ -445,6 +457,42 @@ function AltMarker({
     >
       <Icon name="alternatives" size={14} strokeWidth={2} />
     </button>
+  );
+}
+
+/** While dragging: the target group's bracket glows, a caret marks where the node will go, and a
+ * ghost chip follows the pointer. */
+function DragLayer({ S, drag }: { S: Scene; drag: DragState }) {
+  const target = drag.target ? S.brackets.find((b) => b.nodeId === drag.target?.groupId) : null;
+  return (
+    <>
+      {target && (
+        <div
+          aria-hidden="true"
+          className={styles.dropZone}
+          style={{
+            left: Math.min(target.x1, target.label.x) - 8,
+            top: target.y - 24,
+            width:
+              Math.max(target.x2, target.label.x + target.label.width) -
+              Math.min(target.x1, target.label.x) +
+              16,
+            height: (target.role ?? target.label).y + G.labelHeight - target.y + 32,
+          }}
+        />
+      )}
+      <div
+        aria-hidden="true"
+        lang="ar"
+        className={styles.ghost}
+        style={{ left: drag.x + 12, top: drag.y + 12 }}
+      >
+        {drag.text}
+      </div>
+      <div role="status" className="visually-hidden">
+        {target ? `Drop to move into ${target.label.text}` : 'Not over a group'}
+      </div>
+    </>
   );
 }
 

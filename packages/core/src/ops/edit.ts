@@ -7,6 +7,7 @@ import { cmOrder, cmRequired, contentModel } from '../advise/contentModel.ts';
 import { segmentText } from '../model/derive.ts';
 import type {
   AnalysisDoc,
+  CompositionNode,
   Id,
   ImplicitKind,
   ImplicitNode,
@@ -427,3 +428,36 @@ export const fillSlotOp = (edgeId: Id, nodeId: Id): Op => ({
   edgeId,
   childId: nodeId,
 });
+
+/**
+ * Move a part or group into another group (drag to reparent, or the inspector's "Move to"), at
+ * `index` among its children (the end when omitted). Within the same group it only reorders and
+ * keeps the role; into another group the role is cleared, since it belonged to the old one.
+ * Null when the move is impossible (into itself or something inside it, spec I2).
+ */
+export function moveOp(view: View, nodeId: Id, groupId: Id, index?: number): Op | null {
+  const target = view.doc.nodes[groupId];
+  if (target?.kind !== 'composition' || !view.doc.nodes[nodeId]) return null;
+  if (moveBlocked(view, nodeId, groupId)) return null;
+  const same = view.parentOf.get(nodeId)?.parent.id === groupId;
+  return {
+    op: 'reparent',
+    nodeId,
+    newParentId: groupId,
+    ...(same ? {} : { role: null }),
+    ...(index === undefined ? {} : { index }),
+  };
+}
+
+const moveBlocked = (view: View, nodeId: Id, groupId: Id) => {
+  for (let id: Id | undefined = groupId; id; id = view.parentOf.get(id)?.parent.id)
+    if (id === nodeId) return true;
+  return false;
+};
+
+/** Groups a node can be moved into: every reached group but itself and those inside it. */
+export function moveTargets(view: View, nodeId: Id): CompositionNode[] {
+  return view.reached.filter(
+    (n): n is CompositionNode => n.kind === 'composition' && !moveBlocked(view, nodeId, n.id),
+  );
+}

@@ -4,6 +4,7 @@ import {
   G,
   groupOp,
   type Id,
+  moveOp,
   newId,
   partOf,
   type Scene,
@@ -359,6 +360,14 @@ export function EditorView(p: EditorViewProps) {
             relations={ui.relations}
             collapsed={ui.collapsed}
             onCollapse={ui.toggleCollapsed}
+            onMove={
+              ui.tool === 'select'
+                ? (nodeId, groupId, index) => {
+                    const v = currentView();
+                    if (v) apply(moveOp(v, nodeId, groupId, index));
+                  }
+                : undefined
+            }
             selected={ui.selected}
             picked={ui.picked}
             pending={ui.pending}

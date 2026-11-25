@@ -12,6 +12,8 @@ import {
   findValue,
   type Id,
   labelOf,
+  moveOp,
+  moveTargets,
   type Node,
   newId,
   orderSuggestion,
@@ -107,6 +109,7 @@ export function Inspector({ view, id }: { view: View; id: Id }) {
         )}
         {node.kind === 'composition' && node.construction && <SlotFields view={view} id={id} />}
         <EdgeFields view={view} id={id} />
+        <MoveField view={view} id={id} />
         <RelationFields view={view} id={id} />
         <AlternativeFields view={view} id={id} />
         <AdvisoryFields view={view} id={id} />
@@ -351,6 +354,33 @@ function GroupFields({ view, node }: { view: View; node: Extract<Node, { kind: '
           })}
         </div>
       )}
+    </Section>
+  );
+}
+
+/** Move to another group: the keyboard way to do what dragging onto a group does. */
+function MoveField({ view, id }: { view: View; id: Id }) {
+  const apply = useDoc((s) => s.apply);
+  const parent = view.parentOf.get(id)?.parent;
+  const options = moveTargets(view, id)
+    .filter((g) => g.id !== parent?.id)
+    .map((g) => ({
+      value: g.id,
+      label:
+        g.construction === 'cx/nass'
+          ? 'The sentence (no group)'
+          : `${g.construction ? constructionLabel(g) : 'التركيب؟'} · ${surfaceText(view, g)}`,
+    }));
+  if (!options.length) return null;
+  return (
+    <Section title="Move">
+      <Select
+        label="Move to group"
+        value=""
+        options={options}
+        empty="Choose a group…"
+        onChange={(g) => g && apply(moveOp(view, id, g))}
+      />
     </Section>
   );
 }

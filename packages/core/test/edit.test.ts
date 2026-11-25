@@ -7,6 +7,8 @@ import {
   addImplicitOps,
   eraseOp,
   groupOp,
+  moveOp,
+  moveTargets,
   nextUnlabelled,
   partsInOrder,
   setRoleOp,
@@ -296,5 +298,40 @@ describe('حكاية advisory (gap G12)', () => {
     e.run({ op: 'construction.set', nodeId: gid, construction: 'cx/hikaya' });
     const again = advisories(e.doc, e.view()).filter((a) => a.rule === 'cx/hikaya#used');
     expect(again[0]).toMatchObject({ severity: 'info', target: { node: gid } });
+  });
+});
+
+describe('move (drag to reparent)', () => {
+  it('moves a part into another group, clearing its role; reorders in place keeping it', () => {
+    const e = editor('ذَهَبْتُ مِنَ البَيْتِ');
+    const [a, b, c] = partsInOrder(e.view()).map((p) => p.id) as [string, string, string];
+    e.run(setTypeOp(e.view(), c, 'ism'));
+    e.run(setRoleOp(e.view(), c, 'role/majrur'));
+    e.run(groupOp(e.view(), [a, b], null, e.newId));
+    const g = e.view().parentOf.get(a)?.parent.id as string;
+    // Into the group, between nothing and the end: role cleared.
+    e.run(moveOp(e.view(), c, g));
+    expect(e.view().parentOf.get(c)?.parent.id).toBe(g);
+    expect(e.view().parentOf.get(c)?.child.role ?? null).toBeNull();
+    // Reorder inside the same group: first place, role kept.
+    e.run(setRoleOp(e.view(), c, 'role/majrur'));
+    e.run(moveOp(e.view(), c, g, 0));
+    const kids = (
+      e.doc.nodes[g] as { children: { childId: string | null; role?: string | null }[] }
+    ).children;
+    expect(kids[0]?.childId).toBe(c);
+    expect(kids[0]?.role).toBe('role/majrur');
+  });
+
+  it('refuses to move a group into itself or into something inside it', () => {
+    const e = editor('ذَهَبْتُ مِنَ البَيْتِ');
+    const [a, b] = partsInOrder(e.view()).map((p) => p.id) as [string, string];
+    e.run(groupOp(e.view(), [a, b], null, e.newId));
+    const inner = e.view().parentOf.get(a)?.parent.id as string;
+    e.run(groupOp(e.view(), [inner], null, e.newId));
+    const outer = e.view().parentOf.get(inner)?.parent.id as string;
+    expect(moveOp(e.view(), outer, outer)).toBeNull();
+    expect(moveOp(e.view(), outer, inner)).toBeNull();
+    expect(moveTargets(e.view(), outer).map((n) => n.id)).not.toContain(inner);
   });
 });
