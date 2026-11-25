@@ -17,13 +17,15 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 
 ## From planning
 
-- Graph model: segments, phrases and hidden words are nodes; edges dependent → head, one head
-  per node — matches the Quranic Arabic Corpus treebank and traditional i'rab.
+> **Superseded by the tarkīb spec v0.2 (2026-11-25)** where it talks about segments, phrases, dependent → head edges, tagsets or zundo (undo now replays stored inverses); see "Tarkīb spec v0.2" below.
+
+- ~~Graph model: segments, phrases and hidden words are nodes; edges dependent → head, one head
+  per node — matches the Quranic Arabic Corpus treebank and traditional i'rab.~~
 - IDs: nanoid strings, never array indexes — indexes shift on split/insert.
-- Tagsets: JSON config, not TS enums — lets us ship smaller beginner tagsets without code changes.
+- ~~Tagsets: JSON config, not TS enums — lets us ship smaller beginner tagsets without code changes.~~ (the grammar registry replaced them)
 - Rendering: custom SVG — fixed RTL word order fights generic node editors.
 - Source of truth: analysis graph JSON validated by Zod — exports are derived (CoNLL-U is lossy).
-- Undo/redo: Zustand + Immer + zundo — every edit is a pure transform.
+- ~~Undo/redo: Zustand + Immer + zundo — every edit is a pure transform.~~ (spec ops with inverses)
 
 ## Defaults for the handoff
 
@@ -61,6 +63,9 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 - **webapp-testing** — the skill's examples are Python; this repo uses the same approach with
   the Node `@playwright/test` API, since Python Playwright isn't in the devenv.
 
+> The next block (segment i'rab override, particle lexicon, phrase-internal heads, tile/link/PP
+> rules) describes the pre-spec model and is **superseded by spec v0.2**; kept for history.
+
 - **Segment `irab?: string`** — the per-part i'rab override from §5e; replaces the generated
   line verbatim. Sign variants (مقدرة، فرعية) stay manual until §12 Q5 is answered.
 - *Confirmed (user, 2026-11-22):* **Particle names in i'rab come from a lexicon** in `irab/templates.json` (e.g. من → «مِن»,
@@ -88,6 +93,10 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 - **`GET /api/books` returns `firstUnfinished`** so `/` can redirect to the first unfinished sentence.
 
 ## Editor and vocab bank, from the design canvas (2026-11-20)
+
+> **Superseded by the tarkīb spec v0.2 (2026-11-25)** where it talks about segments, edges, phrases, suggestions or the role popover; see "Tarkīb spec v0.2" below.
+
+The vocab bank, autosave, export, Remove/Undo and the test database still hold.
 
 - **Editing is pure core ops** (`graph/edit.ts`): setType/setRole (POS inferred: V, P, PRON for an
   attached pronoun after the first part, N…), addEdge (one head, no loops), splitWord (unchanged
@@ -148,6 +157,8 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 
 ## Labelling flow and motion (handoff, 2026-11-22)
 
+> **Superseded by the tarkīb spec v0.2 (2026-11-25)** where it talks about type/role steps on segments, phrases or Connect; see "Tarkīb spec v0.2" below.
+
 `docs/HANDOFF-labelling-flow.md` decides most of this; recorded here are its defaults and what
 differs in the build.
 
@@ -182,6 +193,9 @@ differs in the build.
 
 ## Phrase kinds and phrase links (user, 2026-11-22)
 
+> **Superseded by the tarkīb spec v0.2 (2026-11-25)**: phrases are now registry constructions
+> (groups). Kept for history.
+
 - **Four phrase kinds** (`phrases.json`, `group: "phrase"`): POSS مركب إضافي, DESC مركب وصفي,
   PP جار ومجرور, ADV شبه جملة ظرفية. The clause tags S NS VS CS SC stay, under them
   (`group: "clause"`). The user's choice.
@@ -212,7 +226,7 @@ model (words → segments with type/role, contiguous phrases, dependent → head
 - Controls: an Inspector card under the sentence card (like Notes) instead of side rails; tools
   Select · Split · Group · Relate · Implicit · Erase (Group replaces Connect + Phrase).
 - Examples: a seeded book "Spec examples" (ex01–ex05); ex06–ex08 only in tests and /preview.
-- Ops: the spec's typed ops in core with inverses for undo/redo; no `analysis_ops` DB log yet.
+- Ops: the spec's typed ops in core with inverses for undo/redo; ~~no `analysis_ops` DB log yet~~ (now persisted, see "Edit history persists").
 - Old-format analyses: deleted (migration 0001), not converted. The dev DB had one.
 
 **Departures from the spec, and why**
@@ -226,7 +240,7 @@ model (words → segments with type/role, contiguous phrases, dependent → head
   spec only classifies via `leaf.create`), `put` (exact inverses as restore batches, and copying a
   group that shares its words for "add another analysis"), `reading.remove`, `group.parentEdgeId`
   and `reparent.index` (stable ids and placement). Forward edits otherwise use spec ops.
-- *Undo* replays stored inverses in the browser session; the op log is not persisted (agreed).
+- *Undo* replays stored inverses; ~~the op log is not persisted (agreed)~~ — it now is ("Edit history persists").
 - *Storage*: `analyses.graph` (jsonb) holds the `AnalysisDoc`; jsonb reorders keys, so save →
   reload is value-equal, not byte-equal. Byte-stable round trips are tested on the JSON itself.
 - *Vocab links* live in `vocab_occurrences` (leaf node id in `segment_id`), not in the document:
@@ -242,7 +256,7 @@ model (words → segments with type/role, contiguous phrases, dependent → head
 - *Suggestions setting* now gates the only suggestion the spec allows (مقدم/مؤخر, §10.2).
 - *Toolbar*: Notes became an icon button (like the new Inspector button) so the bar keeps one row.
 - *Not built yet* (spec phases beyond the handoff's "done means"): text edits with re-anchoring,
-  slots/holes UI (top-down building; the ops exist), presets, drag-to-reparent, collapse/zoom/
+  ~~slots/holes UI (top-down building; the ops exist), presets~~ (both built since), drag-to-reparent, collapse/zoom/
   minimap, HarfBuzz glyph rendering, user overlays, computed governors.
 
 **Spec gaps met**: G1/G7 (no drawing convention: brackets per §15.2, dashed over gaps), G6
@@ -281,6 +295,26 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
   before the first picked part of their group; `=fiil of $2` makes an implied word with no text;
   `host{…}` adds its slots to the first pick's group.
 
+## Open decisions review (user, 2026-11-25)
+
+The open and "for now" items above, decided one by one. Built on branch `decisions`, a phase per
+commit; each phase adds its own line below as it lands.
+
+- **decisions.md**: pre-spec sections are marked superseded in place, not moved (kept for history).
+- **Schools are not shown and not checked.** Every role is offered; no "fits for some schools"
+  note, no school names on alternatives. The "fits with notes" hint and menu ordering stay. Where
+  one label must be chosen between schools, the ARAB1 course (`research/school/`) decides.
+- **Export**: diagram as SVG, iʿrāb and narrative as text (plus copy), beside JSON.
+- **Motion**: the five simplifications in "Labelling flow and motion" are restored to the handoff.
+- **Long passages (G8)**: groups can be collapsed in the diagram (view state only).
+- **Built now from the gap list**: G6 restored forms, G12 حكاية advisory, G17 menu ranking by your
+  own use, drag to reparent, custom terms (spec §12 user overlays) and diagram notes/highlights
+  (outside the spec document).
+- **Deferred**: G20 iʿrāb wording, G5 computed governors, G25 text edits, G32 narrative language,
+  G16 coloured joins, G23 facet authority (conflicts with hiding schools), engine-extension ops
+  staying app-only, and the content/legal items (G31 proofreading, G33/G15 rights, G27, G3, G21,
+  G7/G24 user testing, G22, G9–G11/G29).
+
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
 | Gap | Where the app stands | To do later |
@@ -288,26 +322,26 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
 | G1 drawing style | Brackets per §15.2 (construction label, then role) | Test with tarkīb readers; adopt a convention if a drawn source turns up (SPEC §20 item 2) |
 | G2 شبه جملة label | Closed in the spec | — |
 | G3 112 roles enough? | Registry as shipped; custom `user/` terms are valid | QAC/MASAQ crosswalk; regression over the 106 Solving Tarkeeb items |
-| G4 default school | Not chosen in the UI; registry default (mutaakhkhirun) | A user-chosen default school, `school/tarkib` offered |
-| G5 computed governors | Not shown at all | Off-by-default dashed suggestions, stored only when accepted |
-| G6 restored forms | Displayed as written; no UI to set them | Segmentation UI for restored forms (عمّ = عن + ما) |
+| G4 default school | Schools hidden, not checked (user, 2026-11-25); one label per term, ARAB1's | — |
+| G5 computed governors | Not shown at all; deferred (user, 2026-11-25) | Off-by-default dashed suggestions, stored only when accepted |
+| G6 restored forms | Being built (user, 2026-11-25): Inspector field, used by iʿrāb and narrative | — |
 | G7 discontinuity drawing | Dashed over gaps, placed below overlapped groups; no bridge hops | User testing with مَنْ قَالَ لَا أَدْرِي وَهُوَ يَتَعَلَّمُ; crossing hops |
-| G8 long passages | One card, horizontal scroll | Split-by-clause view, collapse, virtualisation |
+| G8 long passages | One card, horizontal scroll; collapsible groups being built (user, 2026-11-25) | Split-by-clause view, virtualisation |
 | G9 consistent readings | Readings as saved selections | Explicit constraints between choices |
 | G10 school-level positions | Positions not tagged by school | Authority-level tags |
 | G11 one analysis per reading | `source.reading` unused | Variant texts linked across readings |
-| G12 حكاية as escape hatch | Allowed, not reported | Report its use |
+| G12 حكاية as escape hatch | Being built (user, 2026-11-25): an info advisory when used | — |
 | G13 irregular case | Reason attribute available in the inspector | Extend the open `taqdir_reason` list as needed |
 | G14 elided text optional | Optional; presets supply the first text | — (by design) |
 | G15 corpora licences | Nothing bundled | Legal review before bundling QAC/PADT/CamelTB data |
 | G16 coloured joins | Plain HTML text tiles (one colour per tile) | HarfBuzz glyph paths or ZWJ fallback when segments are coloured inside a word |
-| G17 menu ranking | Fit only, no frequency | Learn from the user's own analyses |
+| G17 menu ranking | Being built (user, 2026-11-25): ranked by your own analyses | — |
 | G18 one-step predicates | 13 predicates evaluated; governor/school ones skipped | Add predicates as needed |
 | G19 silent when unknown | By design | — |
 | G20 projection wording | Our iʿrāb wording (above); English narrative only | Align with a source; Arabic narrative |
 | G21 tarkīb vs QAC heads | Not exported to QAC | Per-construction projection rules for a crosswalk |
 | G22 فاء / parentheticals | فاء labelled, left out of joins | Settle parenthetical attachment |
-| G23 facet authority | Facets editable, no authority shown | Show the authority beside the label |
+| G23 facet authority | Facets editable, no authority shown; deferred (conflicts with hiding schools) | Revisit if schools come back |
 | G24 implicit placement | After/before/inside the anchor; presets: before their group's first pick | User testing |
 | G25 re-anchoring | No text editing | Text edits with re-anchoring and a stale-segment repair list |
 | G26 engineering groups | Offered as in the registry | Expert review |
