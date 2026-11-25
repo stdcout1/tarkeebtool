@@ -48,6 +48,10 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 - `research/` is source material only (papers, PDFs), symlinked into every worktree: read it,
   never write to it from a worktree. The user may add new sources; every worktree sees them at
   once. Anything generated from it (e.g. OCR'd sentences) goes into `data/` on the branch.
+- Claude's auto-memory is read-only in worktrees: the setup script turns it off there
+  (`.claude/settings.local.json`) and imports the shared `MEMORY.md` via `CLAUDE.local.md`. Only
+  sessions in the main checkout write memory.
+- Watch all worktrees and agents: `workmux dashboard` (TUI) or `workmux sidebar` inside tmux.
 - Merging back: migrations from parallel branches collide in drizzle's journal — regenerate them
   on the merged schema rather than hand-merging migration files.
 

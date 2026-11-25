@@ -27,9 +27,13 @@ apps/web/e2e/.screenshots/
 npm-debug.log*
 
 # copyrighted source PDFs (spec research); never committed
-research/
+# (no trailing slash: worktrees have it as a symlink)
+research
 
 # workmux worktrees (see .workmux.yaml)
 .worktrees/
+# personal Claude notes (worktrees import the shared memory here)
+CLAUDE.local.md
+.claude/settings.local.json
 # benchmark JSON output (npm run bench -- --reporter=json --outputFile=bench.json)
 bench.json

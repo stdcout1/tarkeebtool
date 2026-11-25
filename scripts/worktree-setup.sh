@@ -50,10 +50,35 @@ keys='^(WT_SLOT|API_PORT|WEB_PORT|E2E_API_PORT|E2E_WEB_PORT|DATABASE_URL|TEST_DA
 mv .env.tmp .env
 direnv allow .
 
-# 4. Dependencies (its own node_modules: workspace links must point at this worktree).
+# 4. Claude memory, read-only: worktree sessions see the repo's auto-memory but never write to it
+#    (branch hacks and tentative numbers stay out). Auto-memory is keyed by git repo, so a
+#    worktree would otherwise read *and write* the shared directory; we turn it off locally and
+#    import the shared index instead. Both files are gitignored.
+memdir="$HOME/.claude/projects/$(sed 's|[^A-Za-z0-9]|-|g' <<<"$root")/memory"
+mkdir -p .claude
+python3 - .claude/settings.local.json <<'PY'
+import json, os, sys
+p = sys.argv[1]
+d = json.load(open(p)) if os.path.exists(p) else {}
+d["autoMemoryEnabled"] = False
+json.dump(d, open(p, "w"), indent=2)
+open(p, "a").write("\n")
+PY
+line="@$memdir/MEMORY.md"
+if ! grep -qxF "$line" CLAUDE.local.md 2>/dev/null; then
+  {
+    echo ""
+    echo "# Shared project memory (read-only in this worktree; see CLAUDE.md, \"Parallel worktrees\")"
+    echo "The repo's auto-memory index, imported. Read the linked files in $memdir/ when relevant;"
+    echo "never write there from a worktree. Branch-specific notes go in this branch's BENCHMARK.md."
+    echo "$line"
+  } >>CLAUDE.local.md
+fi
+
+# 5. Dependencies (its own node_modules: workspace links must point at this worktree).
 direnv exec . npm ci --no-audit --no-fund
 
-# 5. Databases on the shared devenv Postgres (started with `devenv up -D` in the main checkout).
+# 6. Databases on the shared devenv Postgres (started with `devenv up -D` in the main checkout).
 if ! direnv exec . pg_isready -q -h 127.0.0.1 -p 5433; then
   echo "worktree-setup: Postgres is not running. Start it in the main checkout (devenv up -D)," >&2
   echo "then rerun scripts/worktree-setup.sh here to create and seed $name." >&2
