@@ -28,3 +28,8 @@ npm-debug.log*
 
 # copyrighted source PDFs (spec research); never committed
 research/
+
+# workmux worktrees (see .workmux.yaml)
+.worktrees/
+# benchmark JSON output (npm run bench -- --reporter=json --outputFile=bench.json)
+bench.json

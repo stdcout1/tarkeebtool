@@ -10,8 +10,9 @@ const testDb = process.env.TEST_DATABASE_URL;
 if (!testDb) {
   throw new Error('TEST_DATABASE_URL is not set. Run e2e inside the devenv shell.');
 }
-const API_PORT = '8788';
-const WEB_PORT = '5174';
+// Worktrees set their own (scripts/worktree-setup.sh), so parallel runs don't collide.
+const API_PORT = process.env.E2E_API_PORT ?? '8788';
+const WEB_PORT = process.env.E2E_WEB_PORT ?? '5174';
 const root = '../..';
 
 export default defineConfig({

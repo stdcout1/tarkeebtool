@@ -38,6 +38,10 @@ in
     pkgs.git
     pkgs.pgweb
 
+    # Parallel worktrees: workmux (from numtide/llm-agents.nix) and its tmux backend.
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.workmux
+    pkgs.tmux
+
     # native addon toolchain (node-gyp) for any deps without prebuilt binaries
     pkgs.python3
     pkgs.gcc

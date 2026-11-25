@@ -10,7 +10,8 @@
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "test": "vitest run",
-    "registry": "node scripts/build-registry.ts"
+    "registry": "node scripts/build-registry.ts",
+    "bench": "vitest bench --run --reporter=verbose"
   },
   "dependencies": {
     "immer": "^11.2.10",

@@ -319,6 +319,27 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
 | G32 Urdu narrative | English only (as narrate.py) | Needs the Urdu Ḥall-e-Tarkīb |
 | G33 copyrighted examples | ex06–ex08 kept out of the seeded books; Qiṣaṣ committed in data/books at the user's request | Rights check before shipping any of them |
 
+## Parallel worktrees with workmux (user, 2026-11-25)
+
+- `workmux` (and `tmux`) come from `github:numtide/llm-agents.nix`, added as a flake input
+  **without** `inputs.nixpkgs.follows`, so it keeps its CI-tested nixpkgs and its binary cache.
+  The cache strings in the brief were wrong; the README's are `https://cache.numtide.com` and
+  `niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=`. Nix only uses a flake's
+  `nixConfig` when accepted (`--accept-flake-config`); direnv runs non-interactively, so inside
+  direnv it is ignored unless `accept-flake-config = true` is set in nix.conf.
+- Each worktree gets **its own databases** on the one devenv Postgres (user's choice), so
+  prototypes that change schema or data can't clobber each other — an exception to rule 2 for
+  the worktree's gitignored `.env`, derived from devenv's own URLs.
+- **Not symlinked**: `node_modules` (npm workspace links such as `node_modules/@tarkeeb/core →
+  ../../packages/core` would resolve to the main checkout, so a prototype would run master's
+  code) and `.devenv` (Postgres state; a second Postgres would clash on 5433). `research/` is
+  symlinked: source material only, read-only for worktrees.
+- e2e ports come from `E2E_API_PORT` / `E2E_WEB_PORT` (defaults 8788 / 5174) so worktrees can run
+  e2e side by side.
+- **`npm run bench`** is the canonical benchmark (user's choice): a Vitest 5 bench (`test(…, ({ bench
+  }) => bench.compare(…))`, the v5 API) over the eight spec examples — makeView, integrity on
+  every view, the diagram scene, advisories, iʿrāb, narrative, and applyOp with integrity checks.
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·

@@ -15,6 +15,8 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 - `npm run build` · `npm test` · `npm run lint` (`lint:fix` to apply)
 - `npm run db:generate` → review SQL → `npm run db:migrate` · `db:seed` · `db:studio`
 - Single workspace: `npm run test -w @tarkeeb/core`
+- `npm run bench` — the canonical benchmark (core hot paths on the eight spec examples)
+- `workmux add <branch>` — a parallel worktree + tmux window (see "Parallel worktrees")
 - E2E: `npm run e2e -w @tarkeeb/web` — starts its own API (:8788) and web (:5174) on the test
   database (`TEST_DATABASE_URL`, `tarkeebtool_test`; migrated, seeded and emptied first), so it
   never touches your dev data. Browsers come from devenv; keep `@playwright/test` pinned to
@@ -25,12 +27,40 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 1. Toolchain and Postgres come from devenv. No Docker, no second Postgres.
 2. Never invent DB settings; `DATABASE_URL` comes from devenv's env only and is never
    committed. **Ask before editing `devenv.nix`, `devenv.yaml`, `flake.nix` or `.envrc`.**
+   One exception: a workmux worktree's gitignored `.env` overrides `DATABASE_URL` /
+   `TEST_DATABASE_URL` with its own database, written only by `scripts/worktree-setup.sh` from
+   devenv's URLs (only the database name changes).
 3. No secrets in the repo.
 4. Use current stable package versions; commit the lockfile; note majors in decisions.md.
 5. `packages/core` is framework-free: no React, DB, DOM or Node-only APIs.
 6. Don't copy GPL code (kaisdukes/quranic-corpus is ideas-only).
 7. Third-party skills are reference material; only run `webapp-testing` helpers.
 8. Record any change to a decided default in `docs/decisions.md` with one line of why.
+
+## Parallel worktrees (features and benchmarks)
+
+- Each feature or competing idea lives in its own `workmux` worktree and branch
+  (`.worktrees/<handle>`, config in `.workmux.yaml`). `scripts/worktree-setup.sh` gives it its own
+  ports (API 8787+10N, web 5173+10N, e2e 8788+10N / 5174+10N), its own databases
+  (`tarkeebtool_wt_<handle>` and `…_test`, migrated and seeded) and its own `node_modules`;
+  `workmux remove` drops the databases. Rerun the script if Postgres was down at creation.
+- One Postgres, in the main checkout (`devenv up -D` there). Never run `devenv up` in a worktree.
+- `research/` is source material only (papers, PDFs), symlinked into every worktree: read it,
+  never write to it from a worktree. The user may add new sources; every worktree sees them at
+  once. Anything generated from it (e.g. OCR'd sentences) goes into `data/` on the branch.
+- Merging back: migrations from parallel branches collide in drizzle's journal — regenerate them
+  on the merged schema rather than hand-merging migration files.
+
+### Parallel benchmarking rules
+
+- Built-in auto-memory holds only repo-wide build/test quirks and shared discoveries; never
+  branch-specific prototype hacks or tentative benchmark numbers.
+- Don't change the shared harness (`packages/core/bench/`, `npm run bench`) unless asked.
+  Measure with `npm run bench` (JSON: `npm run bench -- --reporter=json --outputFile=bench.json`).
+- Each branch keeps a `BENCHMARK.md`: the approach, the exact command, the environment (commit,
+  Node version, machine load) and the results, so branches compare cleanly.
+- Never benchmark in several worktrees at once; take final numbers one after another on an idle
+  machine.
 
 ## Where things live
 
