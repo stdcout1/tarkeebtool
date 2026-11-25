@@ -21,7 +21,8 @@ direnv allow .
 # 1. Port slot: keep ours if already set, else the lowest free one among the worktrees.
 slot=$(sed -n 's/^WT_SLOT=//p' .env 2>/dev/null || true)
 if [ -z "$slot" ]; then
-  used=$(cat "$root"/.worktrees/*/.env 2>/dev/null | sed -n 's/^WT_SLOT=//p' | sort -n)
+  # (No other worktree yet: the glob matches nothing, which must not stop the script.)
+  used=$({ cat "$root"/.worktrees/*/.env 2>/dev/null || true; } | sed -n 's/^WT_SLOT=//p' | sort -n)
   slot=1
   while grep -qx "$slot" <<<"$used"; do slot=$((slot + 1)); done
 fi
