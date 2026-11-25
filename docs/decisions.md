@@ -263,8 +263,9 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
   non-NFC text; the seed fails on any of them.
 - **Qiṣaṣ story 1 is the sample text** (`/` opens it). It was transcribed by hand from the page
   images, never from the PDF text layer; one sentence per logical line, titles and subtitles
-  included; chapter number, page and verse go in `reference`. The transcription lives in the
-  gitignored `research/books/` (copyrighted, like G33) and the seed loads it when present. It
+  included; chapter number, page and verse go in `reference`. The transcription is committed in
+  `data/books/qisas-1-ibrahim.json` (moved there from the gitignored `research/books/` at the
+  user's request). It
   needs proofreading: harakat follow the page where legible; Qur'anic quotations were typed in
   plain vowelled orthography (not the printed Uthmani, without ayah numbers); a likely misprint
   (يّفهم) was kept as printed.
@@ -316,7 +317,7 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
 | G30 paywalled works | — | SPEC §20 items 3–9 |
 | G31 PDF import | No PDF extraction; import check; Qiṣaṣ transcribed by hand | Proofread the transcription; prefer publisher source files |
 | G32 Urdu narrative | English only (as narrate.py) | Needs the Urdu Ḥall-e-Tarkīb |
-| G33 copyrighted examples | ex06–ex08 and Qiṣaṣ kept out of git (Qiṣaṣ in gitignored research/books) | Rights check before shipping any of them |
+| G33 copyrighted examples | ex06–ex08 kept out of the seeded books; Qiṣaṣ committed in data/books at the user's request | Rights check before shipping any of them |
 
 ## Major versions at init (2026-11-20)
 
