@@ -135,12 +135,13 @@ function DiagramBody({
   const [overlayBottom, setOverlayBottom] = useState(0);
   const reportBottom = useCallback((px: number) => setOverlayBottom(px), []);
   const moving = useRelayout(S);
-  // A sentence wider than the card opens at its first word, on the right (RTL reading order).
+  // A sentence wider than the card opens at its first word, on the right (RTL reading order);
+  // a few pixels over (the host is 960 wide, the card slightly less) is not worth a scroll.
   const scroller = useRef<HTMLDivElement>(null);
   const width = S?.width ?? 0;
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el && width && el.scrollWidth > el.clientWidth + 1) el.scrollLeft = el.scrollWidth;
+    if (el && width && el.scrollWidth > el.clientWidth + 16) el.scrollLeft = el.scrollWidth;
   }, [width]);
 
   if (!S) return <div className={styles.scroller} aria-busy="true" />;
