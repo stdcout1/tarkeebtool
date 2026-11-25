@@ -190,6 +190,17 @@ describe('role menus for a part whose subclass is not known yet', () => {
     );
     expect(fit.fit).not.toBe('unlisted');
   });
+
+  it('treats an acceptance limited to some schools like any other (schools are not checked)', async () => {
+    const { roleFit } = await import('../src/advise/compat.ts');
+    const e = editor('مِنَ البَيْتِ');
+    const id = partsInOrder(e.view())[0]?.id as string;
+    e.run(setTypeOp(e.view(), id, 'harf'));
+    const v = e.view();
+    const role = { id: 'role/x', accepts: [{ class: 'class/harf', schools: ['school/kufi'] }] };
+    const fit = roleFit(v, role as never, v.doc.nodes[id] as never, undefined);
+    expect(fit).toEqual({ fit: 'fits', failed: [] });
+  });
 });
 
 describe('a fresh sentence', () => {

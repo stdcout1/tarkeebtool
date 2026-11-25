@@ -314,6 +314,12 @@ commit; each phase adds its own line below as it lands.
   G16 coloured joins, G23 facet authority (conflicts with hiding schools), engine-extension ops
   staying app-only, and the content/legal items (G31 proofreading, G33/G15 rights, G27, G3, G21,
   G7/G24 user testing, G22, G9–G11/G29).
+- *Schools out (built):* `roleFit` drops the spec's "school-specific" tier (a school-limited
+  acceptance counts as fits / fits with notes); the role menu no longer names schools and the
+  Inspector no longer lists an alternative's schools (the document keeps them). Labels: ARAB1
+  uses موصوف/صفة and "majrur", i.e. the tarkīb labels the diagram, narrative and menus already
+  prefer; ARAB1 doesn't cover شرط/جزاء or النداء, so those keep the tarkīb labels too. The iʿrāb
+  keeps its classical wording (G20, deferred).
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 

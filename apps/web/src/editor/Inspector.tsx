@@ -493,11 +493,8 @@ function AlternativeFields({ view, id }: { view: View; id: Id }) {
                   className={`${styles.qual} m-state m-press`}
                   onClick={() => pick(choice.id, a.id)}
                 >
-                  {a.label ?? (a.role ? termLabel(a.role) : `Alternative ${i + 1}`)}
+                  {a.label ?? (a.role ? termLabel(a.role, TARKIB) : `Alternative ${i + 1}`)}
                 </button>
-                <span className={styles.meta} lang="ar">
-                  {(a.schools ?? []).map((s) => termLabel(s)).join('، ')}
-                </span>
                 {choice.alternatives.length > 1 && (
                   <Button
                     variant="ghost"

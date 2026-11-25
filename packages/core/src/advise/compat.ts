@@ -216,17 +216,19 @@ export function evaluate(c: Condition, ctx: Ctx): Truth {
   }
 }
 
-export type Fit = 'fits' | 'notes' | 'school' | 'unlisted';
+export type Fit = 'fits' | 'notes' | 'unlisted';
 
 export interface FitResult {
   fit: Fit;
   /** Conditions that failed, for the advisory text. */
   failed: Condition[];
-  /** Schools the matching acceptance is limited to. */
-  schools?: string[];
 }
 
-/** How well a filler fits a role (spec §7: fits / fits with notes / school-specific / not listed). */
+/**
+ * How well a filler fits a role (spec §7: fits / fits with notes / not listed). The spec's
+ * "school-specific" tier is not used: schools are neither shown nor checked (decisions.md,
+ * "Open decisions review"), so an acceptance limited to some schools counts like any other.
+ */
 export function roleFit(view: View, role: Role, filler: Node, parentId: Id | undefined): FitResult {
   const accepts = role.accepts ?? [];
   if (!accepts.length) return { fit: 'fits', failed: [] };
@@ -238,15 +240,13 @@ export function roleFit(view: View, role: Role, filler: Node, parentId: Id | und
     const failed = [...(a.requires ?? []), ...(role.requires ?? [])].filter(
       (c) => evaluate(c, ctx) === false,
     );
-    const r: FitResult = a.schools?.length
-      ? { fit: failed.length ? 'notes' : 'school', failed, schools: a.schools }
-      : { fit: failed.length ? 'notes' : 'fits', failed };
+    const r: FitResult = { fit: failed.length ? 'notes' : 'fits', failed };
     if (!best || rank(r.fit) < rank(best.fit)) best = r;
   }
   return best as FitResult;
 }
 
-const rank = (f: Fit) => ({ fits: 0, school: 1, notes: 2, unlisted: 3 })[f];
+const rank = (f: Fit) => ({ fits: 0, notes: 1, unlisted: 2 })[f];
 export const fitRank = rank;
 
 /** Roles the registry offers as slots of a construction (its parents list or its content model). */

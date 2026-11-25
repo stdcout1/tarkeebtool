@@ -350,7 +350,7 @@
   background: var(--surface-paper);
 }
 
-/* Fits with notes, or for some schools only: the reason is in the title. */
+/* Fits with notes: the reason is in the title. */
 .fitMark {
   color: var(--text-muted);
   font-family: var(--font-ui);

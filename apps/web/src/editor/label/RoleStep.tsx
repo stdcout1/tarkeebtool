@@ -10,7 +10,6 @@ import {
   registry,
   roleFit,
   rolesOfferedBy,
-  schoolOf,
   searchTerms,
   TARKIB,
   type View,
@@ -36,7 +35,6 @@ const chipVars = (r: Role): CSSProperties => {
 const FIT_NOTE: Record<FitResult['fit'], string> = {
   fits: '',
   notes: 'fits, with notes',
-  school: 'fits for some schools',
   unlisted: 'not listed in the registry for this filler',
 };
 
@@ -204,10 +202,7 @@ export function RoleStep({
             </div>
             <div dir="rtl" className={styles.chips} data-stagger="">
               {g.roles.map(({ role: r, fit }, i) => {
-                const note =
-                  fit.fit === 'school'
-                    ? `${FIT_NOTE.school}: ${(fit.schools ?? []).map((s) => schoolOf(s)?.ar ?? s).join('، ')}`
-                    : FIT_NOTE[fit.fit];
+                const note = FIT_NOTE[fit.fit];
                 return (
                   <button
                     key={r.id}
@@ -224,7 +219,7 @@ export function RoleStep({
                     onClick={() => actions.pick(r.id)}
                   >
                     {labelOf(r, TARKIB)}
-                    {(fit.fit === 'notes' || fit.fit === 'school') && (
+                    {fit.fit === 'notes' && (
                       <span aria-hidden="true" className={styles.fitMark}>
                         •
                       </span>
