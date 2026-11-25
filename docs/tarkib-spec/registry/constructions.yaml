@@ -1,0 +1,538 @@
+# Constructions: structure types of compositions.
+#
+# Fields
+#   kind        clause | phrase | compound | wrapper | text
+#   category    external category the composition yields (categories.yaml)
+#   head        role whose filler receives the composition's role in i'rab-style
+#               (head-word) projection; null = exocentric (the whole is labelled)
+#   content     content model over role slugs (see predicates.yaml#content_model):
+#                 ,  sequence in canonical order     &  interleave (any order)
+#                 |  choice   ?  optional   *  zero or more   +  one or more   {m,n}
+#               Content models are ADVISORY: they drive menus and warnings, never block.
+#   order       canonical | free | fixed   (free: deviations suggest qual/muqaddam / qual/muakhkhar)
+#   facets      facet defaults applied when the construction is chosen (editable)
+#   label       diagram label; {facet/...} placeholders are filled from the node's facets
+#   tarkib      label used in Indo-Pakistani tarkib manuals when it differs (to verify)
+#   origin      T = traditional category | P = pedagogical (tarkib) category | E = engineering
+constructions:
+  # ======================= clauses (murakkab isnadi / tamm) =======================
+  - id: cx/jumla_ismiyya
+    ar: جملة اسمية
+    en: nominal sentence
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "(harf_ibtida | harf_istifham | harf_nafy | harf_tanbih | harf_istinaf)* , mubtada , damir_fasl? , khabar+ , (mutaalliq | hal | tamyiz | mustathna | adat_istithna | adat_hasr)*"
+    order: free
+    facets: {facet/structure: ismiyya, facet/modality: khabariyya}
+    label: "جملة {facet/structure} {facet/modality}"
+    origin: T
+    sources: [src/mughni]
+
+  - id: cx/jumla_ismiyya_wasf
+    ar: جملة اسمية (مبتدأ وصف وفاعل سد مسد الخبر)
+    en: nominal sentence with a descriptive mubtada' and a subject that replaces the khabar
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "(harf_istifham | harf_nafy)? , mubtada , (fail | naib_fail) , (maful_bih | mutaalliq | hal)*"
+    order: canonical
+    facets: {facet/structure: ismiyya}
+    note: "أقائم الزيدان؟ Ibn Hisham reports it as ismiyya (for those who allow it: al-Akhfash and the Kufans); another lexicon entry counts it fi'liyya. The fa'il takes qual/sadda_masadd_khabar."
+    origin: T
+    sources: [src/mughni]
+
+  - id: cx/jumla_fiiliyya
+    ar: جملة فعلية
+    en: verbal sentence
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: >-
+      (harf_istifham | harf_nafy | harf_nahy | harf_amr | harf_jazim | harf_nasib | harf_tawkid |
+       harf_istiqbal | harf_tahqiq | harf_tahdid | harf_istinaf | harf_rabit | harf_sababiyya)* ,
+      fiil , (fail | naib_fail) ,
+      (maful_bih{0,3} & maqula? & maful_mutlaq? & maful_fih* & maful_lah? & (harf_maiyya , maful_maah)? &
+       hal* & tamyiz? & (adat_istithna , mustathna)* & adat_hasr? & mutaalliq*)
+    order: free
+    facets: {facet/structure: fiiliyya, facet/modality: khabariyya}
+    label: "جملة {facet/structure} {facet/modality}"
+    note: "Imperative and prohibitive clauses set facet/modality to amr / nahy. role/maqula is the tarkib label for quoted speech kept inside the clause (Solving Tarkeeb pp. 128, 142)."
+    origin: T
+
+  - id: cx/jumla_kana
+    ar: جملة كان وأخواتها
+    en: kana-type clause
+    derived_from: {cx: cx/jumla_ismiyya, map: {mubtada: ism_kana, khabar: khabar_kana}}  # النواسخ "enter upon" a nominal sentence
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "(harf_nafy | harf_istifham | harf_istinaf)* , fiil_naqis , ism_kana , damir_fasl? , khabar_kana , (mutaalliq | hal)*"
+    order: free
+    facets: {facet/structure: fiiliyya}
+    label: "جملة {facet/structure} {facet/modality}"
+    note: "Ibn Hisham classifies كان زيد قائما as fi'liyya, and Solving Tarkeeb labels a ليس clause جملة فعلية خبرية (p. 90). The template keeps ism/khabar kana as distinct roles."
+    origin: T
+    sources: [src/mughni, src/solving_tarkeeb]
+    sources: [src/mughni]
+
+  - id: cx/jumla_kada
+    ar: جملة كاد وأخواتها
+    en: clause of verbs of appropinquation, hope and inception
+    derived_from: {cx: cx/jumla_ismiyya, map: {mubtada: ism_kada, khabar: khabar_kada}}  # النواسخ "enter upon" a nominal sentence
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "fiil_naqis , ism_kada , khabar_kada"
+    order: canonical
+    facets: {facet/structure: fiiliyya}
+    note: "عسى can be 'complete' (tamma): عسى أن يقوم زيد, then the masdar mu'awwal is its fa'il; build that with cx/jumla_fiiliyya"
+    origin: T
+    verify: true
+
+  - id: cx/jumla_inna
+    ar: جملة إن وأخواتها
+    en: inna-type clause
+    derived_from: {cx: cx/jumla_ismiyya, map: {mubtada: ism_inna, khabar: khabar_inna}}  # النواسخ "enter upon" a nominal sentence
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "harf_nasikh , harf_kaff? , ism_inna , damir_fasl? , harf_tawkid? , khabar_inna , (mutaalliq | hal)*"
+    order: free
+    facets: {facet/structure: ismiyya}
+    note: "Leading particles do not count for the sadr, so the clause stays ismiyya. With ما الكافة (إنما) government is cancelled: model the rest as cx/jumla_ismiyya or cx/jumla_fiiliyya inside."
+    origin: T
+    sources: [src/mughni]
+
+  - id: cx/jumla_la_nafiya_lil_jins
+    ar: جملة لا النافية للجنس
+    en: clause with generic negation
+    derived_from: {cx: cx/jumla_ismiyya, map: {mubtada: ism_la, khabar: khabar_la}}  # النواسخ "enter upon" a nominal sentence
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "harf_nasikh , ism_la , khabar_la?"
+    order: canonical
+    facets: {facet/structure: ismiyya, facet/polarity: manfiyya}
+    origin: T
+
+  - id: cx/jumla_ma_hijaziyya
+    ar: جملة ما الحجازية وأخواتها
+    en: clause with ma/la/lata/in resembling laysa
+    derived_from: {cx: cx/jumla_ismiyya, map: {mubtada: ism_ma, khabar: khabar_ma}}  # النواسخ "enter upon" a nominal sentence
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "harf_nasikh , ism_ma , khabar_ma"
+    order: canonical
+    facets: {facet/structure: ismiyya, facet/polarity: manfiyya}
+    origin: T
+    status: extended
+
+  - id: cx/jumla_shartiyya
+    ar: جملة شرطية (بأداة حرفية)
+    en: conditional sentence with a particle
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "adat_shart , jumlat_shart , jawab_shart"
+    order: canonical
+    facets: {facet/structure: shartiyya}
+    alt: [{ar: جملة شرطية جزائية, school: school/tarkib, note: "شرط + جزاء (Solving Tarkeeb pp. 21, 38)"}]
+    note: "Ibn Hisham counts it fi'liyya; al-Zamakhshari and Qabawa (pp. 21-23) a separate type. Set facet/structure as your authority does. With لو/إن الوصلية, tarkib makes the preceding main clause a جزاء مقدم (Solving Tarkeeb p. 133): order is advisory, so the jawab may precede the particle."
+    origin: T
+
+  - id: cx/shart_pair
+    ar: جملتا الشرط والجواب
+    en: protasis-apodosis pair governed by a conditional noun outside the pair
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "jumlat_shart , jawab_shart"
+    order: canonical
+    note: >
+      For مَن يعمل سوءا يجز به: مَن is mubtada' (class/ism_shart) and governs both verbs in jazm
+      (draw rel/amil). Which clause is the khabar is disputed (the protasis, the apodosis, or both);
+      this pair construction lets the user express 'both'. Use alternatives for the others.
+    origin: E
+
+  - id: cx/jumla_qasamiyya
+    ar: جملة القسم
+    en: oath sentence
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "harf_istinaf? , harf_zaid? , (jumlat_qasam | (fiil_qasam? , harf_qasam , muqsam_bih)) , jumla_mutarida* , jawab_qasam"
+    order: canonical
+    facets: {facet/modality: qasam}
+    note: "Two shapes: with an overt oath verb, the oath is its own verbal clause (jumlat_qasam) whose PP holds the muqsam bih; with an implicit verb (والله لأفعلن) the flat slots fiil_qasam/harf_qasam/muqsam_bih are used. The jawab may be elided or far away (draw rel/dalil)."
+    origin: T
+
+  - id: cx/jumla_nida
+    ar: جملة النداء
+    en: vocative sentence
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "fiil? , fail? , harf_nida? , (munada | maful_bih)"
+    order: canonical
+    facets: {facet/modality: nida}
+    note: "Sibawayh's analysis supplies an implicit verb (أدعو) as role/fiil; leave it out under the analysis where يا governs. Tarkib pairs this call (as role/nida) with the content that follows it in cx/nida_wa_jawab. Qabawa classes vocative sentences as fi'liyya because of the implied verb (p. 22)."
+    origin: T
+
+  - id: cx/jumla_madh_dhamm
+    ar: جملة المدح والذم
+    en: praise/blame sentence (ni'ma / bi'sa)
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "fiil , fail , tamyiz? , makhsus?"
+    order: canonical
+    facets: {facet/modality: madh_dhamm}
+    note: "Alternatives: makhsus as postponed mubtada' with the fi'l clause as khabar (then wrap in cx/jumla_ismiyya), or khabar of an elided mubtada'. Kufans held ni'ma/bi'sa to be nouns (Insaf)."
+    origin: P
+    verify: true
+
+  - id: cx/jumla_ism_fiil
+    ar: جملة اسم الفعل
+    en: clause headed by a verbal noun-interjection
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "ism_fiil , fail , maful_bih?"
+    order: canonical
+    facets: {facet/structure: ismiyya}
+    note: "Ibn Hisham: هيهات العقيق is ismiyya; another lexicon entry: fi'liyya."
+    origin: T
+    sources: [src/mughni]
+
+  - id: cx/jumla_talab_wa_jawab
+    ar: الطلب وجوابه
+    en: command with jussive result
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "jumla_talab , jawab_talab"
+    slots_note: "jumla_talab is filled by any clause with facet/modality talabiyya"
+    order: canonical
+    origin: E
+    status: draft
+    verify: true
+
+  - id: cx/amma_tafsil
+    ar: أسلوب أما التفصيلية
+    en: amma construction
+    kind: clause
+    category: cat/jumla
+    head: null
+    content: "harf_tafsil , jawab_shart"
+    order: canonical
+    note: >
+      The condition is implicit (مهما يكن من شيء) and the fa' of the jawab often lands inside the
+      jawab's own clause (فأما اليتيم فلا تقهر: اليتيم is the object of تقهر, so the jawab clause is
+      discontinuous around the fa'). Insert an implicit node for the condition if your analysis uses one.
+      Solving Tarkeeb (p. 9) analyses وبعد فهذه...: the و stands for أمّا (qual/naib_an_amma), the phrase
+      after it is a substitute شرط (qual/qaim_maqam_shart), and the فاء is جزائية.
+    origin: T
+
+  # ======================= phrases and compounds (murakkab naqis) =======================
+  - id: cx/murakkab_idafi
+    ar: مركب إضافي
+    en: construct phrase (idafa)
+    kind: phrase
+    category: cat/ism
+    head: role/mudaf
+    content: "mudaf , mudaf_ilayh"
+    order: fixed
+    discontinuous: allowed
+    note: "Separation of mudaf and mudaf ilayh is attested (Ibn 'Amir's reading of 6:137); grammarians disagreed on whether it is allowed outside poetry."
+    tarkib: مرکب اضافی
+    origin: T
+
+  - id: cx/murakkab_tawsifi
+    ar: مركب وصفي (نعتي)
+    alt: [{ar: مركب توصيفي, note: tarkib usage}]
+    en: noun-adjective phrase
+    kind: phrase
+    category: cat/ism
+    head: role/manut
+    content: "manut , naat+"
+    order: fixed
+    discontinuous: allowed
+    note: "A na't can be separated from its noun by a parenthetical (56:76: لقسم لو تعلمون عظيم)."
+    tarkib: مرکب توصیفی
+    origin: P
+
+  - id: cx/murakkab_atfi
+    ar: مركب عطفي
+    en: coordination
+    kind: phrase
+    category: by_children
+    head: role/matuf_alayh
+    content: "matuf_alayh , (harf_atf , matuf)+"
+    order: fixed
+    discontinuous: allowed
+    alt: [{ar: جملة معطوفة, school: school/tarkib, note: "label when the conjuncts are clauses (Solving Tarkeeb pp. 8, 12, 15)"}]
+    note: "Category follows the conjuncts (nominal, clausal, PP). Conjuncts may be separated (2:127: إبراهيم ... وإسماعيل)."
+    origin: T
+
+  - id: cx/murakkab_badali
+    ar: مركب بدلي
+    en: substitution (badal) phrase
+    kind: phrase
+    category: by_children
+    head: role/mubdal_minh
+    content: "mubdal_minh , badal"
+    order: fixed
+    discontinuous: allowed
+    origin: E
+
+  - id: cx/murakkab_tawkidi
+    ar: مركب توكيدي
+    en: emphasis phrase
+    kind: phrase
+    category: by_children
+    head: role/muakkad
+    content: "muakkad , tawkid+"
+    order: fixed
+    origin: E
+
+  - id: cx/murakkab_bayani
+    ar: مركب بياني (عطف بيان)
+    en: explicative apposition phrase
+    kind: phrase
+    category: cat/ism
+    head: role/mubayyan
+    content: "mubayyan , atf_bayan"
+    order: fixed
+    origin: E
+    status: extended
+
+  - id: cx/murakkab_tamyizi
+    ar: مركب تمييزي
+    en: specified-noun phrase (tamyiz dhat)
+    kind: phrase
+    category: cat/ism
+    head: role/mumayyaz
+    content: "mumayyaz , tamyiz"
+    order: fixed
+    note: "Numbers and measures (عشرون رجلا، رطل زيتا). With 3–10 and hundreds the specifier is grammatically mudaf ilayh: use cx/murakkab_idafi. Tarkib also groups a tamyiz of relation with the noun it clarifies, and the group takes that noun's role (Solving Tarkeeb p. 31; n. 15 gives أحد عشر كوكبا)."
+    discontinuous: allowed
+    origin: P
+    sources: [src/solving_tarkeeb]
+
+  - id: cx/murakkab_adadi
+    ar: مركب عددي (بنائي)
+    alt: [{ar: مركب بنائي, note: tarkib usage}]
+    en: compound numeral (11–19)
+    kind: compound
+    category: cat/ism
+    head: role/adad_juz_awwal
+    content: "adad_juz_awwal , adad_juz_thani"
+    order: fixed
+    note: "Both parts built on fatha in a case position (except the first part of اثنا عشر/اثنتا عشرة)."
+    tarkib: مرکب بنائی
+    origin: T
+
+  - id: cx/murakkab_mazji
+    ar: مركب مزجي
+    en: blended compound name
+    kind: compound
+    category: cat/ism
+    head: role/mazj_juz_awwal
+    content: "mazj_juz_awwal , mazj_juz_thani"
+    order: fixed
+    note: "بعلبك، حضرموت. Tarkib manuals call the diptote kind مرکب منع صرف; names in -wayh (سيبويه) are a separate (sawti) type."
+    tarkib: مرکب منع صرف
+    origin: T
+    status: extended
+    verify: true
+
+  - id: cx/jar_majrur
+    ar: جار ومجرور
+    alt: [{ar: شبه جملة}]
+    en: prepositional phrase
+    kind: phrase
+    category: cat/shibh_jumla
+    head: null
+    content: "harf_jarr , majrur"
+    order: fixed
+    note: >
+      With an extra (za'id) preposition the phrase does not need a muta'allaq: give the composition the
+      majrur's real role (fa'il, mubtada', khabar_ma ...) and mark the harf with qual/harf_jarr_zaid.
+      Example: ما جاءنا من بشير — بشير is fa'il, majrur in form and marfu' in position.
+    tarkib: جار مجرور
+    origin: T
+
+  - id: cx/masdar_muawwal
+    ar: مصدر مؤول
+    en: interpreted verbal noun
+    kind: phrase
+    category: cat/masdar_muawwal
+    head: null
+    content: "harf_masdari , sila_harfiyya"
+    order: fixed
+    note: "أن/أنّ/ما/كي/لو + clause, read as a noun in any nominal role."
+    origin: T
+
+  - id: cx/mawsul_sila
+    ar: الموصول وصلته
+    en: relative noun with its relative clause
+    kind: phrase
+    category: cat/ism
+    head: role/mawsul
+    content: "mawsul , sila"
+    order: fixed
+    note: "I'rab assigns the external role to the relative noun (in a case position) and says the sila has none."
+    origin: T
+
+  - id: cx/ism_amil
+    ar: اسم عامل ومعمولاته
+    en: governing derived noun or masdar with its dependents
+    kind: phrase
+    category: cat/ism
+    head: role/amil_wasf
+    content: "amil_wasf & (fail | naib_fail)? & maful_bih{0,2} & mutaalliq* & maful_fih* & hal* & tamyiz? & maful_mutlaq?"
+    order: free
+    note: "Groups a participle, elative, masdar or ism fi'l with what it governs, e.g. قائمٌ (هو) في الدار as a khabar. Solving Tarkeeb uses this grouping without naming it: 'X along with its متعلق becomes the خبر' (pp. 10, 42-43, 90), including an elided ثابت or كائن. Name: engineering; grouping: tarkib."
+    origin: P
+    sources: [src/solving_tarkeeb]
+    status: draft
+
+  - id: cx/hikaya
+    ar: حكاية
+    en: quoted material used as a noun
+    kind: wrapper
+    category: cat/mahki
+    head: null
+    content: "mahki"
+    order: fixed
+    note: "Escape hatch for metalinguistic use (مِنْ حرفُ جر) and quoted names; anything can be quoted."
+    origin: T
+
+  # ======================= text =======================
+  - id: cx/nass
+    ar: نص
+    en: text (discourse root)
+    kind: text
+    category: null
+    head: null
+    content: "(jumla_ibtidaiyya | jumla_istinafiyya | jumla_mutarida | harf_istinaf | harf_jawab | harf_radd | harf_idrab)*"
+    order: free
+    note: "Engineering root for a verse or passage with several independent sentences. Sentences coordinated at text level form a cx/murakkab_atfi under it."
+    origin: E
+
+  # ======================= tarkib pairs (v0.2) =======================
+  # Groupings attested in Solving Tarkeeb (src/solving_tarkeeb). Names are descriptive
+  # labels of this registry unless the source gives one.
+  - id: cx/murakkab_hali
+    ar: ذو الحال وحاله
+    en: hal group (tarkib)
+    kind: phrase
+    category: cat/ism
+    head: role/dhu_al_hal
+    content: "dhu_al_hal & hal+"
+    order: free
+    discontinuous: allowed
+    note: "The hal joins its owner and the group takes the owner's role (pp. 7-8, 41-42, 128). The owner is often a pronoun inside the verb and the hal follows the object or the quoted speech, so the group is discontinuous. Arab i'rab keeps the hal as a clause child with rel/sahib_hal."
+    origin: P
+    sources: [src/solving_tarkeeb]
+  - id: cx/murakkab_ishari
+    ar: اسم الإشارة والمشار إليه
+    alt: [{ar: مركب إشاري, verify: true}]
+    en: demonstrative group (tarkib)
+    kind: phrase
+    category: cat/ism
+    head: role/ism_ishara
+    content: "ism_ishara , mushar_ilayh"
+    order: fixed
+    note: "هذه الرسالة المسماة...: the described noun with its adjective becomes the مشار إليه, and the demonstrative with it becomes the مبتدأ (p. 10)."
+    origin: P
+    sources: [src/solving_tarkeeb]
+  - id: cx/jumlat_qawl
+    ar: القول والمقولة
+    en: speech with its quoted content (tarkib)
+    kind: clause
+    category: cat/jumla
+    head: role/qawl
+    content: "qawl , maqula"
+    order: canonical
+    facets: {facet/structure: fiiliyya, facet/modality: khabariyya}
+    note: "قال with its fa'il and muta'alliq becomes the قول; the قول with its مقولة becomes a جملة فعلية خبرية (pp. 113-115; n. 53). The same book elsewhere keeps the مقولة inside the verbal clause (pp. 128, 142)."
+    origin: P
+    sources: [src/solving_tarkeeb]
+  - id: cx/jumla_mufassara
+    ar: المفسَّر والتفسير
+    en: clause with its explanation (tarkib)
+    kind: clause
+    category: cat/jumla
+    head: role/mufassar
+    content: "mufassar , harf_tafsir? , tafsir"
+    order: canonical
+    note: "Clauses joined by فاء التفسير nest to the right: [مفسَّر1 + [مفسَّر2 + تفسير2] as تفسير1] (pp. 113-115). The fa' is labelled but left out of the join statements."
+    origin: P
+    sources: [src/solving_tarkeeb]
+  - id: cx/jumla_taliliyya
+    ar: جملة تعليلية
+    en: clause with its reason (tarkib)
+    kind: clause
+    category: cat/jumla
+    head: role/muallal
+    content: "muallal , harf_talil? , talil"
+    order: canonical
+    note: "The معلَّل and its تعليل, introduced by فاء التعليل, join up to become a جملة تعليلية (pp. 116-121)."
+    origin: P
+    sources: [src/solving_tarkeeb]
+  - id: cx/nida_wa_jawab
+    ar: النداء وجوابه
+    en: vocative call with the content it introduces (tarkib)
+    kind: clause
+    category: cat/jumla
+    head: role/nida
+    content: "nida , jawab_nida"
+    order: canonical
+    note: "The call (يا standing for أدعو, with أنا and the addressee as مفعول به) is the نداء; the content that follows is joined to it (pp. 113-115). Qabawa lists جواب النداء among resumptive clauses with no position."
+    origin: P
+    sources: [src/solving_tarkeeb, src/qabawa]
+  - id: cx/fiil_murakkab
+    ar: الفعل مع أداته
+    en: verb with its particle, labelled as one verb (tarkib)
+    kind: phrase
+    category: cat/fiil
+    head: role/fiil
+    content: "(harf_nafy | harf_jazim | harf_nasib | harf_nahy | harf_istiqbal | harf_tahqiq) , fiil"
+    order: fixed
+    note: "Solving Tarkeeb labels لا يعرفون and لم ينبت as one verb (pp. 114, 125). Use it to keep the particle inside the verb slot; otherwise the particle stays a clause child."
+    origin: P
+    sources: [src/solving_tarkeeb]
+
+presets:
+  # Presets are editor macros that create standard constructions plus implicit nodes.
+  # They add no new structure types. All are [E] conveniences over [T] analyses.
+  - id: preset/khabar_shibh_jumla_ism
+    ar: خبر شبه جملة متعلق بمحذوف (اسم)
+    expands_to: "cx/jumla_ismiyya{ mubtada: $1, khabar: cx/ism_amil{ amil_wasf: implicit(كائن|مستقر), fail: implicit(mustatir), mutaalliq: $2 } }"
+  - id: preset/khabar_shibh_jumla_fiil
+    ar: خبر شبه جملة متعلق بمحذوف (فعل)
+    expands_to: "cx/jumla_ismiyya{ mubtada: $1, khabar: cx/jumla_fiiliyya{ fiil: implicit(استقر), fail: implicit(mustatir), mutaalliq: $2 } }"
+  - id: preset/ishtighal_nasb
+    ar: الاشتغال (النصب بفعل محذوف يفسره المذكور)
+    expands_to: "cx/nass{ jumla_ibtidaiyya: cx/jumla_fiiliyya{ fiil: implicit(=fiil of $2), fail: implicit(mustatir), maful_bih: $1 }, jumla_tafsiriyya: $2 }"
+    note: "زيدا ضربته. The rafa' reading is an ordinary nominal sentence; build it as an alternative."
+    sources: [src/qatr]
+  - id: preset/tahdhir
+    ar: التحذير
+    expands_to: "cx/jumla_fiiliyya{ fiil: implicit(احذر|باعد), fail: implicit(mustatir), maful_bih: $1 }"
+  - id: preset/ighra
+    ar: الإغراء
+    expands_to: "cx/jumla_fiiliyya{ fiil: implicit(الزم), fail: implicit(mustatir), maful_bih: $1 }"
+  - id: preset/ikhtisas
+    ar: الاختصاص
+    expands_to: "host{ ..., jumla_mutarida: cx/jumla_fiiliyya{ fiil: implicit(أخص), fail: implicit(mustatir), maful_bih: $1 } }"
+    note: "نحن -العربَ- أقرى الناس للضيف: the parenthetical makes the host discontinuous."
+  - id: preset/nida_sibawayh
+    ar: النداء بفعل مقدر (سيبويه)
+    expands_to: "cx/jumla_nida{ fiil: implicit(أدعو), harf_nida: $1, munada: $2 }"
+  - id: preset/taajjub_ma_afala
+    ar: التعجب بصيغة ما أفعله
+    expands_to: "cx/jumla_ismiyya{ mubtada: $1(ما), khabar: cx/jumla_fiiliyya{ fiil: $2, fail: implicit(mustatir), maful_bih: $3 } }"

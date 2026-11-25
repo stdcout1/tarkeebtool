@@ -1,0 +1,55 @@
+# Condition vocabulary for advisory compatibility checks, plus the content-model syntax.
+# Conditions are evaluated against the CURRENT analysis view. They never block an edit:
+# a failing condition yields an advisory (info | warn) that the user can override.
+
+content_model:
+  grammar: |
+    expr    := alt
+    alt     := seq ('|' seq)*
+    seq     := inter (',' inter)*
+    inter   := unary ('&' unary)*
+    unary   := atom ('?' | '*' | '+' | '{' INT (',' INT?)? '}')?
+    atom    := ROLE_SLUG | '(' expr ')'
+  semantics:
+    ",": sequence in canonical order (surface order may differ when the construction's order is free)
+    "&": interleave (any relative order)
+    "|": choice
+    "?*+{m,n}": cardinality
+  notes:
+    - Role slugs omit the 'role/' prefix.
+    - Matching is done on the multiset of child roles; canonical order only feeds muqaddam/muakhkhar suggestions.
+    - Unknown or custom roles never fail a match; they are reported as 'not in registry'.
+
+selectors:
+  # Used in `to:` / `role:` arguments.
+  "sibling:<role>": the sibling edge with that role in the same composition
+  "parent": the composition that contains the filler
+  "relation:<rel>": the node at the far end of that relation from the filler
+  "governor": the governor computed or drawn via rel/amil
+
+predicates:
+  - {id: pred/all, args: [of: list], doc: "all sub-conditions hold"}
+  - {id: pred/any, args: [of: list], doc: "at least one holds"}
+  - {id: pred/not, args: [of: condition], doc: "negation"}
+  - {id: pred/filler_cat, args: [cat], doc: "filler's external category is (a descendant of) cat"}
+  - {id: pred/filler_cx, args: [cx], doc: "filler is a composition of one of these constructions"}
+  - {id: pred/filler_class, args: [class], doc: "filler leaf (or head leaf) has one of these classes or a subclass"}
+  - {id: pred/filler_head_class, args: [class], doc: "the head leaf of the filler (following `head` chains) has one of these classes"}
+  - {id: pred/filler_attr, args: [attr, value], doc: "filler (or its head) carries the attribute value; unknown -> condition skipped, not failed"}
+  - {id: pred/filler_lexgroup, args: [lexgroup], doc: "filler leaf is tagged with one of these lexical groups"}
+  - {id: pred/filler_facet, args: [facet, value], doc: "filler composition has the facet value"}
+  - {id: pred/filler_has_child_role, args: [role], doc: "filler composition has a direct child with this role"}
+  - {id: pred/filler_contains_relation, args: [rel, to], doc: "a node inside the filler's subtree is the source of `rel` whose target matches selector `to`"}
+  - {id: pred/sibling_attr, args: [role, attr, value], doc: "the sibling with `role` carries the attribute value"}
+  - {id: pred/sibling_class, args: [role, class], doc: "the sibling with `role` has one of these classes"}
+  - {id: pred/parent_cx, args: [cx], doc: "the composition containing the filler is one of these"}
+  - {id: pred/governor_attr, args: [attr, value], doc: "the governor (computed or drawn) carries the attribute value"}
+  - {id: pred/governor_lexgroup, args: [lexgroup], doc: "the governor belongs to a lexical group"}
+  - {id: pred/order, args: [relation: before|after, role], doc: "surface order of the filler relative to the sibling with `role`"}
+  - {id: pred/count, args: [role, op, n], doc: "number of children with `role` compared with n"}
+  - {id: pred/school, args: [in], doc: "the analysis's declared school/authority is in the list (applicability, not a check)"}
+
+evaluation:
+  unknown_is: skip          # missing attributes never produce warnings
+  severity_default: info
+  override: "Any advisory can be silenced on its node or edge with {rule, reason, source?}; the override is kept and shown."

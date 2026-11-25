@@ -1,0 +1,824 @@
+{
+  "$ref": "#/definitions/AnalysisDoc",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Alternative": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "label": {
+          "type": "string"
+        },
+        "nodeId": {
+          "$ref": "#/definitions/Id"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/definitions/Provenance"
+          },
+          "type": "array"
+        },
+        "qualifiers": {
+          "items": {
+            "$ref": "#/definitions/TermId"
+          },
+          "type": "array"
+        },
+        "relationIds": {
+          "description": "Relations that only hold under this alternative.",
+          "items": {
+            "$ref": "#/definitions/Id"
+          },
+          "type": "array"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TermId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Role (and qualifiers) of the incoming edge while this alternative is selected. Lets an analysis vary only the role (حال vs خبر ثان) without duplicating the subtree."
+        },
+        "schools": {
+          "items": {
+            "$ref": "#/definitions/TermId"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "nodeId"
+      ],
+      "type": "object"
+    },
+    "AnalysisDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "meta": {
+          "additionalProperties": false,
+          "properties": {
+            "createdBy": {
+              "type": "string"
+            },
+            "provenance": {
+              "items": {
+                "$ref": "#/definitions/Provenance"
+              },
+              "type": "array"
+            },
+            "schools": {
+              "items": {
+                "$ref": "#/definitions/TermId"
+              },
+              "type": "array"
+            },
+            "title": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "nodes": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Node"
+          },
+          "propertyNames": {
+            "description": "Tarkib analysis document model — draft v0.1.\n\nLayers (bottom to top):   0. SourceText    the exact text, never rewritten by analysis   1. Segments      user-made atomic units (morphemes, words), stand-off over the text   2. Analysis      nodes (leaf | implicit | composition | choice) + role edges + relations   3. Views         a selection of alternatives that yields one renderable forest\n\nThe grammatical representation never stores layout. Renderers read a View. Registry terms are referenced by stable string IDs (\"role/fail\"); custom terms use \"user/...\"."
+          },
+          "type": "object"
+        },
+        "readings": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Reading"
+          },
+          "propertyNames": {
+            "description": "Tarkib analysis document model — draft v0.1.\n\nLayers (bottom to top):   0. SourceText    the exact text, never rewritten by analysis   1. Segments      user-made atomic units (morphemes, words), stand-off over the text   2. Analysis      nodes (leaf | implicit | composition | choice) + role edges + relations   3. Views         a selection of alternatives that yields one renderable forest\n\nThe grammatical representation never stores layout. Renderers read a View. Registry terms are referenced by stable string IDs (\"role/fail\"); custom terms use \"user/...\"."
+          },
+          "type": "object"
+        },
+        "registry": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "const": "tarkib-registry",
+              "type": "string"
+            },
+            "overlays": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "version"
+          ],
+          "type": "object"
+        },
+        "relations": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Relation"
+          },
+          "propertyNames": {
+            "description": "Tarkib analysis document model — draft v0.1.\n\nLayers (bottom to top):   0. SourceText    the exact text, never rewritten by analysis   1. Segments      user-made atomic units (morphemes, words), stand-off over the text   2. Analysis      nodes (leaf | implicit | composition | choice) + role edges + relations   3. Views         a selection of alternatives that yields one renderable forest\n\nThe grammatical representation never stores layout. Renderers read a View. Registry terms are referenced by stable string IDs (\"role/fail\"); custom terms use \"user/...\"."
+          },
+          "type": "object"
+        },
+        "roots": {
+          "description": "Structural forest roots in surface order (usually a single cx/nass).",
+          "items": {
+            "$ref": "#/definitions/Id"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "enum": [
+            "tarkib-analysis@0.1",
+            "tarkib-analysis@0.2"
+          ],
+          "type": "string"
+        },
+        "segments": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Segment"
+          },
+          "propertyNames": {
+            "description": "Tarkib analysis document model — draft v0.1.\n\nLayers (bottom to top):   0. SourceText    the exact text, never rewritten by analysis   1. Segments      user-made atomic units (morphemes, words), stand-off over the text   2. Analysis      nodes (leaf | implicit | composition | choice) + role edges + relations   3. Views         a selection of alternatives that yields one renderable forest\n\nThe grammatical representation never stores layout. Renderers read a View. Registry terms are referenced by stable string IDs (\"role/fail\"); custom terms use \"user/...\"."
+          },
+          "type": "object"
+        },
+        "source": {
+          "$ref": "#/definitions/SourceText"
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "registry",
+        "source",
+        "segments",
+        "nodes",
+        "roots",
+        "relations"
+      ],
+      "type": "object"
+    },
+    "AttrMap": {
+      "additionalProperties": {
+        "$ref": "#/definitions/AttrValue"
+      },
+      "type": "object"
+    },
+    "AttrValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ]
+    },
+    "ChoiceNode": {
+      "additionalProperties": false,
+      "description": "An OR-node: alternative analyses (وجوه) of the same material. A View selects exactly one alternative per choice node it reaches.",
+      "properties": {
+        "alternatives": {
+          "items": {
+            "$ref": "#/definitions/Alternative"
+          },
+          "type": "array"
+        },
+        "attrs": {
+          "$ref": "#/definitions/AttrMap"
+        },
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "kind": {
+          "const": "choice",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "overrides": {
+          "items": {
+            "$ref": "#/definitions/Override"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/definitions/Provenance"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "alternatives",
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "CompositionNode": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/definitions/AttrMap"
+        },
+        "children": {
+          "description": "Child order here is canonical/editing order; surface order always comes from segments.",
+          "items": {
+            "$ref": "#/definitions/RoleEdge"
+          },
+          "type": "array"
+        },
+        "construction": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TermId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null = untyped group, a legitimate intermediate state."
+        },
+        "facets": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "kind": {
+          "const": "composition",
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "overrides": {
+          "items": {
+            "$ref": "#/definitions/Override"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/definitions/Provenance"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "children",
+        "construction",
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "Endpoint": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "node": {
+              "$ref": "#/definitions/Id"
+            }
+          },
+          "required": [
+            "node"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "edge": {
+              "$ref": "#/definitions/Id"
+            }
+          },
+          "required": [
+            "edge"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "abstract": {
+              "$ref": "#/definitions/TermId"
+            }
+          },
+          "required": [
+            "abstract"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "external": {
+              "additionalProperties": false,
+              "properties": {
+                "doc": {
+                  "$ref": "#/definitions/Id"
+                },
+                "node": {
+                  "$ref": "#/definitions/Id"
+                },
+                "segment": {
+                  "$ref": "#/definitions/Id"
+                }
+              },
+              "required": [
+                "doc"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "external"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "context": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "context"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Id": {
+      "description": "Tarkib analysis document model — draft v0.1.\n\nLayers (bottom to top):   0. SourceText    the exact text, never rewritten by analysis   1. Segments      user-made atomic units (morphemes, words), stand-off over the text   2. Analysis      nodes (leaf | implicit | composition | choice) + role edges + relations   3. Views         a selection of alternatives that yields one renderable forest\n\nThe grammatical representation never stores layout. Renderers read a View. Registry terms are referenced by stable string IDs (\"role/fail\"); custom terms use \"user/...\".",
+      "type": "string"
+    },
+    "ImplicitNode": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "additionalProperties": false,
+          "description": "Where the renderer draws it in linear order.",
+          "properties": {
+            "segmentId": {
+              "$ref": "#/definitions/Id"
+            },
+            "side": {
+              "enum": [
+                "before",
+                "after",
+                "inside"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "segmentId",
+            "side"
+          ],
+          "type": "object"
+        },
+        "attrs": {
+          "$ref": "#/definitions/AttrMap"
+        },
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "implicitKind": {
+          "description": "'contained' (v0.2): tarkib's \"pronoun inside the verb\", named by its independent form, used even when the pronoun is a visible suffix the user chose not to segment.",
+          "enum": [
+            "mustatir",
+            "mahdhuf",
+            "muqaddar",
+            "contained"
+          ],
+          "type": "string"
+        },
+        "kind": {
+          "const": "implicit",
+          "type": "string"
+        },
+        "necessity": {
+          "enum": [
+            "wujuban",
+            "jawazan"
+          ],
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "overrides": {
+          "items": {
+            "$ref": "#/definitions/Override"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/definitions/Provenance"
+          },
+          "type": "array"
+        },
+        "text": {
+          "description": "Taqdir text, optional on purpose: a class-only empty node is a legitimate analysis.",
+          "type": "string"
+        },
+        "wordClass": {
+          "$ref": "#/definitions/TermId"
+        }
+      },
+      "required": [
+        "id",
+        "implicitKind",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "LeafNode": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/definitions/AttrMap"
+        },
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "kind": {
+          "const": "leaf",
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "overrides": {
+          "items": {
+            "$ref": "#/definitions/Override"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/definitions/Provenance"
+          },
+          "type": "array"
+        },
+        "segmentId": {
+          "$ref": "#/definitions/Id"
+        },
+        "wordClass": {
+          "$ref": "#/definitions/TermId"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "segmentId"
+      ],
+      "type": "object"
+    },
+    "Node": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/LeafNode"
+        },
+        {
+          "$ref": "#/definitions/ImplicitNode"
+        },
+        {
+          "$ref": "#/definitions/CompositionNode"
+        },
+        {
+          "$ref": "#/definitions/ChoiceNode"
+        }
+      ]
+    },
+    "Override": {
+      "additionalProperties": false,
+      "description": "Silences one advisory on a node or edge. Kept and displayed, never discarded.",
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/definitions/Provenance"
+        }
+      },
+      "required": [
+        "rule"
+      ],
+      "type": "object"
+    },
+    "Position": {
+      "enum": [
+        "rafa",
+        "nasb",
+        "jarr",
+        "jazm",
+        "none"
+      ],
+      "type": "string"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "locator": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TermId"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "Reading": {
+      "additionalProperties": false,
+      "description": "A named, consistent selection across several choice nodes (e.g. one book's i'rab of a verse).",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "label": {
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/definitions/Provenance"
+          },
+          "type": "array"
+        },
+        "schools": {
+          "items": {
+            "$ref": "#/definitions/TermId"
+          },
+          "type": "array"
+        },
+        "select": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Id"
+          },
+          "propertyNames": {
+            "description": "Tarkib analysis document model — draft v0.1.\n\nLayers (bottom to top):   0. SourceText    the exact text, never rewritten by analysis   1. Segments      user-made atomic units (morphemes, words), stand-off over the text   2. Analysis      nodes (leaf | implicit | composition | choice) + role edges + relations   3. Views         a selection of alternatives that yields one renderable forest\n\nThe grammatical representation never stores layout. Renderers read a View. Registry terms are referenced by stable string IDs (\"role/fail\"); custom terms use \"user/...\"."
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "select"
+      ],
+      "type": "object"
+    },
+    "Relation": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "from": {
+          "$ref": "#/definitions/Endpoint"
+        },
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/definitions/Provenance"
+          },
+          "type": "array"
+        },
+        "to": {
+          "$ref": "#/definitions/Endpoint"
+        },
+        "type": {
+          "$ref": "#/definitions/TermId"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "RoleEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "childId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null = a hole: the slot exists (top-down editing) but has no filler yet."
+        },
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "overrides": {
+          "items": {
+            "$ref": "#/definitions/Override"
+          },
+          "type": "array"
+        },
+        "position": {
+          "$ref": "#/definitions/Position",
+          "description": "Overrides the position derived from role + construction + governor."
+        },
+        "qualifiers": {
+          "items": {
+            "$ref": "#/definitions/TermId"
+          },
+          "type": "array"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TermId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null = unassigned role (allowed while editing)."
+        }
+      },
+      "required": [
+        "id",
+        "childId",
+        "role"
+      ],
+      "type": "object"
+    },
+    "Segment": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "quote": {
+          "additionalProperties": false,
+          "description": "W3C Web Annotation style quote, used to re-anchor after the text is edited.",
+          "properties": {
+            "exact": {
+              "type": "string"
+            },
+            "prefix": {
+              "type": "string"
+            },
+            "suffix": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "exact"
+          ],
+          "type": "object"
+        },
+        "restored": {
+          "description": "Underlying form when orthography fuses morphemes or drops letters: عمّ = عن + ما, لله = لِ + الله, ألّا = أنْ + لا. Spans may then overlap on the shared letter.",
+          "type": "string"
+        },
+        "sourceId": {
+          "$ref": "#/definitions/Id"
+        },
+        "span": {
+          "additionalProperties": false,
+          "description": "UTF-16 offsets, half-open, aligned to grapheme-cluster boundaries (letter + its marks).",
+          "properties": {
+            "end": {
+              "type": "number"
+            },
+            "start": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "type": "object"
+        },
+        "stale": {
+          "description": "Set when a text edit made the anchor unreliable; the user must confirm or repair.",
+          "type": "boolean"
+        },
+        "wordIndex": {
+          "description": "Index of the whitespace-delimited word the segment belongs to (derived).",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "sourceId",
+        "span",
+        "quote",
+        "wordIndex"
+      ],
+      "type": "object"
+    },
+    "SourceText": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "locator": {
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "type": "string"
+            },
+            "work": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "reading": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "TermId": {
+      "type": "string"
+    }
+  }
+}

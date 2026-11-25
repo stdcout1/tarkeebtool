@@ -1,0 +1,125 @@
+# Tarkib grammar registry — metadata, schools, authorities, sources.
+# Status: DRAFT v0.2.0. Every entry may carry `verify: true` when it rests on
+# general knowledge rather than a source opened during the research pass.
+registry: tarkib-registry
+version: 0.2.0
+status: draft
+languages: [ar, en]
+
+id_scheme:
+  pattern: "<kind>/<slug>"
+  kinds:
+    role: grammatical role of a child inside its parent construction
+    cx: construction (structure type of a composition)
+    preset: editor macro that expands into standard constructions (not a new type)
+    cat: external syntactic category used for role-to-structure compatibility
+    class: word class of an atomic segment
+    rel: non-structural relation type
+    attr: grammatical attribute (feature) and its values
+    qual: qualifier that refines a role edge
+    facet: independent sentence/clause classification dimension
+    pred: predicate usable in conditions
+    school: grammatical school
+    auth: individual authority (grammarian)
+    src: bibliographic source
+    proj: projection that turns an analysis into text (never adds analysis)
+  rules:
+    - IDs are ASCII, lowercase, stable forever; labels may change freely.
+    - Never reuse a retired ID; mark it `deprecated: true` with `replacedBy`.
+    - User-defined terms live in the `user/` namespace (e.g. user/role/my_role) and never collide.
+
+defaults:
+  # Engineering choice [E]: registry defaults follow the later standard synthesis
+  # used by modern i'rab books; other schools appear as conditional alternatives.
+  school: school/mutaakhkhirun
+  label_language: ar
+
+schools:
+  - {id: school/basri, ar: البصريون, en: Basran}
+  - {id: school/kufi, ar: الكوفيون, en: Kufan}
+  - {id: school/baghdadi, ar: البغداديون, en: Baghdadi, verify: true}
+  - {id: school/andalusi, ar: الأندلسيون, en: Andalusian, verify: true}
+  - {id: school/mutaakhkhirun, ar: المتأخرون, en: later standard synthesis, note: "Engineering label for the post-Ibn Malik consensus used by most modern i'rab books; not a historical school."}
+  - {id: school/tarkib, ar: التركيب في المدارس الهندية, en: Indo-Pakistani tarkib practice, note: "Pedagogical tradition, not a grammatical school. Tags the grouping conventions and labels attested in Solving Tarkeeb (src/solving_tarkeeb)."}
+
+authorities:
+  - {id: auth/sibawayh, ar: سيبويه, school: school/basri, died_ah: 180}
+  - {id: auth/akhfash, ar: الأخفش الأوسط, school: school/basri, died_ah: 215, verify: true}
+  - {id: auth/mubarrad, ar: المبرد, school: school/basri, died_ah: 285}
+  - {id: auth/farra, ar: الفراء, school: school/kufi, died_ah: 207}
+  - {id: auth/thalab, ar: ثعلب, school: school/kufi, died_ah: 291}
+  - {id: auth/ibn_al_sarraj, ar: ابن السراج, school: school/basri, died_ah: 316}
+  - {id: auth/farisi, ar: أبو علي الفارسي, school: school/baghdadi, died_ah: 377, verify: true}
+  - {id: auth/ibn_jinni, ar: ابن جني, school: school/baghdadi, died_ah: 392, verify: true}
+  - {id: auth/zamakhshari, ar: الزمخشري, school: school/baghdadi, died_ah: 538, verify: true}
+  - {id: auth/ibn_al_anbari, ar: أبو البركات الأنباري, died_ah: 577}
+  - {id: auth/ibn_malik, ar: ابن مالك, school: school/andalusi, died_ah: 672}
+  - {id: auth/abu_hayyan, ar: أبو حيان, school: school/andalusi, died_ah: 745}
+  - {id: auth/ibn_hisham, ar: ابن هشام الأنصاري, school: school/mutaakhkhirun, died_ah: 761}
+  - {id: auth/samin_halabi, ar: السمين الحلبي, school: school/mutaakhkhirun, died_ah: 756}
+  - {id: auth/nanotwi, ar: محمد أحسن النانوتوي, en: Muhammad Ahsan Nanotwi, school: school/tarkib, note: "author of the Urdu Hall-e-Tarkeeb"}
+  - {id: auth/qabawa, ar: فخر الدين قباوة, en: Fakhr al-Din Qabawa, school: school/mutaakhkhirun, note: "modern author; explicitly argues against some simplifications of school i'rab"}
+
+sources:
+  - id: src/mughni
+    title: مغني اللبيب عن كتب الأعاريب
+    author: auth/ibn_hisham
+    use: sentence typology; clauses with and without case position; ta'alluq; i'rab of clauses
+    urls: [https://shamela.ws/book/5352/24, https://faculty.ksu.edu.sa/sites/default/files/ljml_lzrfy_0.doc]
+  - id: src/qatr
+    title: قطر الندى وبل الصدى (matn)
+    author: auth/ibn_hisham
+    use: tanazu', ishtighal
+    urls: [https://usul.ai/ar/t/matn-qatr-nada/12]
+  - id: src/insaf
+    title: الإنصاف في مسائل الخلاف بين النحويين البصريين والكوفيين
+    author: auth/ibn_al_anbari
+    use: Basran/Kufan disputes (raafi' al-mubtada', tanazu', fasl bayn al-mutadayifayn ...)
+    urls: [https://shamela.ws/book/7362/69]
+  - id: src/kitab
+    title: الكتاب
+    author: auth/sibawayh
+    urls: [https://ar.wikisource.org/wiki/%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8_(%D8%B3%D9%8A%D8%A8%D9%88%D9%8A%D9%87)/%D8%A7%D9%84%D8%AC%D8%B2%D8%A1_%D8%A7%D9%84%D8%A3%D9%88%D9%84]
+  - id: src/durr_masun
+    title: الدر المصون في علوم الكتاب المكنون
+    author: auth/samin_halabi
+    use: alternative analyses per verse
+    urls: [https://quranpedia.net/ayahs/56/78/1/546]
+  - id: src/irab_mufassal
+    title: الإعراب المفصل لكتاب الله المرتل (بهجت عبد الواحد صالح)
+    use: i'rab source used by the QAC guidelines
+    urls: [https://corpus.quran.com/documentation/prepositionphrase.jsp]
+  - id: src/qabawa
+    title: إعراب الجمل وأشباه الجمل (فخر الدين قباوة)
+    author: auth/qabawa
+    edition: "Aleppo: Dar al-Qalam al-Arabi (year not legible in the scan); 404-page scan supplied by the user. Printed page = scan page - 1."
+    use: "sentence types by sadr (pp. 21-23); clause position criterion (p. 34); one consideration per clause (p. 96); clause lists with and without position (ch. 2-3); shibh al-jumla, al-kawn al-amm/al-khass, mustaqarr/laghw, position of the elided muta'allaq (ch. 4; intro p. 9; p. 320)"
+  - id: src/dorar
+    title: الموسوعة العربية (الدرر السنية)
+    urls: [https://dorar.net/arabia/251, https://dorar.net/arabia/283, https://dorar.net/arabia/4691, https://dorar.net/arabia/249]
+  - id: src/qac
+    title: Quranic Arabic Corpus documentation and treebank
+    urls: [https://corpus.quran.com/documentation/syntaxrelation.jsp, https://corpus.quran.com/documentation/tagset.jsp, https://corpus.quran.com/documentation/dependencygraph.jsp]
+  - id: src/dukes_thesis
+    title: Statistical Parsing by Machine Learning from a Classical Arabic Treebank (Dukes, 2013)
+    urls: [https://arxiv.org/pdf/1510.07193]
+  - id: src/masaq
+    title: MASAQ (Sawalha et al., 2025)
+    urls: [https://aclanthology.org/2025.clrel-1.7.pdf]
+  - id: src/catib
+    title: CATiB (Habash & Roth, 2009)
+    urls: [https://preview.aclanthology.org/fix_video/P09-2056.pdf]
+  - id: src/solving_tarkeeb
+    title: Solving Tarkeeb (translation of Muhammad Ahsan Nanotwi, Hall-e-Tarkeeb)
+    author: auth/nanotwi
+    edition: "Nidaa-ul-Haqq; translation and commentary by Muhammad Huzaifah ibn Adam aal-Ebrahim, edited by Mufti A. H. Elias; 146-page PDF supplied by the user"
+    use: "the tarkib procedure and its labels: 161 worked items from Mufid al-Talibin, word labels, join statements, sentence labels (pp. 6-145)"
+    urls: [https://www.scribd.com/document/451248070/solving-tarkeeb-1-pdf]
+  - id: src/ubada_kuswardono
+    title: Murakkab classification of Ubada, as reported by Kuswardono
+    urls: [https://journal.unnes.ac.id/journals/laa/article/download/9586/2456/53941]
+  - id: src/qisas_1
+    title: "Qisas, story 1: Sayyiduna Ibrahim (user-supplied PDF, Al Qalam layout, 15 pp.)"
+    use: "sample of a preloaded reader text; partially vowelled; its PDF text layer is corrupted (see gap G31)"
+    note: "Title and style resemble Abul Hasan Ali Nadwi's Qisas al-Nabiyyin; not checked against an edition."
+    verify: true

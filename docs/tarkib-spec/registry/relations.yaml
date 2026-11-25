@@ -1,0 +1,110 @@
+# Non-structural relations: typed links that are NOT the parent->child edge.
+# Endpoints may be nodes, edges, or abstract governors. Relations may cross
+# sentence boundaries inside a document.
+relations:
+  - id: rel/amil
+    ar: العامل والمعمول
+    en: government (governor -> governed)
+    from: [node, abstract]
+    to: [node]
+    attrs:
+      effect: [rafa, nasb, jarr, jazm]
+      status: [active, ilgha, taliq]   # ilgha = cancelled, ta'liq = suspended (EALL "Ta'liq")
+      via: optional node               # e.g. illa as intermediary, per some authorities
+    note: >
+      Shown as a computed default from the registry (governor field of roles) only when the user
+      turns it on; stored only when the user accepts or draws it. Schools differ on governors,
+      including the Kufan mutual raising of mubtada' and khabar (a 2-cycle, so not a tree).
+    sources: [src/insaf, src/dukes_thesis]
+
+  - id: rel/raabit
+    ar: الرابط
+    en: link from a clause back to what it attaches to
+    from: [node]   # the linking pronoun, demonstrative, repeated noun, or waw
+    to: [node]     # the mubtada', described noun, sahib al-hal, ...
+    attrs:
+      kind: [damir, ishara, iadat_al_lafz, umum, waw_haliyya]
+    note: "Required (advisory) for clauses that fill khabar, na't, hal; see roles.yaml `requires`."
+
+  - id: rel/aid
+    ar: العائد
+    en: resumptive pronoun of a relative clause
+    from: [node]
+    to: [node]
+    specializes: rel/raabit
+
+  - id: rel/marji
+    ar: مرجع الضمير
+    en: pronoun antecedent (coreference)
+    from: [node]
+    to: [node]
+    note: "Includes hidden pronouns; may cross sentences. QurAna is a precedent corpus for Qur'anic pronoun antecedents."
+
+  - id: rel/sahib_hal
+    ar: صاحب الحال
+    en: owner of the hal
+    from: [node]
+    to: [node]
+
+  - id: rel/mustathna_minh
+    ar: المستثنى منه
+    en: what the exception is taken from
+    from: [node]
+    to: [node]
+
+  - id: rel/taalluq
+    ar: التعلق
+    en: attachment of a PP or zarf to its head
+    from: [node]
+    to: [node]
+    note: "Head may be a verb, a verbal derivative, or an implicit node (كائن، استقر). The QAC calls it link/muta'alliq."
+    sources: [src/qac]
+
+  - id: rel/tanazu
+    ar: التنازع
+    en: second governor competing for the same governed word
+    from: [node]   # the governor that does not act
+    to: [node]     # the contested governed word
+    note: "Basrans let the second governor act, Kufans the first; the other governor gets a pronoun (draw rel/marji)."
+    sources: [src/qatr, src/insaf]
+
+  - id: rel/tafsir
+    ar: التفسير
+    en: explanation (mufassir -> mufassar)
+    from: [node]
+    to: [node]
+    note: "ishtighal (overt verb explains implicit verb), damir al-sha'n, jumla tafsiriyya."
+
+  - id: rel/dalil
+    ar: الدليل على المحذوف
+    en: evidence licensing an elided element
+    from: [node]   # the implicit node
+    to: [node, context]
+    note: "Taqdir needs a qarina; this records which words point to the elided material."
+
+  - id: rel/jiwar
+    ar: الجر على الجوار
+    en: case attraction from a neighbour
+    from: [node]
+    to: [node]
+    note: "هذا جحرُ ضبٍّ خربٍ: خرب is na't of جحر but takes the jarr of ضب."
+    sources: [src/dorar]
+
+  - id: rel/coref
+    ar: الإحالة
+    en: generic coreference
+    from: [node]
+    to: [node]
+
+  - id: rel/xref
+    ar: إحالة إلى موضع آخر
+    en: reference to a token or node in another sentence or document
+    from: [node]
+    to: [external]
+    note: "Mirrors the QAC's reference nodes, which point into another verse's graph."
+
+abstract_governors:
+  - {id: abstract/ibtida, ar: الابتداء, en: inception (being at the head, free of governors), school: school/basri}
+  - {id: abstract/tajarrud, ar: التجرد من الناصب والجازم, en: absence of subjunctive/jussive governors (raises the imperfect), verify: true}
+  - {id: abstract/wuqu_mawqi_al_ism, ar: وقوع المضارع موقع الاسم, en: imperfect standing where a noun can (Basran account of its raf'), verify: true}
+  - {id: abstract/tabaiyya, ar: التبعية, en: following (governor of the follower, per some), verify: true}

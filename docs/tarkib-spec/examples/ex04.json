@@ -1,0 +1,379 @@
+{
+  "schema": "tarkib-analysis@0.2",
+  "id": "ex04",
+  "registry": {
+    "name": "tarkib-registry",
+    "version": "0.2.0"
+  },
+  "source": {
+    "id": "ex04:src",
+    "text": "وَإِذْ يَرْفَعُ إِبْرَاهِيمُ الْقَوَاعِدَ مِنَ الْبَيْتِ وَإِسْمَاعِيلُ",
+    "revision": 1,
+    "locator": {
+      "work": "Qur'an",
+      "ref": "2:127"
+    },
+    "reading": "Hafs 'an 'Asim"
+  },
+  "segments": {
+    "ex04:s1": {
+      "id": "ex04:s1",
+      "sourceId": "ex04:src",
+      "span": {
+        "start": 0,
+        "end": 2
+      },
+      "quote": {
+        "exact": "وَ"
+      },
+      "wordIndex": 0
+    },
+    "ex04:s2": {
+      "id": "ex04:s2",
+      "sourceId": "ex04:src",
+      "span": {
+        "start": 2,
+        "end": 6
+      },
+      "quote": {
+        "exact": "إِذْ"
+      },
+      "wordIndex": 0
+    },
+    "ex04:s3": {
+      "id": "ex04:s3",
+      "sourceId": "ex04:src",
+      "span": {
+        "start": 7,
+        "end": 15
+      },
+      "quote": {
+        "exact": "يَرْفَعُ"
+      },
+      "wordIndex": 1
+    },
+    "ex04:s4": {
+      "id": "ex04:s4",
+      "sourceId": "ex04:src",
+      "span": {
+        "start": 16,
+        "end": 28
+      },
+      "quote": {
+        "exact": "إِبْرَاهِيمُ"
+      },
+      "wordIndex": 2
+    },
+    "ex04:s5": {
+      "id": "ex04:s5",
+      "sourceId": "ex04:src",
+      "span": {
+        "start": 29,
+        "end": 41
+      },
+      "quote": {
+        "exact": "الْقَوَاعِدَ"
+      },
+      "wordIndex": 3
+    },
+    "ex04:s6": {
+      "id": "ex04:s6",
+      "sourceId": "ex04:src",
+      "span": {
+        "start": 42,
+        "end": 46
+      },
+      "quote": {
+        "exact": "مِنَ"
+      },
+      "wordIndex": 4
+    },
+    "ex04:s7": {
+      "id": "ex04:s7",
+      "sourceId": "ex04:src",
+      "span": {
+        "start": 47,
+        "end": 56
+      },
+      "quote": {
+        "exact": "الْبَيْتِ"
+      },
+      "wordIndex": 5
+    },
+    "ex04:s8": {
+      "id": "ex04:s8",
+      "sourceId": "ex04:src",
+      "span": {
+        "start": 57,
+        "end": 59
+      },
+      "quote": {
+        "exact": "وَ"
+      },
+      "wordIndex": 6
+    },
+    "ex04:s9": {
+      "id": "ex04:s9",
+      "sourceId": "ex04:src",
+      "span": {
+        "start": 59,
+        "end": 71
+      },
+      "quote": {
+        "exact": "إِسْمَاعِيلُ"
+      },
+      "wordIndex": 6
+    }
+  },
+  "nodes": {
+    "ex04:n1": {
+      "id": "ex04:n1",
+      "kind": "leaf",
+      "segmentId": "ex04:s1",
+      "wordClass": "class/harf_istinaf"
+    },
+    "ex04:n2": {
+      "id": "ex04:n2",
+      "kind": "leaf",
+      "segmentId": "ex04:s2",
+      "wordClass": "class/zarf_zaman",
+      "attrs": {
+        "attr/irab_status": "mabni",
+        "attr/bina_marker": "sukun",
+        "attr/inflection_kind": "mahalli"
+      }
+    },
+    "ex04:n3": {
+      "id": "ex04:n3",
+      "kind": "leaf",
+      "segmentId": "ex04:s3",
+      "wordClass": "class/fiil_mudari"
+    },
+    "ex04:n4": {
+      "id": "ex04:n4",
+      "kind": "leaf",
+      "segmentId": "ex04:s4",
+      "wordClass": "class/alam"
+    },
+    "ex04:n5": {
+      "id": "ex04:n5",
+      "kind": "leaf",
+      "segmentId": "ex04:s5",
+      "wordClass": "class/ism"
+    },
+    "ex04:n6": {
+      "id": "ex04:n6",
+      "kind": "leaf",
+      "segmentId": "ex04:s6",
+      "wordClass": "class/harf_jarr"
+    },
+    "ex04:n7": {
+      "id": "ex04:n7",
+      "kind": "leaf",
+      "segmentId": "ex04:s7",
+      "wordClass": "class/ism"
+    },
+    "ex04:n8": {
+      "id": "ex04:n8",
+      "kind": "leaf",
+      "segmentId": "ex04:s8",
+      "wordClass": "class/harf_atf"
+    },
+    "ex04:n9": {
+      "id": "ex04:n9",
+      "kind": "leaf",
+      "segmentId": "ex04:s9",
+      "wordClass": "class/alam"
+    },
+    "ex04:n10": {
+      "id": "ex04:n10",
+      "kind": "composition",
+      "construction": "cx/murakkab_atfi",
+      "children": [
+        {
+          "id": "ex04:e11",
+          "childId": "ex04:n4",
+          "role": "role/matuf_alayh"
+        },
+        {
+          "id": "ex04:e12",
+          "childId": "ex04:n8",
+          "role": "role/harf_atf"
+        },
+        {
+          "id": "ex04:e13",
+          "childId": "ex04:n9",
+          "role": "role/matuf"
+        }
+      ],
+      "notes": "Discontinuous: القواعد and من البيت intervene."
+    },
+    "ex04:n14": {
+      "id": "ex04:n14",
+      "kind": "composition",
+      "construction": "cx/jar_majrur",
+      "children": [
+        {
+          "id": "ex04:e15",
+          "childId": "ex04:n6",
+          "role": "role/harf_jarr"
+        },
+        {
+          "id": "ex04:e16",
+          "childId": "ex04:n7",
+          "role": "role/majrur"
+        }
+      ]
+    },
+    "ex04:n17": {
+      "id": "ex04:n17",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex04:e18",
+          "childId": "ex04:n3",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex04:e19",
+          "childId": "ex04:n10",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex04:e20",
+          "childId": "ex04:n5",
+          "role": "role/maful_bih"
+        },
+        {
+          "id": "ex04:e21",
+          "childId": "ex04:n14",
+          "role": "role/mutaalliq"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya",
+        "facet/modality": "khabariyya"
+      }
+    },
+    "ex04:n22": {
+      "id": "ex04:n22",
+      "kind": "composition",
+      "construction": "cx/murakkab_idafi",
+      "children": [
+        {
+          "id": "ex04:e23",
+          "childId": "ex04:n2",
+          "role": "role/mudaf"
+        },
+        {
+          "id": "ex04:e24",
+          "childId": "ex04:n17",
+          "role": "role/mudaf_ilayh"
+        }
+      ]
+    },
+    "ex04:n25": {
+      "id": "ex04:n25",
+      "kind": "implicit",
+      "implicitKind": "mahdhuf",
+      "text": "اذكر",
+      "wordClass": "class/fiil_amr",
+      "anchor": {
+        "segmentId": "ex04:s1",
+        "side": "after"
+      },
+      "notes": "A common taqdir: إذ is the object of an elided verb"
+    },
+    "ex04:n26": {
+      "id": "ex04:n26",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "necessity": "wujuban",
+      "text": "أنت",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex04:s1",
+        "side": "after"
+      }
+    },
+    "ex04:n27": {
+      "id": "ex04:n27",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex04:e28",
+          "childId": "ex04:n1",
+          "role": "role/harf_istinaf"
+        },
+        {
+          "id": "ex04:e29",
+          "childId": "ex04:n25",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex04:e30",
+          "childId": "ex04:n26",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex04:e31",
+          "childId": "ex04:n22",
+          "role": "role/maful_bih"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya",
+        "facet/modality": "amr"
+      }
+    },
+    "ex04:n34": {
+      "id": "ex04:n34",
+      "kind": "composition",
+      "construction": "cx/nass",
+      "children": [
+        {
+          "id": "ex04:e35",
+          "childId": "ex04:n27",
+          "role": "role/jumla_ibtidaiyya"
+        }
+      ]
+    }
+  },
+  "roots": [
+    "ex04:n34"
+  ],
+  "relations": {
+    "ex04:r32": {
+      "id": "ex04:r32",
+      "type": "rel/taalluq",
+      "from": {
+        "node": "ex04:n14"
+      },
+      "to": {
+        "node": "ex04:n3"
+      }
+    },
+    "ex04:r33": {
+      "id": "ex04:r33",
+      "type": "rel/dalil",
+      "from": {
+        "node": "ex04:n25"
+      },
+      "to": {
+        "context": "Qur'anic usage of وإذ"
+      }
+    }
+  },
+  "meta": {
+    "title": "Qur'an 2:127: a coordinated subject split by the object and a PP",
+    "provenance": [
+      {
+        "source": "src/dukes_thesis",
+        "locator": "§6.7.1",
+        "note": "non-projective example"
+      }
+    ]
+  }
+}

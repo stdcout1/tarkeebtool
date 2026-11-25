@@ -1,0 +1,282 @@
+{
+  "schema": "tarkib-analysis@0.2",
+  "id": "ex07",
+  "registry": {
+    "name": "tarkib-registry",
+    "version": "0.2.0"
+  },
+  "source": {
+    "id": "ex07:src",
+    "text": "حَامِدًا وَمُصَلِّيًا",
+    "revision": 1
+  },
+  "segments": {
+    "ex07:s1": {
+      "id": "ex07:s1",
+      "sourceId": "ex07:src",
+      "span": {
+        "start": 0,
+        "end": 8
+      },
+      "quote": {
+        "exact": "حَامِدًا"
+      },
+      "wordIndex": 0
+    },
+    "ex07:s2": {
+      "id": "ex07:s2",
+      "sourceId": "ex07:src",
+      "span": {
+        "start": 9,
+        "end": 11
+      },
+      "quote": {
+        "exact": "وَ"
+      },
+      "wordIndex": 1
+    },
+    "ex07:s3": {
+      "id": "ex07:s3",
+      "sourceId": "ex07:src",
+      "span": {
+        "start": 11,
+        "end": 21
+      },
+      "quote": {
+        "exact": "مُصَلِّيًا"
+      },
+      "wordIndex": 1
+    }
+  },
+  "nodes": {
+    "ex07:n1": {
+      "id": "ex07:n1",
+      "kind": "leaf",
+      "segmentId": "ex07:s1",
+      "wordClass": "class/ism_fail",
+      "attrs": {
+        "attr/inflection_state": "nasb"
+      }
+    },
+    "ex07:n2": {
+      "id": "ex07:n2",
+      "kind": "leaf",
+      "segmentId": "ex07:s2",
+      "wordClass": "class/harf_atf"
+    },
+    "ex07:n3": {
+      "id": "ex07:n3",
+      "kind": "leaf",
+      "segmentId": "ex07:s3",
+      "wordClass": "class/ism_fail",
+      "attrs": {
+        "attr/inflection_state": "nasb"
+      }
+    },
+    "ex07:n4": {
+      "id": "ex07:n4",
+      "kind": "implicit",
+      "implicitKind": "muqaddar",
+      "text": "أَحْمَدُ",
+      "wordClass": "class/fiil_mudari",
+      "anchor": {
+        "segmentId": "ex07:s1",
+        "side": "before"
+      }
+    },
+    "ex07:n5": {
+      "id": "ex07:n5",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "necessity": "wujuban",
+      "text": "أَنَا",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex07:s1",
+        "side": "before"
+      }
+    },
+    "ex07:n6": {
+      "id": "ex07:n6",
+      "kind": "implicit",
+      "implicitKind": "muqaddar",
+      "text": "هُ",
+      "wordClass": "class/damir_muttasil",
+      "anchor": {
+        "segmentId": "ex07:s1",
+        "side": "before"
+      }
+    },
+    "ex07:n7": {
+      "id": "ex07:n7",
+      "kind": "composition",
+      "construction": "cx/murakkab_hali",
+      "children": [
+        {
+          "id": "ex07:e8",
+          "childId": "ex07:n5",
+          "role": "role/dhu_al_hal"
+        },
+        {
+          "id": "ex07:e9",
+          "childId": "ex07:n1",
+          "role": "role/hal"
+        }
+      ]
+    },
+    "ex07:n10": {
+      "id": "ex07:n10",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex07:e11",
+          "childId": "ex07:n4",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex07:e12",
+          "childId": "ex07:n7",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex07:e13",
+          "childId": "ex07:n6",
+          "role": "role/maful_bih"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya"
+      }
+    },
+    "ex07:n14": {
+      "id": "ex07:n14",
+      "kind": "implicit",
+      "implicitKind": "muqaddar",
+      "text": "أُصَلِّي",
+      "wordClass": "class/fiil_mudari",
+      "anchor": {
+        "segmentId": "ex07:s3",
+        "side": "before"
+      }
+    },
+    "ex07:n15": {
+      "id": "ex07:n15",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "necessity": "wujuban",
+      "text": "أَنَا",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex07:s3",
+        "side": "before"
+      }
+    },
+    "ex07:n16": {
+      "id": "ex07:n16",
+      "kind": "composition",
+      "construction": "cx/murakkab_hali",
+      "children": [
+        {
+          "id": "ex07:e17",
+          "childId": "ex07:n15",
+          "role": "role/dhu_al_hal"
+        },
+        {
+          "id": "ex07:e18",
+          "childId": "ex07:n3",
+          "role": "role/hal"
+        }
+      ]
+    },
+    "ex07:n19": {
+      "id": "ex07:n19",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex07:e20",
+          "childId": "ex07:n14",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex07:e21",
+          "childId": "ex07:n16",
+          "role": "role/fail"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya"
+      }
+    },
+    "ex07:n22": {
+      "id": "ex07:n22",
+      "kind": "composition",
+      "construction": "cx/murakkab_atfi",
+      "children": [
+        {
+          "id": "ex07:e23",
+          "childId": "ex07:n10",
+          "role": "role/matuf_alayh"
+        },
+        {
+          "id": "ex07:e24",
+          "childId": "ex07:n2",
+          "role": "role/harf_atf"
+        },
+        {
+          "id": "ex07:e25",
+          "childId": "ex07:n19",
+          "role": "role/matuf"
+        }
+      ],
+      "notes": "جملة معطوفة (Solving Tarkeeb p. 8)"
+    },
+    "ex07:n28": {
+      "id": "ex07:n28",
+      "kind": "composition",
+      "construction": "cx/nass",
+      "children": [
+        {
+          "id": "ex07:e29",
+          "childId": "ex07:n22",
+          "role": "role/jumla_ibtidaiyya"
+        }
+      ]
+    }
+  },
+  "roots": [
+    "ex07:n28"
+  ],
+  "relations": {
+    "ex07:r26": {
+      "id": "ex07:r26",
+      "type": "rel/dalil",
+      "from": {
+        "node": "ex07:n1"
+      },
+      "to": {
+        "node": "ex07:n4"
+      }
+    },
+    "ex07:r27": {
+      "id": "ex07:r27",
+      "type": "rel/dalil",
+      "from": {
+        "node": "ex07:n3"
+      },
+      "to": {
+        "node": "ex07:n14"
+      }
+    }
+  },
+  "meta": {
+    "title": "Hal grouped with its owner, under heavy ellipsis (tarkib)",
+    "provenance": [
+      {
+        "source": "src/solving_tarkeeb",
+        "note": "pp. 7-8: in reality أحمده حامدا وأصلي مصليا"
+      }
+    ]
+  }
+}

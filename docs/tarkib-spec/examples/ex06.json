@@ -1,0 +1,488 @@
+{
+  "schema": "tarkib-analysis@0.2",
+  "id": "ex06",
+  "registry": {
+    "name": "tarkib-registry",
+    "version": "0.2.0"
+  },
+  "source": {
+    "id": "ex06:src",
+    "text": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
+    "revision": 1
+  },
+  "segments": {
+    "ex06:s1": {
+      "id": "ex06:s1",
+      "sourceId": "ex06:src",
+      "span": {
+        "start": 0,
+        "end": 2
+      },
+      "quote": {
+        "exact": "بِ"
+      },
+      "wordIndex": 0
+    },
+    "ex06:s2": {
+      "id": "ex06:s2",
+      "sourceId": "ex06:src",
+      "span": {
+        "start": 2,
+        "end": 6
+      },
+      "quote": {
+        "exact": "سْمِ"
+      },
+      "wordIndex": 0,
+      "restored": "اسْمِ"
+    },
+    "ex06:s3": {
+      "id": "ex06:s3",
+      "sourceId": "ex06:src",
+      "span": {
+        "start": 7,
+        "end": 14
+      },
+      "quote": {
+        "exact": "اللَّهِ"
+      },
+      "wordIndex": 1
+    },
+    "ex06:s4": {
+      "id": "ex06:s4",
+      "sourceId": "ex06:src",
+      "span": {
+        "start": 15,
+        "end": 26
+      },
+      "quote": {
+        "exact": "الرَّحْمَنِ"
+      },
+      "wordIndex": 2
+    },
+    "ex06:s5": {
+      "id": "ex06:s5",
+      "sourceId": "ex06:src",
+      "span": {
+        "start": 27,
+        "end": 37
+      },
+      "quote": {
+        "exact": "الرَّحِيمِ"
+      },
+      "wordIndex": 3
+    }
+  },
+  "nodes": {
+    "ex06:n1": {
+      "id": "ex06:n1",
+      "kind": "leaf",
+      "segmentId": "ex06:s1",
+      "wordClass": "class/harf_jarr"
+    },
+    "ex06:n2": {
+      "id": "ex06:n2",
+      "kind": "leaf",
+      "segmentId": "ex06:s2",
+      "wordClass": "class/ism",
+      "notes": "hamzat al-wasl is not written after the ba'"
+    },
+    "ex06:n3": {
+      "id": "ex06:n3",
+      "kind": "leaf",
+      "segmentId": "ex06:s3",
+      "wordClass": "class/alam"
+    },
+    "ex06:n4": {
+      "id": "ex06:n4",
+      "kind": "leaf",
+      "segmentId": "ex06:s4",
+      "wordClass": "class/sifa"
+    },
+    "ex06:n5": {
+      "id": "ex06:n5",
+      "kind": "leaf",
+      "segmentId": "ex06:s5",
+      "wordClass": "class/sifa"
+    },
+    "ex06:n6": {
+      "id": "ex06:n6",
+      "kind": "composition",
+      "construction": "cx/murakkab_tawsifi",
+      "children": [
+        {
+          "id": "ex06:e7",
+          "childId": "ex06:n3",
+          "role": "role/manut"
+        },
+        {
+          "id": "ex06:e8",
+          "childId": "ex06:n4",
+          "role": "role/naat",
+          "qualifiers": [
+            "qual/awwal"
+          ]
+        },
+        {
+          "id": "ex06:e9",
+          "childId": "ex06:n5",
+          "role": "role/naat",
+          "qualifiers": [
+            "qual/thani"
+          ]
+        }
+      ]
+    },
+    "ex06:n10": {
+      "id": "ex06:n10",
+      "kind": "composition",
+      "construction": "cx/murakkab_idafi",
+      "children": [
+        {
+          "id": "ex06:e11",
+          "childId": "ex06:n2",
+          "role": "role/mudaf"
+        },
+        {
+          "id": "ex06:e12",
+          "childId": "ex06:n6",
+          "role": "role/mudaf_ilayh"
+        }
+      ]
+    },
+    "ex06:n13": {
+      "id": "ex06:n13",
+      "kind": "composition",
+      "construction": "cx/jar_majrur",
+      "children": [
+        {
+          "id": "ex06:e14",
+          "childId": "ex06:n1",
+          "role": "role/harf_jarr"
+        },
+        {
+          "id": "ex06:e15",
+          "childId": "ex06:n10",
+          "role": "role/majrur"
+        }
+      ]
+    },
+    "ex06:n16": {
+      "id": "ex06:n16",
+      "kind": "implicit",
+      "implicitKind": "muqaddar",
+      "text": "أَشْرَعُ",
+      "wordClass": "class/fiil_mudari",
+      "anchor": {
+        "segmentId": "ex06:s1",
+        "side": "before"
+      },
+      "attrs": {
+        "attr/person": "mutakallim",
+        "attr/number": "mufrad"
+      },
+      "notes": "or أَقْرَأُ (Solving Tarkeeb p. 6)"
+    },
+    "ex06:n17": {
+      "id": "ex06:n17",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "necessity": "wujuban",
+      "text": "أَنَا",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex06:s1",
+        "side": "before"
+      }
+    },
+    "ex06:n18": {
+      "id": "ex06:n18",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex06:e19",
+          "childId": "ex06:n16",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex06:e20",
+          "childId": "ex06:n17",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex06:e21",
+          "childId": "ex06:n13",
+          "role": "role/mutaalliq"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya",
+        "facet/modality": "inshaiyya",
+        "facet/clause_function": "ibtidaiyya"
+      },
+      "notes": "جملة فعلية إنشائية ابتدائية (Solving Tarkeeb p. 6)"
+    },
+    "ex06:n22": {
+      "id": "ex06:n22",
+      "kind": "implicit",
+      "implicitKind": "muqaddar",
+      "text": "أَبْدَأُ",
+      "wordClass": "class/fiil_mudari",
+      "anchor": {
+        "segmentId": "ex06:s1",
+        "side": "before"
+      }
+    },
+    "ex06:n23": {
+      "id": "ex06:n23",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "necessity": "wujuban",
+      "text": "أَنَا",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex06:s1",
+        "side": "before"
+      }
+    },
+    "ex06:n24": {
+      "id": "ex06:n24",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex06:e25",
+          "childId": "ex06:n22",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex06:e26",
+          "childId": "ex06:n23",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex06:e27",
+          "childId": "ex06:n13",
+          "role": "role/mutaalliq"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya"
+      }
+    },
+    "ex06:n28": {
+      "id": "ex06:n28",
+      "kind": "implicit",
+      "implicitKind": "mahdhuf",
+      "text": "ابْتِدَائِي",
+      "wordClass": "class/masdar",
+      "anchor": {
+        "segmentId": "ex06:s1",
+        "side": "before"
+      }
+    },
+    "ex06:n29": {
+      "id": "ex06:n29",
+      "kind": "implicit",
+      "implicitKind": "mahdhuf",
+      "necessity": "wujuban",
+      "text": "كَائِنٌ",
+      "wordClass": "class/ism_fail",
+      "anchor": {
+        "segmentId": "ex06:s1",
+        "side": "before"
+      },
+      "attrs": {
+        "attr/kawn": "amm"
+      }
+    },
+    "ex06:n30": {
+      "id": "ex06:n30",
+      "kind": "composition",
+      "construction": "cx/ism_amil",
+      "children": [
+        {
+          "id": "ex06:e31",
+          "childId": "ex06:n29",
+          "role": "role/amil_wasf"
+        },
+        {
+          "id": "ex06:e32",
+          "childId": "ex06:n13",
+          "role": "role/mutaalliq"
+        }
+      ]
+    },
+    "ex06:n33": {
+      "id": "ex06:n33",
+      "kind": "composition",
+      "construction": "cx/jumla_ismiyya",
+      "children": [
+        {
+          "id": "ex06:e34",
+          "childId": "ex06:n28",
+          "role": "role/mubtada"
+        },
+        {
+          "id": "ex06:e35",
+          "childId": "ex06:n30",
+          "role": "role/khabar"
+        }
+      ],
+      "facets": {
+        "facet/structure": "ismiyya"
+      }
+    },
+    "ex06:c36": {
+      "id": "ex06:c36",
+      "kind": "choice",
+      "label": "بم يتعلق الجار والمجرور؟",
+      "alternatives": [
+        {
+          "label": "فعل مقدر: أشرع أو أقرأ (التركيب)",
+          "nodeId": "ex06:n18",
+          "schools": [
+            "school/tarkib"
+          ],
+          "provenance": [
+            {
+              "source": "src/solving_tarkeeb",
+              "note": "p. 6"
+            }
+          ],
+          "id": "ex06:a37",
+          "relationIds": [
+            "ex06:r40"
+          ]
+        },
+        {
+          "label": "فعل مقدر: أبدأ (الكوفيون)",
+          "nodeId": "ex06:n24",
+          "schools": [
+            "school/kufi"
+          ],
+          "provenance": [
+            {
+              "source": "src/qabawa",
+              "note": "p. 25"
+            }
+          ],
+          "id": "ex06:a38",
+          "relationIds": [
+            "ex06:r41"
+          ]
+        },
+        {
+          "label": "مبتدأ محذوف: ابتدائي (البصريون)",
+          "nodeId": "ex06:n33",
+          "schools": [
+            "school/basri"
+          ],
+          "provenance": [
+            {
+              "source": "src/qabawa",
+              "note": "p. 25; elided kawn per p. 9"
+            }
+          ],
+          "id": "ex06:a39",
+          "relationIds": [
+            "ex06:r42"
+          ]
+        }
+      ]
+    },
+    "ex06:n43": {
+      "id": "ex06:n43",
+      "kind": "composition",
+      "construction": "cx/nass",
+      "children": [
+        {
+          "id": "ex06:e44",
+          "childId": "ex06:c36",
+          "role": "role/jumla_ibtidaiyya"
+        }
+      ]
+    }
+  },
+  "roots": [
+    "ex06:n43"
+  ],
+  "relations": {
+    "ex06:r40": {
+      "id": "ex06:r40",
+      "type": "rel/taalluq",
+      "from": {
+        "node": "ex06:n13"
+      },
+      "to": {
+        "node": "ex06:n16"
+      }
+    },
+    "ex06:r41": {
+      "id": "ex06:r41",
+      "type": "rel/taalluq",
+      "from": {
+        "node": "ex06:n13"
+      },
+      "to": {
+        "node": "ex06:n22"
+      }
+    },
+    "ex06:r42": {
+      "id": "ex06:r42",
+      "type": "rel/taalluq",
+      "from": {
+        "node": "ex06:n13"
+      },
+      "to": {
+        "node": "ex06:n29"
+      }
+    }
+  },
+  "meta": {
+    "title": "The basmala: what the prepositional phrase attaches to",
+    "provenance": [
+      {
+        "source": "src/solving_tarkeeb",
+        "note": "p. 6"
+      },
+      {
+        "source": "src/qabawa",
+        "note": "p. 25: Kufan verbal vs Basran nominal reading"
+      }
+    ]
+  },
+  "readings": {
+    "ex06:rd45": {
+      "id": "ex06:rd45",
+      "label": "التركيب",
+      "select": {
+        "ex06:c36": "ex06:a37"
+      },
+      "schools": [
+        "school/tarkib"
+      ]
+    },
+    "ex06:rd46": {
+      "id": "ex06:rd46",
+      "label": "الكوفيون",
+      "select": {
+        "ex06:c36": "ex06:a38"
+      },
+      "schools": [
+        "school/kufi"
+      ]
+    },
+    "ex06:rd47": {
+      "id": "ex06:rd47",
+      "label": "البصريون",
+      "select": {
+        "ex06:c36": "ex06:a39"
+      },
+      "schools": [
+        "school/basri"
+      ]
+    }
+  }
+}

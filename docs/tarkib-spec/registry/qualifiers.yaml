@@ -1,0 +1,60 @@
+# Qualifiers refine a role edge without creating a new role.
+# `applies_to` lists the roles (or role families) where the qualifier is meaningful.
+qualifiers:
+  # order
+  - {id: qual/muqaddam, ar: مقدم, en: fronted, applies_to: [any], derivable: "surface order vs construction canonical order"}
+  - {id: qual/muakhkhar, ar: مؤخر, en: postponed, applies_to: [any], derivable: "surface order vs construction canonical order"}
+  - {id: qual/wujuban, ar: وجوبا, en: obligatorily, applies_to: [any]}
+  - {id: qual/jawazan, ar: جوازا, en: optionally, applies_to: [any]}
+  # ordinals
+  - {id: qual/awwal, ar: أول, en: first, applies_to: [role/maful_bih, role/khabar, role/naat]}
+  - {id: qual/thani, ar: ثانٍ, en: second, applies_to: [role/maful_bih, role/khabar, role/naat]}
+  - {id: qual/thalith, ar: ثالث, en: third, applies_to: [role/maful_bih, role/khabar, role/naat]}
+  # ordinals on na't: الصفة الأولى، الصفة الثانية (Solving Tarkeeb p. 6)
+  # special statuses
+  - {id: qual/sadda_masadd_khabar, ar: سد مسد الخبر, en: stands in for the khabar, applies_to: [role/fail, role/naib_fail]}
+  - {id: qual/maqul_qawl, ar: مقول القول, en: quoted speech, applies_to: [role/maful_bih, role/naib_fail]}
+  - {id: qual/naib_an_maful_mutlaq, ar: نائب عن المفعول المطلق, applies_to: [role/maful_mutlaq]}
+  - {id: qual/naib_an_zarf, ar: نائب عن الظرف, applies_to: [role/maful_fih]}
+  # coordination target
+  - {id: qual/ala_al_lafz, ar: على اللفظ, en: on the surface form, applies_to: [role/matuf, role/naat, role/tawkid, role/badal]}
+  - {id: qual/ala_al_mahall, ar: على المحل, en: on the case position, applies_to: [role/matuf, role/naat, role/tawkid, role/badal]}
+  - {id: qual/ala_al_tawahhum, ar: على التوهم, en: on an imagined form, applies_to: [role/matuf]}
+  # badal types
+  - {id: qual/badal_mutabiq, ar: بدل مطابق (كل من كل), applies_to: [role/badal]}
+  - {id: qual/badal_bad, ar: بدل بعض من كل, applies_to: [role/badal]}
+  - {id: qual/badal_ishtimal, ar: بدل اشتمال, applies_to: [role/badal]}
+  - {id: qual/badal_mubayin, ar: بدل مباين (غلط/نسيان/إضراب), applies_to: [role/badal]}
+  # tawkid types
+  - {id: qual/tawkid_lafzi, ar: توكيد لفظي, applies_to: [role/tawkid]}
+  - {id: qual/tawkid_manawi, ar: توكيد معنوي, applies_to: [role/tawkid]}
+  # na't types
+  - {id: qual/naat_haqiqi, ar: نعت حقيقي, applies_to: [role/naat]}
+  - {id: qual/naat_sababi, ar: نعت سببي, applies_to: [role/naat]}
+  # zarf
+  - {id: qual/zarf_zaman, ar: ظرف زمان, applies_to: [role/maful_fih]}
+  - {id: qual/zarf_makan, ar: ظرف مكان, applies_to: [role/maful_fih]}
+  # hal
+  - {id: qual/hal_muakkida, ar: حال مؤكدة, applies_to: [role/hal]}
+  # maf'ul mutlaq
+  - {id: qual/muakkid_lil_fiil, ar: مؤكد لعامله, applies_to: [role/maful_mutlaq]}
+  - {id: qual/mubayyin_lil_naw, ar: مبين للنوع, applies_to: [role/maful_mutlaq]}
+  - {id: qual/mubayyin_lil_adad, ar: مبين للعدد, applies_to: [role/maful_mutlaq]}
+  # idafa
+  - {id: qual/idafa_mahda, ar: إضافة محضة (معنوية), applies_to: [role/mudaf]}
+  - {id: qual/idafa_lafziyya, ar: إضافة لفظية, applies_to: [role/mudaf]}
+  # istithna
+  - {id: qual/istithna_muttasil, ar: متصل, applies_to: [role/mustathna]}
+  - {id: qual/istithna_munqati, ar: منقطع, applies_to: [role/mustathna]}
+  # particles
+  - {id: qual/harf_jarr_zaid, ar: حرف جر زائد, applies_to: [role/harf_jarr], effect: "majrur keeps its clause role; inflection jarr lafzan, case position per role"}
+  - {id: qual/harf_jarr_shabih_bil_zaid, ar: شبيه بالزائد, applies_to: [role/harf_jarr], verify: true}
+  # tamyiz
+  - {id: qual/tamyiz_dhat, ar: تمييز ذات (مفرد), applies_to: [role/tamyiz]}
+  - {id: qual/tamyiz_nisba, ar: تمييز نسبة (جملة), applies_to: [role/tamyiz]}
+  # discourse
+  - {id: qual/istinaf_bayani, ar: استئناف بياني, en: answer to an implied question, applies_to: [role/jumla_istinafiyya]}
+  # particles and phrases standing in for omitted words (v0.2)
+  - {id: qual/naib_an_fiil, ar: نائب عن فعل محذوف, en: particle standing in for an omitted verb, applies_to: [role/harf_nida, role/harf_tafsil], note: "Qabawa ch. 4 (الحروف النائبة عن فعل محذوف); Solving Tarkeeb p. 113 (يا stands in place of أدعو). Also draw rel/dalil from the particle to the implicit verb.", origin: T}
+  - {id: qual/qaim_maqam_shart, ar: قائم مقام الشرط, en: stands in for the condition, applies_to: [role/jumlat_shart], note: "after أمّا (Solving Tarkeeb p. 9: a 'substitute شرط')", origin: P}
+  - {id: qual/naib_an_amma, ar: نائب عن أمّا, en: stands in for أمّا, applies_to: [role/harf_tafsil, role/harf_istinaf], note: "the و of وبعد (Solving Tarkeeb p. 9)", origin: P}

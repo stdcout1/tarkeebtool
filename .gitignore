@@ -25,3 +25,6 @@ apps/web/e2e/.screenshots/
 .DS_Store
 *.tsbuildinfo
 npm-debug.log*
+
+# copyrighted source PDFs (spec research); never committed
+research/

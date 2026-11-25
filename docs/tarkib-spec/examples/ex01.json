@@ -1,0 +1,173 @@
+{
+  "schema": "tarkib-analysis@0.2",
+  "id": "ex01",
+  "registry": {
+    "name": "tarkib-registry",
+    "version": "0.2.0"
+  },
+  "source": {
+    "id": "ex01:src",
+    "text": "قَرَأَ الطَّالِبُ كِتَابَ النَّحْوِ",
+    "revision": 1
+  },
+  "segments": {
+    "ex01:s1": {
+      "id": "ex01:s1",
+      "sourceId": "ex01:src",
+      "span": {
+        "start": 0,
+        "end": 6
+      },
+      "quote": {
+        "exact": "قَرَأَ"
+      },
+      "wordIndex": 0
+    },
+    "ex01:s2": {
+      "id": "ex01:s2",
+      "sourceId": "ex01:src",
+      "span": {
+        "start": 7,
+        "end": 17
+      },
+      "quote": {
+        "exact": "الطَّالِبُ"
+      },
+      "wordIndex": 1
+    },
+    "ex01:s3": {
+      "id": "ex01:s3",
+      "sourceId": "ex01:src",
+      "span": {
+        "start": 18,
+        "end": 25
+      },
+      "quote": {
+        "exact": "كِتَابَ"
+      },
+      "wordIndex": 2
+    },
+    "ex01:s4": {
+      "id": "ex01:s4",
+      "sourceId": "ex01:src",
+      "span": {
+        "start": 26,
+        "end": 35
+      },
+      "quote": {
+        "exact": "النَّحْوِ"
+      },
+      "wordIndex": 3
+    }
+  },
+  "nodes": {
+    "ex01:n1": {
+      "id": "ex01:n1",
+      "kind": "leaf",
+      "segmentId": "ex01:s1",
+      "wordClass": "class/fiil_madi",
+      "attrs": {
+        "attr/irab_status": "mabni",
+        "attr/bina_marker": "fath"
+      }
+    },
+    "ex01:n2": {
+      "id": "ex01:n2",
+      "kind": "leaf",
+      "segmentId": "ex01:s2",
+      "wordClass": "class/ism",
+      "attrs": {
+        "attr/irab_status": "murab",
+        "attr/inflection_state": "rafa",
+        "attr/irab_sign": "damma",
+        "attr/inflection_kind": "zahir"
+      }
+    },
+    "ex01:n3": {
+      "id": "ex01:n3",
+      "kind": "leaf",
+      "segmentId": "ex01:s3",
+      "wordClass": "class/ism",
+      "attrs": {
+        "attr/irab_status": "murab",
+        "attr/inflection_state": "nasb",
+        "attr/irab_sign": "fatha",
+        "attr/inflection_kind": "zahir"
+      }
+    },
+    "ex01:n4": {
+      "id": "ex01:n4",
+      "kind": "leaf",
+      "segmentId": "ex01:s4",
+      "wordClass": "class/ism",
+      "attrs": {
+        "attr/irab_status": "murab",
+        "attr/inflection_state": "jarr",
+        "attr/irab_sign": "kasra",
+        "attr/inflection_kind": "zahir"
+      }
+    },
+    "ex01:n5": {
+      "id": "ex01:n5",
+      "kind": "composition",
+      "construction": "cx/murakkab_idafi",
+      "children": [
+        {
+          "id": "ex01:e6",
+          "childId": "ex01:n3",
+          "role": "role/mudaf"
+        },
+        {
+          "id": "ex01:e7",
+          "childId": "ex01:n4",
+          "role": "role/mudaf_ilayh"
+        }
+      ]
+    },
+    "ex01:n8": {
+      "id": "ex01:n8",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex01:e9",
+          "childId": "ex01:n1",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex01:e10",
+          "childId": "ex01:n2",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex01:e11",
+          "childId": "ex01:n5",
+          "role": "role/maful_bih"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya",
+        "facet/modality": "khabariyya"
+      }
+    },
+    "ex01:n12": {
+      "id": "ex01:n12",
+      "kind": "composition",
+      "construction": "cx/nass",
+      "children": [
+        {
+          "id": "ex01:e13",
+          "childId": "ex01:n8",
+          "role": "role/jumla_ibtidaiyya"
+        }
+      ]
+    }
+  },
+  "roots": [
+    "ex01:n12"
+  ],
+  "relations": {},
+  "meta": {
+    "title": "Basic verbal sentence with an idafa object"
+  }
+}

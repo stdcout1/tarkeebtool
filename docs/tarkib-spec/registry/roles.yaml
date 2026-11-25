@@ -1,0 +1,476 @@
+# Grammatical roles: the function a child has inside its parent construction.
+# A role lives on the parent->child EDGE, never on the node.
+#
+# Fields
+#   ar / alt / en      labels; `alt` entries may carry a school (terminology varies by school)
+#   family             grouping for menus
+#   defn               working definition (our wording; see sources)
+#   case               case/mood position demanded of the filler: rafa | nasb | jarr | jazm | none | follows | by_construction
+#   parents            constructions that offer this role as a slot
+#   accepts            alternatives the filler may be; each may carry `requires` (advisory
+#                      conditions, see predicates.yaml), `schools`, `note`
+#   implicit           which implicit node kinds may fill the role (mustatir | mahdhuf | muqaddar)
+#   clause_function    facet/clause_function value when the filler is a clause
+#   governor           default governor used ONLY to display a suggested 'amal relation
+#   qac                Quranic Arabic Corpus relation tag (https://corpus.quran.com/documentation/syntaxrelation.jsp)
+#   status             core | extended | draft
+#   verify             true when the entry rests on general knowledge not checked in this pass
+families:
+  - {id: fam/umda, ar: العمد (ركنا الإسناد), en: core predication}
+  - {id: fam/nawasikh, ar: النواسخ, en: abrogators}
+  - {id: fam/fudla, ar: الفضلات والمكملات, en: complements and adjuncts}
+  - {id: fam/tawabi, ar: التوابع, en: followers}
+  - {id: fam/murakkab, ar: أجزاء المركبات, en: phrase-internal parts}
+  - {id: fam/asalib, ar: الأساليب, en: special constructions}
+  - {id: fam/huruf, ar: وظائف الحروف, en: particle functions}
+  - {id: fam/nass, ar: الجمل في النص, en: text-level clause functions}
+
+roles:
+  # ======================= core predication =======================
+  - id: role/mubtada
+    ar: مبتدأ
+    alt: [{ar: مسند إليه}]
+    en: topic / subject of a nominal sentence
+    family: fam/umda
+    defn: Nominal at the head of a nominal predication, free of a verbal governor, about which the khabar is predicated.
+    case: rafa
+    parents: [cx/jumla_ismiyya, cx/jumla_ismiyya_wasf]
+    accepts:
+      - {cat: cat/ism}
+      - {cat: cat/masdar_muawwal, note: "وأن تصوموا خير لكم"}
+      - {cat: cat/mahki}
+      - {cx: cx/mawsul_sila}
+      - {class: class/ism_shart, note: "مَن يعمل سوءا يجز به: the conditional noun is mubtada'; which clause is its khabar is disputed"}
+    requires_note: "An indefinite mubtada' needs a musawwigh (fronted shibh-jumla khabar, description, idafa, preceding negation or interrogation, ...). Advisory only."
+    implicit: [mahdhuf]
+    governor: {basri: abstract/ibtida, kufi: "mutual with role/khabar (tarafu')"}
+    qac: null
+    status: core
+    sources: [src/insaf, src/dorar]
+
+  - id: role/khabar
+    ar: خبر
+    alt: [{ar: مسند}]
+    en: predicate of a nominal sentence
+    family: fam/umda
+    defn: What is predicated of the mubtada' and completes the utterance.
+    case: rafa
+    parents: [cx/jumla_ismiyya]
+    accepts:
+      - {cat: cat/ism, note: مفرد}
+      - cat: cat/jumla
+        requires:
+          - {pred: pred/filler_contains_relation, rel: rel/raabit, to: "sibling:role/mubtada", note: "unless the clause is the mubtada' itself in meaning"}
+          - {pred: pred/not, of: {pred: pred/filler_facet, facet: facet/modality, value: nida}, note: "a vocative clause is not a khabar"}
+        note: "Dorar lists conditions: not vocative; not opened by لكن/بل/حتى; contains a rabit"
+      - cat: cat/shibh_jumla
+        note: >
+          Analyses differ: (a) the shibh jumla itself is the khabar; (b) it attaches to an elided
+          noun khabar (كائن/مستقر); (c) it attaches to an elided verb (استقر), making the khabar a clause.
+          Use preset/khabar_shibh_jumla to build (b) or (c).
+    cardinality: {default: "1..*", note: "ta'addud al-khabar accepted by most; some reanalyse extra khabars as khabar of an elided mubtada' or as na't", verify: true}
+    implicit: [mahdhuf]
+    clause_function: khabariyya
+    governor: {basri: "role/mubtada (or abstract/ibtida, by authority)", kufi: "mutual with role/mubtada"}
+    qac: pred
+    status: core
+    sources: [src/dorar, src/mughni]
+
+  - id: role/fiil
+    ar: فعل
+    alt: [{ar: مسند}]
+    en: verb (predicate of a verbal sentence)
+    family: fam/umda
+    defn: The verb slot of a verbal sentence. Its label coincides with the word class, as in tarkib diagrams.
+    case: by_construction
+    parents: [cx/jumla_fiiliyya, cx/jumla_madh_dhamm, cx/jumla_nida, cx/fiil_murakkab]
+    accepts:
+      - {class: class/fiil}
+      - {cx: cx/fiil_murakkab, schools: [school/tarkib], note: "particle + verb labelled as one verb (Solving Tarkeeb pp. 114, 125)"}
+    implicit: [mahdhuf, muqaddar]
+    status: core
+
+  - id: role/fail
+    ar: فاعل
+    en: agent / subject of a verb
+    family: fam/umda
+    defn: Nominal to which an active verb or verb-like governor is attributed.
+    case: rafa
+    parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya_wasf, cx/ism_amil, cx/jumla_madh_dhamm, cx/jumla_ism_fiil, cx/jumla_nida]
+    accepts:
+      - {cat: cat/ism}
+      - {class: class/damir_muttasil}
+      - {cat: cat/masdar_muawwal}
+      - {cx: cx/mawsul_sila}
+      - {cat: cat/jumla, schools: [school/kufi], note: "Most Basrans deny a clause as fa'il; disputed case: ثم بدا لهم ... ليسجننه (12:35)", verify: true}
+    implicit: [mustatir, mahdhuf]
+    order_note: "Basran: always after its verb; a preceding noun is mubtada'. Kufan: may precede (زيد قام)."
+    agreement_note: "Verb agrees in gender; in number only with a pronoun subject (standard). The 'akaluni al-baraghith' usage marks number with an overt subject; its analysis is disputed."
+    governor: {default: "sibling:role/fiil"}
+    qac: subj
+    status: core
+    sources: [src/insaf]
+
+  - id: role/naib_fail
+    ar: نائب فاعل
+    alt: [{ar: المفعول الذي لم يسم فاعله, note: older term, verify: true}]
+    en: subject of a passive verb
+    family: fam/umda
+    case: rafa
+    parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya_wasf, cx/ism_amil]
+    accepts:
+      - {cat: cat/ism}
+      - {class: class/damir_muttasil}
+      - {cat: cat/masdar_muawwal}
+      - {cat: cat/shibh_jumla, note: "PP or zarf as na'ib fa'il, e.g. with intransitive verbs", verify: true}
+      - {cat: cat/jumla, note: "quoted clause after قيل; qualify with qual/maqul_qawl", verify: true}
+    requires:
+      - {pred: pred/governor_attr, attr: attr/voice, value: majhul}
+    implicit: [mustatir]
+    governor: {default: "sibling:role/fiil"}
+    qac: pass
+    status: core
+
+  # ======================= abrogators =======================
+  - {id: role/fiil_naqis, ar: فعل ناقص, en: incomplete verb, family: fam/nawasikh, case: by_construction, parents: [cx/jumla_kana, cx/jumla_kada], accepts: [{class: class/fiil, requires: [{pred: pred/filler_lexgroup, lexgroup: [lex/kana, lex/kada]}]}], implicit: [mahdhuf], status: core}
+  - id: role/ism_kana
+    ar: اسم كان
+    alt: [{ar: اسم الفعل الناقص}]
+    en: subject of kana and sisters
+    family: fam/nawasikh
+    case: rafa
+    parents: [cx/jumla_kana]
+    accepts: [{cat: cat/ism}, {class: class/damir_muttasil}, {cat: cat/masdar_muawwal}]
+    implicit: [mustatir]
+    note: "Can be damir al-sha'n with a clause as khabar"
+    governor: {default: "sibling:role/fiil_naqis"}
+    qac: subjx
+    status: core
+  - id: role/khabar_kana
+    ar: خبر كان
+    en: predicate of kana and sisters
+    family: fam/nawasikh
+    case: nasb
+    parents: [cx/jumla_kana]
+    accepts:
+      - {cat: cat/ism}
+      - {cat: cat/jumla, requires: [{pred: pred/filler_contains_relation, rel: rel/raabit, to: "sibling:role/ism_kana"}]}
+      - {cat: cat/shibh_jumla}
+    clause_function: khabariyya
+    governor: {default: "sibling:role/fiil_naqis"}
+    qac: predx
+    status: core
+  - {id: role/ism_kada, ar: اسم كاد, en: subject of kada and sisters, family: fam/nawasikh, case: rafa, parents: [cx/jumla_kada], accepts: [{cat: cat/ism}, {class: class/damir_muttasil}], implicit: [mustatir], qac: subjx, status: core}
+  - id: role/khabar_kada
+    ar: خبر كاد
+    en: predicate of kada and sisters
+    family: fam/nawasikh
+    case: nasb
+    parents: [cx/jumla_kada]
+    accepts:
+      - cat: cat/jumla
+        requires: [{pred: pred/filler_cx, cx: [cx/jumla_fiiliyya]}, {pred: pred/filler_head_class, class: [class/fiil_mudari]}]
+        note: "with or without أن depending on the verb (usual with عسى, rare with كاد, never with verbs of starting)"
+    clause_function: khabariyya
+    qac: predx
+    status: core
+    verify: true
+  - {id: role/harf_nasikh, ar: حرف ناسخ, alt: [{ar: حرف مشبه بالفعل}], en: inna-type particle, family: fam/nawasikh, case: none, parents: [cx/jumla_inna, cx/jumla_la_nafiya_lil_jins, cx/jumla_ma_hijaziyya], accepts: [{class: class/harf_nasikh}, {class: class/harf_nafy}], status: core}
+  - {id: role/ism_inna, ar: اسم إن, en: subject of inna and sisters, family: fam/nawasikh, case: nasb, parents: [cx/jumla_inna], accepts: [{cat: cat/ism}, {class: class/damir_muttasil}, {cat: cat/masdar_muawwal}], implicit: [mahdhuf], note: "damir al-sha'n after the lightened forms", qac: subjx, status: core}
+  - id: role/khabar_inna
+    ar: خبر إن
+    en: predicate of inna and sisters
+    family: fam/nawasikh
+    case: rafa
+    parents: [cx/jumla_inna]
+    accepts:
+      - {cat: cat/ism}
+      - {cat: cat/jumla, requires: [{pred: pred/filler_contains_relation, rel: rel/raabit, to: "sibling:role/ism_inna"}]}
+      - {cat: cat/shibh_jumla}
+    order_note: "may precede the ism only when it is a shibh jumla (إن في ذلك لعبرة)"
+    clause_function: khabariyya
+    qac: predx
+    status: core
+  - {id: role/ism_la, ar: اسم لا النافية للجنس, en: noun negated generically, family: fam/nawasikh, case: nasb, parents: [cx/jumla_la_nafiya_lil_jins], accepts: [{cat: cat/ism, requires: [{pred: pred/filler_attr, attr: attr/definiteness, value: nakira}]}], note: "single noun is mabni 'ala ma yunsab bih in a nasb position; mudaf and shabih bil-mudaf are mansub", status: core}
+  - {id: role/khabar_la, ar: خبر لا النافية للجنس, family: fam/nawasikh, case: rafa, parents: [cx/jumla_la_nafiya_lil_jins], accepts: [{cat: cat/ism}, {cat: cat/shibh_jumla}, {cat: cat/jumla}], implicit: [mahdhuf], note: "often elided (لا ضير)", status: core}
+  - {id: role/ism_ma, ar: اسم ما الحجازية وأخواتها, en: subject of ma/la/lata/in resembling laysa, family: fam/nawasikh, case: rafa, parents: [cx/jumla_ma_hijaziyya], accepts: [{cat: cat/ism}], status: extended}
+  - {id: role/khabar_ma, ar: خبر ما الحجازية وأخواتها, family: fam/nawasikh, case: nasb, parents: [cx/jumla_ma_hijaziyya], accepts: [{cat: cat/ism}, {cx: cx/jar_majrur, note: "with an extra ba' (وما ربك بظلام): jarr in form, nasb in position"}], status: extended}
+
+  # ======================= complements and adjuncts =======================
+  - id: role/maful_bih
+    ar: مفعول به
+    en: direct object
+    family: fam/fudla
+    case: nasb
+    parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya_wasf, cx/ism_amil, cx/jumla_ism_fiil, cx/jumla_nida]
+    accepts:
+      - {cat: cat/ism}
+      - {class: class/damir_muttasil}
+      - {class: class/damir_munfasil, note: "إياك نعبد"}
+      - {cat: cat/masdar_muawwal}
+      - {cat: cat/jumla, note: "maqul al-qawl; second object of zanna-verbs; third of a'lama; clause after a suspended governor (ta'liq)"}
+    cardinality: {default: "0..3", note: "depends on the verb's transitivity (attr/transitivity, lex/zanna, lex/alama_ara)"}
+    implicit: [mahdhuf]
+    clause_function: mafuliyya
+    governor: {default: "sibling:role/fiil"}
+    qac: obj
+    status: core
+
+  - id: role/maful_mutlaq
+    ar: مفعول مطلق
+    en: cognate (absolute) object
+    family: fam/fudla
+    case: nasb
+    parents: [cx/jumla_fiiliyya, cx/ism_amil]
+    accepts:
+      - {class: class/masdar}
+      - {cat: cat/ism, note: "substitutes: description, number, demonstrative, كل/بعض, synonym masdar; add qual/naib_an_maful_mutlaq"}
+    note: "Can stand without an overt verb (صبرا، سقيا) with an implicit governor"
+    qac: cog
+    status: core
+
+  - id: role/maful_fih
+    ar: مفعول فيه
+    alt: [{ar: ظرف}, {ar: المحل, school: school/kufi, verify: true}]
+    en: adverbial of time or place
+    family: fam/fudla
+    case: nasb
+    parents: [cx/jumla_fiiliyya, cx/ism_amil]
+    accepts:
+      - {class: class/zarf}
+      - {cat: cat/ism, note: "substitutes for a zarf; add qual/naib_an_zarf"}
+    cardinality: {default: "0..*"}
+    note: "Also a shibh jumla that needs a muta'allaq bih; draw rel/taalluq when the head is not the clause's verb"
+    status: core
+
+  - {id: role/maful_lah, ar: مفعول لأجله, alt: [{ar: مفعول له}], en: object of purpose, family: fam/fudla, case: nasb, parents: [cx/jumla_fiiliyya], accepts: [{class: class/masdar}], qac: prp, status: core}
+  - {id: role/maful_maah, ar: مفعول معه, en: comitative object, family: fam/fudla, case: nasb, parents: [cx/jumla_fiiliyya], accepts: [{cat: cat/ism}], note: "follows واو المعية, which is a sibling with role/harf_maiyya", qac: com, status: core}
+
+  - id: role/hal
+    ar: حال
+    en: circumstantial qualifier
+    family: fam/fudla
+    case: nasb
+    parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya, cx/jumla_ismiyya_wasf, cx/jumla_kana, cx/ism_amil, cx/jumla_inna, cx/murakkab_hali]
+    accepts:
+      - {cat: cat/ism, note: "usually indefinite and derived"}
+      - cat: cat/jumla
+        requires: [{pred: pred/any, of: [{pred: pred/filler_contains_relation, rel: rel/raabit, to: "relation:rel/sahib_hal"}, {pred: pred/filler_has_child_role, role: role/harf_hal}]}]
+        note: "rabit is the waw of hal, a pronoun, or both"
+      - {cat: cat/shibh_jumla, note: "attached to an elided hal (متعلق بمحذوف حال)"}
+    cardinality: {default: "0..*"}
+    expects_relation: rel/sahib_hal
+    clause_function: haliyya
+    note: "Tarkib groups the hal with its owner instead (cx/murakkab_hali; Solving Tarkeeb pp. 7-8, 41-42, 128). Both analyses are supported."
+    qac: circ
+    status: core
+
+  - id: role/tamyiz
+    ar: تمييز
+    alt: [{ar: التفسير, school: school/kufi, verify: true}]
+    en: specification
+    family: fam/fudla
+    case: nasb
+    parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya, cx/jumla_madh_dhamm, cx/murakkab_tamyizi, cx/ism_amil]
+    accepts: [{cat: cat/ism}]
+    note: "tamyiz dhat lives in cx/murakkab_tamyizi; Arab i'rab makes tamyiz nisba a clause-level child (طاب زيد نفسا). Tarkib groups it with the noun it clarifies (تزيد الحكمة الشريف شرفا: the مميز and تمييز become the مفعول به; Solving Tarkeeb p. 31)."
+    qac: spec
+    status: core
+
+  - id: role/mustathna
+    ar: مستثنى
+    en: excepted element
+    family: fam/fudla
+    case: by_construction
+    parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya]
+    accepts: [{cat: cat/ism}]
+    expects_relation: rel/mustathna_minh
+    note: >
+      With illa in a complete affirmative sentence it is mansub; in a complete negative one it may
+      follow the excepted-from as badal; in an incomplete (mufarragh) sentence there is no mustathna:
+      the noun takes the missing role and illa is adat hasr (QAC tag RES). With ghayr/siwa the excepted
+      element is ghayr itself; with khala/'ada/hasha the noun is maf'ul bih (verb reading) or majrur
+      (particle reading), both attested analyses.
+    qac: exp
+    status: core
+    verify: true
+
+  - id: role/mutaalliq
+    ar: متعلق
+    alt: [{ar: شبه جملة متعلقة}]
+    en: attached prepositional phrase or zarf
+    family: fam/fudla
+    case: none
+    parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya, cx/jumla_ismiyya_wasf, cx/jumla_kana, cx/ism_amil, cx/jumla_inna]
+    accepts: [{cat: cat/shibh_jumla}]
+    cardinality: {default: "0..*"}
+    expects_relation: rel/taalluq
+    note: "Tarkib lists the PP as متعلق of the governor in the same composition; when the head is elsewhere or elided, also draw rel/taalluq. Solving Tarkeeb names an elided head ثابت or كائن and joins it with its متعلق into the خبر, صفة or حال (pp. 11-12, 42, 90). Qabawa prefers a derived noun over a verb for the elided general kawn and gives the case position to it, not to the PP (pp. 9, 320)."
+    qac: link
+    status: core
+
+  - {id: role/jumla_talab, ar: جملة الطلب, en: command or request clause, family: fam/fudla, case: none, parents: [cx/jumla_talab_wa_jawab], accepts: [{cat: cat/jumla}], status: draft, verify: true}
+  - {id: role/jawab_talab, ar: جواب الطلب, en: jussive result of a command, family: fam/fudla, case: jazm, parents: [cx/jumla_talab_wa_jawab], accepts: [{cat: cat/jumla}], note: "Alternative analysis: jawab of an implicit condition (إن تدرس تنجح)", qac: imrs, status: extended, verify: true}
+
+  # ======================= followers =======================
+  - {id: role/manut, ar: منعوت, alt: [{ar: موصوف, school: school/tarkib}], en: noun described, family: fam/tawabi, case: follows, parents: [cx/murakkab_tawsifi], accepts: [{cat: cat/ism}], status: core}
+  - id: role/naat
+    ar: نعت
+    alt: [{ar: صفة, school: school/basri}, {ar: نعت, school: school/kufi}, {ar: صفة, school: school/tarkib}]
+    en: attributive adjective
+    family: fam/tawabi
+    case: follows
+    parents: [cx/murakkab_tawsifi]
+    accepts:
+      - {cat: cat/ism}
+      - {cat: cat/jumla, requires: [{pred: pred/sibling_attr, role: role/manut, attr: attr/definiteness, value: nakira}, {pred: pred/filler_contains_relation, rel: rel/raabit, to: "sibling:role/manut"}]}
+      - {cat: cat/shibh_jumla, requires: [{pred: pred/sibling_attr, role: role/manut, attr: attr/definiteness, value: nakira}]}
+    agreement_note: "haqiqi: case, definiteness, gender, number; sababi: case and definiteness (gender with the following noun)"
+    note: "A 'cut' na't (na't maqtu') changes the structure: it becomes maf'ul bih or khabar of an implicit governor; build it as an alternative analysis"
+    clause_function: tabia_li_mufrad
+    cardinality: {default: "1..*"}
+    qac: adj
+    status: core
+  - {id: role/matuf_alayh, ar: معطوف عليه, en: first conjunct, family: fam/tawabi, case: follows, parents: [cx/murakkab_atfi], accepts: [{cat: cat/ism}, {cat: cat/jumla}, {cat: cat/shibh_jumla}, {cat: cat/fiil}], status: core}
+  - {id: role/harf_atf, ar: حرف عطف, en: conjunction, family: fam/tawabi, case: none, parents: [cx/murakkab_atfi], accepts: [{class: class/harf_atf}], status: core}
+  - {id: role/matuf, ar: معطوف, alt: [{ar: معطوف عطف نسق}], en: following conjunct, family: fam/tawabi, case: follows, parents: [cx/murakkab_atfi], accepts: [{cat: cat/ism}, {cat: cat/jumla}, {cat: cat/shibh_jumla}, {cat: cat/fiil}], clause_function: tabia_li_jumla_dhat_mahall, note: "qualify with qual/ala_al_mahall or qual/ala_al_tawahhum when the case follows a position or an imagined form", qac: conj, status: core}
+  - {id: role/mubdal_minh, ar: مبدل منه, en: noun replaced, family: fam/tawabi, case: follows, parents: [cx/murakkab_badali], accepts: [{cat: cat/ism}, {cat: cat/jumla}], status: core}
+  - {id: role/badal, ar: بدل, alt: [{ar: الترجمة / التبيين / التكرير, school: school/kufi, verify: true}], en: apposition (substitute), family: fam/tawabi, case: follows, parents: [cx/murakkab_badali], accepts: [{cat: cat/ism}, {cat: cat/jumla}], governor: {note: "some hold the badal has an implicit repeated governor (على نية تكرار العامل)", verify: true}, qac: app, status: core}
+  - {id: role/muakkad, ar: مؤكَّد, en: emphasized element, family: fam/tawabi, case: follows, parents: [cx/murakkab_tawkidi], accepts: [{cat: cat/ism}, {cat: cat/jumla}, {cat: cat/fiil}, {cat: cat/harf}], status: core}
+  - {id: role/tawkid, ar: توكيد, en: emphasis, family: fam/tawabi, case: follows, parents: [cx/murakkab_tawkidi], accepts: [{cat: cat/ism}, {cat: cat/jumla}, {cat: cat/fiil}, {cat: cat/harf}], note: "lafzi repeats any category; ma'nawi uses نفس، عين، كل، جميع، كلا، كلتا + pronoun", status: core}
+  - {id: role/mubayyan, ar: مبيَّن, en: element clarified, family: fam/tawabi, case: follows, parents: [cx/murakkab_bayani], accepts: [{cat: cat/ism}], status: extended}
+  - {id: role/atf_bayan, ar: عطف بيان, en: explicative apposition, family: fam/tawabi, case: follows, parents: [cx/murakkab_bayani], accepts: [{cat: cat/ism}], note: "Often interchangeable with badal mutabiq; record as alternative analyses", status: extended}
+
+  # ======================= phrase-internal parts =======================
+  - {id: role/mudaf, ar: مضاف, en: annexing noun (head of idafa), family: fam/murakkab, case: by_construction, parents: [cx/murakkab_idafi], accepts: [{cat: cat/ism, requires: [{pred: pred/not, of: {pred: pred/filler_class, class: [class/damir]}}]}], head_of: cx/murakkab_idafi, status: core}
+  - id: role/mudaf_ilayh
+    ar: مضاف إليه
+    en: annexed noun (genitive complement)
+    family: fam/murakkab
+    case: jarr
+    parents: [cx/murakkab_idafi]
+    accepts:
+      - {cat: cat/ism}
+      - {class: class/damir_muttasil}
+      - {cat: cat/masdar_muawwal}
+      - {cat: cat/jumla, note: "after إذ، إذا، حيث، يوم، حين ... (clause in a jarr position)"}
+    clause_function: mudaf_ilayha
+    qac: poss
+    status: core
+  - {id: role/harf_jarr, ar: حرف جر, alt: [{ar: حرف خفض, school: school/kufi}], en: preposition, family: fam/murakkab, case: none, parents: [cx/jar_majrur], accepts: [{class: class/harf_jarr}], qac: gen, status: core, sources: [src/dorar]}
+  - {id: role/majrur, ar: اسم مجرور, alt: [{ar: مجرور, school: school/tarkib}], en: object of a preposition, family: fam/murakkab, case: jarr, parents: [cx/jar_majrur], accepts: [{cat: cat/ism}, {class: class/damir_muttasil}, {cat: cat/masdar_muawwal}, {cat: cat/mahki}], head_of: null, status: core}
+  - {id: role/mumayyaz, ar: مميَّز, en: specified element, family: fam/murakkab, case: by_construction, parents: [cx/murakkab_tamyizi], accepts: [{class: class/adad}, {cat: cat/ism}], status: core}
+  - {id: role/adad_juz_awwal, ar: الجزء الأول من العدد المركب, family: fam/murakkab, case: by_construction, parents: [cx/murakkab_adadi], accepts: [{class: class/adad}], status: extended}
+  - {id: role/adad_juz_thani, ar: الجزء الثاني من العدد المركب, family: fam/murakkab, case: none, parents: [cx/murakkab_adadi], accepts: [{class: class/adad}], qac: cpnd, status: extended}
+  - {id: role/mazj_juz_awwal, ar: صدر المركب المزجي, family: fam/murakkab, case: by_construction, parents: [cx/murakkab_mazji], accepts: [{cat: cat/ism}], status: extended}
+  - {id: role/mazj_juz_thani, ar: عجز المركب المزجي, family: fam/murakkab, case: none, parents: [cx/murakkab_mazji], accepts: [{cat: cat/ism}], status: extended}
+  - {id: role/mawsul, ar: اسم موصول, alt: [{ar: موصول}], en: relative noun, family: fam/murakkab, case: by_construction, parents: [cx/mawsul_sila], accepts: [{class: class/ism_mawsul}], status: core}
+  - id: role/sila
+    ar: صلة الموصول
+    en: relative clause
+    family: fam/murakkab
+    case: none
+    parents: [cx/mawsul_sila]
+    accepts:
+      - {cat: cat/jumla, requires: [{pred: pred/filler_contains_relation, rel: rel/aid, to: "sibling:role/mawsul"}, {pred: pred/filler_facet, facet: facet/modality, value: khabariyya}]}
+      - {cat: cat/shibh_jumla}
+      - {cat: cat/ism, requires: [{pred: pred/sibling_class, role: role/mawsul, class: [class/al_mawsula]}], note: "explicit description after al- read as a relative"}
+    clause_function: sila
+    qac: sub
+    status: core
+  - {id: role/harf_masdari, ar: حرف مصدري, en: subordinating particle, family: fam/murakkab, case: none, parents: [cx/masdar_muawwal], accepts: [{class: class/harf_masdari}], status: core}
+  - {id: role/sila_harfiyya, ar: صلة الموصول الحرفي, en: clause of an interpreted masdar, family: fam/murakkab, case: none, parents: [cx/masdar_muawwal], accepts: [{cat: cat/jumla}], clause_function: sila, qac: sub, status: core}
+  - {id: role/mahki, ar: محكي, en: quoted material, family: fam/murakkab, case: none, parents: [cx/hikaya], accepts: [{cat: cat/ism}, {cat: cat/jumla}, {cat: cat/shibh_jumla}, {cat: cat/fiil}, {cat: cat/harf}], status: extended}
+  - {id: role/amil_wasf, ar: العامل (اسم مشتق أو مصدر), en: governing derived noun or masdar, family: fam/murakkab, case: by_construction, parents: [cx/ism_amil], accepts: [{class: [class/ism_fail, class/ism_maful, class/sifa_mushabbaha, class/sighat_mubalagha, class/ism_tafdil, class/masdar, class/ism_fiil]}], status: draft}
+
+  # ======================= special constructions =======================
+  - {id: role/adat_shart, ar: أداة شرط, en: conditional particle, family: fam/asalib, case: none, parents: [cx/jumla_shartiyya], accepts: [{class: class/harf_shart}], note: "When the conditional word is a noun (من، ما، متى ...) it plays a nominal role instead; see cx/shart_pair", status: core}
+  - {id: role/jumlat_shart, ar: فعل الشرط / جملة الشرط, alt: [{ar: شرط, school: school/tarkib}], en: protasis, family: fam/asalib, case: by_construction, parents: [cx/jumla_shartiyya, cx/shart_pair], accepts: [{cat: cat/jumla}], clause_function: null, note: "classified as having no position", qac: cond, status: core}
+  - {id: role/jawab_shart, ar: جواب الشرط, alt: [{ar: جزاء, school: school/tarkib, note: "Solving Tarkeeb pp. 21, 38; a preceding main clause with لو/إن الوصلية is a جزاء مقدم (p. 133)"}], en: apodosis, family: fam/asalib, case: by_construction, parents: [cx/jumla_shartiyya, cx/shart_pair, cx/amma_tafsil], accepts: [{cat: cat/jumla}], implicit: [mahdhuf], note: "jazm position when the condition is jussive and the jawab carries fa'/idha; otherwise no position", expects_relation: rel/dalil, qac: rslt, status: core}
+  - {id: role/harf_rabit, ar: رابط الجواب, en: linking fa'/idha of the apodosis, family: fam/asalib, case: none, parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya, cx/amma_tafsil], accepts: [{class: class/harf_rabit}, {class: class/harf_mufajaa}], status: core}
+  - {id: role/jumlat_qasam, ar: جملة القسم, en: oath clause (with an overt oath verb), family: fam/asalib, case: none, parents: [cx/jumla_qasamiyya], accepts: [{cat: cat/jumla}], note: "e.g. أقسم بمواقع النجوم: verb + hidden subject + PP holding the muqsam bih", status: core}
+  - {id: role/harf_qasam, ar: حرف قسم, en: oath particle, family: fam/asalib, case: none, parents: [cx/jumla_qasamiyya], accepts: [{class: class/harf_qasam}, {class: class/harf_jarr}], status: core}
+  - {id: role/fiil_qasam, ar: فعل القسم, en: oath verb, family: fam/asalib, case: none, parents: [cx/jumla_qasamiyya], accepts: [{class: class/fiil}], implicit: [mahdhuf], note: "usually elided (أقسم)", status: core}
+  - {id: role/muqsam_bih, ar: مقسم به, en: thing sworn by, family: fam/asalib, case: jarr, parents: [cx/jumla_qasamiyya], accepts: [{cat: cat/ism}], status: core}
+  - {id: role/jawab_qasam, ar: جواب القسم, en: what is sworn, family: fam/asalib, case: none, parents: [cx/jumla_qasamiyya], accepts: [{cat: cat/jumla}], implicit: [mahdhuf], clause_function: jawab_qasam, expects_relation: rel/dalil, status: core}
+  - {id: role/harf_nida, ar: حرف نداء, en: vocative particle, family: fam/asalib, case: none, parents: [cx/jumla_nida], accepts: [{class: class/harf_nida}], implicit: [mahdhuf], status: core}
+  - id: role/munada
+    ar: منادى
+    en: addressee
+    family: fam/asalib
+    case: nasb
+    parents: [cx/jumla_nida]
+    accepts: [{cat: cat/ism}]
+    note: "Single proper noun or intended indefinite: mabni on what it is raised with, in a nasb position. Mudaf, quasi-mudaf, unintended indefinite: mansub."
+    governor: {basri: "implicit verb أدعو/أنادي (يا substitutes for it)", other: "the particle itself", verify: true}
+    note: "Solving Tarkeeb pp. 113-115 makes the addressee the مفعول به of the implied أدعو inside the نداء group, and uses the label منادى for the addressed content (role/jawab_nida)."
+    qac: voc
+    status: core
+  - {id: role/adat_istithna, ar: أداة استثناء, en: exceptive particle, family: fam/asalib, case: none, parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya], accepts: [{class: class/adat_istithna}, {class: class/fiil, note: "خلا/عدا/حاشا read as verbs"}], status: core}
+  - {id: role/adat_hasr, ar: أداة حصر, en: restriction particle, family: fam/asalib, case: none, parents: [cx/jumla_fiiliyya, cx/jumla_ismiyya], accepts: [{class: class/adat_hasr}, {class: class/adat_istithna}], qac: res, status: core}
+  - {id: role/makhsus, ar: المخصوص بالمدح أو الذم, en: specified object of praise or blame, family: fam/asalib, case: rafa, parents: [cx/jumla_madh_dhamm], accepts: [{cat: cat/ism}], note: "Analyses: postponed mubtada' (the preceding clause is its khabar) or khabar of an elided mubtada'. Build either as an alternative.", status: extended, verify: true}
+  - {id: role/harf_tafsil, ar: حرف شرط وتفصيل, en: amma, family: fam/asalib, case: none, parents: [cx/amma_tafsil], accepts: [{class: class/harf_tafsil}], qac: exl, status: core}
+  - {id: role/ism_fiil, ar: اسم فعل, en: verbal interjection-noun, family: fam/asalib, case: none, parents: [cx/jumla_ism_fiil], accepts: [{class: class/ism_fiil}], status: extended}
+  - {id: role/damir_fasl, ar: ضمير الفصل, alt: [{ar: عماد, school: school/kufi}], en: separating pronoun, family: fam/asalib, case: none, parents: [cx/jumla_ismiyya, cx/jumla_kana, cx/jumla_inna], accepts: [{class: class/damir_munfasil}], note: "No case position for most; some analyses make it mubtada' instead (then the structure changes)", status: extended, verify: true}
+
+  # ======================= particle functions =======================
+  # One role per function so that tarkib labels (حرف نفي، حرف استفهام ...) are edge roles.
+  - {id: role/harf_nafy, ar: حرف نفي, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_nafy}], qac: neg, status: core}
+  - {id: role/harf_nahy, ar: لا الناهية, family: fam/huruf, case: none, parents: [cx/jumla_fiiliyya, cx/fiil_murakkab], accepts: [{class: class/harf_nahy}], qac: pro, status: core}
+  - {id: role/harf_amr, ar: لام الأمر, family: fam/huruf, case: none, parents: [cx/jumla_fiiliyya], accepts: [{class: class/harf_amr}], qac: impv, status: core}
+  - {id: role/harf_jazim, ar: حرف جزم, family: fam/huruf, case: none, parents: [cx/jumla_fiiliyya, cx/fiil_murakkab], accepts: [{class: class/harf_jazim}], status: core}
+  - {id: role/harf_nasib, ar: حرف نصب, family: fam/huruf, case: none, parents: [cx/jumla_fiiliyya, cx/fiil_murakkab], accepts: [{class: class/harf_nasib}], note: "أن is usually harf_masdari inside cx/masdar_muawwal", status: core}
+  - {id: role/harf_istifham, ar: حرف استفهام, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_istifham}], qac: intg, status: core}
+  - {id: role/harf_tawkid, ar: حرف توكيد, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_tawkid}], qac: emph, status: core}
+  - {id: role/harf_istiqbal, ar: حرف استقبال, family: fam/huruf, case: none, parents: [cx/jumla_fiiliyya, cx/fiil_murakkab], accepts: [{class: class/harf_istiqbal}], qac: fut, status: core}
+  - {id: role/harf_tahqiq, ar: حرف تحقيق, family: fam/huruf, case: none, parents: [cx/jumla_fiiliyya, cx/fiil_murakkab], accepts: [{class: class/harf_tahqiq}], qac: cert, status: core}
+  - {id: role/harf_zaid, ar: حرف زائد, family: fam/huruf, case: none, parents: [any], accepts: [{class: class/harf_zaid}, {class: class/harf_jarr}], qac: sup, status: core}
+  - {id: role/harf_kaff, ar: حرف كاف, family: fam/huruf, case: none, parents: [cx/jumla_inna, any_clause], accepts: [{class: class/harf_kaff}], note: "إنما: inna + ma kaffa cancels government", qac: prev, status: core}
+  - {id: role/harf_tanbih, ar: حرف تنبيه, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_tanbih}], status: extended}
+  - {id: role/harf_jawab, ar: حرف جواب, family: fam/huruf, case: none, parents: [any_clause, cx/nass], accepts: [{class: class/harf_jawab}], qac: ans, status: extended}
+  - {id: role/harf_istidrak, ar: حرف استدراك, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_istidrak}], qac: amd, status: extended}
+  - {id: role/harf_idrab, ar: حرف إضراب, family: fam/huruf, case: none, parents: [any_clause, cx/nass], accepts: [{class: class/harf_idrab}], qac: ret, status: extended}
+  - {id: role/harf_radd, ar: حرف ردع, family: fam/huruf, case: none, parents: [any_clause, cx/nass], accepts: [{class: class/harf_radd}], qac: avr, status: extended}
+  - {id: role/harf_tahdid, ar: حرف تحضيض, family: fam/huruf, case: none, parents: [cx/jumla_fiiliyya], accepts: [{class: class/harf_tahdid}], qac: exh, status: extended}
+  - {id: role/harf_ibtida, ar: حرف ابتداء, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_ibtida}], qac: inc, status: extended}
+  - {id: role/harf_istinaf, ar: حرف استئناف, family: fam/huruf, case: none, parents: [any_clause, cx/nass], accepts: [{class: class/harf_istinaf}, {class: class/harf_atf, note: "the same و/ف is analysed as resumptive or coordinating"}], status: core}
+  - {id: role/harf_mufajaa, ar: حرف فجاءة, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_mufajaa}], qac: sur, status: extended}
+  - {id: role/harf_tafsir, ar: حرف تفسير, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_tafsir}], qac: int, status: extended}
+  - {id: role/harf_tasawiya, ar: حرف تسوية, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_tasawiya}], qac: eq, status: extended}
+  - {id: role/harf_sababiyya, ar: فاء السببية, family: fam/huruf, case: none, parents: [cx/jumla_fiiliyya], accepts: [{class: class/harf_sababiyya}], qac: caus, status: extended}
+  - {id: role/harf_hal, ar: واو الحال, family: fam/huruf, case: none, parents: [any_clause], accepts: [{class: class/harf_hal}], status: core}
+  - {id: role/harf_maiyya, ar: واو المعية, family: fam/huruf, case: none, parents: [cx/jumla_fiiliyya], accepts: [{class: class/harf_maiyya}], status: core}
+
+  # ======================= text level =======================
+  - {id: role/jumla_ibtidaiyya, ar: جملة ابتدائية, en: opening clause, family: fam/nass, case: none, parents: [cx/nass], accepts: [{cat: cat/jumla}], clause_function: ibtidaiyya, status: core}
+  - {id: role/jumla_istinafiyya, ar: جملة استئنافية, en: resumptive clause, family: fam/nass, case: none, parents: [cx/nass, any_clause], accepts: [{cat: cat/jumla}], clause_function: istinafiyya, status: core}
+  - {id: role/jumla_mutarida, ar: جملة اعتراضية, en: parenthetical clause, family: fam/nass, case: none, parents: [any], accepts: [{cat: cat/jumla}], clause_function: mutarida, note: "Usually sits inside the span of its host: expect a discontinuous host", status: core}
+  - {id: role/jumla_tafsiriyya, ar: جملة تفسيرية, en: explanatory clause, family: fam/nass, case: none, parents: [any], accepts: [{cat: cat/jumla}], clause_function: tafsiriyya, expects_relation: rel/tafsir, status: core}
+
+  # ======================= tarkib pairs (v0.2) =======================
+  # Indo-Pakistani tarkib groups a dependent with the word it describes; the group then
+  # takes that word's role. Page numbers refer to Solving Tarkeeb (src/solving_tarkeeb).
+  - id: role/dhu_al_hal
+    ar: ذو الحال
+    alt: [{ar: صاحب الحال}]
+    en: owner of the hal, inside a hal group
+    family: fam/murakkab
+    defn: The constituent a hal describes, when tarkib groups the hal with it; the group then fills that constituent's role (for example fa'il).
+    case: by_construction
+    parents: [cx/murakkab_hali]
+    accepts: [{cat: cat/ism}]
+    implicit: [mustatir, contained]
+    note: "pp. 7-8, 41-42, 128. Often a pronoun inside the verb, so the group is discontinuous."
+    origin: P
+    status: extended
+  - {id: role/ism_ishara, ar: اسم الإشارة, en: demonstrative heading a demonstrative group, family: fam/murakkab, case: by_construction, parents: [cx/murakkab_ishari], accepts: [{class: class/ism_ishara}], origin: P, status: extended}
+  - {id: role/mushar_ilayh, ar: مشار إليه, en: noun pointed out, family: fam/murakkab, case: follows, parents: [cx/murakkab_ishari], accepts: [{cat: cat/ism}], note: "p. 10. Arab i'rab usually makes it badal, na't or atf bayan.", origin: P, status: extended}
+  - {id: role/qawl, ar: قول, en: speech act (verb of saying with its subject and attachments), family: fam/asalib, case: none, parents: [cx/jumlat_qawl], accepts: [{cat: cat/jumla, note: "a verbal clause without its quoted content"}], note: "p. 113 and n. 53 (p. 115): قول is like the verb, مقولة like its object", origin: P, status: extended}
+  - {id: role/maqula, ar: مقولة, alt: [{ar: مقول القول}], en: quoted content, family: fam/asalib, case: nasb, parents: [cx/jumlat_qawl, cx/jumla_fiiliyya], accepts: [{cat: cat/jumla}, {cat: cat/ism}], clause_function: mafuliyya, note: "Tarkib gives no case; Arab i'rab: في محل نصب مفعول به. pp. 113-115, 128, 142", origin: P, status: extended}
+  - {id: role/mufassar, ar: مفسَّر, en: clause being explained, family: fam/nass, case: none, parents: [cx/jumla_mufassara], accepts: [{cat: cat/jumla}], note: "pp. 113-115", origin: P, status: extended}
+  - {id: role/tafsir, ar: تفسير, en: explanation, family: fam/nass, case: none, parents: [cx/jumla_mufassara], accepts: [{cat: cat/jumla}], origin: P, status: extended}
+  - {id: role/muallal, ar: معلَّل, en: clause given a reason, family: fam/nass, case: none, parents: [cx/jumla_taliliyya], accepts: [{cat: cat/jumla}], note: "pp. 116-121", origin: P, status: extended}
+  - {id: role/talil, ar: تعليل, en: reason clause, family: fam/nass, case: none, parents: [cx/jumla_taliliyya], accepts: [{cat: cat/jumla}], origin: P, status: extended}
+  - {id: role/harf_talil, ar: حرف التعليل, en: particle of reason (فاء التعليل), family: fam/huruf, case: none, parents: [cx/jumla_taliliyya], accepts: [{class: class/harf_atf}, {class: class/harf}], note: "Solving Tarkeeb labels it فاء التعليل (pp. 116, 119)", origin: P, status: extended}
+  - {id: role/nida, ar: نداء, en: the call (يا standing for أدعو, with its implied subject and the addressee), family: fam/asalib, case: none, parents: [cx/nida_wa_jawab], accepts: [{cx: cx/jumla_nida}, {cx: cx/jumla_fiiliyya, note: "as built by preset/nida_sibawayh"}], note: "p. 113", origin: P, status: extended}
+  - {id: role/jawab_nida, ar: جواب النداء, alt: [{ar: منادى, school: school/tarkib, note: "Solving Tarkeeb pp. 113-115 uses this label for the addressed content; check the Urdu original (gap G32)"}], en: content addressed after a vocative, family: fam/asalib, case: none, parents: [cx/nida_wa_jawab], accepts: [{cat: cat/jumla}], clause_function: istinafiyya, note: "Qabawa lists جواب النداء among resumptive clauses with no position (contents, ch. 2)", origin: T, status: extended}

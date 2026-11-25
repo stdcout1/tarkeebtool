@@ -1,0 +1,168 @@
+# Grammatical attributes (features). `on` says where an attribute lives:
+#   leaf      a segment-backed or implicit node (morphology, inflection)
+#   edge      the parent->child role edge (position demanded by the role)
+#   node      any node
+# Values are closed lists unless `open: true`. Unknown = absent (never guessed).
+attributes:
+  # ---------- inflection: state vs position vs sign ----------
+  - id: attr/irab_status
+    ar: الإعراب والبناء
+    on: leaf
+    values: [{id: murab, ar: معرب}, {id: mabni, ar: مبني}]
+  - id: attr/inflection_state
+    ar: الحالة الإعرابية الظاهرة أو المقدرة
+    en: case or mood actually carried by the word
+    on: leaf
+    values: [{id: rafa, ar: رفع}, {id: nasb, ar: نصب}, {id: jarr, ar: جر}, {id: jazm, ar: جزم}]
+    note: "Usually equals the edge position; differs in جر الجوار, extra prepositions (jarr in form, other position), and imagined coordination."
+  - id: attr/inflection_kind
+    ar: نوع الإعراب
+    on: leaf
+    values:
+      - {id: zahir, ar: ظاهر}
+      - {id: muqaddar, ar: مقدر}
+      - {id: mahalli, ar: محلي, note: "built words and clauses"}
+  - id: attr/taqdir_reason
+    ar: سبب التقدير
+    on: leaf
+    values:
+      - {id: taadhdhur, ar: التعذر, note: "final alif (موسى)"}
+      - {id: thiqal, ar: الثقل, note: "final ya' of manqus (القاضي) in rafa and jarr"}
+      - {id: munasaba, ar: اشتغال المحل بحركة المناسبة, note: "noun + ya' of the speaker"}
+      - {id: harf_jarr_zaid, ar: اشتغال المحل بحركة حرف الجر الزائد}
+      - {id: hikaya, ar: اشتغال المحل بحركة الحكاية}
+      - {id: jiwar, ar: اشتغال المحل بحركة الجوار, note: "case attraction"}
+    open: true
+  - id: attr/irab_sign
+    ar: علامة الإعراب
+    on: leaf
+    values:
+      - {id: damma, ar: الضمة}
+      - {id: fatha, ar: الفتحة}
+      - {id: kasra, ar: الكسرة}
+      - {id: sukun, ar: السكون}
+      - {id: waw, ar: الواو}
+      - {id: alif, ar: الألف}
+      - {id: ya, ar: الياء}
+      - {id: thubut_nun, ar: ثبوت النون}
+      - {id: hadhf_nun, ar: حذف النون}
+      - {id: hadhf_harf_illa, ar: حذف حرف العلة}
+  - id: attr/niyaba
+    ar: نيابة العلامة
+    on: leaf
+    en: substitute sign and its reason
+    values:
+      - {id: mamnu_min_sarf, ar: ممنوع من الصرف (الفتحة عن الكسرة)}
+      - {id: jam_muannath_salim, ar: جمع مؤنث سالم (الكسرة عن الفتحة)}
+      - {id: asma_khamsa, ar: الأسماء الخمسة}
+      - {id: muthanna, ar: المثنى}
+      - {id: jam_mudhakkar_salim, ar: جمع مذكر سالم}
+      - {id: af_al_khamsa, ar: الأفعال الخمسة}
+  - id: attr/bina_marker
+    ar: علامة البناء
+    on: leaf
+    values:
+      - {id: damm, ar: مبني على الضم}
+      - {id: fath, ar: مبني على الفتح}
+      - {id: kasr, ar: مبني على الكسر}
+      - {id: sukun, ar: مبني على السكون}
+      - {id: hadhf_nun, ar: مبني على حذف النون}
+      - {id: hadhf_harf_illa, ar: مبني على حذف حرف العلة}
+      - {id: ma_yurfa_bih, ar: مبني على ما يرفع به}
+      - {id: ma_yunsab_bih, ar: مبني على ما ينصب به}
+      - {id: fath_juzayn, ar: مبني على فتح الجزأين}
+  - id: attr/position
+    ar: المحل / الموقع الإعرابي
+    en: case or mood position demanded by the role
+    on: edge
+    values: [{id: rafa, ar: رفع}, {id: nasb, ar: نصب}, {id: jarr, ar: جر}, {id: jazm, ar: جزم}, {id: none, ar: لا محل له}]
+    derive: "role.case, resolved through the construction and governor; user override wins"
+  - id: attr/sarf
+    ar: الصرف
+    on: leaf
+    values: [{id: munsarif, ar: منصرف}, {id: mamnu, ar: ممنوع من الصرف}]
+
+  # ---------- nominal morphology ----------
+  - {id: attr/gender, ar: الجنس, on: leaf, values: [{id: mudhakkar, ar: مذكر}, {id: muannath, ar: مؤنث}], sub: [{id: haqiqi, ar: حقيقي}, {id: majazi, ar: مجازي}]}
+  - id: attr/number
+    ar: العدد
+    on: leaf
+    values:
+      - {id: mufrad, ar: مفرد}
+      - {id: muthanna, ar: مثنى}
+      - {id: jam_mudhakkar_salim, ar: جمع مذكر سالم}
+      - {id: jam_muannath_salim, ar: جمع مؤنث سالم}
+      - {id: jam_taksir, ar: جمع تكسير}
+      - {id: ism_jam, ar: اسم جمع}
+  - {id: attr/person, ar: الشخص, on: leaf, values: [{id: mutakallim, ar: متكلم}, {id: mukhatab, ar: مخاطب}, {id: ghaib, ar: غائب}]}
+  - id: attr/definiteness
+    ar: التعريف والتنكير
+    on: node
+    values:
+      - {id: nakira, ar: نكرة}
+      - id: marifa
+        ar: معرفة
+        children:
+          - {id: damir, ar: ضمير}
+          - {id: alam, ar: علم}
+          - {id: ishara, ar: اسم إشارة}
+          - {id: mawsul, ar: اسم موصول}
+          - {id: bi_al, ar: معرف بأل}
+          - {id: bil_idafa, ar: مضاف إلى معرفة}
+          - {id: munada_maqsud, ar: منادى مقصود}
+    note: "On a composition, definiteness is that of its head (idafa inherits from the mudaf ilayh)."
+  - {id: attr/derivation, ar: الجمود والاشتقاق, on: leaf, values: [{id: jamid, ar: جامد}, {id: mushtaqq, ar: مشتق}]}
+
+  # ---------- verbal morphology ----------
+  - {id: attr/tense, ar: زمن الفعل, on: leaf, values: [{id: madi, ar: ماض}, {id: mudari, ar: مضارع}, {id: amr, ar: أمر}]}
+  - {id: attr/voice, ar: البناء للمعلوم والمجهول, on: leaf, values: [{id: maalum, ar: مبني للمعلوم}, {id: majhul, ar: مبني للمجهول}]}
+  - {id: attr/transitivity, ar: اللزوم والتعدي, on: leaf, values: [{id: lazim, ar: لازم}, {id: mutaaddi_1, ar: متعد لمفعول}, {id: mutaaddi_2, ar: متعد لمفعولين}, {id: mutaaddi_3, ar: متعد لثلاثة}], note: "Feeds the advisory cardinality of role/maful_bih"}
+  - {id: attr/completeness, ar: التمام والنقصان, on: leaf, values: [{id: tamm, ar: تام}, {id: naqis, ar: ناقص}]}
+  - {id: attr/conjugability, ar: التصرف والجمود, on: leaf, values: [{id: mutasarrif, ar: متصرف}, {id: jamid, ar: جامد}]}
+  - {id: attr/verb_form, ar: وزن الفعل, on: leaf, open: true, note: "I-X etc.; matches the verb bank's form field"}
+  - {id: attr/root, ar: الجذر, on: leaf, open: true}
+  - {id: attr/lemma, ar: الأصل المعجمي, on: leaf, open: true}
+  - {id: attr/lexgroup, ar: المجموعة المعجمية, on: leaf, open: true, note: "lex/kana, lex/zanna, ... (word_classes.yaml)"}
+
+  # ---------- implicit nodes ----------
+  - id: attr/implicit_kind
+    ar: نوع التقدير
+    on: node
+    values:
+      - {id: mustatir, ar: ضمير مستتر, sub: [{id: wujuban, ar: وجوبا}, {id: jawazan, ar: جوازا}]}
+      - {id: mahdhuf, ar: محذوف, sub: [{id: wujuban, ar: وجوبا}, {id: jawazan, ar: جوازا}]}
+      - {id: muqaddar, ar: مقدر, note: "supplied by taqdir without a claim of deletion"}
+      - {id: contained, ar: ضمير في الفعل (دون تقطيع), note: "tarkib convention: the subject pronoun is 'inside' the verb and named by its independent form even when it is a visible suffix (لستَ: أنت; يعرفون: هم). Solving Tarkeeb pp. 14, 30, 121, 125. Segment the suffix as a leaf instead if you prefer.", origin: P}
+    note: "Text of an implicit node is optional; the QAC warns that postulating words can suggest a meaning."
+  # ---------- v0.2 additions ----------
+  - id: attr/sigha
+    ar: الصيغة
+    en: tarkib verb-form label (number, gender, person)
+    on: leaf
+    derived_from: [attr/number, attr/gender, attr/person]
+    label_parts:
+      number: {mufrad: واحد, muthanna: تثنية, plural: جمع}
+      gender: {mudhakkar: مذكر, muannath: مؤنث}
+      person: {ghaib: غائب, mukhatab: حاضر, mutakallim: متكلم}
+    template: "{number} {gender} {person}; first person drops the gender (واحد متكلم)"
+    note: "Attested: الواحد المذكر الغائب (Solving Tarkeeb p. 20), الواحد المذكر الحاضر (p. 38), واحد متكلم (p. 6). The dual and plural labels follow the same pattern but were not seen in the source."
+    origin: P
+    verify: true
+  - id: attr/kawn
+    ar: الكون
+    en: kind of elided governor of a shibh jumla
+    on: node
+    values:
+      - {id: amm, ar: كون عام, note: "general existence: كائن، مستقر، ثابت، استقرّ; may be elided"}
+      - {id: khass, ar: كون خاص, note: "specific meaning; must be stated unless context shows it"}
+    note: "Qabawa ch. 4 (الكون العام، الكون الخاص). He prefers estimating the general kawn as a derived noun, not a verb (p. 9). Solving Tarkeeb supplies ثابت or كائن."
+    origin: T
+  - id: attr/taalluq_kind
+    ar: نوع شبه الجملة
+    en: settled vs idle attachment
+    on: node
+    values:
+      - {id: mustaqarr, ar: مستقر, note: "attached to an elided general kawn"}
+      - {id: laghw, ar: لغو, note: "attached to a stated or specific governor"}
+    note: "Qabawa ch. 4 (المستقر واللغو). Set on the shibh jumla (cx/jar_majrur or a zarf leaf)."
+    origin: T

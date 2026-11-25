@@ -1,0 +1,946 @@
+{
+  "schema": "tarkib-analysis@0.2",
+  "id": "ex08",
+  "registry": {
+    "name": "tarkib-registry",
+    "version": "0.2.0"
+  },
+  "source": {
+    "id": "ex08:src",
+    "text": "قَالَ لُقْمَانُ لِابْنِهِ يَا بُنَيَّ إِنَّ الْقُلُوبَ مَزَارِعُ فَازْرَعْ فِيهَا طِيبَ الْكَلَامِ فَإِنْ لَمْ يَنْبُتْ كُلُّهُ يَنْبُتْ بَعْضُهُ",
+    "revision": 1
+  },
+  "segments": {
+    "ex08:s1": {
+      "id": "ex08:s1",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 0,
+        "end": 5
+      },
+      "quote": {
+        "exact": "قَالَ"
+      },
+      "wordIndex": 0
+    },
+    "ex08:s2": {
+      "id": "ex08:s2",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 6,
+        "end": 15
+      },
+      "quote": {
+        "exact": "لُقْمَانُ"
+      },
+      "wordIndex": 1
+    },
+    "ex08:s3": {
+      "id": "ex08:s3",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 16,
+        "end": 18
+      },
+      "quote": {
+        "exact": "لِ"
+      },
+      "wordIndex": 2
+    },
+    "ex08:s4": {
+      "id": "ex08:s4",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 18,
+        "end": 23
+      },
+      "quote": {
+        "exact": "ابْنِ"
+      },
+      "wordIndex": 2
+    },
+    "ex08:s5": {
+      "id": "ex08:s5",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 23,
+        "end": 25
+      },
+      "quote": {
+        "exact": "هِ"
+      },
+      "wordIndex": 2
+    },
+    "ex08:s6": {
+      "id": "ex08:s6",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 26,
+        "end": 29
+      },
+      "quote": {
+        "exact": "يَا"
+      },
+      "wordIndex": 3
+    },
+    "ex08:s7": {
+      "id": "ex08:s7",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 30,
+        "end": 34
+      },
+      "quote": {
+        "exact": "بُنَ"
+      },
+      "wordIndex": 4,
+      "restored": "بُنَيْ"
+    },
+    "ex08:s8": {
+      "id": "ex08:s8",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 34,
+        "end": 37
+      },
+      "quote": {
+        "exact": "يَّ"
+      },
+      "wordIndex": 4,
+      "restored": "يَ"
+    },
+    "ex08:s9": {
+      "id": "ex08:s9",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 38,
+        "end": 43
+      },
+      "quote": {
+        "exact": "إِنَّ"
+      },
+      "wordIndex": 5
+    },
+    "ex08:s10": {
+      "id": "ex08:s10",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 44,
+        "end": 54
+      },
+      "quote": {
+        "exact": "الْقُلُوبَ"
+      },
+      "wordIndex": 6
+    },
+    "ex08:s11": {
+      "id": "ex08:s11",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 55,
+        "end": 64
+      },
+      "quote": {
+        "exact": "مَزَارِعُ"
+      },
+      "wordIndex": 7
+    },
+    "ex08:s12": {
+      "id": "ex08:s12",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 65,
+        "end": 67
+      },
+      "quote": {
+        "exact": "فَ"
+      },
+      "wordIndex": 8
+    },
+    "ex08:s13": {
+      "id": "ex08:s13",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 67,
+        "end": 74
+      },
+      "quote": {
+        "exact": "ازْرَعْ"
+      },
+      "wordIndex": 8
+    },
+    "ex08:s14": {
+      "id": "ex08:s14",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 75,
+        "end": 78
+      },
+      "quote": {
+        "exact": "فِي"
+      },
+      "wordIndex": 9
+    },
+    "ex08:s15": {
+      "id": "ex08:s15",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 78,
+        "end": 81
+      },
+      "quote": {
+        "exact": "هَا"
+      },
+      "wordIndex": 9
+    },
+    "ex08:s16": {
+      "id": "ex08:s16",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 82,
+        "end": 87
+      },
+      "quote": {
+        "exact": "طِيبَ"
+      },
+      "wordIndex": 10
+    },
+    "ex08:s17": {
+      "id": "ex08:s17",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 88,
+        "end": 98
+      },
+      "quote": {
+        "exact": "الْكَلَامِ"
+      },
+      "wordIndex": 11
+    },
+    "ex08:s18": {
+      "id": "ex08:s18",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 99,
+        "end": 101
+      },
+      "quote": {
+        "exact": "فَ"
+      },
+      "wordIndex": 12
+    },
+    "ex08:s19": {
+      "id": "ex08:s19",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 101,
+        "end": 105
+      },
+      "quote": {
+        "exact": "إِنْ"
+      },
+      "wordIndex": 12
+    },
+    "ex08:s20": {
+      "id": "ex08:s20",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 106,
+        "end": 110
+      },
+      "quote": {
+        "exact": "لَمْ"
+      },
+      "wordIndex": 13
+    },
+    "ex08:s21": {
+      "id": "ex08:s21",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 111,
+        "end": 119
+      },
+      "quote": {
+        "exact": "يَنْبُتْ"
+      },
+      "wordIndex": 14
+    },
+    "ex08:s22": {
+      "id": "ex08:s22",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 120,
+        "end": 125
+      },
+      "quote": {
+        "exact": "كُلُّ"
+      },
+      "wordIndex": 15
+    },
+    "ex08:s23": {
+      "id": "ex08:s23",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 125,
+        "end": 127
+      },
+      "quote": {
+        "exact": "هُ"
+      },
+      "wordIndex": 15
+    },
+    "ex08:s24": {
+      "id": "ex08:s24",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 128,
+        "end": 136
+      },
+      "quote": {
+        "exact": "يَنْبُتْ"
+      },
+      "wordIndex": 16
+    },
+    "ex08:s25": {
+      "id": "ex08:s25",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 137,
+        "end": 143
+      },
+      "quote": {
+        "exact": "بَعْضُ"
+      },
+      "wordIndex": 17
+    },
+    "ex08:s26": {
+      "id": "ex08:s26",
+      "sourceId": "ex08:src",
+      "span": {
+        "start": 143,
+        "end": 145
+      },
+      "quote": {
+        "exact": "هُ"
+      },
+      "wordIndex": 17
+    }
+  },
+  "nodes": {
+    "ex08:n1": {
+      "id": "ex08:n1",
+      "kind": "leaf",
+      "segmentId": "ex08:s1",
+      "wordClass": "class/fiil_madi",
+      "attrs": {
+        "attr/person": "ghaib",
+        "attr/number": "mufrad",
+        "attr/gender": "mudhakkar"
+      }
+    },
+    "ex08:n2": {
+      "id": "ex08:n2",
+      "kind": "leaf",
+      "segmentId": "ex08:s2",
+      "wordClass": "class/alam"
+    },
+    "ex08:n3": {
+      "id": "ex08:n3",
+      "kind": "leaf",
+      "segmentId": "ex08:s3",
+      "wordClass": "class/harf_jarr"
+    },
+    "ex08:n4": {
+      "id": "ex08:n4",
+      "kind": "leaf",
+      "segmentId": "ex08:s4",
+      "wordClass": "class/ism"
+    },
+    "ex08:n5": {
+      "id": "ex08:n5",
+      "kind": "leaf",
+      "segmentId": "ex08:s5",
+      "wordClass": "class/damir_muttasil"
+    },
+    "ex08:n6": {
+      "id": "ex08:n6",
+      "kind": "leaf",
+      "segmentId": "ex08:s6",
+      "wordClass": "class/harf_nida"
+    },
+    "ex08:n7": {
+      "id": "ex08:n7",
+      "kind": "leaf",
+      "segmentId": "ex08:s7",
+      "wordClass": "class/ism",
+      "notes": "diminutive ya' fused with the speaker's ya' by the shadda"
+    },
+    "ex08:n8": {
+      "id": "ex08:n8",
+      "kind": "leaf",
+      "segmentId": "ex08:s8",
+      "wordClass": "class/damir_muttasil",
+      "notes": "ياء المتكلم"
+    },
+    "ex08:n9": {
+      "id": "ex08:n9",
+      "kind": "leaf",
+      "segmentId": "ex08:s9",
+      "wordClass": "class/harf_nasikh"
+    },
+    "ex08:n10": {
+      "id": "ex08:n10",
+      "kind": "leaf",
+      "segmentId": "ex08:s10",
+      "wordClass": "class/ism"
+    },
+    "ex08:n11": {
+      "id": "ex08:n11",
+      "kind": "leaf",
+      "segmentId": "ex08:s11",
+      "wordClass": "class/ism"
+    },
+    "ex08:n12": {
+      "id": "ex08:n12",
+      "kind": "leaf",
+      "segmentId": "ex08:s12",
+      "wordClass": "class/harf_tafsir",
+      "notes": "فاء التفسير"
+    },
+    "ex08:n13": {
+      "id": "ex08:n13",
+      "kind": "leaf",
+      "segmentId": "ex08:s13",
+      "wordClass": "class/fiil_amr"
+    },
+    "ex08:n14": {
+      "id": "ex08:n14",
+      "kind": "leaf",
+      "segmentId": "ex08:s14",
+      "wordClass": "class/harf_jarr"
+    },
+    "ex08:n15": {
+      "id": "ex08:n15",
+      "kind": "leaf",
+      "segmentId": "ex08:s15",
+      "wordClass": "class/damir_muttasil"
+    },
+    "ex08:n16": {
+      "id": "ex08:n16",
+      "kind": "leaf",
+      "segmentId": "ex08:s16",
+      "wordClass": "class/ism"
+    },
+    "ex08:n17": {
+      "id": "ex08:n17",
+      "kind": "leaf",
+      "segmentId": "ex08:s17",
+      "wordClass": "class/ism"
+    },
+    "ex08:n18": {
+      "id": "ex08:n18",
+      "kind": "leaf",
+      "segmentId": "ex08:s18",
+      "wordClass": "class/harf_tafsir",
+      "notes": "فاء التفسير"
+    },
+    "ex08:n19": {
+      "id": "ex08:n19",
+      "kind": "leaf",
+      "segmentId": "ex08:s19",
+      "wordClass": "class/harf_shart"
+    },
+    "ex08:n20": {
+      "id": "ex08:n20",
+      "kind": "leaf",
+      "segmentId": "ex08:s20",
+      "wordClass": "class/harf_jazim"
+    },
+    "ex08:n21": {
+      "id": "ex08:n21",
+      "kind": "leaf",
+      "segmentId": "ex08:s21",
+      "wordClass": "class/fiil_mudari"
+    },
+    "ex08:n22": {
+      "id": "ex08:n22",
+      "kind": "leaf",
+      "segmentId": "ex08:s22",
+      "wordClass": "class/ism"
+    },
+    "ex08:n23": {
+      "id": "ex08:n23",
+      "kind": "leaf",
+      "segmentId": "ex08:s23",
+      "wordClass": "class/damir_muttasil"
+    },
+    "ex08:n24": {
+      "id": "ex08:n24",
+      "kind": "leaf",
+      "segmentId": "ex08:s24",
+      "wordClass": "class/fiil_mudari"
+    },
+    "ex08:n25": {
+      "id": "ex08:n25",
+      "kind": "leaf",
+      "segmentId": "ex08:s25",
+      "wordClass": "class/ism"
+    },
+    "ex08:n26": {
+      "id": "ex08:n26",
+      "kind": "leaf",
+      "segmentId": "ex08:s26",
+      "wordClass": "class/damir_muttasil"
+    },
+    "ex08:n27": {
+      "id": "ex08:n27",
+      "kind": "composition",
+      "construction": "cx/murakkab_idafi",
+      "children": [
+        {
+          "id": "ex08:e28",
+          "childId": "ex08:n4",
+          "role": "role/mudaf"
+        },
+        {
+          "id": "ex08:e29",
+          "childId": "ex08:n5",
+          "role": "role/mudaf_ilayh"
+        }
+      ]
+    },
+    "ex08:n30": {
+      "id": "ex08:n30",
+      "kind": "composition",
+      "construction": "cx/jar_majrur",
+      "children": [
+        {
+          "id": "ex08:e31",
+          "childId": "ex08:n3",
+          "role": "role/harf_jarr"
+        },
+        {
+          "id": "ex08:e32",
+          "childId": "ex08:n27",
+          "role": "role/majrur"
+        }
+      ]
+    },
+    "ex08:n33": {
+      "id": "ex08:n33",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex08:e34",
+          "childId": "ex08:n1",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex08:e35",
+          "childId": "ex08:n2",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex08:e36",
+          "childId": "ex08:n30",
+          "role": "role/mutaalliq"
+        }
+      ]
+    },
+    "ex08:n37": {
+      "id": "ex08:n37",
+      "kind": "implicit",
+      "implicitKind": "muqaddar",
+      "text": "أَدْعُو",
+      "wordClass": "class/fiil_mudari",
+      "anchor": {
+        "segmentId": "ex08:s6",
+        "side": "before"
+      }
+    },
+    "ex08:n38": {
+      "id": "ex08:n38",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "necessity": "wujuban",
+      "text": "أَنَا",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex08:s6",
+        "side": "before"
+      }
+    },
+    "ex08:n39": {
+      "id": "ex08:n39",
+      "kind": "composition",
+      "construction": "cx/murakkab_idafi",
+      "children": [
+        {
+          "id": "ex08:e40",
+          "childId": "ex08:n7",
+          "role": "role/mudaf"
+        },
+        {
+          "id": "ex08:e41",
+          "childId": "ex08:n8",
+          "role": "role/mudaf_ilayh"
+        }
+      ]
+    },
+    "ex08:n42": {
+      "id": "ex08:n42",
+      "kind": "composition",
+      "construction": "cx/jumla_nida",
+      "children": [
+        {
+          "id": "ex08:e43",
+          "childId": "ex08:n37",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex08:e44",
+          "childId": "ex08:n38",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex08:e45",
+          "childId": "ex08:n6",
+          "role": "role/harf_nida",
+          "qualifiers": [
+            "qual/naib_an_fiil"
+          ]
+        },
+        {
+          "id": "ex08:e46",
+          "childId": "ex08:n39",
+          "role": "role/maful_bih"
+        }
+      ]
+    },
+    "ex08:n48": {
+      "id": "ex08:n48",
+      "kind": "composition",
+      "construction": "cx/jumla_inna",
+      "children": [
+        {
+          "id": "ex08:e49",
+          "childId": "ex08:n9",
+          "role": "role/harf_nasikh"
+        },
+        {
+          "id": "ex08:e50",
+          "childId": "ex08:n10",
+          "role": "role/ism_inna"
+        },
+        {
+          "id": "ex08:e51",
+          "childId": "ex08:n11",
+          "role": "role/khabar_inna"
+        }
+      ]
+    },
+    "ex08:n52": {
+      "id": "ex08:n52",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "necessity": "wujuban",
+      "text": "أَنْتَ",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex08:s13",
+        "side": "inside"
+      }
+    },
+    "ex08:n53": {
+      "id": "ex08:n53",
+      "kind": "composition",
+      "construction": "cx/jar_majrur",
+      "children": [
+        {
+          "id": "ex08:e54",
+          "childId": "ex08:n14",
+          "role": "role/harf_jarr"
+        },
+        {
+          "id": "ex08:e55",
+          "childId": "ex08:n15",
+          "role": "role/majrur"
+        }
+      ]
+    },
+    "ex08:n56": {
+      "id": "ex08:n56",
+      "kind": "composition",
+      "construction": "cx/murakkab_idafi",
+      "children": [
+        {
+          "id": "ex08:e57",
+          "childId": "ex08:n16",
+          "role": "role/mudaf"
+        },
+        {
+          "id": "ex08:e58",
+          "childId": "ex08:n17",
+          "role": "role/mudaf_ilayh"
+        }
+      ]
+    },
+    "ex08:n59": {
+      "id": "ex08:n59",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex08:e60",
+          "childId": "ex08:n13",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex08:e61",
+          "childId": "ex08:n52",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex08:e62",
+          "childId": "ex08:n56",
+          "role": "role/maful_bih"
+        },
+        {
+          "id": "ex08:e63",
+          "childId": "ex08:n53",
+          "role": "role/mutaalliq"
+        }
+      ],
+      "facets": {
+        "facet/modality": "amr"
+      }
+    },
+    "ex08:n64": {
+      "id": "ex08:n64",
+      "kind": "composition",
+      "construction": "cx/fiil_murakkab",
+      "children": [
+        {
+          "id": "ex08:e65",
+          "childId": "ex08:n20",
+          "role": "role/harf_jazim"
+        },
+        {
+          "id": "ex08:e66",
+          "childId": "ex08:n21",
+          "role": "role/fiil"
+        }
+      ]
+    },
+    "ex08:n67": {
+      "id": "ex08:n67",
+      "kind": "composition",
+      "construction": "cx/murakkab_idafi",
+      "children": [
+        {
+          "id": "ex08:e68",
+          "childId": "ex08:n22",
+          "role": "role/mudaf"
+        },
+        {
+          "id": "ex08:e69",
+          "childId": "ex08:n23",
+          "role": "role/mudaf_ilayh"
+        }
+      ]
+    },
+    "ex08:n70": {
+      "id": "ex08:n70",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex08:e71",
+          "childId": "ex08:n64",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex08:e72",
+          "childId": "ex08:n67",
+          "role": "role/fail"
+        }
+      ]
+    },
+    "ex08:n73": {
+      "id": "ex08:n73",
+      "kind": "composition",
+      "construction": "cx/murakkab_idafi",
+      "children": [
+        {
+          "id": "ex08:e74",
+          "childId": "ex08:n25",
+          "role": "role/mudaf"
+        },
+        {
+          "id": "ex08:e75",
+          "childId": "ex08:n26",
+          "role": "role/mudaf_ilayh"
+        }
+      ]
+    },
+    "ex08:n76": {
+      "id": "ex08:n76",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex08:e77",
+          "childId": "ex08:n24",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex08:e78",
+          "childId": "ex08:n73",
+          "role": "role/fail"
+        }
+      ]
+    },
+    "ex08:n79": {
+      "id": "ex08:n79",
+      "kind": "composition",
+      "construction": "cx/jumla_shartiyya",
+      "children": [
+        {
+          "id": "ex08:e80",
+          "childId": "ex08:n19",
+          "role": "role/adat_shart"
+        },
+        {
+          "id": "ex08:e81",
+          "childId": "ex08:n70",
+          "role": "role/jumlat_shart"
+        },
+        {
+          "id": "ex08:e82",
+          "childId": "ex08:n76",
+          "role": "role/jawab_shart"
+        }
+      ]
+    },
+    "ex08:n83": {
+      "id": "ex08:n83",
+      "kind": "composition",
+      "construction": "cx/jumla_mufassara",
+      "children": [
+        {
+          "id": "ex08:e84",
+          "childId": "ex08:n59",
+          "role": "role/mufassar"
+        },
+        {
+          "id": "ex08:e85",
+          "childId": "ex08:n18",
+          "role": "role/harf_tafsir"
+        },
+        {
+          "id": "ex08:e86",
+          "childId": "ex08:n79",
+          "role": "role/tafsir"
+        }
+      ]
+    },
+    "ex08:n87": {
+      "id": "ex08:n87",
+      "kind": "composition",
+      "construction": "cx/jumla_mufassara",
+      "children": [
+        {
+          "id": "ex08:e88",
+          "childId": "ex08:n48",
+          "role": "role/mufassar"
+        },
+        {
+          "id": "ex08:e89",
+          "childId": "ex08:n12",
+          "role": "role/harf_tafsir"
+        },
+        {
+          "id": "ex08:e90",
+          "childId": "ex08:n83",
+          "role": "role/tafsir"
+        }
+      ]
+    },
+    "ex08:n91": {
+      "id": "ex08:n91",
+      "kind": "composition",
+      "construction": "cx/nida_wa_jawab",
+      "children": [
+        {
+          "id": "ex08:e92",
+          "childId": "ex08:n42",
+          "role": "role/nida"
+        },
+        {
+          "id": "ex08:e93",
+          "childId": "ex08:n87",
+          "role": "role/jawab_nida"
+        }
+      ],
+      "notes": "Solving Tarkeeb labels the second part منادى (p. 115)"
+    },
+    "ex08:n94": {
+      "id": "ex08:n94",
+      "kind": "composition",
+      "construction": "cx/jumlat_qawl",
+      "children": [
+        {
+          "id": "ex08:e95",
+          "childId": "ex08:n33",
+          "role": "role/qawl"
+        },
+        {
+          "id": "ex08:e96",
+          "childId": "ex08:n91",
+          "role": "role/maqula"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya",
+        "facet/modality": "khabariyya"
+      }
+    },
+    "ex08:n97": {
+      "id": "ex08:n97",
+      "kind": "composition",
+      "construction": "cx/nass",
+      "children": [
+        {
+          "id": "ex08:e98",
+          "childId": "ex08:n94",
+          "role": "role/jumla_ibtidaiyya"
+        }
+      ]
+    }
+  },
+  "roots": [
+    "ex08:n97"
+  ],
+  "relations": {
+    "ex08:r47": {
+      "id": "ex08:r47",
+      "type": "rel/dalil",
+      "from": {
+        "node": "ex08:n6"
+      },
+      "to": {
+        "node": "ex08:n37"
+      }
+    }
+  },
+  "meta": {
+    "title": "Quoted speech, a vocative, nested explanations and a condition (tarkib)",
+    "provenance": [
+      {
+        "source": "src/solving_tarkeeb",
+        "note": "pp. 112-115"
+      }
+    ]
+  }
+}

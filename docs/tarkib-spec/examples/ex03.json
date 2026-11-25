@@ -1,0 +1,775 @@
+{
+  "schema": "tarkib-analysis@0.2",
+  "id": "ex03",
+  "registry": {
+    "name": "tarkib-registry",
+    "version": "0.2.0"
+  },
+  "source": {
+    "id": "ex03:src",
+    "text": "فَلَا أُقْسِمُ بِمَوَاقِعِ النُّجُومِ ۝ وَإِنَّهُ لَقَسَمٌ لَوْ تَعْلَمُونَ عَظِيمٌ ۝ إِنَّهُ لَقُرْآنٌ كَرِيمٌ",
+    "revision": 1,
+    "locator": {
+      "work": "Qur'an",
+      "ref": "56:75-77"
+    },
+    "reading": "Hafs 'an 'Asim"
+  },
+  "segments": {
+    "ex03:s1": {
+      "id": "ex03:s1",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 0,
+        "end": 2
+      },
+      "quote": {
+        "exact": "فَ"
+      },
+      "wordIndex": 0
+    },
+    "ex03:s2": {
+      "id": "ex03:s2",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 2,
+        "end": 5
+      },
+      "quote": {
+        "exact": "لَا"
+      },
+      "wordIndex": 0
+    },
+    "ex03:s3": {
+      "id": "ex03:s3",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 6,
+        "end": 14
+      },
+      "quote": {
+        "exact": "أُقْسِمُ"
+      },
+      "wordIndex": 1
+    },
+    "ex03:s4": {
+      "id": "ex03:s4",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 15,
+        "end": 17
+      },
+      "quote": {
+        "exact": "بِ"
+      },
+      "wordIndex": 2
+    },
+    "ex03:s5": {
+      "id": "ex03:s5",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 17,
+        "end": 26
+      },
+      "quote": {
+        "exact": "مَوَاقِعِ"
+      },
+      "wordIndex": 2
+    },
+    "ex03:s6": {
+      "id": "ex03:s6",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 27,
+        "end": 37
+      },
+      "quote": {
+        "exact": "النُّجُومِ"
+      },
+      "wordIndex": 3
+    },
+    "ex03:s7": {
+      "id": "ex03:s7",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 40,
+        "end": 42
+      },
+      "quote": {
+        "exact": "وَ"
+      },
+      "wordIndex": 5
+    },
+    "ex03:s8": {
+      "id": "ex03:s8",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 42,
+        "end": 47
+      },
+      "quote": {
+        "exact": "إِنَّ"
+      },
+      "wordIndex": 5
+    },
+    "ex03:s9": {
+      "id": "ex03:s9",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 47,
+        "end": 49
+      },
+      "quote": {
+        "exact": "هُ"
+      },
+      "wordIndex": 5
+    },
+    "ex03:s10": {
+      "id": "ex03:s10",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 50,
+        "end": 52
+      },
+      "quote": {
+        "exact": "لَ"
+      },
+      "wordIndex": 6
+    },
+    "ex03:s11": {
+      "id": "ex03:s11",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 52,
+        "end": 58
+      },
+      "quote": {
+        "exact": "قَسَمٌ"
+      },
+      "wordIndex": 6
+    },
+    "ex03:s12": {
+      "id": "ex03:s12",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 59,
+        "end": 63
+      },
+      "quote": {
+        "exact": "لَوْ"
+      },
+      "wordIndex": 7
+    },
+    "ex03:s13": {
+      "id": "ex03:s13",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 64,
+        "end": 72
+      },
+      "quote": {
+        "exact": "تَعْلَمُ"
+      },
+      "wordIndex": 8
+    },
+    "ex03:s14": {
+      "id": "ex03:s14",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 72,
+        "end": 75
+      },
+      "quote": {
+        "exact": "ونَ"
+      },
+      "wordIndex": 8
+    },
+    "ex03:s15": {
+      "id": "ex03:s15",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 76,
+        "end": 83
+      },
+      "quote": {
+        "exact": "عَظِيمٌ"
+      },
+      "wordIndex": 9
+    },
+    "ex03:s16": {
+      "id": "ex03:s16",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 86,
+        "end": 91
+      },
+      "quote": {
+        "exact": "إِنَّ"
+      },
+      "wordIndex": 11
+    },
+    "ex03:s17": {
+      "id": "ex03:s17",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 91,
+        "end": 93
+      },
+      "quote": {
+        "exact": "هُ"
+      },
+      "wordIndex": 11
+    },
+    "ex03:s18": {
+      "id": "ex03:s18",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 94,
+        "end": 96
+      },
+      "quote": {
+        "exact": "لَ"
+      },
+      "wordIndex": 12
+    },
+    "ex03:s19": {
+      "id": "ex03:s19",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 96,
+        "end": 103
+      },
+      "quote": {
+        "exact": "قُرْآنٌ"
+      },
+      "wordIndex": 12
+    },
+    "ex03:s20": {
+      "id": "ex03:s20",
+      "sourceId": "ex03:src",
+      "span": {
+        "start": 104,
+        "end": 111
+      },
+      "quote": {
+        "exact": "كَرِيمٌ"
+      },
+      "wordIndex": 13
+    }
+  },
+  "nodes": {
+    "ex03:n1": {
+      "id": "ex03:n1",
+      "kind": "leaf",
+      "segmentId": "ex03:s1",
+      "wordClass": "class/harf_istinaf"
+    },
+    "ex03:n2": {
+      "id": "ex03:n2",
+      "kind": "leaf",
+      "segmentId": "ex03:s2",
+      "wordClass": "class/harf_zaid",
+      "notes": "Also read as a negation of an implied claim; see tafsir literature"
+    },
+    "ex03:n3": {
+      "id": "ex03:n3",
+      "kind": "leaf",
+      "segmentId": "ex03:s3",
+      "wordClass": "class/fiil_mudari"
+    },
+    "ex03:n4": {
+      "id": "ex03:n4",
+      "kind": "leaf",
+      "segmentId": "ex03:s4",
+      "wordClass": "class/harf_jarr"
+    },
+    "ex03:n5": {
+      "id": "ex03:n5",
+      "kind": "leaf",
+      "segmentId": "ex03:s5",
+      "wordClass": "class/ism"
+    },
+    "ex03:n6": {
+      "id": "ex03:n6",
+      "kind": "leaf",
+      "segmentId": "ex03:s6",
+      "wordClass": "class/ism"
+    },
+    "ex03:n7": {
+      "id": "ex03:n7",
+      "kind": "leaf",
+      "segmentId": "ex03:s7",
+      "wordClass": "class/harf_istinaf",
+      "notes": "waw of i'tirad"
+    },
+    "ex03:n8": {
+      "id": "ex03:n8",
+      "kind": "leaf",
+      "segmentId": "ex03:s8",
+      "wordClass": "class/harf_nasikh"
+    },
+    "ex03:n9": {
+      "id": "ex03:n9",
+      "kind": "leaf",
+      "segmentId": "ex03:s9",
+      "wordClass": "class/damir_muttasil"
+    },
+    "ex03:n10": {
+      "id": "ex03:n10",
+      "kind": "leaf",
+      "segmentId": "ex03:s10",
+      "wordClass": "class/harf_tawkid"
+    },
+    "ex03:n11": {
+      "id": "ex03:n11",
+      "kind": "leaf",
+      "segmentId": "ex03:s11",
+      "wordClass": "class/masdar"
+    },
+    "ex03:n12": {
+      "id": "ex03:n12",
+      "kind": "leaf",
+      "segmentId": "ex03:s12",
+      "wordClass": "class/harf_shart"
+    },
+    "ex03:n13": {
+      "id": "ex03:n13",
+      "kind": "leaf",
+      "segmentId": "ex03:s13",
+      "wordClass": "class/fiil_mudari"
+    },
+    "ex03:n14": {
+      "id": "ex03:n14",
+      "kind": "leaf",
+      "segmentId": "ex03:s14",
+      "wordClass": "class/damir_muttasil"
+    },
+    "ex03:n15": {
+      "id": "ex03:n15",
+      "kind": "leaf",
+      "segmentId": "ex03:s15",
+      "wordClass": "class/sifa_mushabbaha"
+    },
+    "ex03:n16": {
+      "id": "ex03:n16",
+      "kind": "leaf",
+      "segmentId": "ex03:s16",
+      "wordClass": "class/harf_nasikh"
+    },
+    "ex03:n17": {
+      "id": "ex03:n17",
+      "kind": "leaf",
+      "segmentId": "ex03:s17",
+      "wordClass": "class/damir_muttasil"
+    },
+    "ex03:n18": {
+      "id": "ex03:n18",
+      "kind": "leaf",
+      "segmentId": "ex03:s18",
+      "wordClass": "class/harf_tawkid"
+    },
+    "ex03:n19": {
+      "id": "ex03:n19",
+      "kind": "leaf",
+      "segmentId": "ex03:s19",
+      "wordClass": "class/ism"
+    },
+    "ex03:n20": {
+      "id": "ex03:n20",
+      "kind": "leaf",
+      "segmentId": "ex03:s20",
+      "wordClass": "class/sifa_mushabbaha"
+    },
+    "ex03:n21": {
+      "id": "ex03:n21",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "necessity": "wujuban",
+      "text": "أنا",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex03:s3",
+        "side": "after"
+      }
+    },
+    "ex03:n22": {
+      "id": "ex03:n22",
+      "kind": "composition",
+      "construction": "cx/murakkab_idafi",
+      "children": [
+        {
+          "id": "ex03:e23",
+          "childId": "ex03:n5",
+          "role": "role/mudaf"
+        },
+        {
+          "id": "ex03:e24",
+          "childId": "ex03:n6",
+          "role": "role/mudaf_ilayh"
+        }
+      ]
+    },
+    "ex03:n25": {
+      "id": "ex03:n25",
+      "kind": "composition",
+      "construction": "cx/jar_majrur",
+      "children": [
+        {
+          "id": "ex03:e26",
+          "childId": "ex03:n4",
+          "role": "role/harf_jarr"
+        },
+        {
+          "id": "ex03:e27",
+          "childId": "ex03:n22",
+          "role": "role/majrur"
+        }
+      ]
+    },
+    "ex03:n28": {
+      "id": "ex03:n28",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex03:e29",
+          "childId": "ex03:n3",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex03:e30",
+          "childId": "ex03:n21",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex03:e31",
+          "childId": "ex03:n25",
+          "role": "role/mutaalliq"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya",
+        "facet/modality": "qasam"
+      }
+    },
+    "ex03:n32": {
+      "id": "ex03:n32",
+      "kind": "implicit",
+      "implicitKind": "mahdhuf",
+      "anchor": {
+        "segmentId": "ex03:s14",
+        "side": "after"
+      },
+      "notes": "jawab of law, elided; a common taqdir is لعظّمتموه"
+    },
+    "ex03:n33": {
+      "id": "ex03:n33",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex03:e34",
+          "childId": "ex03:n13",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex03:e35",
+          "childId": "ex03:n14",
+          "role": "role/fail"
+        }
+      ]
+    },
+    "ex03:n36": {
+      "id": "ex03:n36",
+      "kind": "composition",
+      "construction": "cx/jumla_shartiyya",
+      "children": [
+        {
+          "id": "ex03:e37",
+          "childId": "ex03:n12",
+          "role": "role/adat_shart"
+        },
+        {
+          "id": "ex03:e38",
+          "childId": "ex03:n33",
+          "role": "role/jumlat_shart"
+        },
+        {
+          "id": "ex03:e39",
+          "childId": "ex03:n32",
+          "role": "role/jawab_shart"
+        }
+      ],
+      "facets": {
+        "facet/structure": "shartiyya"
+      }
+    },
+    "ex03:n40": {
+      "id": "ex03:n40",
+      "kind": "composition",
+      "construction": "cx/murakkab_tawsifi",
+      "children": [
+        {
+          "id": "ex03:e41",
+          "childId": "ex03:n11",
+          "role": "role/manut"
+        },
+        {
+          "id": "ex03:e42",
+          "childId": "ex03:n15",
+          "role": "role/naat"
+        }
+      ]
+    },
+    "ex03:n43": {
+      "id": "ex03:n43",
+      "kind": "composition",
+      "construction": "cx/jumla_inna",
+      "children": [
+        {
+          "id": "ex03:e44",
+          "childId": "ex03:n7",
+          "role": "role/harf_istinaf"
+        },
+        {
+          "id": "ex03:e45",
+          "childId": "ex03:n8",
+          "role": "role/harf_nasikh"
+        },
+        {
+          "id": "ex03:e46",
+          "childId": "ex03:n9",
+          "role": "role/ism_inna"
+        },
+        {
+          "id": "ex03:e47",
+          "childId": "ex03:n10",
+          "role": "role/harf_tawkid"
+        },
+        {
+          "id": "ex03:e48",
+          "childId": "ex03:n40",
+          "role": "role/khabar_inna"
+        },
+        {
+          "id": "ex03:e49",
+          "childId": "ex03:n36",
+          "role": "role/jumla_mutarida"
+        }
+      ],
+      "facets": {
+        "facet/structure": "ismiyya",
+        "facet/modality": "khabariyya"
+      },
+      "notes": "The inner parenthetical is attached to the clause it sits in, so np76 is discontinuous."
+    },
+    "ex03:c50": {
+      "id": "ex03:c50",
+      "kind": "choice",
+      "label": "موقع «وإنه لقسم...»",
+      "alternatives": [
+        {
+          "label": "اعتراض بين القسم وجوابه",
+          "nodeId": "ex03:n43",
+          "role": "role/jumla_mutarida",
+          "provenance": [
+            {
+              "source": "src/durr_masun"
+            }
+          ],
+          "id": "ex03:a51"
+        },
+        {
+          "label": "ليس اعتراضا بل تأكيد للأمر وتنبيه (ابن عطية)",
+          "nodeId": "ex03:n43",
+          "role": "role/jumla_istinafiyya",
+          "provenance": [
+            {
+              "source": "src/durr_masun",
+              "note": "reports Ibn 'Atiyya's view"
+            }
+          ],
+          "id": "ex03:a52"
+        }
+      ]
+    },
+    "ex03:n53": {
+      "id": "ex03:n53",
+      "kind": "composition",
+      "construction": "cx/murakkab_tawsifi",
+      "children": [
+        {
+          "id": "ex03:e54",
+          "childId": "ex03:n19",
+          "role": "role/manut"
+        },
+        {
+          "id": "ex03:e55",
+          "childId": "ex03:n20",
+          "role": "role/naat"
+        }
+      ]
+    },
+    "ex03:n56": {
+      "id": "ex03:n56",
+      "kind": "composition",
+      "construction": "cx/jumla_inna",
+      "children": [
+        {
+          "id": "ex03:e57",
+          "childId": "ex03:n16",
+          "role": "role/harf_nasikh"
+        },
+        {
+          "id": "ex03:e58",
+          "childId": "ex03:n17",
+          "role": "role/ism_inna"
+        },
+        {
+          "id": "ex03:e59",
+          "childId": "ex03:n18",
+          "role": "role/harf_tawkid"
+        },
+        {
+          "id": "ex03:e60",
+          "childId": "ex03:n53",
+          "role": "role/khabar_inna"
+        }
+      ],
+      "facets": {
+        "facet/structure": "ismiyya",
+        "facet/modality": "khabariyya"
+      },
+      "notes": "Verse 78 (في كتاب مكنون) continues the description; omitted here."
+    },
+    "ex03:n61": {
+      "id": "ex03:n61",
+      "kind": "composition",
+      "construction": "cx/jumla_qasamiyya",
+      "children": [
+        {
+          "id": "ex03:e62",
+          "childId": "ex03:n1",
+          "role": "role/harf_istinaf"
+        },
+        {
+          "id": "ex03:e63",
+          "childId": "ex03:n2",
+          "role": "role/harf_zaid"
+        },
+        {
+          "id": "ex03:e64",
+          "childId": "ex03:n28",
+          "role": "role/jumlat_qasam"
+        },
+        {
+          "id": "ex03:e65",
+          "childId": "ex03:c50",
+          "role": "role/jumla_mutarida"
+        },
+        {
+          "id": "ex03:e66",
+          "childId": "ex03:n56",
+          "role": "role/jawab_qasam"
+        }
+      ],
+      "facets": {
+        "facet/modality": "qasam"
+      }
+    },
+    "ex03:n73": {
+      "id": "ex03:n73",
+      "kind": "composition",
+      "construction": "cx/nass",
+      "children": [
+        {
+          "id": "ex03:e74",
+          "childId": "ex03:n61",
+          "role": "role/jumla_ibtidaiyya"
+        }
+      ]
+    }
+  },
+  "roots": [
+    "ex03:n73"
+  ],
+  "relations": {
+    "ex03:r67": {
+      "id": "ex03:r67",
+      "type": "rel/marji",
+      "from": {
+        "node": "ex03:n9"
+      },
+      "to": {
+        "node": "ex03:n28"
+      },
+      "attrs": {
+        "note": "the oath"
+      }
+    },
+    "ex03:r68": {
+      "id": "ex03:r68",
+      "type": "rel/marji",
+      "from": {
+        "node": "ex03:n17"
+      },
+      "to": {
+        "context": "القرآن"
+      }
+    },
+    "ex03:r69": {
+      "id": "ex03:r69",
+      "type": "rel/marji",
+      "from": {
+        "node": "ex03:n21"
+      },
+      "to": {
+        "context": "المتكلم"
+      }
+    },
+    "ex03:r70": {
+      "id": "ex03:r70",
+      "type": "rel/dalil",
+      "from": {
+        "node": "ex03:n32"
+      },
+      "to": {
+        "node": "ex03:n15"
+      },
+      "attrs": {
+        "note": "the jawab is understood from what precedes"
+      }
+    }
+  },
+  "meta": {
+    "title": "Qur'an 56:75-77: two parentheticals, one inside the other; a discontinuous na't phrase",
+    "provenance": [
+      {
+        "source": "src/durr_masun",
+        "locator": "56:75-77",
+        "note": "two i'tirads; Ibn 'Atiyya disputes the first"
+      }
+    ]
+  },
+  "readings": {
+    "ex03:rd71": {
+      "id": "ex03:rd71",
+      "label": "al-Samin al-Halabi",
+      "select": {
+        "ex03:c50": "ex03:a51"
+      },
+      "provenance": [
+        {
+          "source": "src/durr_masun"
+        }
+      ]
+    },
+    "ex03:rd72": {
+      "id": "ex03:rd72",
+      "label": "Ibn 'Atiyya (as reported)",
+      "select": {
+        "ex03:c50": "ex03:a52"
+      }
+    }
+  }
+}

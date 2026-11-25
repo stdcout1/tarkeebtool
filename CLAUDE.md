@@ -3,8 +3,10 @@
 Web app for hand-made tarkeeb (تركيب / إعراب) of Arabic sentences: the learner splits words
 into parts, labels type and role, links parts to heads; the app draws a dependency diagram
 coloured by case and writes the i'rab. It never parses automatically, only suggests.
-Full spec: `docs/HANDOFF.md`; the labelling flow and motion system: `docs/HANDOFF-labelling-flow.md`
-(wins over HANDOFF.md where they overlap). Decision log: `docs/decisions.md`.
+**The grammar model is the tarkīb spec: `docs/tarkib-spec/` (`SPEC.md`, `registry/*.yaml`,
+`schema/model.ts`, `examples/`, `tools/`), with its handoff in `docs/tarkib-spec/HANDOFF.md`.** It wins
+over everything below where they disagree. UI and look: `docs/HANDOFF.md`; the labelling flow and
+motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.md`.
 
 ## Commands (run inside the devenv shell / direnv)
 

@@ -1,0 +1,301 @@
+{
+  "schema": "tarkib-analysis@0.2",
+  "id": "ex05",
+  "registry": {
+    "name": "tarkib-registry",
+    "version": "0.2.0"
+  },
+  "source": {
+    "id": "ex05:src",
+    "text": "زَيْدٌ فِي الدَّارِ",
+    "revision": 1
+  },
+  "segments": {
+    "ex05:s1": {
+      "id": "ex05:s1",
+      "sourceId": "ex05:src",
+      "span": {
+        "start": 0,
+        "end": 6
+      },
+      "quote": {
+        "exact": "زَيْدٌ"
+      },
+      "wordIndex": 0
+    },
+    "ex05:s2": {
+      "id": "ex05:s2",
+      "sourceId": "ex05:src",
+      "span": {
+        "start": 7,
+        "end": 10
+      },
+      "quote": {
+        "exact": "فِي"
+      },
+      "wordIndex": 1
+    },
+    "ex05:s3": {
+      "id": "ex05:s3",
+      "sourceId": "ex05:src",
+      "span": {
+        "start": 11,
+        "end": 19
+      },
+      "quote": {
+        "exact": "الدَّارِ"
+      },
+      "wordIndex": 2
+    }
+  },
+  "nodes": {
+    "ex05:n1": {
+      "id": "ex05:n1",
+      "kind": "leaf",
+      "segmentId": "ex05:s1",
+      "wordClass": "class/alam"
+    },
+    "ex05:n2": {
+      "id": "ex05:n2",
+      "kind": "leaf",
+      "segmentId": "ex05:s2",
+      "wordClass": "class/harf_jarr"
+    },
+    "ex05:n3": {
+      "id": "ex05:n3",
+      "kind": "leaf",
+      "segmentId": "ex05:s3",
+      "wordClass": "class/ism"
+    },
+    "ex05:n4": {
+      "id": "ex05:n4",
+      "kind": "composition",
+      "construction": "cx/jar_majrur",
+      "children": [
+        {
+          "id": "ex05:e5",
+          "childId": "ex05:n2",
+          "role": "role/harf_jarr"
+        },
+        {
+          "id": "ex05:e6",
+          "childId": "ex05:n3",
+          "role": "role/majrur"
+        }
+      ]
+    },
+    "ex05:n7": {
+      "id": "ex05:n7",
+      "kind": "implicit",
+      "implicitKind": "mahdhuf",
+      "necessity": "wujuban",
+      "text": "كائن",
+      "wordClass": "class/ism_fail",
+      "anchor": {
+        "segmentId": "ex05:s1",
+        "side": "after"
+      }
+    },
+    "ex05:n8": {
+      "id": "ex05:n8",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "text": "هو",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex05:s1",
+        "side": "after"
+      }
+    },
+    "ex05:n9": {
+      "id": "ex05:n9",
+      "kind": "composition",
+      "construction": "cx/ism_amil",
+      "children": [
+        {
+          "id": "ex05:e10",
+          "childId": "ex05:n7",
+          "role": "role/amil_wasf"
+        },
+        {
+          "id": "ex05:e11",
+          "childId": "ex05:n8",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex05:e12",
+          "childId": "ex05:n4",
+          "role": "role/mutaalliq"
+        }
+      ]
+    },
+    "ex05:n13": {
+      "id": "ex05:n13",
+      "kind": "implicit",
+      "implicitKind": "mahdhuf",
+      "necessity": "wujuban",
+      "text": "استقرّ",
+      "wordClass": "class/fiil_madi",
+      "anchor": {
+        "segmentId": "ex05:s1",
+        "side": "after"
+      }
+    },
+    "ex05:n14": {
+      "id": "ex05:n14",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "text": "هو",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex05:s1",
+        "side": "after"
+      }
+    },
+    "ex05:n15": {
+      "id": "ex05:n15",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex05:e16",
+          "childId": "ex05:n13",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex05:e17",
+          "childId": "ex05:n14",
+          "role": "role/fail"
+        },
+        {
+          "id": "ex05:e18",
+          "childId": "ex05:n4",
+          "role": "role/mutaalliq"
+        }
+      ]
+    },
+    "ex05:c19": {
+      "id": "ex05:c19",
+      "kind": "choice",
+      "label": "تقدير متعلق الخبر",
+      "alternatives": [
+        {
+          "label": "شبه الجملة هي الخبر",
+          "nodeId": "ex05:n4",
+          "id": "ex05:a20"
+        },
+        {
+          "label": "متعلق بمحذوف تقديره كائن (الخبر مفرد)",
+          "nodeId": "ex05:n9",
+          "id": "ex05:a21",
+          "relationIds": [
+            "ex05:r23",
+            "ex05:r24"
+          ]
+        },
+        {
+          "label": "متعلق بمحذوف تقديره استقرّ (الخبر جملة)",
+          "nodeId": "ex05:n15",
+          "id": "ex05:a22",
+          "relationIds": [
+            "ex05:r25",
+            "ex05:r26"
+          ]
+        }
+      ]
+    },
+    "ex05:n27": {
+      "id": "ex05:n27",
+      "kind": "composition",
+      "construction": "cx/jumla_ismiyya",
+      "children": [
+        {
+          "id": "ex05:e28",
+          "childId": "ex05:n1",
+          "role": "role/mubtada"
+        },
+        {
+          "id": "ex05:e29",
+          "childId": "ex05:c19",
+          "role": "role/khabar"
+        }
+      ],
+      "facets": {
+        "facet/structure": "ismiyya",
+        "facet/modality": "khabariyya"
+      }
+    },
+    "ex05:n30": {
+      "id": "ex05:n30",
+      "kind": "composition",
+      "construction": "cx/nass",
+      "children": [
+        {
+          "id": "ex05:e31",
+          "childId": "ex05:n27",
+          "role": "role/jumla_ibtidaiyya"
+        }
+      ]
+    }
+  },
+  "roots": [
+    "ex05:n30"
+  ],
+  "relations": {
+    "ex05:r23": {
+      "id": "ex05:r23",
+      "type": "rel/taalluq",
+      "from": {
+        "node": "ex05:n4"
+      },
+      "to": {
+        "node": "ex05:n7"
+      }
+    },
+    "ex05:r24": {
+      "id": "ex05:r24",
+      "type": "rel/raabit",
+      "from": {
+        "node": "ex05:n8"
+      },
+      "to": {
+        "node": "ex05:n1"
+      },
+      "attrs": {
+        "kind": "damir"
+      }
+    },
+    "ex05:r25": {
+      "id": "ex05:r25",
+      "type": "rel/taalluq",
+      "from": {
+        "node": "ex05:n4"
+      },
+      "to": {
+        "node": "ex05:n13"
+      }
+    },
+    "ex05:r26": {
+      "id": "ex05:r26",
+      "type": "rel/raabit",
+      "from": {
+        "node": "ex05:n14"
+      },
+      "to": {
+        "node": "ex05:n1"
+      },
+      "attrs": {
+        "kind": "damir"
+      }
+    }
+  },
+  "meta": {
+    "title": "A shibh-jumla khabar under three analyses (one PP node shared by all)",
+    "provenance": [
+      {
+        "source": "src/mughni",
+        "note": "taqdir of the muta'allaq: noun or verb"
+      }
+    ]
+  }
+}

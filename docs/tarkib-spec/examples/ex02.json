@@ -1,0 +1,241 @@
+{
+  "schema": "tarkib-analysis@0.2",
+  "id": "ex02",
+  "registry": {
+    "name": "tarkib-registry",
+    "version": "0.2.0"
+  },
+  "source": {
+    "id": "ex02:src",
+    "text": "زَيْدٌ قَامَ",
+    "revision": 1
+  },
+  "segments": {
+    "ex02:s1": {
+      "id": "ex02:s1",
+      "sourceId": "ex02:src",
+      "span": {
+        "start": 0,
+        "end": 6
+      },
+      "quote": {
+        "exact": "زَيْدٌ"
+      },
+      "wordIndex": 0
+    },
+    "ex02:s2": {
+      "id": "ex02:s2",
+      "sourceId": "ex02:src",
+      "span": {
+        "start": 7,
+        "end": 12
+      },
+      "quote": {
+        "exact": "قَامَ"
+      },
+      "wordIndex": 1
+    }
+  },
+  "nodes": {
+    "ex02:n1": {
+      "id": "ex02:n1",
+      "kind": "leaf",
+      "segmentId": "ex02:s1",
+      "wordClass": "class/alam",
+      "attrs": {
+        "attr/inflection_state": "rafa",
+        "attr/irab_sign": "damma"
+      }
+    },
+    "ex02:n2": {
+      "id": "ex02:n2",
+      "kind": "leaf",
+      "segmentId": "ex02:s2",
+      "wordClass": "class/fiil_madi",
+      "attrs": {
+        "attr/irab_status": "mabni",
+        "attr/bina_marker": "fath"
+      }
+    },
+    "ex02:n3": {
+      "id": "ex02:n3",
+      "kind": "implicit",
+      "implicitKind": "mustatir",
+      "necessity": "jawazan",
+      "text": "هو",
+      "wordClass": "class/damir_mustatir",
+      "anchor": {
+        "segmentId": "ex02:s2",
+        "side": "after"
+      }
+    },
+    "ex02:n4": {
+      "id": "ex02:n4",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex02:e5",
+          "childId": "ex02:n2",
+          "role": "role/fiil"
+        },
+        {
+          "id": "ex02:e6",
+          "childId": "ex02:n3",
+          "role": "role/fail"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya",
+        "facet/modality": "khabariyya"
+      }
+    },
+    "ex02:n7": {
+      "id": "ex02:n7",
+      "kind": "composition",
+      "construction": "cx/jumla_ismiyya",
+      "children": [
+        {
+          "id": "ex02:e8",
+          "childId": "ex02:n1",
+          "role": "role/mubtada"
+        },
+        {
+          "id": "ex02:e9",
+          "childId": "ex02:n4",
+          "role": "role/khabar"
+        }
+      ],
+      "facets": {
+        "facet/structure": "ismiyya",
+        "facet/modality": "khabariyya"
+      }
+    },
+    "ex02:n10": {
+      "id": "ex02:n10",
+      "kind": "composition",
+      "construction": "cx/jumla_fiiliyya",
+      "children": [
+        {
+          "id": "ex02:e11",
+          "childId": "ex02:n1",
+          "role": "role/fail",
+          "qualifiers": [
+            "qual/muqaddam"
+          ]
+        },
+        {
+          "id": "ex02:e12",
+          "childId": "ex02:n2",
+          "role": "role/fiil"
+        }
+      ],
+      "facets": {
+        "facet/structure": "fiiliyya",
+        "facet/modality": "khabariyya"
+      }
+    },
+    "ex02:c13": {
+      "id": "ex02:c13",
+      "kind": "choice",
+      "label": "بنية الجملة",
+      "alternatives": [
+        {
+          "label": "مبتدأ وخبره جملة فعلية",
+          "nodeId": "ex02:n7",
+          "schools": [
+            "school/basri",
+            "school/mutaakhkhirun"
+          ],
+          "id": "ex02:a14",
+          "relationIds": [
+            "ex02:r16",
+            "ex02:r17"
+          ]
+        },
+        {
+          "label": "فاعل مقدم",
+          "nodeId": "ex02:n10",
+          "schools": [
+            "school/kufi"
+          ],
+          "id": "ex02:a15"
+        }
+      ]
+    },
+    "ex02:n20": {
+      "id": "ex02:n20",
+      "kind": "composition",
+      "construction": "cx/nass",
+      "children": [
+        {
+          "id": "ex02:e21",
+          "childId": "ex02:c13",
+          "role": "role/jumla_ibtidaiyya"
+        }
+      ]
+    }
+  },
+  "roots": [
+    "ex02:n20"
+  ],
+  "relations": {
+    "ex02:r16": {
+      "id": "ex02:r16",
+      "type": "rel/raabit",
+      "from": {
+        "node": "ex02:n3"
+      },
+      "to": {
+        "node": "ex02:n1"
+      },
+      "attrs": {
+        "kind": "damir"
+      }
+    },
+    "ex02:r17": {
+      "id": "ex02:r17",
+      "type": "rel/marji",
+      "from": {
+        "node": "ex02:n3"
+      },
+      "to": {
+        "node": "ex02:n1"
+      }
+    }
+  },
+  "meta": {
+    "title": "Same words, two schools: Basran nominal vs Kufan verbal reading",
+    "provenance": [
+      {
+        "source": "src/insaf"
+      },
+      {
+        "source": "https://shamela.ws/book/11539/494",
+        "note": "Kufans allow the fa'il before its verb"
+      }
+    ]
+  },
+  "readings": {
+    "ex02:rd18": {
+      "id": "ex02:rd18",
+      "label": "Basran",
+      "select": {
+        "ex02:c13": "ex02:a14"
+      },
+      "schools": [
+        "school/basri"
+      ]
+    },
+    "ex02:rd19": {
+      "id": "ex02:rd19",
+      "label": "Kufan",
+      "select": {
+        "ex02:c13": "ex02:a15"
+      },
+      "schools": [
+        "school/kufi"
+      ]
+    }
+  }
+}

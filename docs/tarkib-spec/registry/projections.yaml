@@ -1,0 +1,30 @@
+# Projections turn an analysis into text. They add no analysis: every word they print
+# comes from a label, role, attribute, facet or construction stored in the document.
+projections:
+  - id: proj/irab_word
+    ar: الإعراب كلمة كلمة
+    en: word-by-word i'rab (Arab-world style)
+    unit: leaf
+    order: text order
+    rule: "a group's role is printed on its head word, found through each construction's `head` (spec Section 10.5); exocentric groups get a group sentence"
+    template: "{word}: {class_label}، {role_label} {position_label}، وعلامة {state_label} {sign_label}"
+    status: draft
+  - id: proj/tarkib_narrative_en
+    en: tarkib narrative in English (Solving Tarkeeb style)
+    unit: composition
+    order: "post-order (children before parents), left to right; one paragraph per sentence"
+    steps:
+      leaf: "{word} = {label_ar} ({label_en})."
+      verb_leaf: "{word} = {tense_voice_label} in the word form of {sigha}."
+      contained_pronoun: "The pronoun inside it, which is “{text}”, is the {role_label}."
+      join: "The {first_child_role} along with its {other_child_roles} join up to become the {edge_role} of the {parent_head_label}."
+      join_clause: "… join up to become a {construction_label} ({facets}), which in turn becomes the {edge_role}."
+      root: "… join up to become a {construction_label} ({facets})."
+    particles: "Leaves whose role is in fam/huruf are listed with their label and left out of join sentences."
+    sources: [src/solving_tarkeeb]
+    note: "Wording from pp. 6-8, 20-21 and 37-38. Glosses in that translation are not always consistent (Connection is used for both معطوف and متعلق); the projection uses one gloss per role."
+    status: draft
+  - id: proj/tarkib_narrative_ur
+    ar: ترکیب (اردو)
+    status: blocked
+    note: "Needs the Urdu original of Hall-e-Tarkeeb for its wording (gap G32)."

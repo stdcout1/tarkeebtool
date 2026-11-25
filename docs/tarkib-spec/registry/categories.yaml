@@ -1,0 +1,36 @@
+# External syntactic categories. Traditional grammar states compatibility at this
+# level ("the khabar is mufrad, jumla or shibh jumla"), so roles list the
+# categories they accept and constructions declare the category they yield.
+categories:
+  - id: cat/ism
+    ar: مفرد / اسم
+    en: nominal (single word or nominal phrase)
+    note: "'Mufrad' in i'rab contrasts with jumla and shibh jumla; a multi-word idafa is still mufrad."
+  - id: cat/masdar_muawwal
+    parent: cat/ism
+    ar: مصدر مؤول
+    en: interpreted verbal noun (particle + clause read as a noun)
+  - id: cat/mahki
+    parent: cat/ism
+    ar: محكي
+    en: quoted material used as a noun (hikaya)
+  - id: cat/jumla
+    ar: جملة
+    en: clause
+  - id: cat/shibh_jumla
+    ar: شبه جملة
+    en: quasi-clause (prepositional phrase or adverbial zarf)
+    note: "Arab-world usage. Some Indo-Pakistani tarkib manuals reportedly use the same label for a participle with its dependents; unverified (gap G2)."
+  - id: cat/fiil
+    ar: فعل
+    en: verb slot
+  - id: cat/harf
+    ar: حرف
+    en: particle slot
+
+class_defaults:
+  # Which categories an atomic segment can fill, by word class.
+  class/ism: [cat/ism]
+  class/zarf: [cat/ism, cat/shibh_jumla]
+  class/fiil: [cat/fiil]
+  class/harf: [cat/harf]

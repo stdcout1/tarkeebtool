@@ -1,0 +1,131 @@
+# Sentence and clause classification as independent facets, not one enum.
+# A clause composition may carry several facets at once. `source` says where a
+# value comes from: user (asserted), default (from the construction, editable),
+# derived (computed from the graph for display, never stored).
+facets:
+  - id: facet/structure
+    ar: نوع الجملة باعتبار صدرها
+    en: structural type by first constituent
+    source: default
+    values:
+      - {id: ismiyya, ar: اسمية, en: nominal}
+      - {id: fiiliyya, ar: فعلية, en: verbal}
+      - {id: zarfiyya, ar: ظرفية, en: adverbial, authorities: [auth/ibn_hisham], note: "e.g. أعندك زيد؟ / أفي الدار زيد؟ when the zarf/PP governs the noun"}
+      - {id: shartiyya, ar: شرطية, en: conditional, authorities: [auth/zamakhshari, auth/qabawa], note: "Ibn Hisham folds it into fi'liyya"}
+    criteria_note: >
+      Criteria differ. Ibn Hisham classifies by the sadr (musnad or musnad ilayh),
+      ignoring preceding particles: كان زيد قائما and ظننته قائما are fi'liyya;
+      هيهات العقيق is ismiyya. Another lexicon entry counts أقائم الزيدان and
+      هيهات الأمر as fi'liyya. Kufans read زيد قام as fi'liyya (fa'il fronted).
+      Qabawa (pp. 21-23): three types, ismiyya, fi'liyya and shartiyya, by the sadr, meaning
+      the musnad, the musnad ilayh or the conditional tool; particles and fudlas before it do
+      not count. A conditional noun that is mubtada' or maf'ul still makes the sentence
+      shartiyya, because the conditional structure dominates the predicative one. Vocative
+      sentences are fi'liyya (implied أنادي). The type may differ with the taqdir or the
+      grammarian (فأينما تولوا فثم وجه الله؛ منذ يومان؛ the basmala, p. 25).
+      Solving Tarkeeb labels ليس/كان clauses جملة فعلية (p. 90) and writes sentence labels as
+      structure + خبرية/إنشائية, sometimes + a function word (ابتدائية، معطوفة، شرطية جزائية،
+      تعليلية، استفهامية).
+    sources: [src/mughni, src/qabawa, src/solving_tarkeeb]
+
+  - id: facet/complexity
+    ar: الكبرى والصغرى
+    en: major/minor clause
+    source: derived
+    values:
+      - {id: kubra, ar: كبرى, en: major (nominal clause whose khabar is a clause)}
+      - {id: sughra, ar: صغرى, en: minor (clause serving as khabar)}
+      - {id: kubra_wa_sughra, ar: كبرى وصغرى, en: both at once (middle layer of a nested chain)}
+      - {id: none, ar: لا كبرى ولا صغرى, en: neither}
+    sub_values:
+      - {id: dhat_wajhayn, ar: ذات وجهين, en: "major clause: nominal head, verbal tail", verify: true}
+      - {id: dhat_wajh, ar: ذات وجه, en: "major clause: nominal head and tail", verify: true}
+    derive: "kubra if a khabar slot is filled by cat/jumla; sughra if this clause fills a khabar slot"
+    sources: [src/mughni, src/dorar]
+
+  - id: facet/modality
+    ar: الخبر والإنشاء
+    en: declarative vs performative
+    source: user
+    values:
+      - {id: khabariyya, ar: خبرية, en: declarative}
+      - id: inshaiyya
+        ar: إنشائية
+        en: performative
+        children:
+          - id: talabiyya
+            ar: طلبية
+            children:
+              - {id: amr, ar: أمر}
+              - {id: nahy, ar: نهي}
+              - {id: istifham, ar: استفهام}
+              - {id: tamanni, ar: تمنٍّ}
+              - {id: nida, ar: نداء}
+              - {id: ard_tahdid, ar: عرض وتحضيض}
+              - {id: tarajji, ar: ترجٍّ, note: "classified as talabi by some, non-talabi by others"}
+          - id: ghayr_talabiyya
+            ar: غير طلبية
+            children:
+              - {id: taajjub, ar: تعجب}
+              - {id: madh_dhamm, ar: مدح وذم}
+              - {id: qasam, ar: قسم}
+              - {id: uqud, ar: صيغ العقود}
+    verify: true
+
+  - id: facet/polarity
+    ar: الإثبات والنفي
+    source: user
+    values: [{id: muthbata, ar: مثبتة}, {id: manfiyya, ar: منفية}]
+
+  - id: facet/kalam
+    ar: الكلام والجملة
+    en: complete utterance vs clause
+    source: user
+    values:
+      - {id: kalam_mufid, ar: كلام مفيد, en: complete, informative utterance}
+      - {id: jumla_ghayr_mufida, ar: جملة غير مفيدة, en: "clause that is not an independent utterance (e.g. protasis, sila)"}
+    sources: [src/mughni]
+
+  - id: facet/mahall
+    ar: المحل الإعرابي للجملة
+    en: case position of a clause
+    source: derived
+    values:
+      - {id: rafa, ar: في محل رفع}
+      - {id: nasb, ar: في محل نصب}
+      - {id: jarr, ar: في محل جر}
+      - {id: jazm, ar: في محل جزم}
+      - {id: none, ar: لا محل لها من الإعراب}
+    derive: "from the role edge that attaches the clause (see roles.yaml `case`), overridable per edge"
+
+  - id: facet/clause_function
+    ar: وظيفة الجملة
+    en: function of the clause in its host
+    source: derived
+    values:
+      # with a position (Ibn Hisham's seven)
+      - {id: khabariyya, ar: الواقعة خبرا, mahall: true}
+      - {id: haliyya, ar: الواقعة حالا, mahall: true}
+      - {id: mafuliyya, ar: الواقعة مفعولا به, mahall: true}
+      - {id: mudaf_ilayha, ar: المضاف إليها, mahall: true}
+      - {id: jawab_shart_jazim, ar: الواقعة جوابا لشرط جازم مقرونة بالفاء أو إذا, mahall: true}
+      - {id: tabia_li_mufrad, ar: التابعة لمفرد, mahall: true}
+      - {id: tabia_li_jumla_dhat_mahall, ar: التابعة لجملة لها محل, mahall: true}
+      # with a position: added by Qabawa (ch. 3)
+      - {id: mubtadaiyya, ar: الواقعة مبتدأ, mahall: true, authorities: [auth/qabawa], note: "includes a clause quoted as a mubtada' (على الحكاية)"}
+      - {id: failiyya, ar: الواقعة فاعلا أو نائبا عن الفاعل, mahall: true, authorities: [auth/qabawa]}
+      - {id: mustathna, ar: الواقعة مستثنى, mahall: true, authorities: [auth/qabawa]}
+      # without a position (Ibn Hisham's seven)
+      - {id: ibtidaiyya, ar: الابتدائية (أو المستأنفة عند ابن هشام), mahall: false}
+      - {id: mutarida, ar: المعترضة, mahall: false}
+      - {id: tafsiriyya, ar: التفسيرية, mahall: false}
+      - {id: jawab_qasam, ar: جواب القسم, mahall: false}
+      - {id: jawab_shart_ghayr_jazim, ar: الواقعة جوابا لشرط غير جازم أو جازم غير مقرونة بالفاء ولا بإذا, mahall: false}
+      - {id: sila, ar: صلة الموصول, mahall: false}
+      - {id: tabia_li_ma_la_mahall, ar: التابعة لما لا محل له, mahall: false}
+      # without a position: added or split by Qabawa (ch. 2)
+      - {id: istinafiyya, ar: الاستئنافية, mahall: false, authorities: [auth/qabawa], note: "includes جواب النداء and جواب الاستفهام"}
+      - {id: jumlat_shart_ghayr_zarfi, ar: جملة الشرط غير الظرفي, mahall: false, authorities: [auth/qabawa]}
+    note: "Abu Hayyan counted twelve clause types without position; the list is open. Qabawa lists ten with a position and ten without (contents, ch. 2-3). His criterion (p. 34): a clause has a position when a single word could stand in its place and take its case."
+    derive: "lookup from the role of the clause's edge (see roles.yaml `clause_function`)"
+    sources: [src/mughni, src/qabawa]
