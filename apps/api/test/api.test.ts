@@ -1,13 +1,33 @@
-import { analyses, createDb } from '@tarkeeb/db';
+import { readdirSync, readFileSync } from 'node:fs';
+import { newDoc, parseDoc } from '@tarkeeb/core';
+import { analyses, books, createDb, sentences, vocabOccurrences } from '@tarkeeb/db';
 import { eq } from 'drizzle-orm';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
+
+const examplesDir = new URL('../../../docs/tarkib-spec/examples/', import.meta.url).pathname;
+const exampleNames = readdirSync(examplesDir)
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => f.slice(0, -5))
+  .sort();
+const loadExample = (name: string) =>
+  parseDoc(JSON.parse(readFileSync(`${examplesDir}${name}.json`, 'utf8')));
 
 // Runs against the devenv test database (see vitest.config.ts), migrated + seeded.
 describe('api', () => {
   const { db, client } = createDb();
   const app = createApp(db);
   afterAll(() => client.end());
+  // The e2e run shares this database: start each test from a clean practice sentence.
+  beforeEach(async () => {
+    const [s] = await db
+      .select({ id: sentences.id })
+      .from(sentences)
+      .where(eq(sentences.text, 'ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ'));
+    if (!s) return;
+    await db.delete(vocabOccurrences).where(eq(vocabOccurrences.sentenceId, s.id));
+    await db.delete(analyses).where(eq(analyses.sentenceId, s.id));
+  });
 
   it('GET /api/health runs select 1', async () => {
     const res = await app.request('/api/health');
@@ -34,55 +54,97 @@ describe('api', () => {
     expect((await app.request('/api/books/practice-sentences/sentences/999')).status).toBe(404);
   });
 
-  it('PUT with an invalid graph returns 400 and a readable error', async () => {
-    const res = await app.request('/api/analyses/00000000-0000-4000-8000-000000000000', {
+  const put = (sentenceId: string, body: unknown) =>
+    app.request(`/api/analyses/${sentenceId}`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ schemaVersion: 2, sentence: '', words: 'x' }),
+      body: JSON.stringify(body),
     });
+  const practice = async () =>
+    (
+      (await (await app.request('/api/books/practice-sentences/sentences/1')).json()) as {
+        sentence: { id: string; text: string };
+      }
+    ).sentence;
+
+  it('PUT with a malformed document returns 400 and a readable error (I8)', async () => {
+    const res = await put('00000000-0000-4000-8000-000000000000', { schema: 'x', nodes: 'x' });
     expect(res.status).toBe(400);
     const body = (await res.json()) as {
       error: string;
       message: string;
       issues: { path: string }[];
     };
-    expect(body.error).toBe('Invalid analysis graph');
-    expect(body.issues.map((i) => i.path)).toEqual(
-      expect.arrayContaining(['schemaVersion', 'words', 'edges']),
-    );
-    expect(body.message).toContain('schemaVersion');
+    expect(body.error).toBe('Invalid analysis document');
+    expect(body.issues.map((i) => i.path)).toEqual(expect.arrayContaining(['schema', 'nodes']));
   });
 
-  it('PUT then GET round-trips a valid graph', async () => {
-    const s = (await (await app.request('/api/books/practice-sentences/sentences/1')).json()) as {
-      sentence: { id: string; text: string };
-    };
-    const graph = {
-      schemaVersion: 1,
-      sentence: s.sentence.text,
-      words: s.sentence.text.split(' ').map((text, i) => ({
-        id: `w${i}`,
-        kind: 'token',
-        text,
-        segments: [{ id: `s${i}`, text }],
-      })),
-      phrases: [],
-      edges: [],
-      notes: {},
-    };
-    const put = await app.request(`/api/analyses/${s.sentence.id}`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(graph),
-    });
-    expect(put.status).toBe(200);
-    expect(((await put.json()) as { status: string }).status).toBe('not_started');
+  it('PUT refuses a document that breaks an integrity invariant, and one for another text', async () => {
+    const s = await practice();
+    const doc = newDoc(s.text);
+    const root = doc.nodes[doc.roots[0] as string];
+    if (root?.kind === 'composition') root.children.push({ id: 'x', childId: 'nope', role: null });
+    const res = await put(s.id, doc);
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { issues: { path: string }[] }).issues[0]?.path).toBe('I1');
+    expect((await put(s.id, newDoc('نص آخر'))).status).toBe(400);
+  });
 
-    const get = (await (await app.request(`/api/analyses/${s.sentence.id}`)).json()) as {
-      graph: unknown;
+  it('a fresh analysis saves as not started and reads back unchanged', async () => {
+    const s = await practice();
+    const doc = newDoc(s.text);
+    const res = await put(s.id, doc);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { status: string }).status).toBe('not_started');
+    const get = (await (await app.request(`/api/analyses/${s.id}`)).json()) as {
+      doc: unknown;
+      vocab: unknown;
     };
-    // Stored as validated: fields the client left out get their defaults.
-    expect(get.graph).toEqual({ ...graph, dismissed: [] });
-    await db.delete(analyses).where(eq(analyses.sentenceId, s.sentence.id));
+    expect(get.doc).toEqual(doc);
+    expect(get.vocab).toEqual({});
+    await db.delete(analyses).where(eq(analyses.sentenceId, s.id));
+  });
+
+  it('the seeded spec examples load complete', async () => {
+    for (const [pos, ex] of [
+      [1, 'ex01'],
+      [2, 'ex02'],
+      [3, 'ex05'],
+    ] as const) {
+      const s = (await (await app.request(`/api/books/spec-examples/sentences/${pos}`)).json()) as {
+        sentence: { id: string };
+      };
+      const get = (await (await app.request(`/api/analyses/${s.sentence.id}`)).json()) as {
+        doc: unknown;
+        status: string;
+      };
+      expect(get.doc).toEqual(loadExample(ex));
+      expect(get.status).toBe('complete');
+    }
+  });
+
+  it('all eight spec examples survive save and reload unchanged', async () => {
+    // A throwaway book holding the examples' texts (deleted again below; cascades).
+    const [book] = await db
+      .insert(books)
+      .values({ slug: 'api-test-examples', title: 'API test' })
+      .returning();
+    try {
+      for (const [i, name] of exampleNames.entries()) {
+        const doc = loadExample(name);
+        const [s] = await db
+          .insert(sentences)
+          .values({ bookId: book?.id as string, position: i + 1, text: doc.source.text })
+          .returning();
+        const res = await put(s?.id as string, doc);
+        expect(res.status, name).toBe(200);
+        const get = (await (await app.request(`/api/analyses/${s?.id}`)).json()) as {
+          doc: unknown;
+        };
+        expect(get.doc, name).toEqual(doc);
+      }
+    } finally {
+      await db.delete(books).where(eq(books.id, book?.id as string));
+    }
   });
 });

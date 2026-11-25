@@ -10,6 +10,7 @@ import type { View } from '../model/view.ts';
 import {
   type Acceptance,
   type Condition,
+  type Construction,
   categoryOf,
   classAncestry,
   classOf,
@@ -18,6 +19,12 @@ import {
   registry,
   roleOf,
 } from '../registry/index.ts';
+import {
+  cmOrder as cmOrderOf,
+  cmRequired as cmRequiredOf,
+  cmRoles as cmRolesOf,
+  contentModel as contentModelOf,
+} from './contentModel.ts';
 
 /** The filler's word class (a leaf or implicit node), following construction heads. */
 export function headClass(view: View, n: Node): string | undefined {
@@ -65,8 +72,13 @@ const asList = (x: unknown): string[] => (Array.isArray(x) ? x : x ? [String(x)]
 export function acceptanceMatches(view: View, a: Acceptance, n: Node): boolean {
   if (a.cx) return n.kind === 'composition' && n.construction === a.cx;
   if (a.class) {
-    const anc = classAncestry(headClass(view, n));
-    return asList(a.class).some((c) => anc.includes(c));
+    const cls = headClass(view, n);
+    const anc = classAncestry(cls);
+    // A filler whose subclass is not known yet (حرف, not yet حرف جر) is not wrong for a role
+    // that wants a subclass of it: unknown is skipped, never failed (predicates.yaml).
+    return asList(a.class).some(
+      (c) => anc.includes(c) || (!!cls && classAncestry(c).includes(cls)),
+    );
   }
   if (a.cat) return fillerCategories(view, n).has(a.cat);
   return false;
@@ -245,3 +257,77 @@ export function rolesOfferedBy(construction: string | null | undefined): Role[] 
 
 export { roleOf };
 export const nodeTerminals = terminals;
+
+export interface ConstructionFit {
+  cx: Construction;
+  /** Children whose role the construction's content model does not list. */
+  unexpected: number;
+  /** Required slots of the content model no child fills. */
+  missing: number;
+  /** Children whose role the model lists. */
+  matched: number;
+}
+
+/**
+ * "What can these pieces form?" (spec §7 question 2): every construction ranked by how well its
+ * content model fits the children's roles, like ProseMirror's findWrapping. Ranking only.
+ */
+export function constructionsFor(children: { role: string | null }[]): ConstructionFit[] {
+  const roles = children.map((c) => c.role).filter((r): r is string => !!r);
+  const out = registry.constructions.map((cx) => {
+    const cm = contentModelOf(cx.content);
+    const slots = cm ? cmRolesOf(cm) : new Set<string>();
+    const slugs = roles.map((r) => r.slice(r.lastIndexOf('/') + 1));
+    const matched = slugs.filter((s) => slots.has(s)).length;
+    const unexpected = slugs.length - matched;
+    const missing = cm ? [...cmRequiredOf(cm)].filter((s) => !slugs.includes(s)).length : 0;
+    return { cx, unexpected, missing, matched };
+  });
+  return out.sort(
+    (a, b) =>
+      a.unexpected - b.unexpected ||
+      b.matched - a.matched ||
+      a.missing - b.missing ||
+      registry.constructions.indexOf(a.cx) - registry.constructions.indexOf(b.cx),
+  );
+}
+
+/**
+ * مقدم / مؤخر, suggested only (spec §10.2): the node's surface order against the canonical order
+ * of its parent's content model, compared with its siblings. Undefined when it already carries one
+ * of the two, when the construction's order is fixed, or when nothing is out of place.
+ */
+export function orderSuggestion(
+  view: View,
+  nodeId: Id,
+): 'qual/muqaddam' | 'qual/muakhkhar' | undefined {
+  const p = view.parentOf.get(nodeId);
+  if (!p?.child.role) return undefined;
+  if (p.child.qualifiers.some((q) => q === 'qual/muqaddam' || q === 'qual/muakhkhar'))
+    return undefined;
+  const cx = constructionOf(p.parent.construction);
+  const cm = cx ? contentModelOf(cx.content) : null;
+  if (!cx || !cm || cx.order === 'fixed') return undefined;
+  const canon = cmOrderOf(cm);
+  const slug = (r: string) => r.slice(r.lastIndexOf('/') + 1);
+  const firstPos = (n: Node) => {
+    const pos = nodeTerminals(view, n).flatMap((t) =>
+      t.kind === 'leaf' ? [view.doc.segments[t.segmentId]?.span.start ?? 0] : [],
+    );
+    return pos.length ? Math.min(...pos) : undefined;
+  };
+  const me = canon.indexOf(slug(p.child.role));
+  const myPos = firstPos(p.child.node);
+  if (me < 0 || myPos === undefined) return undefined;
+  let fronted = false;
+  let postponed = false;
+  for (const s of view.children(p.parent)) {
+    if (s.node.id === nodeId || !s.role) continue;
+    const other = canon.indexOf(slug(s.role));
+    const pos = firstPos(s.node);
+    if (other < 0 || pos === undefined || other === me) continue;
+    if (me > other && myPos < pos) fronted = true;
+    if (me < other && myPos > pos) postponed = true;
+  }
+  return fronted ? 'qual/muqaddam' : postponed ? 'qual/muakhkhar' : undefined;
+}

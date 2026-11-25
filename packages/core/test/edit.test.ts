@@ -1,214 +1,193 @@
 import { describe, expect, it } from 'vitest';
+import { newDoc } from '../src/model/create.ts';
+import type { AnalysisDoc } from '../src/model/doc.ts';
+import { integrityErrors } from '../src/model/integrity.ts';
+import { makeView } from '../src/model/view.ts';
 import {
-  Analysis,
-  addEdge,
-  addPhrase,
-  analysisStatus,
-  blankEntry,
-  clearPart,
-  dismissSuggestion,
-  findSegment,
-  generateIrab,
-  insertHidden,
-  newAnalysis,
+  addImplicitOps,
+  eraseOp,
+  groupOp,
   nextUnlabelled,
-  removeEdge,
-  removePhrase,
-  rolesFor,
-  setRole,
-  setType,
-  splitWord,
-  suggestions,
-  validate,
-} from '../src/index.ts';
-import sample from './fixtures/sample-1.json';
+  partsInOrder,
+  setRoleOp,
+  setTypeOp,
+  splitWordOps,
+} from '../src/ops/edit.ts';
+import { applyOp, type Op } from '../src/ops/ops.ts';
 
-let n = 0;
-const ids = () => `x${n++}`;
-const segId = (a: Analysis, text: string) =>
-  a.words.flatMap((w) => w.segments).find((s) => s.text === text)?.id as string;
+const ids = () => {
+  let i = 0;
+  return () => `t${i++}`;
+};
 
-/** Build the golden fixture by hand, the way a learner would in the editor. */
-function analyseByHand(): Analysis {
-  let a = newAnalysis('ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ', ids);
-  a = splitWord(a, a.words[0]?.id as string, ['ذَهَبْ', 'تُ']);
-  const [s1, s2, s3, s4, s5, s6] = ['ذَهَبْ', 'تُ', 'مِنَ', 'البَيْتِ', 'إِلَى', 'المَسْجِدِ'].map((t) =>
-    segId(a, t),
-  ) as string[];
-  a = setRole(setType(a, s1 as string, 'fil'), s1 as string, 'fil_madi');
-  a = setRole(setType(a, s2 as string, 'ism'), s2 as string, 'fail');
-  a = addEdge(a, s2 as string, s1 as string);
-  for (const [jarr, majrur] of [
-    [s3, s4],
-    [s5, s6],
-  ] as [string, string][]) {
-    a = setRole(setType(a, jarr, 'harf'), jarr, 'harf_jarr');
-    a = setType(a, majrur, 'ism');
-    const sug = suggestions(a).find((x) => x.edge.dep === majrur);
-    expect(sug?.role).toBe('ism_majrur');
-    a = addEdge(setRole(a, majrur, 'ism_majrur'), majrur, jarr, sug?.edge.relation);
-    a = addPhrase(a, jarr, majrur);
-  }
-  for (const p of a.phrases) a = addEdge(a, p.id, s1 as string);
-  return a;
+function editor(text: string) {
+  const newId = ids();
+  let doc: AnalysisDoc = newDoc(text, newId);
+  const run = (op: Op | null) => {
+    if (!op) throw new Error('no op');
+    doc = applyOp(doc, op).doc;
+    expect(integrityErrors(doc)).toEqual([]);
+  };
+  return {
+    get doc() {
+      return doc;
+    },
+    view: () => makeView(doc),
+    run,
+    newId,
+  };
 }
 
-describe('editing the sample sentence by hand', () => {
-  const a = analyseByHand();
-
-  it('ends complete and valid', () => {
-    expect(validate(a)).toEqual([]);
-    expect(analysisStatus(a)).toBe('complete');
+describe('edit builders', () => {
+  it('splits a word, keeps the first leaf, and re-cuts it', () => {
+    const e = editor('ذَهَبْتُ مِنَ البَيْتِ');
+    const first = partsInOrder(e.view())[0]?.id as string;
+    e.run(setTypeOp(e.view(), first, 'fiil'));
+    e.run(setRoleOp(e.view(), first, 'role/fiil'));
+    e.run(splitWordOps(e.view(), 0, ['ذَهَبْ', 'تُ'], e.newId));
+    let parts = partsInOrder(e.view());
+    expect(parts.map((p) => p.text)).toEqual(['ذَهَبْ', 'تُ', 'مِنَ', 'البَيْتِ']);
+    expect(parts[0]?.id).toBe(first);
+    expect(parts[0]?.role).toBe('role/fiil');
+    e.run(splitWordOps(e.view(), 0, ['ذَ', 'هَبْ', 'تُ'], e.newId));
+    parts = partsInOrder(e.view());
+    expect(parts.map((p) => p.text).slice(0, 3)).toEqual(['ذَ', 'هَبْ', 'تُ']);
+    e.run(splitWordOps(e.view(), 0, ['ذَهَبْتُ'], e.newId));
+    expect(partsInOrder(e.view()).map((p) => p.text)).toEqual(['ذَهَبْتُ', 'مِنَ', 'البَيْتِ']);
+    expect(splitWordOps(e.view(), 0, ['ذَهَبْ', 'ت'], e.newId)).toBeNull();
   });
 
-  it("infers the POS tags the i'rab needs", () => {
-    expect(['ذَهَبْ', 'تُ', 'مِنَ', 'البَيْتِ'].map((t) => findSegment(a, segId(a, t))?.pos)).toEqual([
-      'V',
-      'PRON',
-      'P',
-      'N',
-    ]);
+  it('a new type clears the role; the same type keeps it', () => {
+    const e = editor('زَيْدٌ قَامَ');
+    const z = partsInOrder(e.view())[0]?.id as string;
+    e.run(setTypeOp(e.view(), z, 'ism'));
+    e.run(setRoleOp(e.view(), z, 'role/mubtada'));
+    expect(setTypeOp(e.view(), z, 'ism')).toBeNull();
+    e.run(setTypeOp(e.view(), z, 'harf'));
+    expect(partsInOrder(e.view())[0]?.role).toBeNull();
   });
 
-  it("generates the same i'rab as the golden fixture", () => {
-    const golden = generateIrab(Analysis.parse(sample)).map((l) => l.text);
-    expect(generateIrab(a).map((l) => l.text)).toEqual(golden);
+  it('adds a hidden pronoun after a verb, in the same group, and erases it', () => {
+    const e = editor('زَيْدٌ قَامَ');
+    const q = partsInOrder(e.view())[1]?.id as string;
+    e.run(
+      addImplicitOps(
+        e.view(),
+        q,
+        { implicitKind: 'mustatir', text: 'هو', wordClass: 'class/damir_mustatir' },
+        e.newId,
+      ),
+    );
+    const parts = partsInOrder(e.view());
+    expect(parts.map((p) => p.text)).toEqual(['زَيْدٌ', 'قَامَ', '(هو)']);
+    expect(parts[2]?.parentId).toBe(parts[1]?.parentId);
+    e.run(eraseOp(e.view(), parts[2]?.id as string));
+    expect(partsInOrder(e.view())).toHaveLength(2);
   });
 
-  it('labels phrases PP and links them with متعلق', () => {
-    expect(a.phrases.map((p) => p.tag)).toEqual(['PP', 'PP']);
-    expect(a.edges.filter((e) => e.relation === 'link')).toHaveLength(2);
-  });
-});
-
-describe('edit rules', () => {
-  const g = () => Analysis.parse(structuredClone(sample));
-
-  it('a node keeps one head; relinking replaces the old head', () => {
-    const a = addEdge(g(), 's2', 's3', 'subj');
-    expect(a.edges.filter((e) => e.dep === 's2').map((e) => e.head)).toEqual(['s3']);
-  });
-
-  it('refuses self-links and loops', () => {
-    const a = g();
-    expect(addEdge(a, 's1', 's1')).toBe(a);
-    expect(addEdge(a, 's1', 's2')).toBe(a);
+  it('groups non-adjacent parts in reading order, and ungroups', () => {
+    const e = editor('أ ب ج د');
+    const [a, b, c] = partsInOrder(e.view()).map((p) => p.id);
+    e.run(groupOp(e.view(), [c as string, a as string], 'cx/murakkab_atfi', e.newId));
+    const g = e.view().parentOf.get(a as string)?.parent;
+    expect(g?.construction).toBe('cx/murakkab_atfi');
+    expect(g?.children.map((x) => x.childId)).toEqual([a, c]);
+    expect(e.view().parentOf.get(b as string)?.parent.id).not.toBe(g?.id);
+    e.run(eraseOp(e.view(), g?.id as string));
+    expect(e.view().parentOf.get(a as string)?.parent.id).toBe(
+      e.view().parentOf.get(b as string)?.parent.id,
+    );
   });
 
-  it('a role change updates the outgoing relation', () => {
-    const a = setRole(g(), 's2', 'naib_fail');
-    expect(a.edges.find((e) => e.dep === 's2')?.relation).toBe('pass');
-  });
-
-  it('a type change clears a role that does not allow it', () => {
-    expect(findSegment(setType(g(), 's2', 'harf'), 's2')?.role).toBeUndefined();
-  });
-
-  it('re-splitting keeps unchanged parts and drops links to removed ones', () => {
-    const a = splitWord(g(), 'w1', ['ذَهَبْ', 'تُ']);
-    expect(a.words[0]?.segments.map((s) => s.id)).toEqual(['s1', 's2']);
-    const merged = splitWord(g(), 'w1', ['ذَهَبْتُ']);
-    expect(merged.edges.some((e) => e.dep === 's2' || e.head === 's1')).toBe(false);
-    expect(splitWord(g(), 'w1', ['ذَهَبْ', 'ت'])).toEqual(g());
-  });
-
-  it('erases links, phrases and parts', () => {
-    expect(removeEdge(g(), 'e1').edges).toHaveLength(4);
-    expect(removePhrase(g(), 'p1').edges.some((e) => e.dep === 'p1')).toBe(false);
-    const c = clearPart(g(), 's4');
-    expect(findSegment(c, 's4')).toEqual({ id: 's4', text: 'البَيْتِ' });
-    expect(c.edges.some((e) => e.dep === 's4')).toBe(false);
-  });
-
-  it('inserts and erases hidden words', () => {
-    const a = insertHidden(g(), 'w1', 'هُوَ');
-    expect(a.words[1]?.kind).toBe('hidden');
-    const id = a.words[1]?.segments[0]?.id as string;
-    expect(clearPart(a, id).words).toHaveLength(5);
-  });
-
-  it('refuses partly overlapping phrases', () => {
-    const a = g();
-    expect(addPhrase(a, 's4', 's5')).toBe(a);
-  });
-
-  it("writes the i'rab of an unlinked مجرور without naming a head", () => {
-    const a = removeEdge(g(), 'e3');
-    const line = generateIrab(a).find((l) => l.segmentId === 's6');
-    expect(line?.body).toBe('اسم مجرور وعلامة جره الكسرة الظاهرة على آخره.');
-  });
-
-  it('only suggests while the preposition has no dependent', () => {
-    expect(suggestions(g())).toEqual([]);
-    const a = removeEdge(g(), 'e3');
-    expect(suggestions(a).map((s) => s.edge.dep)).toEqual(['s6']);
-    const key = suggestions(a)[0]?.key as string;
-    const dismissed = dismissSuggestion(a, key);
-    expect(suggestions(dismissed)).toEqual([]);
-    expect(dismissed.dismissed).toEqual([key]);
-    expect(dismissSuggestion(dismissed, key)).toBe(dismissed);
+  it('finds the next part that still needs a class or a role, wrapping round', () => {
+    const e = editor('أ ب ج');
+    const [a, b, c] = partsInOrder(e.view()).map((p) => p.id) as string[];
+    e.run(setTypeOp(e.view(), b as string, 'ism'));
+    e.run(setRoleOp(e.view(), b as string, 'role/fail'));
+    expect(nextUnlabelled(e.view(), a as string)).toBe(c);
+    expect(nextUnlabelled(e.view(), c as string)).toBe(a);
   });
 });
 
-describe('vocab helpers', () => {
-  it('starts an entry with only the word, as written', () => {
-    expect(blankEntry('fil', 'ذَهَبْ')).toMatchObject({ past: 'ذَهَبْ', present: '', root: [] });
-    expect(blankEntry('ism', 'البَيْتِ').singular).toBe('البَيْتِ');
-    expect(blankEntry('harf', 'مِنَ')).toEqual({ particle: 'مِنَ', meaning: '' });
+describe('construction ranking (spec §7, question 2)', () => {
+  it('ranks the iḍāfa first for a مضاف and a مضاف إليه, and the clause for فعل + فاعل', async () => {
+    const { constructionsFor } = await import('../src/advise/compat.ts');
+    expect(constructionsFor([{ role: 'role/mudaf' }, { role: 'role/mudaf_ilayh' }])[0]?.cx.id).toBe(
+      'cx/murakkab_idafi',
+    );
+    expect(constructionsFor([{ role: 'role/harf_jarr' }, { role: 'role/majrur' }])[0]?.cx.id).toBe(
+      'cx/jar_majrur',
+    );
+    const verbal = constructionsFor([
+      { role: 'role/fiil' },
+      { role: 'role/fail' },
+      { role: 'role/maful_bih' },
+    ]);
+    expect(verbal[0]?.cx.id).toBe('cx/jumla_fiiliyya');
   });
 });
 
-describe('labelling flow helpers', () => {
-  const blank = () => {
-    const a = newAnalysis('ذَهَبْتُ مِنَ البَيْتِ', () => Math.random().toString(36).slice(2));
-    const w = a.words[0]?.id as string;
-    return splitWord(a, w, ['ذَهَبْ', 'تُ']);
-  };
-  const ids = (a: Analysis) => a.words.flatMap((w) => w.segments.map((s) => s.id));
-
-  it('nextUnlabelled goes in reading order, skips labelled parts and wraps', () => {
-    let a = blank();
-    const [p0, p1, p2, p3] = ids(a) as [string, string, string, string];
-    expect(nextUnlabelled(a, p0)).toBe(p1);
-    a = setRole(a, p1, 'fail');
-    expect(nextUnlabelled(a, p0)).toBe(p2);
-    expect(nextUnlabelled(a, p3)).toBe(p0);
+describe('alternatives', () => {
+  it('adds a role-only alternative and a structural copy that shares the words', async () => {
+    const { addAlternativeOps } = await import('../src/ops/edit.ts');
+    const e = editor('زَيْدٌ قَامَ');
+    const [z, q] = partsInOrder(e.view()).map((p) => p.id) as [string, string];
+    e.run(setTypeOp(e.view(), z, 'ism'));
+    e.run(setRoleOp(e.view(), z, 'role/mubtada'));
+    const sentence = e.view().parentOf.get(z)?.parent.id as string;
+    // role-only
+    const r1 = addAlternativeOps(e.view(), z, e.newId, { roleOnly: 'role/fail' });
+    e.run(r1?.op ?? null);
+    const picked = makeView(e.doc, {
+      select: { [r1?.choiceId as string]: r1?.alternativeId as string },
+    });
+    expect(picked.parentOf.get(z)?.child.role).toBe('role/fail');
+    expect(e.view().parentOf.get(z)?.child.role).toBe('role/mubtada');
+    // structural copy of the sentence group
+    const r2 = addAlternativeOps(e.view(), sentence, e.newId);
+    e.run(r2?.op ?? null);
+    const copy = makeView(e.doc, {
+      select: { [r2?.choiceId as string]: r2?.alternativeId as string },
+    });
+    expect(copy.parentOf.get(q)?.parent.id).not.toBe(sentence);
+    expect(partsInOrder(copy).map((p) => p.id)).toContain(q);
   });
+});
 
-  it('nextUnlabelled includes hidden words and returns null when all are labelled', () => {
-    let a = blank();
-    a = insertHidden(a, a.words[0]?.id as string, 'هُوَ');
-    const all = ids(a);
-    expect(nextUnlabelled(a, all[1] as string)).toBe(all[2]);
-    for (const id of all) a = setRole(a, id, 'harf_jarr');
-    expect(nextUnlabelled(a, all[0] as string)).toBeNull();
+describe('مقدم / مؤخر suggestions (spec §10.2)', () => {
+  it('suggests مقدم for a fāʿil before its verb, unless it already says so', async () => {
+    const { orderSuggestion } = await import('../src/advise/compat.ts');
+    const { loadExample } = await import('./examples.ts');
+    const doc = loadExample('ex02');
+    const kufan = Object.values(doc.readings ?? {})[1]?.id as string;
+    const v = makeView(doc, { readingId: kufan });
+    expect(orderSuggestion(v, 'ex02:n1')).toBeUndefined(); // already qual/muqaddam
+    const stripped = structuredClone(doc);
+    const n10 = stripped.nodes['ex02:n10'];
+    if (n10?.kind === 'composition' && n10.children[0]) delete n10.children[0].qualifiers;
+    expect(orderSuggestion(makeView(stripped, { readingId: kufan }), 'ex02:n1')).toBe(
+      'qual/muqaddam',
+    );
+    expect(orderSuggestion(makeView(stripped, { readingId: kufan }), 'ex02:n2')).toBe(
+      'qual/muakhkhar',
+    );
   });
+});
 
-  it('rolesFor gives the verb roles in order, four ism groups, and searches the rest', () => {
-    expect(rolesFor('fil').map((g) => g.roles.map((r) => [r.id, r.case]))).toEqual([
-      [
-        ['fil_madi', 'none'],
-        ['fil_mudari_marfu', 'raf'],
-        ['fil_mudari_mansub', 'nasb'],
-        ['fil_mudari_majzum', 'jazm'],
-        ['fil_amr', 'none'],
-      ],
-    ]);
-    expect(rolesFor('ism').map((g) => g.id)).toEqual(['raf', 'nasb', 'jarr', 'follow']);
-    expect(rolesFor('harf')[0]?.roles).toHaveLength(5);
-    const found = rolesFor('ism', 'كان');
-    expect(found.flatMap((g) => g.roles.map((r) => r.id)).sort()).toEqual([
-      'ism_kana',
-      'khabar_kana',
-    ]);
-    expect(found.find((g) => g.id === 'nasb')?.roles.map((r) => r.id)).toEqual(['khabar_kana']);
-  });
-
-  it('setType clears the role when the type changes and keeps it otherwise', () => {
-    const start = blank();
-    const id = ids(start)[0] as string;
-    const a = setRole(start, id, 'fil_madi');
-    expect(findSegment(setType(a, id, 'fil'), id)?.role).toBe('fil_madi');
-    expect(findSegment(setType(a, id, 'ism'), id)?.role).toBeUndefined();
+describe('role menus for a part whose subclass is not known yet', () => {
+  it('offers حرف جر to a part classified only as حرف', async () => {
+    const { roleFit } = await import('../src/advise/compat.ts');
+    const { roleOf } = await import('../src/registry/index.ts');
+    const e = editor('مِنَ البَيْتِ');
+    const id = partsInOrder(e.view())[0]?.id as string;
+    e.run(setTypeOp(e.view(), id, 'harf'));
+    const v = e.view();
+    const fit = roleFit(
+      v,
+      roleOf('role/harf_jarr') as never,
+      v.doc.nodes[id] as never,
+      v.parentOf.get(id)?.parent.id,
+    );
+    expect(fit.fit).not.toBe('unlisted');
   });
 });

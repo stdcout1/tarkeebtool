@@ -2,11 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   type Bank,
   blankEntry,
+  classOf,
   type IsmEntry,
+  type Part,
   type ParticleEntry,
-  type Segment,
-  setNote,
-  typeLabel,
   type VerbEntry,
 } from '@tarkeeb/core';
 import { useEffect, useState } from 'react';
@@ -20,13 +19,19 @@ import { useDoc } from './store.ts';
 const BANK_NAME: Record<Bank, string> = { ism: 'Isms', fil: 'Verbs', harf: 'Particles' };
 type Draft = IsmEntry | VerbEntry | ParticleEntry;
 
-/** Notes for the selected part, filed into the bank that matches its type (Notes frame). */
-export function NotesCard({ segment }: { segment: Segment & { type: Bank } }) {
-  const bank = segment.type;
+/** The bank a part's notes go to: by the root of its word class. */
+export const bankOf = (p: Part): Bank | undefined =>
+  p.type === 'ism' ? 'ism' : p.type === 'fiil' ? 'fil' : p.type === 'harf' ? 'harf' : undefined;
+
+/**
+ * Notes for the selected part, filed into the bank that matches its type (Notes frame). The link
+ * between the part and its entry lives beside the analysis (vocab_occurrences), not inside it.
+ */
+export function NotesCard({ part, bank }: { part: Part; bank: Bank }) {
   const slug = BANK_SLUG[bank];
   const sentenceId = useDoc((s) => s.sentenceId);
-  const note = useDoc((s) => s.analysis?.notes[segment.id]);
-  const apply = useDoc((s) => s.apply);
+  const note = useDoc((s) => s.vocab[part.id]);
+  const segment = { id: part.id, text: part.text };
   const qc = useQueryClient();
 
   const existing = useQuery({
@@ -52,14 +57,15 @@ export function NotesCard({ segment }: { segment: Segment & { type: Bank } }) {
     mutationFn: async () => {
       if (!sentenceId) throw new Error('Open a sentence from a book to save words.');
       const entry = cleanEntry(draft);
-      const occurrence = { sentenceId, segmentId: segment.id };
+      const occurrence = { sentenceId, nodeId: part.id };
       return note && note.bank === bank
         ? api.updateVocab(slug, note.entryId, entry as never, occurrence)
         : api.createVocab(slug, entry as never, occurrence);
     },
     onSuccess: ({ id }) => {
       setLoadedId(id);
-      apply((a) => setNote(a, segment.id, { bank, entryId: id }));
+      const { vocab, setVocab } = useDoc.getState();
+      setVocab({ ...vocab, [part.id]: { bank, entryId: id } });
       void qc.invalidateQueries({ queryKey: ['vocab'] });
       setSaved(true);
     },
@@ -79,7 +85,7 @@ export function NotesCard({ segment }: { segment: Segment & { type: Bank } }) {
             <h2 lang="ar" className={styles.title}>
               {segment.text}
             </h2>
-            <Chip kind="type">{typeLabel(segment.type, segment.pos)}</Chip>
+            <Chip kind="type">{classOf(part.wordClass)?.ar ?? ''}</Chip>
             <span className={styles.meta}>
               {note ? `In the ${BANK_NAME[bank]} bank` : `Files to the ${BANK_NAME[bank]} bank`}
             </span>

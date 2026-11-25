@@ -1,0 +1,17 @@
+{
+  "slug": "spec-examples",
+  "title": "Spec examples",
+  "titleAr": "أمثلة المواصفة",
+  "source": "Worked analyses from the tarkīb spec (docs/tarkib-spec/examples), draft v0.2",
+  "license": null,
+  "sentences": [
+    {
+      "position": 1,
+      "text": "قَرَأَ الطَّالِبُ كِتَابَ النَّحْوِ",
+      "reference": "ex01",
+      "analysis": "ex01.json"
+    },
+    { "position": 2, "text": "زَيْدٌ قَامَ", "reference": "ex02", "analysis": "ex02.json" },
+    { "position": 3, "text": "زَيْدٌ فِي الدَّارِ", "reference": "ex05", "analysis": "ex05.json" }
+  ]
+}

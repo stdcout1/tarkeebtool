@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caseColours, contrast, gold, ink, semantic } from '../src/colour/index.ts';
-import type { Case } from '../src/schema/analysis.ts';
+import { type Case, caseColours, contrast, gold, ink, semantic } from '../src/colour/index.ts';
 
 const TEXT = 7;
 const NON_TEXT = 3;

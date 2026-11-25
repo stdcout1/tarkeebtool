@@ -1,20 +1,23 @@
 import {
-  type Analysis,
-  addEdge,
-  analysisStatus,
-  findSegment,
+  docStatus,
   type Id,
   nextUnlabelled,
-  roleById,
-  setRole,
-  setType,
+  type Op,
+  partOf,
+  partsInOrder,
+  roleOf,
+  setRoleOp,
+  setTypeOp,
+  type View,
   type WordType,
 } from '@tarkeeb/core';
 
 /**
  * The labelling flow (docs/HANDOFF-labelling-flow.md §3b): click an unlabelled part → type →
- * role → the next unlabelled part opens by itself. A pure reducer; effects are carried out by
- * `runtime.ts`. Rule numbers below refer to the table in §3b.
+ * role → the next unlabelled part opens by itself. A pure reducer over the current view; effects
+ * (spec ops to commit, timers, focus) are carried out by `runtime.ts`. Rule numbers below refer
+ * to the table in §3b. A part is a leaf or implicit node; its "type" is the root of its word
+ * class (اسم / فعل / حرف) and its role is the role on the edge that holds it.
  */
 
 export type Step = 'type' | 'role';
@@ -26,14 +29,14 @@ export interface LabelPopoverState {
   step: Step;
   dir: StepDir;
   phase: Phase;
-  /** Role step search (the user chose a search field over an "All roles" toggle). */
+  /** Role step search. */
   query: string;
 }
 
 export interface LabelFlowState {
   selectedId: Id | null;
   popover: LabelPopoverState | null;
-  split: { wordId: Id; phase: Phase; made: boolean } | null;
+  split: { wordIndex: number; phase: Phase; made: boolean } | null;
   /** The part just labelled while the auto-advance timer runs; null when not advancing. */
   advancing: Id | null;
 }
@@ -54,13 +57,12 @@ export type FlowEvent =
   /** The toolbar's type switch, acting on the selected part. */
   | { type: 'TOOLBAR_TYPE'; wordType: WordType }
   | { type: 'BACK' }
-  /** `link`: accepting the Suggested row also adds its link, in the same undo step. */
-  | { type: 'PICK_ROLE'; roleId: string; link?: { head: Id; relation: string } }
+  | { type: 'PICK_ROLE'; roleId: string }
   | { type: 'SET_QUERY'; query: string }
   | { type: 'ADVANCE' }
   | { type: 'CLOSE' }
   | { type: 'SPLIT' }
-  | { type: 'OPEN_SPLIT'; wordId: Id }
+  | { type: 'OPEN_SPLIT'; wordIndex: number }
   | { type: 'SPLIT_MADE' }
   | { type: 'SPLIT_CLOSE' }
   | { type: 'TOOL'; tool: string }
@@ -68,7 +70,7 @@ export type FlowEvent =
   | { type: 'DESELECT' };
 
 export type Effect =
-  | { kind: 'commit'; op: (a: Analysis) => Analysis }
+  | { kind: 'commit'; op: (v: View) => Op | null }
   | { kind: 'startAdvance' }
   | { kind: 'cancelAdvance' }
   | { kind: 'focusTile'; id: Id }
@@ -83,15 +85,12 @@ export interface Result {
 const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
 const letterCount = (t: string) => [...graphemes.segment(t)].length;
 
-const wordOfPart = (a: Analysis, id: Id) =>
-  a.words.find((w) => w.segments.some((s) => s.id === id));
-
 /** Rules 1 and 2: which step a part's popover opens on. */
-const stepFor = (a: Analysis, id: Id): Step => (findSegment(a, id)?.type ? 'role' : 'type');
+const stepFor = (v: View, id: Id): Step => (partOf(v, id)?.type ? 'role' : 'type');
 
-const open = (a: Analysis, id: Id): LabelPopoverState => ({
+const open = (v: View, id: Id): LabelPopoverState => ({
   partId: id,
-  step: stepFor(a, id),
+  step: stepFor(v, id),
   dir: 'none',
   phase: 'enter',
   query: '',
@@ -112,7 +111,17 @@ const CANCELS = new Set<FlowEvent['type']>([
   'OPEN_SPLIT',
 ]);
 
-export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Result {
+/** The written word's text, for split (leaves only). */
+function wordText(v: View, wordIndex: number): string {
+  const segs = Object.values(v.doc.segments)
+    .filter((s) => s.wordIndex === wordIndex)
+    .sort((a, b) => a.span.start - b.span.start);
+  const a = segs[0]?.span.start ?? 0;
+  const b = segs.at(-1)?.span.end ?? 0;
+  return v.doc.source.text.slice(a, b);
+}
+
+export function reduce(state: LabelFlowState, ev: FlowEvent, v: View): Result {
   const effects: Effect[] = [];
   let s = state;
 
@@ -126,27 +135,27 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
 
   switch (ev.type) {
     case 'CLICK_PART': {
-      const p = findSegment(a, ev.id);
+      const p = partOf(v, ev.id);
       if (!p) return done(s);
-      if (p.role) {
+      if (p.type && p.role) {
         // Rules 3 and 12: a labelled part is only selected.
         return done({ ...s, selectedId: p.id, popover: exiting(s.popover) });
       }
       if (isOpen(s) && s.popover?.partId === p.id) return done(s);
       // Rules 1, 2 and 11 (an open popover glides: same element, new part, no step animation).
-      return done({ ...s, selectedId: p.id, popover: open(a, p.id), split: null });
+      return done({ ...s, selectedId: p.id, popover: open(v, p.id), split: null });
     }
 
     case 'CLICK_ROLE_CHIP':
     case 'OPEN_ROLE': {
-      const p = findSegment(a, ev.id);
+      const p = partOf(v, ev.id);
       if (!p) return done(s);
       if (!p.type) {
         // Rule 4 needs a type; Role ▾ on an untyped part starts at the type step.
         if (ev.type === 'CLICK_ROLE_CHIP') return done(s);
-        return done({ ...s, selectedId: p.id, popover: { ...open(a, p.id), step: 'type' } });
+        return done({ ...s, selectedId: p.id, popover: { ...open(v, p.id), step: 'type' } });
       }
-      return done({ ...s, selectedId: p.id, popover: { ...open(a, p.id), step: 'role' } });
+      return done({ ...s, selectedId: p.id, popover: { ...open(v, p.id), step: 'role' } });
     }
 
     case 'PICK_TYPE': {
@@ -154,15 +163,15 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
       const pop = s.popover;
       if (pop?.step !== 'type') return done(s);
       const id = pop.partId;
-      effects.push({ kind: 'commit', op: (x) => setType(x, id, ev.wordType) });
+      effects.push({ kind: 'commit', op: (x) => setTypeOp(x, id, ev.wordType) });
       return done({ ...s, popover: { ...pop, step: 'role', dir: 'fwd', query: '' } });
     }
 
     case 'TOOLBAR_TYPE': {
       const id = s.selectedId;
-      const p = id ? findSegment(a, id) : undefined;
+      const p = id ? partOf(v, id) : undefined;
       if (!id || !p) return done(s);
-      effects.push({ kind: 'commit', op: (x) => setType(x, id, ev.wordType) });
+      effects.push({ kind: 'commit', op: (x) => setTypeOp(x, id, ev.wordType) });
       const keepsRole = p.type === ev.wordType && p.role;
       if (keepsRole) return done(s);
       // The part needs a role for its new type: continue on the role step.
@@ -171,7 +180,7 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
         ...s,
         popover: pop
           ? { ...pop, step: 'role', dir: pop.step === 'type' ? 'fwd' : 'none', query: '' }
-          : { ...open(a, id), step: 'role' },
+          : { ...open(v, id), step: 'role' },
       });
     }
 
@@ -186,21 +195,15 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
       return done(s.popover ? { ...s, popover: { ...s.popover, query: ev.query } } : s);
 
     case 'PICK_ROLE': {
-      // Rule 7.
+      // Rule 7. Any role may be chosen: fit is advice, never a block (spec §14).
       const pop = s.popover;
-      const p = pop ? findSegment(a, pop.partId) : undefined;
-      const role = roleById(ev.roleId);
-      if (!pop || !p || !role || !p.type || !role.types.includes(p.type)) return done(s);
+      const p = pop ? partOf(v, pop.partId) : undefined;
+      const role = roleOf(ev.roleId);
+      if (!pop || !p || !role) return done(s);
       const id = p.id;
-      const link = ev.link;
-      const op = (x: Analysis) => {
-        const withRole = setRole(x, id, ev.roleId);
-        return link ? addEdge(withRole, id, link.head, link.relation) : withRole;
-      };
-      effects.push({ kind: 'commit', op });
-      const after = op(a);
-      const next = nextUnlabelled(after, id);
-      const nextPart = next ? findSegment(after, next) : undefined;
+      effects.push({ kind: 'commit', op: (x) => setRoleOp(x, id, ev.roleId) });
+      const next = nextUnlabelled(v, id);
+      const nextPart = next ? partOf(v, next) : undefined;
       const then = nextPart
         ? `Next: ${nextPart.text}, choose its ${nextPart.type ? 'role' : 'type'}.`
         : 'All parts labelled.';
@@ -210,18 +213,18 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
     }
 
     case 'ADVANCE': {
-      // Rules 8 and 9 (the role is already committed: `a` is the analysis after it).
+      // Rules 8 and 9 (the role is already committed: `v` is the view after it).
       const from = s.advancing;
       if (!from) return done(s);
-      const next = nextUnlabelled(a, from);
+      const next = nextUnlabelled(v, from);
       if (next) {
-        return done({ ...s, advancing: null, selectedId: next, popover: open(a, next) });
+        return done({ ...s, advancing: null, selectedId: next, popover: open(v, next) });
       }
-      if (analysisStatus(a) === 'complete') {
+      if (docStatus(v.doc) === 'complete') {
         effects.push({ kind: 'announce', text: 'Sentence complete.' });
         effects.push({ kind: 'focusNext' });
       } else {
-        effects.push({ kind: 'announce', text: 'All parts labelled. Next: connect them (C).' });
+        effects.push({ kind: 'announce', text: 'All parts labelled. Next: group them (G).' });
       }
       return done({ ...s, advancing: null, popover: null, selectedId: from });
     }
@@ -238,24 +241,22 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
       // Rule 13.
       const pop = s.popover;
       if (pop?.step !== 'type') return done(s);
-      const word = wordOfPart(a, pop.partId);
-      if (word?.kind !== 'token' || letterCount(word.text) < 2) return done(s);
+      const p = partOf(v, pop.partId);
+      if (p?.node.kind !== 'leaf' || letterCount(wordText(v, p.wordIndex)) < 2) return done(s);
       return done({
         ...s,
         popover: exiting(pop),
-        split: { wordId: word.id, phase: 'enter', made: false },
+        split: { wordIndex: p.wordIndex, phase: 'enter', made: false },
       });
     }
 
-    case 'OPEN_SPLIT': {
-      const word = a.words.find((w) => w.id === ev.wordId);
-      if (word?.kind !== 'token') return done(s);
+    case 'OPEN_SPLIT':
+      if (letterCount(wordText(v, ev.wordIndex)) < 1) return done(s);
       return done({
         ...s,
         popover: exiting(s.popover),
-        split: { wordId: word.id, phase: 'enter', made: false },
+        split: { wordIndex: ev.wordIndex, phase: 'enter', made: false },
       });
-    }
 
     case 'SPLIT_MADE':
       return done(s.split ? { ...s, split: { ...s.split, made: true } } : s);
@@ -265,10 +266,11 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
       const sp = s.split;
       if (!sp) return done(s);
       const closed = { ...s, split: null };
-      const word = a.words.find((w) => w.id === sp.wordId);
-      const first = word?.segments.find((x) => !x.role);
+      const first = partsInOrder(v).find(
+        (x) => x.node.kind === 'leaf' && x.wordIndex === sp.wordIndex && !(x.type && x.role),
+      );
       if (sp.made && first) {
-        return done({ ...closed, selectedId: first.id, popover: open(a, first.id) });
+        return done({ ...closed, selectedId: first.id, popover: open(v, first.id) });
       }
       return done(closed);
     }
@@ -279,8 +281,8 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, a: Analysis): Resul
       return done({ ...s, popover: exiting(s.popover), split: null });
 
     case 'UNDO': {
-      // Rule 18: close at once (no exit animation); keep the selection if the part still exists.
-      const keep = s.selectedId && findSegment(a, s.selectedId) ? s.selectedId : null;
+      // Rule 18: close at once (no exit animation); keep the selection if the node still exists.
+      const keep = s.selectedId && v.doc.nodes[s.selectedId] ? s.selectedId : null;
       return done({ ...s, popover: null, split: null, selectedId: keep });
     }
 

@@ -34,13 +34,16 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 
 ## Where things live
 
-- `packages/core` — Zod schemas, tagset JSON, graph ops/validation, layout, colour, i'rab,
-  exports. Golden fixture: `packages/core/test/fixtures/sample-1.json`.
+- `packages/core` — the tarkīb spec model: compiled grammar registry (`npm run registry` after
+  editing `docs/tarkib-spec/registry/*.yaml`), analysis document + views, integrity I1–I8, ops
+  with inverses, advisories, iʿrāb and tarkīb-narrative projections, bracket diagram scene,
+  colour tokens, vocab. Golden data: the eight `docs/tarkib-spec/examples` and the narratives
+  `tools/narrate.py` prints for them (`packages/core/test/fixtures/narrative/`).
 - `packages/db` — Drizzle schema, client, migrations, seed.
 - `apps/api` — Hono REST under `/api` (books, sentences, analyses, vocab).
 - `apps/web` — Vite + React: `app/` shell, `editor/`, `render/` (SVG), `vocab/`, `ui/`,
   `styles/tokens.css` (the only place values live).
-- `data/books/` — seed book JSON.
+- `data/books/` — seed book JSON (a sentence may name a spec example as its starting analysis).
 
 ## Which skill to load
 

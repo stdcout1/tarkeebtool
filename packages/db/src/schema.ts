@@ -1,4 +1,4 @@
-import type { Analysis } from '@tarkeeb/core';
+import type { AnalysisDoc } from '@tarkeeb/core';
 import { sql } from 'drizzle-orm';
 import {
   check,
@@ -59,8 +59,12 @@ export const analyses = pgTable(
       .notNull()
       .unique()
       .references(() => sentences.id, { onDelete: 'cascade' }),
-    graph: jsonb('graph').$type<Analysis>().notNull(),
+    /** The analysis document of the tarkīb spec (docs/tarkib-spec, §10), validated by core. */
+    graph: jsonb('graph').$type<AnalysisDoc>().notNull(),
+    /** 2 = `tarkib-analysis@0.2` documents (1 was the pre-spec graph, removed in 0001). */
     schemaVersion: integer('schema_version').notNull(),
+    /** The registry version the document pins (`doc.registry.version`). */
+    registryVersion: text('registry_version').notNull(),
     status: text('status', { enum: ['not_started', 'in_progress', 'complete'] })
       .notNull()
       .default('not_started'),
@@ -124,6 +128,7 @@ export const vocabOccurrences = pgTable(
     sentenceId: uuid('sentence_id')
       .notNull()
       .references(() => sentences.id, { onDelete: 'cascade' }),
+    /** The leaf node the note is about (the column keeps its first name; ids are stable). */
     segmentId: text('segment_id').notNull(),
     ismId: uuid('ism_id').references(() => vocabIsms.id, { onDelete: 'cascade' }),
     verbId: uuid('verb_id').references(() => vocabVerbs.id, { onDelete: 'cascade' }),

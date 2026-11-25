@@ -39,20 +39,23 @@ UUID PKs (`gen_random_uuid()`), `created_at`/`updated_at timestamptz` everywhere
 
 - `books` (slug unique, title, title_ar, source, license)
 - `sentences` (book_id → books, position, text, reference; unique(book_id, position))
-- `analyses` (sentence_id unique → sentences, graph jsonb = core `Analysis`,
-  schema_version, status check in not_started|in_progress|complete)
+- `analyses` (sentence_id unique → sentences, graph jsonb = the tarkīb spec `AnalysisDoc`,
+  schema_version 2, registry_version = `doc.registry.version`, status check in
+  not_started|in_progress|complete). jsonb reorders keys: round trips are value-equal.
 - `vocab_isms`, `vocab_verbs` (form_kind simple ⇒ simple_pattern 1–6 & complex_form null;
   complex ⇒ reverse, complex_form 2–10), `vocab_particles`
-- `vocab_occurrences` (sentence_id, segment_id text, exactly one of
-  ism_id/verb_id/particle_id via check; index on each FK)
+- `vocab_occurrences` (sentence_id, segment_id text — it holds the part's **leaf node id**,
+  name kept to avoid a rename migration; exactly one of ism_id/verb_id/particle_id; index on each
+  FK). It is also the source of the editor's "in a vocab bank" marks.
 
-The `graph` column is validated with the core Zod `Analysis` schema at the API boundary
-(PUT returns 400 with a readable error on invalid graphs).
+The PUT validates the document with core: I8 (`checkSchema`) and I1–I7 (`checkIntegrity`) block
+a save with a readable 400; grammar never does (advisories are not stored).
 
 ## Seed
 
 `npm run db:seed` runs `packages/db/src/seed.ts`. It must be **idempotent** (upsert by
-book slug and (book_id, position)). Source: `data/books/*.json`. Ask the user before
+book slug and (book_id, position)). A sentence may name a spec example (`"analysis":
+"ex01.json"`): it is inserted only if the sentence has no analysis yet (never overwrites). Source: `data/books/*.json`. Ask the user before
 adding new books; Qur'an text must be Tanzil Uthmani (CC BY 3.0, unaltered, attributed in
 `books.license`).
 

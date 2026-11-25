@@ -36,14 +36,18 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
 
 ## Editor
 
-- **Top bar** (gold, one row). Left: Select V, Split S, Connect C, Hidden H, Phrase P,
-  Erase E, Undo/Redo. Centre: ‹ prev · book title / "Sentence n of m" · next ›
-  (Next becomes the filled button when complete). Right: type segmented control
-  اسم/فعل/حرف, Role ▾, Notes, Vocab link.
+- **Top bar** (gold, one row at 1440px — it has ~5px to spare). Left: Select V, Split S,
+  Group G, Relate R, Implicit H, Erase E, Undo/Redo. Centre: ‹ prev · book title /
+  "Sentence n of m" · next ›. Right: type segmented control اسم/فعل/حرف, Role ▾, Notes and
+  Inspector (icon buttons), Vocab link.
 - **Sentence card**: paper, centred, max 1056px, grows downward; a layer appears only
-  when it has content: Words → Type → Role → Links → Phrases → generated i'rab.
-  Uppercase caption row labels on the left. Header: "Sentence n", word/part count,
-  status (Not started / "4 of 6 parts labelled" + bar / Complete pill), Export.
+  when it has content: Words → Class → Role → Groups → generated text (I'rab | Tarkib tabs).
+  Uppercase caption row labels on the left. Header: "Sentence n", word/part count, reading
+  picker (when the analysis has readings), advisory count, Relations (n) toggle, status
+  (Not started / "4 of 6 parts labelled" + bar / Complete pill), Export (spec JSON).
+- **The model is the tarkīb spec** (`docs/tarkib-spec`, `tarkeeb-domain` skill): parts are leaf
+  and implicit nodes; roles sit on the edge to the parent group; groups are compositions with a
+  construction; relations are arcs; choices + readings make views. The editor shows one view.
 - **Labelling flow** (`docs/HANDOFF-labelling-flow.md`): clicking a part with no role opens the
   label popover (`editor/label/`) — type step (1 2 3, S splits) → role step (common roles by group,
   a search field for the rest, Backspace = back) → the next unlabelled part opens by itself.
@@ -51,31 +55,45 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
   `label/runtime.ts` dispatches and runs effects. Positioned with Floating UI, portalled to body.
 - **Split popover**: one key per grapheme via `Intl.Segmenter({granularity:'grapheme'})`, drag or
   Shift+←/→, Enter = Make part; closing after a cut opens the type step on the word's first part.
-- **Notes card** opens below the sentence card; primary = Save to vocab bank.
+- **Group tool**: click parts/groups (gaps allowed), Enter → an untyped group, then its popover
+  (`label/GroupPopover.tsx`): construction ranked by `constructionsFor` (content-model fit) or
+  untyped → the group's role (same `RoleStep` as parts). Clicking a bracket label reopens it.
+- **Relate**: two clicks → `label/RelationPopover.tsx` (the role's `expects_relation` first).
+  **Implicit**: `ImplicitPopover.tsx` (مستتر presets, or محذوف/مقدر/في الفعل + optional text).
+- **Inspector card** (`Inspector.tsx`, toolbar or I): class, attributes, facets (derived ones
+  read-only), role/qualifiers/position override, relations, alternatives (role-only or a copy of a
+  group) and readings, advisories with "I mean this" overrides. Every list is from the registry.
+- **Notes card** opens below the sentence card; primary = Save to vocab bank. The part ↔ entry
+  link is `vocab_occurrences` (leaf node id), returned with the analysis as `vocab`.
 - **Corner controls** (bottom-left, fixed): Info (modal: steps, keys, colour key) and Settings
-  (popover above the gear; Suggestions switch, off by default, kept in localStorage).
+  (popover above the gear; Suggestions switch, off by default, kept in localStorage — it gates
+  the spec's only suggestions: مقدم/مؤخر from word order, shown in the inspector).
 - Icons: Lucide via `ui/Icon` names only. Modals: `ui/Modal` (native `<dialog>`).
 
-## Diagram geometry (computed in `core/layout`, drawn by `render/`)
+## Diagram (spec §15; computed in `core/diagram/scene.ts`, drawn by `render/Diagram.tsx`)
 
 960px host, 8px grid. Tile width = ceil8(max(text + 16 + max(0, 16·letters − 40), chips + 16,
-56)) — long words get extra room. Words right-to-left, 48px gap; parts of one word 8px apart on a
-shared tint (radius 20). Per part: tile y16 h80 · type chip y112 h24 · role chip y144 h32 ·
-bar y192 h8 (links start at y200). Level-1 links bottom at y248, label pill y256 h24.
-Phrases: bracket y294–304, label y312, node dot y344–352, links from y352. Deeper levels
-bottom at y400, y456 … (+56). Short links first; height map so lines never cross labels;
-separate ports per head. Stroke 2.5, suggestions dashed `6 6`, arrowhead at the head.
-Text widths are measured in the browser and passed into layout (core stays DOM-free).
+56)). Words right-to-left, 48px gap; parts of one word 8px apart on a shared tint. Per part:
+tile y16 h80 · class chip y112 h24 · role chip y144 h32 · bar y192 h8 in the colour of its
+position (a head word shows its group's). Implicit nodes: dashed ghost tiles "(هو)" at their
+anchor. Groups: bracket rows from y232, +96 per row; level = 1 + tallest child, labels that
+collide take extra rows; a discontinuous group's bracket is dashed over non-members and sits
+below what it overlaps. Under each bracket: construction label (template filled from facets,
+dashed when untyped) then the group's role chip. The text root (cx/nass) is not drawn.
+Relations: arcs above the words, off until toggled or just drawn. Alternatives: a marker that
+opens the inspector. Text widths are measured in the browser (core stays DOM-free).
 
 ## Editor state and interaction
 
-- `editor/store.ts`: `useDoc` (analysis + zundo history; `loadDoc` resets history) and `useUi`
-  (tool, selection, pending two-click source, open popover, notes, dismissed suggestions).
-- Every edit goes through `apply(coreOp)` — add new behaviour as a pure op in
-  `packages/core/src/graph/edit.ts` with a test, not as ad-hoc state changes.
-- Keys: V S C H P E tools, Ctrl/Cmd+Z / Shift+Ctrl/Cmd+Z, Enter accepts the selected part's
-  suggestion, Esc cancels pending → closes popover → dismisses suggestion → deselects.
-- Previews: `/preview/sample-1` (golden fixture) and `/preview/blank` (bare sentence); neither saves.
+- `editor/store.ts`: `useDoc` (the spec document, reading/picks, op history of {op, inverse},
+  vocab marks; `loadDoc` resets history), `useView()` (the current view), and `useUi` (tool,
+  selection, Group picks, Relate source, popover, notes/inspector, relation arcs, refusal).
+- Every edit is a spec `Op` through `apply(op)` (refused, with a message, if it would break an
+  integrity invariant). Build ops with the pure helpers in `packages/core/src/ops/edit.ts`
+  (with a test), never by mutating state.
+- Keys: V S G R H E tools, Ctrl/Cmd+Z / Shift+Ctrl/Cmd+Z, Enter groups the picks, I inspector,
+  Esc cancels the Relate source → closes popovers → clears picks → deselects.
+- Previews (never save): `/preview/blank`, `/preview/split`, `/preview/examples/ex01…ex08`.
 
 ## Motion
 
@@ -94,7 +112,7 @@ own; containers do).
   (every button gets `m-state m-press` from `buttonClass`).
 - `render/appear.tsx`: `<Appear as cls>` animates only elements that mount after the first
   paint — nothing animates on page load, and a re-render never replays an entrance.
-- Links fade, never draw on, and hide while words move. Reduced motion: one `:root` override
+- Brackets and arcs fade, never draw on, and hide while words move. Reduced motion: one `:root` override
   zeroes every duration; appearing things still fade over 100 ms; JS timers use
   `useReducedMotion()`.
 
@@ -109,4 +127,5 @@ ar.body 24/40 · ar.heading 32/48·700 · ar.sentence 40/56 · ar.display 56/72�
 Vitest + Testing Library for components. Playwright for e2e and screenshots (see the
 `webapp-testing` skill; this repo uses the Node `@playwright/test` API rather than Python;
 browsers come from devenv).
-Phase 5 reference: golden fixture at 1440px matches the "3 · Complete" frame.
+E2E covers all eight spec examples (`e2e/examples.spec.ts`) and building an analysis in the UI
+(`e2e/building.spec.ts`).

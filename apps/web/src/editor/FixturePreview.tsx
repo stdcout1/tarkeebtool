@@ -1,38 +1,47 @@
-import { Analysis, newAnalysis, splitWord } from '@tarkeeb/core';
-import sample from '@tarkeeb/core/fixtures/sample-1.json';
+import { type AnalysisDoc, applyOp, makeView, newDoc, splitWordOps } from '@tarkeeb/core';
 import { useState } from 'react';
+import { useParams } from 'react-router';
+import { examples } from '../app/examples.ts';
+import shell from '../app/Shell.module.css';
 import { EditorView } from './EditorView.tsx';
 import { resetFlow } from './label/runtime.ts';
 import { loadDoc, useUi } from './store.ts';
 
 /**
- * The sample sentence in the editor without a database: `complete` is the golden fixture,
- * `blank` is the bare sentence, `split` has ذَهَبْتُ already cut into ذَهَبْ + تُ (six parts, nothing
- * labelled: the labelling-flow fixture). Edits are not saved anywhere (no autosave, no vocab).
+ * The editor without a database (no autosave, no vocab): `blank` is the practice sentence bare,
+ * `split` has ذَهَبْتُ already cut into ذَهَبْ + تُ (the labelling-flow fixture), and
+ * /preview/examples/exNN opens one of the spec's eight worked analyses.
  */
-export type PreviewMode = 'complete' | 'blank' | 'split';
+export type PreviewMode = 'blank' | 'split' | 'example';
 
-function fixture(mode: PreviewMode): Analysis {
-  if (mode === 'complete') return Analysis.parse(sample);
-  const bare = newAnalysis(sample.sentence);
+const PRACTICE = 'ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ';
+
+function fixture(mode: PreviewMode, name?: string): AnalysisDoc | undefined {
+  if (mode === 'example') return name ? examples[name] : undefined;
+  const bare = newDoc(PRACTICE);
   if (mode === 'blank') return bare;
-  return splitWord(bare, bare.words[0]?.id as string, ['ذَهَبْ', 'تُ']);
+  const op = splitWordOps(makeView(bare), 0, ['ذَهَبْ', 'تُ'], () => crypto.randomUUID());
+  return op ? applyOp(bare, op).doc : bare;
 }
 
 export function FixturePreview({ mode }: { mode: PreviewMode }) {
-  useState(() => {
-    loadDoc(null, fixture(mode));
-    useUi.getState().reset();
-    resetFlow();
-    return true;
+  const { name } = useParams();
+  const [doc] = useState(() => {
+    const d = fixture(mode, name);
+    if (d) {
+      loadDoc(null, d);
+      useUi.getState().reset();
+      resetFlow();
+    }
+    return d;
   });
-  return (
-    <EditorView
-      bookTitle="Practice sentences"
-      position={1}
-      total={1}
-      prevHref={null}
-      nextHref={null}
-    />
-  );
+  if (!doc) return <p className={shell.message}>No such example: {name}</p>;
+  const title = mode === 'example' ? `Spec examples · ${name}` : 'Practice sentences';
+  return <EditorView bookTitle={title} position={1} total={1} prevHref={null} nextHref={null} />;
+}
+
+/** /preview/examples/:name — remounts per example, so each loads fresh. */
+export function ExamplePreview() {
+  const { name } = useParams();
+  return <FixturePreview key={name} mode="example" />;
 }

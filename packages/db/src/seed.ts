@@ -1,9 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { checkIntegrity, docStatus, parseDoc } from '@tarkeeb/core';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { createDb } from './client.ts';
-import { books, sentences } from './schema.ts';
+import { analyses, books, sentences } from './schema.ts';
 
 const BookFile = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
@@ -17,12 +18,24 @@ const BookFile = z.object({
         position: z.number().int().min(1),
         text: z.string().trim().min(1),
         reference: z.string().nullable().default(null),
+        /** A worked analysis to start from: a file in docs/tarkib-spec/examples. */
+        analysis: z.string().optional(),
       }),
     )
     .min(1),
 });
 
 const booksDir = new URL('../../../data/books/', import.meta.url).pathname;
+const examplesDir = new URL('../../../docs/tarkib-spec/examples/', import.meta.url).pathname;
+
+/** Reads a spec example and checks it fits its sentence and passes the integrity invariants. */
+async function loadExample(file: string, text: string) {
+  const doc = parseDoc(JSON.parse(await readFile(join(examplesDir, file), 'utf8')));
+  if (doc.source.text !== text) throw new Error(`${file}: its text is not the sentence text`);
+  const errs = checkIntegrity(doc).filter((i) => i.severity === 'error');
+  if (errs.length) throw new Error(`${file}: ${errs[0]?.code} ${errs[0]?.message}`);
+  return doc;
+}
 
 async function main() {
   const { db, client } = createDb();
@@ -54,13 +67,27 @@ async function main() {
         if (!row) throw new Error(`upsert of book ${book.slug} returned nothing`);
 
         for (const s of book.sentences) {
-          await tx
+          const [sentence] = await tx
             .insert(sentences)
             .values({ bookId: row.id, position: s.position, text: s.text, reference: s.reference })
             .onConflictDoUpdate({
               target: [sentences.bookId, sentences.position],
               set: { text: s.text, reference: s.reference, updatedAt: sql`now()` },
-            });
+            })
+            .returning({ id: sentences.id });
+          if (!s.analysis || !sentence) continue;
+          // Only a starting point: an analysis the learner has saved is never overwritten.
+          const graph = await loadExample(s.analysis, s.text);
+          await tx
+            .insert(analyses)
+            .values({
+              sentenceId: sentence.id,
+              graph,
+              schemaVersion: 2,
+              registryVersion: graph.registry.version,
+              status: docStatus(graph),
+            })
+            .onConflictDoNothing({ target: analyses.sentenceId });
         }
       });
       console.log(`seeded ${book.slug}: ${book.sentences.length} sentence(s)`);

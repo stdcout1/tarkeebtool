@@ -117,3 +117,25 @@
   height: 100%;
   background: var(--text-ink);
 }
+
+.reading {
+  display: inline-flex;
+}
+
+.readingSelect {
+  height: var(--size-chip);
+  padding: 0 var(--space-sm);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  font: var(--ar-label);
+}
+
+.advisories {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--text-small);
+  color: var(--text-muted);
+}

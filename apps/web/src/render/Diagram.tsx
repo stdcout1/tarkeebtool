@@ -1,17 +1,25 @@
 import {
-  type Analysis,
-  type Case,
+  type AnalysisDoc,
+  type Bracket,
+  caseOfPosition,
   G,
   type Id,
-  type Layout,
-  layout,
-  relationLabel,
-  roleById,
-  SUGGESTED_CAPTION,
-  type Suggestion,
+  scene as layoutScene,
+  type Scene,
+  termLabel,
+  type View,
 } from '@tarkeeb/core';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Chip } from '../ui/Chip.tsx';
+import { Icon } from '../ui/Icon.tsx';
 import { DUR, useReducedMotion } from '../ui/motion.ts';
 import { Tile } from '../ui/Tile.tsx';
 import { Appear, AppearProvider } from './appear.tsx';
@@ -19,45 +27,52 @@ import { caseStyle } from './caseStyle.ts';
 import styles from './Diagram.module.css';
 import { useMeasure } from './measure.ts';
 
-const ROW_NAMES: Record<Layout['rows'][number]['id'], string> = {
+const ROW_NAMES: Record<Scene['rows'][number]['id'], string> = {
   words: 'Words',
-  type: 'Type',
+  type: 'Class',
   role: 'Role',
-  links: 'Links',
-  phrases: 'Phrases',
+  groups: 'Groups',
 };
 
-const CASES: Case[] = ['raf', 'nasb', 'jarr', 'jazm', 'none'];
-const markerId = (c: Case) => `arrow-${c}`;
-
 export interface DiagramProps {
-  analysis: Analysis;
-  /** Suggested links, drawn dashed (they are not part of the analysis yet). */
-  suggestions?: Suggestion[];
+  doc: AnalysisDoc;
+  view: View;
+  /** Relation types to draw (spec §15.3: off unless asked for or just drawn). */
+  relations: 'all' | ReadonlySet<string>;
+  /** Selected node: a part or a group. */
   selected?: Id | null;
-  /** Source of a pending Connect/Phrase. */
+  /** Nodes picked by the Group tool. */
+  picked?: readonly Id[];
+  /** First click of the Relate tool. */
   pending?: Id | null;
+  /** Leaf ids that are in a vocab bank (the small ink dot). */
+  inBank?: ReadonlySet<Id>;
   onPart?: (id: Id) => void;
   onRoleChip?: (id: Id) => void;
-  /** Link labels become buttons when set (Erase; accepting a suggestion). */
-  onLink?: (edgeId: Id, suggested: boolean) => void;
-  onPhrase?: (id: Id) => void;
+  /** A group's construction label (opens its popover, or acts for the current tool). */
+  onGroup?: (id: Id) => void;
+  /** A group's role label. */
+  onGroupRole?: (id: Id) => void;
+  /** A relation arc's label (Erase removes it). */
+  onArc?: (relationId: Id) => void;
+  /** The alternatives marker on a node reached through a choice. */
+  onChoice?: (choiceId: Id) => void;
   onBackground?: () => void;
   /** The part whose label popover is open (for aria-expanded). */
   openPart?: Id | null;
-  /** The phrase whose popover is open (for aria-expanded). */
-  openPhrase?: Id | null;
+  /** The group whose popover is open (for aria-expanded). */
+  openGroup?: Id | null;
   /** Popovers, positioned in host coordinates. Call `reportBottom` so the host grows to fit. */
-  overlay?: (L: Layout, reportBottom: (px: number) => void) => ReactNode;
+  overlay?: (s: Scene, reportBottom: (px: number) => void) => ReactNode;
 }
 
 /**
- * Links are hidden while the words move to new places (split, insert, erase and their undo), then
- * fade in at their final positions, so they are never seen stretched (§5e F).
+ * Brackets and arcs are hidden while the words move to new places (split, insert, erase and their
+ * undo), then fade in at their final positions, so they are never seen stretched (§5e F).
  */
-function useRelayout(L: Layout | null): boolean {
+function useRelayout(s: Scene | null): boolean {
   const reduced = useReducedMotion();
-  const key = L ? L.parts.map((p) => `${p.id}:${p.x}`).join('|') : '';
+  const key = s ? s.tiles.map((p) => `${p.nodeId}:${p.x}`).join('|') : '';
   const last = useRef(key);
   const [moving, setMoving] = useState(false);
   useEffect(() => {
@@ -76,7 +91,7 @@ function useRelayout(L: Layout | null): boolean {
   return moving;
 }
 
-/** The sentence diagram: tiles, chips, links and phrases from core's layout. */
+/** The tarkīb diagram (spec §15): words, then bracketed groups bottom-up, relation arcs above. */
 export function Diagram(props: DiagramProps) {
   const measure = useMeasure();
   // Nothing animates until the first real layout has been shown.
@@ -88,87 +103,63 @@ export function Diagram(props: DiagramProps) {
 }
 
 function DiagramBody({
-  analysis,
-  suggestions = [],
+  doc,
+  view,
+  relations,
   selected = null,
+  picked = [],
   pending = null,
+  inBank,
   onPart,
   onRoleChip,
-  onLink,
-  onPhrase,
-  openPhrase,
+  onGroup,
+  onGroupRole,
+  onArc,
+  onChoice,
   onBackground,
   openPart = null,
+  openGroup = null,
   overlay,
   measure,
 }: DiagramProps & { measure: ReturnType<typeof useMeasure> }) {
-  const display = useMemo(
-    () =>
-      suggestions.length
-        ? { ...analysis, edges: [...analysis.edges, ...suggestions.map((s) => s.edge)] }
-        : analysis,
-    [analysis, suggestions],
+  const S = useMemo(
+    () => (measure ? layoutScene(doc, measure, view, { relations }) : null),
+    [doc, measure, view, relations],
   );
-  const L = useMemo(() => {
-    if (!measure) return null;
-    const out = layout(display, measure);
-    // A suggestion is drawn in the colour of the role it suggests (the part has no role yet).
-    const suggestedCase = new Map(
-      suggestions.map((s) => {
-        const c = roleById(s.role)?.case;
-        return [s.edge.id, c && c !== 'follow' ? c : 'none'] as const;
-      }),
-    );
-    return {
-      ...out,
-      links: out.links.map((l) =>
-        l.suggested ? { ...l, case: suggestedCase.get(l.edgeId) ?? l.case } : l,
-      ),
-    };
-  }, [display, measure, suggestions]);
   const [overlayBottom, setOverlayBottom] = useState(0);
   const reportBottom = useCallback((px: number) => setOverlayBottom(px), []);
-  const moving = useRelayout(L);
+  const moving = useRelayout(S);
+  // A sentence wider than the card opens at its first word, on the right (RTL reading order).
+  const scroller = useRef<HTMLDivElement>(null);
+  const width = S?.width ?? 0;
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el && width && el.scrollWidth > el.clientWidth + 1) el.scrollLeft = el.scrollWidth;
+  }, [width]);
 
-  if (!L) return <div className={styles.scroller} aria-busy="true" />;
+  if (!S) return <div className={styles.scroller} aria-busy="true" />;
 
-  const segText = new Map(analysis.words.flatMap((w) => w.segments.map((s) => [s.id, s.text])));
-  const phraseText = new Map(L.phrases.map((p) => [p.id, p.label.text]));
-  const nodeName = (id: string) => segText.get(id) ?? phraseText.get(id) ?? id;
-  /** The words a phrase spans, for its label's accessible name. */
-  const phraseWords = (id: string) => {
-    const ph = analysis.phrases.find((x) => x.id === id);
-    const order = L.parts.map((x) => x.id); // reading order
-    const [i = 0, j = 0] = ph ? [order.indexOf(ph.from), order.indexOf(ph.to)] : [];
-    return order
-      .slice(Math.min(i, j), Math.max(i, j) + 1)
-      .map((x) => segText.get(x))
-      .join(' ');
-  };
-  const labelled = new Set(
-    analysis.words.flatMap((w) => w.segments.filter((s) => s.type && s.role).map((s) => s.id)),
-  );
-  const height = Math.max(L.height, overlayBottom ? overlayBottom + G.bottomPadding : 0);
-  // A part's column (the label popover's anchor) ends at its tile until the type and role rows
-  // exist, then at the case bar, so the popover rides down as layers are added.
-  const columnHeight = L.rows.some((r) => r.id === 'type' || r.id === 'role')
+  const height = Math.max(S.height, overlayBottom ? overlayBottom + G.bottomPadding : 0);
+  // Columns end at the tile until class/role rows exist, then at the case bar (the label
+  // popover anchors to the column, so it rides down as layers are added).
+  const columnHeight = S.rows.some((r) => r.id === 'type' || r.id === 'role')
     ? G.barY + G.barHeight
     : G.tileY + G.tileHeight;
+  const isPicked = (id: Id) => picked.includes(id);
 
   return (
-    <div className={styles.scroller}>
-      {/* Height comes from core layout, so the card grows (and shrinks on undo) smoothly. */}
+    <div ref={scroller} className={styles.scroller}>
       <div
         className={`${styles.host} m-grow`}
         data-testid="diagram-host"
-        style={{ width: L.width, height }}
+        style={{ width: S.width, height }}
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) onBackground?.();
         }}
       >
-        {L.groups.map((g) => (
+        {S.tints.map((g) => (
           <Appear
-            key={g.wordId}
+            key={`w${g.wordIndex}`}
             as="div"
             cls="m-fade"
             aria-hidden="true"
@@ -182,7 +173,7 @@ function DiagramBody({
           />
         ))}
 
-        {L.rows.map((r) => (
+        {S.rows.map((r) => (
           <Appear
             key={r.id}
             as="div"
@@ -201,156 +192,90 @@ function DiagramBody({
         >
           <svg
             className={styles.svg}
-            width={L.width}
-            height={L.height}
-            viewBox={`0 0 ${L.width} ${L.height}`}
+            width={S.width}
+            height={height}
+            viewBox={`0 0 ${S.width} ${height}`}
             aria-hidden="true"
           >
-            <defs>
-              {CASES.map((c) => (
-                <marker
-                  key={c}
-                  id={markerId(c)}
-                  orient="auto"
-                  markerWidth="5"
-                  markerHeight="5"
-                  refX="2"
-                  refY="2"
-                  overflow="visible"
-                >
-                  <path
-                    d="M0 0 L4 2 L0 4 Z"
-                    style={{ fill: caseStyle(c).stroke, stroke: 'none' }}
+            {S.brackets.map((b) => (
+              <Appear
+                key={b.nodeId}
+                as="g"
+                cls="m-fade"
+                style={{ stroke: caseStyle(caseOfPosition(b.position)).stroke }}
+              >
+                {b.pieces.map((p) => (
+                  <line
+                    key={`${p.x1}-${p.x2}`}
+                    x1={p.x1}
+                    x2={p.x2}
+                    y1={b.y}
+                    y2={b.y}
+                    className={p.dashed ? styles.gap : undefined}
                   />
-                </marker>
-              ))}
-            </defs>
-            {L.phrases.map((p) => (
-              <Appear
-                key={p.id}
-                as="path"
-                cls="m-fade"
-                d={p.d}
-                style={{ stroke: 'var(--link-neutral)' }}
-              />
+                ))}
+                {b.drops.map((d) => (
+                  <line key={d.nodeId} x1={d.x} x2={d.x} y1={d.y1 + 4} y2={d.y2} />
+                ))}
+              </Appear>
             ))}
-            {L.links.map((l) => (
-              // Never drawn on: a link fades in; accepting a suggestion swaps dashed for solid.
-              <Appear
-                key={l.edgeId}
-                as="path"
-                cls="m-fade"
-                d={l.d}
-                className={`${l.suggested ? styles.suggested : ''} ${styles.linkPath}`}
-                style={{ stroke: caseStyle(l.case).stroke }}
-                markerEnd={`url(#${markerId(l.case)})`}
-              />
+            {S.arcs.map((a) => (
+              <Appear key={a.relationId} as="path" cls="m-fade" d={a.d} className={styles.arc} />
             ))}
           </svg>
 
-          {L.phrases.map((p) => {
-            // A phrase with a role is drawn in its case colours, like a role chip.
-            const cs = p.case === 'none' ? undefined : caseStyle(p.case);
-            const box = {
-              left: p.label.x,
-              top: p.label.y,
-              width: p.label.width,
-              color: cs?.text,
-              borderColor: cs?.edge,
-              background: cs?.fill,
-            };
-            return (
-              <div key={p.id}>
-                {onPhrase ? (
-                  <button
-                    type="button"
-                    lang="ar"
-                    dir="rtl"
-                    data-phrase-label={p.id}
-                    aria-haspopup="dialog"
-                    aria-expanded={openPhrase === p.id}
-                    aria-label={`Phrase ${p.label.text}: ${phraseWords(p.id)}`}
-                    className={`${styles.phraseLabel} ${pending === p.id ? styles.pendingLabel : ''} ${p.tag ? '' : styles.phraseUnclassified} m-state m-press`}
-                    style={box}
-                    onClick={() => onPhrase(p.id)}
-                  >
-                    {p.label.text}
-                  </button>
-                ) : (
-                  <div lang="ar" dir="rtl" className={styles.phraseLabel} style={box}>
-                    {p.label.text}
-                  </div>
-                )}
-                <div
-                  aria-hidden="true"
-                  className={styles.dot}
-                  style={{
-                    left: p.dot.x,
-                    top: p.dot.y,
-                    width: p.dot.size,
-                    height: p.dot.size,
-                    background: cs?.stroke,
-                  }}
-                />
-              </div>
-            );
-          })}
+          {S.brackets.map((b) => (
+            <BracketLabels
+              key={b.nodeId}
+              b={b}
+              selected={selected === b.nodeId}
+              picked={isPicked(b.nodeId)}
+              pending={pending === b.nodeId}
+              open={openGroup === b.nodeId}
+              onGroup={onGroup}
+              onGroupRole={onGroupRole}
+              onChoice={onChoice}
+            />
+          ))}
 
-          {L.links.map((l) => {
-            const cs = caseStyle(l.case);
-            const style = {
-              left: l.label.x,
-              top: l.label.y,
-              width: l.label.width,
-              color: cs.stroke,
-              borderColor: l.suggested ? cs.edge : undefined,
-            };
-            const body = l.suggested ? (
-              <>
-                <span lang="ar">{l.label.text}</span>
-                <span className={styles.suggestedCaption}>{SUGGESTED_CAPTION}</span>
-              </>
-            ) : (
-              l.label.text
-            );
-            const cls = `${styles.linkLabel} ${l.suggested ? styles.suggestedLabel : ''}`;
-            // Which nodes the link joins (for tests and debugging).
-            const ends = { 'data-dep': l.dep, 'data-head': l.head };
-            return onLink ? (
+          {S.arcs.map((a) => {
+            const style = { left: a.label.x, top: a.label.y, width: a.label.width };
+            return onArc ? (
               <Appear
-                key={l.edgeId}
+                key={a.relationId}
                 as="button"
                 cls="m-fade"
                 type="button"
-                lang={l.suggested ? undefined : 'ar'}
-                className={`${cls} m-press`}
+                lang="ar"
+                className={`${styles.arcLabel} m-press`}
                 style={style}
-                {...ends}
-                onClick={() => onLink(l.edgeId, l.suggested)}
+                data-relation={a.relationId}
+                onClick={() => onArc(a.relationId)}
               >
-                {body}
+                {a.label.text}
               </Appear>
             ) : (
               <Appear
-                key={l.edgeId}
+                key={a.relationId}
                 as="div"
                 cls="m-fade"
-                lang={l.suggested ? undefined : 'ar'}
-                className={cls}
+                lang="ar"
+                className={styles.arcLabel}
                 style={style}
-                {...ends}
+                data-relation={a.relationId}
               >
-                {body}
+                {a.label.text}
               </Appear>
             );
           })}
         </div>
 
-        {L.parts.map((p) => {
-          const cs = caseStyle(p.case);
+        {S.tiles.map((p) => {
+          const c = caseOfPosition(p.position);
+          const cs = caseStyle(c);
           const barWidth = p.width - 2 * G.barInset;
           const roleChip = p.roleLabel ? (
-            <Chip kind="role" case={p.case}>
+            <Chip kind="role" case={c}>
               {p.roleLabel}
             </Chip>
           ) : p.rolePlaceholder ? (
@@ -360,13 +285,13 @@ function DiagramBody({
           const chipKey = p.roleLabel || 'placeholder';
           return (
             <Appear
-              key={p.id}
+              key={p.nodeId}
               as="div"
               cls="m-fade"
-              data-part-column={p.id}
+              data-part-column={p.nodeId}
               className={`${styles.part} m-move`}
               style={{
-                transform: `translateX(${p.x}px)`,
+                transform: `translate(${p.x}px, ${S.top}px)`,
                 width: p.width,
                 height: columnHeight,
               }}
@@ -376,23 +301,24 @@ function DiagramBody({
                 style={{ top: G.tileY, width: p.width }}
                 edge={p.roleLabel ? cs.edge : undefined}
                 textColour={cs.text}
-                labelled={labelled.has(p.id)}
-                typed={!!p.typeLabel}
-                selected={selected === p.id}
-                pending={pending === p.id}
-                hiddenWord={p.hidden}
-                inBank={analysis.notes[p.id] !== undefined}
-                aria-label={[p.text, p.typeLabel, p.roleLabel].filter(Boolean).join(', ')}
-                data-part-id={p.id}
+                labelled={!!p.classLabel && !!p.roleLabel}
+                typed={!!p.classLabel}
+                selected={selected === p.nodeId || isPicked(p.nodeId)}
+                pending={pending === p.nodeId}
+                hiddenWord={p.kind === 'implicit'}
+                inBank={inBank?.has(p.nodeId)}
+                aria-label={[p.text, p.classLabel, p.roleLabel].filter(Boolean).join(', ')}
+                data-part-id={p.nodeId}
                 aria-haspopup={onPart ? 'dialog' : undefined}
-                aria-expanded={onPart ? openPart === p.id : undefined}
-                onClick={onPart ? () => onPart(p.id) : undefined}
+                aria-expanded={onPart ? openPart === p.nodeId : undefined}
+                onClick={onPart ? () => onPart(p.nodeId) : undefined}
               >
                 {p.text}
               </Tile>
-              {p.typeLabel && (
+              {p.choiceId && <AltMarker choiceId={p.choiceId} top={0} onChoice={onChoice} />}
+              {p.classLabel && (
                 <Appear as="span" cls="m-rise" className={styles.slot} style={{ top: G.typeY }}>
-                  <Chip kind="type">{p.typeLabel}</Chip>
+                  <Chip kind="type">{p.classLabel}</Chip>
                 </Appear>
               )}
               {roleChip &&
@@ -405,7 +331,7 @@ function DiagramBody({
                     className={`${styles.chipButton} m-press`}
                     style={{ top: G.roleY }}
                     aria-label={`Role for ${p.text}: ${p.roleLabel || 'not set'}`}
-                    onClick={() => onRoleChip(p.id)}
+                    onClick={() => onRoleChip(p.nodeId)}
                   >
                     {roleChip}
                   </Appear>
@@ -420,7 +346,7 @@ function DiagramBody({
                     {roleChip}
                   </Appear>
                 ))}
-              {(p.roleLabel || p.typeLabel) && (
+              {(p.roleLabel || p.classLabel) && (
                 <Appear
                   as="span"
                   cls="m-rise"
@@ -437,16 +363,129 @@ function DiagramBody({
           );
         })}
 
-        {overlay?.(L, reportBottom)}
+        {overlay?.(S, reportBottom)}
 
         <ul className="visually-hidden">
-          {display.edges.map((e) => (
-            <li key={e.id} lang="ar">
-              {`${e.status === 'suggested' ? 'Suggested: ' : ''}${nodeName(e.dep)} ← ${nodeName(e.head)}: ${relationLabel(e.relation)}`}
+          {S.brackets.map((b) => (
+            <li key={b.nodeId} lang="ar">
+              {`${b.label.text}${b.role ? `: ${b.role.text}` : ''}`}
+            </li>
+          ))}
+          {S.arcs.map((a) => (
+            <li key={a.relationId} lang="ar">
+              {termLabel(a.type)}
             </li>
           ))}
         </ul>
       </div>
     </div>
+  );
+}
+
+function AltMarker({
+  choiceId,
+  top,
+  onChoice,
+}: {
+  choiceId: Id;
+  top: number;
+  onChoice: ((id: Id) => void) | undefined;
+}) {
+  return (
+    <button
+      type="button"
+      className={`${styles.alt} m-press`}
+      style={{ top }}
+      title="Has alternative analyses"
+      aria-label="Alternative analyses"
+      data-choice={choiceId}
+      onClick={() => onChoice?.(choiceId)}
+    >
+      <Icon name="alternatives" size={14} strokeWidth={2} />
+    </button>
+  );
+}
+
+function BracketLabels({
+  b,
+  selected,
+  picked,
+  pending,
+  open,
+  onGroup,
+  onGroupRole,
+  onChoice,
+}: {
+  b: Bracket;
+  selected: boolean;
+  picked: boolean;
+  pending: boolean;
+  open: boolean;
+  onGroup: ((id: Id) => void) | undefined;
+  onGroupRole: ((id: Id) => void) | undefined;
+  onChoice: ((id: Id) => void) | undefined;
+}) {
+  const c = caseOfPosition(b.position);
+  const box = { left: b.label.x, top: b.label.y, width: b.label.width };
+  const cls = [
+    styles.groupLabel,
+    b.untyped && styles.groupUntyped,
+    (selected || picked) && styles.groupSelected,
+    pending && styles.pendingLabel,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <>
+      {onGroup ? (
+        <button
+          type="button"
+          lang="ar"
+          dir="rtl"
+          data-group-label={b.nodeId}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-pressed={selected || picked}
+          aria-label={`Group ${b.label.text}${b.role ? `, ${b.role.text}` : ''}${b.discontinuous ? ', split' : ''}`}
+          className={`${cls} m-state m-press`}
+          style={box}
+          onClick={() => onGroup(b.nodeId)}
+        >
+          {b.label.text}
+        </button>
+      ) : (
+        <div lang="ar" dir="rtl" data-group-label={b.nodeId} className={cls} style={box}>
+          {b.label.text}
+        </div>
+      )}
+      {b.choiceId && (
+        <span className={styles.altSlot} style={{ left: b.label.x - 24, top: b.label.y }}>
+          <AltMarker choiceId={b.choiceId} top={0} onChoice={onChoice} />
+        </span>
+      )}
+      {b.role &&
+        (onGroupRole ? (
+          <button
+            type="button"
+            className={`${styles.chipButton} ${styles.groupRole} m-press`}
+            style={{ left: b.role.x, top: b.role.y }}
+            aria-label={`Role of the group ${b.label.text}: ${b.role.text}`}
+            onClick={() => onGroupRole(b.nodeId)}
+          >
+            <Chip kind="role" case={c}>
+              {b.role.text}
+            </Chip>
+          </button>
+        ) : (
+          <span
+            className={`${styles.chipSlot} ${styles.groupRole}`}
+            style={{ left: b.role.x, top: b.role.y }}
+          >
+            <Chip kind="role" case={c}>
+              {b.role.text}
+            </Chip>
+          </span>
+        ))}
+    </>
   );
 }

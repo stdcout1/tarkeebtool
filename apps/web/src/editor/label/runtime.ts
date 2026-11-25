@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { ADVANCE_PAUSE, DUR, prefersReducedMotion } from '../../ui/motion.ts';
-import { useDoc, useUi } from '../store.ts';
+import { currentView, useDoc, useUi } from '../store.ts';
 import {
   type Effect,
   type FlowEvent,
@@ -30,9 +30,11 @@ let timer: number | undefined;
 
 const run = (e: Effect) => {
   switch (e.kind) {
-    case 'commit':
-      useDoc.getState().apply(e.op);
+    case 'commit': {
+      const v = currentView();
+      if (v) useDoc.getState().apply(e.op(v));
       return;
+    }
     case 'startAdvance': {
       window.clearTimeout(timer);
       // Exit (100) + pause (80) = 180 ms; the next picker is fully in by 380 ms (§5e C).
@@ -60,14 +62,14 @@ const run = (e: Effect) => {
 };
 
 export function dispatch(ev: FlowEvent) {
-  const analysis = useDoc.getState().analysis;
-  if (!analysis) return;
+  const view = currentView();
+  if (!view) return;
   const f = useFlow.getState();
   const ui = useUi.getState();
   const { state, effects } = reduce(
     { selectedId: ui.selected, popover: f.popover, split: f.split, advancing: f.advancing },
     ev,
-    analysis,
+    view,
   );
   useFlow.setState({ popover: state.popover, split: state.split, advancing: state.advancing });
   if (state.selectedId !== ui.selected) ui.select(state.selectedId);

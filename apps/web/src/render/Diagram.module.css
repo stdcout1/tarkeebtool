@@ -79,65 +79,6 @@
   stroke-linejoin: round;
 }
 
-.suggested {
-  stroke-dasharray: 6 6;
-}
-
-.linkLabel {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  height: var(--size-chip-sm);
-  border-radius: var(--radius-chip);
-  background: var(--surface-paper);
-  font: var(--ar-label);
-  font-weight: 700;
-  text-align: center;
-}
-
-.phraseLabel {
-  position: absolute;
-  padding: 0;
-  height: var(--size-chip-sm);
-  border: var(--border-control) solid var(--border-default);
-  border-radius: var(--radius-chip);
-  background: var(--fill-subtle);
-  color: var(--case-none-text);
-  font: var(--ar-label);
-  font-weight: 700;
-  line-height: calc(var(--size-chip-sm) - 2 * var(--border-control));
-  text-align: center;
-}
-
-.dot {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--link-neutral);
-}
-
-button.linkLabel,
-button.phraseLabel {
-  cursor: pointer;
-}
-
-.suggestedLabel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  border: var(--border-control) dashed;
-  line-height: var(--space-lg);
-}
-
-.suggestedCaption {
-  font: var(--text-caption);
-}
-
-.pendingLabel {
-  border-color: var(--selected-ring);
-  border-style: dashed;
-}
-
 .chipButton,
 .chipSlot {
   display: inline-flex;
@@ -151,7 +92,96 @@ button.phraseLabel {
   cursor: pointer;
 }
 
-/* Not classified yet: dashed, like an unlabelled tile. */
-.phraseUnclassified {
+/* ---------- brackets (spec §15.2) ---------- */
+
+/* The bracket over non-members of a discontinuous group (§15.3). */
+.gap {
+  stroke-dasharray: 4 6;
+}
+
+/* A group's construction label, under its bracket. */
+.groupLabel {
+  position: absolute;
+  padding: 0;
+  height: var(--size-chip-sm);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-chip);
+  background: var(--fill-subtle);
+  color: var(--case-none-text);
+  font: var(--ar-label);
+  font-weight: 700;
+  line-height: calc(var(--size-chip-sm) - 2 * var(--border-control));
+  text-align: center;
+  white-space: nowrap;
+}
+
+button.groupLabel,
+button.arcLabel {
+  cursor: pointer;
+}
+
+/* No construction yet: dashed, like an unlabelled tile. */
+.groupUntyped {
   border-style: dashed;
+}
+
+.groupSelected {
+  border-color: var(--selected-ring);
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}
+
+.pendingLabel {
+  border-color: var(--selected-ring);
+  border-style: dashed;
+}
+
+/* The group's role in its parent, under the construction label. */
+.groupRole {
+  position: absolute;
+}
+
+/* ---------- relation arcs, above the words ---------- */
+
+.arc {
+  stroke: var(--link-neutral);
+  stroke-dasharray: 2 4;
+}
+
+.arcLabel {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  height: var(--size-chip-sm);
+  border-radius: var(--radius-chip);
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  font: var(--ar-label);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- alternatives marker ---------- */
+
+.alt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-kbd-lg);
+  height: var(--size-kbd-lg);
+  padding: 0;
+  border: var(--border-thin) solid var(--border-default);
+  border-radius: 50%;
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  cursor: pointer;
+}
+
+.part > .alt {
+  left: auto;
+  right: calc(-1 * var(--space-sm));
+  margin: 0;
+}
+
+.altSlot {
+  position: absolute;
 }

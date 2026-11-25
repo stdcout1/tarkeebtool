@@ -615,7 +615,7 @@ function SeenInList({ seenIn }: { seenIn: SeenIn[] }) {
       <div className={styles.seenList}>
         {seenIn.map((s) => (
           <Link
-            key={`${s.sentenceId}-${s.segmentId}`}
+            key={`${s.sentenceId}-${s.nodeId}`}
             to={`/books/${s.bookSlug}/${s.position}`}
             className={styles.seen}
           >

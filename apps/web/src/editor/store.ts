@@ -1,59 +1,142 @@
-import type { Analysis, Id } from '@tarkeeb/core';
-import { temporal } from 'zundo';
-import { create, useStore } from 'zustand';
+import {
+  type AnalysisDoc,
+  applyOp,
+  type Id,
+  makeView,
+  type Op,
+  OpError,
+  type View,
+} from '@tarkeeb/core';
+import { useMemo } from 'react';
+import { create } from 'zustand';
 import type { Tool } from './Toolbar.tsx';
 
-/** The document: one sentence's analysis. Every edit is a pure core op, so undo is free. */
+/** "In a vocab bank" marks for the sentence: leaf node id → bank and entry (from the API). */
+export type VocabMarks = Record<Id, { bank: 'ism' | 'fil' | 'harf'; entryId: string }>;
+
+interface Step {
+  op: Op;
+  inverse: Op;
+}
+
+/**
+ * The document: one sentence's analysis (docs/tarkib-spec, §10). Every edit is a spec op applied
+ * by core; its inverse is kept, so undo and redo replay ops (§13.1). Which reading is shown is
+ * part of the view, not of the history.
+ */
 interface DocState {
-  analysis: Analysis | null;
+  doc: AnalysisDoc | null;
   /** Server id of the sentence, or null for read-only previews (no autosave, no vocab). */
   sentenceId: string | null;
-  apply: (op: (a: Analysis) => Analysis) => void;
+  vocab: VocabMarks;
+  /** The view: a named reading and explicit picks per choice node. */
+  readingId: Id | null;
+  select: Record<Id, Id>;
+  past: Step[];
+  future: Step[];
+  /** Applies an op; returns false (and reports why) when integrity would break. */
+  apply: (op: Op | null | undefined) => boolean;
+  undo: () => void;
+  redo: () => void;
+  setReading: (readingId: Id | null) => void;
+  pick: (choiceId: Id, alternativeId: Id) => void;
+  setVocab: (vocab: VocabMarks) => void;
 }
 
-export const useDoc = create<DocState>()(
-  temporal(
-    (set) => ({
-      analysis: null,
-      sentenceId: null,
-      apply: (op) => set((s) => (s.analysis ? { analysis: op(s.analysis) } : s)),
-    }),
-    {
-      partialize: (s) => ({ analysis: s.analysis }),
-      equality: (a, b) => a.analysis === b.analysis,
-      limit: 200,
-    },
-  ),
-);
+const LIMIT = 200;
+
+export const useDoc = create<DocState>()((set, get) => ({
+  doc: null,
+  sentenceId: null,
+  vocab: {},
+  readingId: null,
+  select: {},
+  past: [],
+  future: [],
+  apply: (op) => {
+    const { doc, past } = get();
+    if (!doc || !op) return false;
+    try {
+      const r = applyOp(doc, op);
+      set({ doc: r.doc, past: [...past, { op, inverse: r.inverse }].slice(-LIMIT), future: [] });
+      useUi.getState().setRefusal(null);
+      return true;
+    } catch (e) {
+      if (e instanceof OpError) {
+        useUi.getState().setRefusal(e.message);
+        return false;
+      }
+      throw e;
+    }
+  },
+  undo: () => {
+    const { doc, past, future } = get();
+    const step = past.at(-1);
+    if (!doc || !step) return;
+    const r = applyOp(doc, step.inverse, { check: false });
+    set({ doc: r.doc, past: past.slice(0, -1), future: [step, ...future] });
+  },
+  redo: () => {
+    const { doc, past, future } = get();
+    const step = future[0];
+    if (!doc || !step) return;
+    const r = applyOp(doc, step.op);
+    set({
+      doc: r.doc,
+      past: [...past, { op: step.op, inverse: r.inverse }],
+      future: future.slice(1),
+    });
+  },
+  setReading: (readingId) => set({ readingId, select: {} }),
+  pick: (choiceId, alternativeId) =>
+    set((s) => ({ select: { ...s.select, [choiceId]: alternativeId } })),
+  setVocab: (vocab) => set({ vocab }),
+}));
 
 /** Load a sentence without recording history. */
-export function loadDoc(sentenceId: string | null, analysis: Analysis) {
-  const t = useDoc.temporal.getState();
-  t.pause();
-  useDoc.setState({ sentenceId, analysis });
-  t.resume();
-  t.clear();
+export function loadDoc(sentenceId: string | null, doc: AnalysisDoc, vocab: VocabMarks = {}) {
+  const first = Object.values(doc.readings ?? {})[0];
+  useDoc.setState({
+    sentenceId,
+    doc,
+    vocab,
+    readingId: first?.id ?? null,
+    select: {},
+    past: [],
+    future: [],
+  });
 }
 
-export const undo = () => useDoc.temporal.getState().undo();
-export const redo = () => useDoc.temporal.getState().redo();
+export const undo = () => useDoc.getState().undo();
+export const redo = () => useDoc.getState().redo();
 export function useHistory() {
-  const canUndo = useStore(useDoc.temporal, (s) => s.pastStates.length > 0);
-  const canRedo = useStore(useDoc.temporal, (s) => s.futureStates.length > 0);
+  const canUndo = useDoc((s) => s.past.length > 0);
+  const canRedo = useDoc((s) => s.future.length > 0);
   return { canUndo, canRedo };
 }
 
-/** Popovers outside the label flow (label and split popovers live in label/runtime.ts). */
-export type PopoverKind = 'hidden';
-
-/** The phrase popover: pick the phrase's kind, then (for kinds that take one) its role. */
-export interface PhrasePopoverState {
-  id: Id;
-  step: 'kind' | 'role';
-  /** 'back' when returning to the kind step (the step animation's direction). */
-  dir: 'none' | 'fwd' | 'back';
-  query: string;
+/** The current view of the document (choices resolved by the reading and the picks). */
+export function currentView(): View | null {
+  const { doc, readingId, select } = useDoc.getState();
+  return doc ? makeView(doc, { ...(readingId ? { readingId } : {}), select }) : null;
 }
+
+export function useView(): View | null {
+  const doc = useDoc((s) => s.doc);
+  const readingId = useDoc((s) => s.readingId);
+  const select = useDoc((s) => s.select);
+  return useMemo(
+    () => (doc ? makeView(doc, { ...(readingId ? { readingId } : {}), select }) : null),
+    [doc, readingId, select],
+  );
+}
+
+/** Popovers outside the label flow (label and split popovers live in label/runtime.ts). */
+export type Popover =
+  | { kind: 'implicit'; id: Id }
+  | { kind: 'group'; ids: Id[] }
+  | { kind: 'relation'; from: Id; to: Id }
+  | { kind: 'groupLabel'; id: Id; step: 'construction' | 'role'; query: string };
 
 /** Autosave state, shown quietly in the card header. */
 export type SaveState =
@@ -65,48 +148,71 @@ export type SaveState =
 /** Editor UI state (not part of undo history). */
 interface UiState {
   tool: Tool;
-  /** Selected part (segment id). */
+  /** Selected node: a part (leaf or implicit) or a group. */
   selected: Id | null;
-  /** First click of a Connect or Phrase (segment or phrase id). */
+  /** Group tool: the nodes picked so far (any parts or groups, adjacent or not). */
+  picked: Id[];
+  /** Relate tool: the first node clicked. */
   pending: Id | null;
-  popover: { kind: PopoverKind; id: Id } | null;
-  phrase: PhrasePopoverState | null;
+  popover: Popover | null;
   notesOpen: boolean;
+  inspectorOpen: boolean;
+  /** Relation types drawn on the diagram: all, or only those drawn this session (§15.3). */
+  relations: 'all' | Set<string>;
+  generated: 'irab' | 'tarkib';
   save: SaveState;
+  /** Why the last edit was refused (an integrity invariant), if it was. */
+  refusal: string | null;
   setTool: (t: Tool) => void;
   select: (id: Id | null) => void;
+  togglePick: (id: Id) => void;
+  clearPicked: () => void;
   setPending: (id: Id | null) => void;
-  openPopover: (kind: PopoverKind, id: Id) => void;
+  openPopover: (p: Popover) => void;
   closePopover: () => void;
-  openPhrase: (id: Id, step?: PhrasePopoverState['step']) => void;
-  setPhrase: (patch: Partial<PhrasePopoverState>) => void;
-  closePhrase: () => void;
   toggleNotes: (open?: boolean) => void;
+  toggleInspector: (open?: boolean) => void;
+  showRelation: (type: string) => void;
+  toggleAllRelations: () => void;
+  setGenerated: (g: 'irab' | 'tarkib') => void;
   setSave: (s: SaveState) => void;
+  setRefusal: (r: string | null) => void;
   reset: () => void;
 }
 
 const initialUi = {
   tool: 'select' as Tool,
   selected: null,
+  picked: [] as Id[],
   pending: null,
-  popover: null,
-  phrase: null as PhrasePopoverState | null,
+  popover: null as Popover | null,
   notesOpen: false,
+  inspectorOpen: false,
+  relations: new Set<string>() as 'all' | Set<string>,
+  generated: 'irab' as const,
   save: { state: 'idle' } as SaveState,
+  refusal: null,
 };
 
 export const useUi = create<UiState>()((set) => ({
   ...initialUi,
-  setTool: (tool) => set({ tool, pending: null, popover: null, phrase: null }),
+  setTool: (tool) => set({ tool, pending: null, popover: null, picked: [] }),
   select: (selected) => set((s) => ({ selected, notesOpen: selected ? s.notesOpen : false })),
+  togglePick: (id) =>
+    set((s) => ({
+      picked: s.picked.includes(id) ? s.picked.filter((x) => x !== id) : [...s.picked, id],
+    })),
+  clearPicked: () => set({ picked: [] }),
   setPending: (pending) => set({ pending }),
-  openPopover: (kind, id) => set({ popover: { kind, id } }),
+  openPopover: (popover) => set({ popover }),
   closePopover: () => set({ popover: null }),
-  openPhrase: (id, step = 'kind') => set({ phrase: { id, step, dir: 'none', query: '' } }),
-  setPhrase: (patch) => set((s) => (s.phrase ? { phrase: { ...s.phrase, ...patch } } : {})),
-  closePhrase: () => set({ phrase: null }),
   toggleNotes: (open) => set((s) => ({ notesOpen: open ?? !s.notesOpen })),
+  toggleInspector: (open) => set((s) => ({ inspectorOpen: open ?? !s.inspectorOpen })),
+  showRelation: (type) =>
+    set((s) => (s.relations === 'all' ? s : { relations: new Set([...s.relations, type]) })),
+  toggleAllRelations: () => set((s) => ({ relations: s.relations === 'all' ? new Set() : 'all' })),
+  setGenerated: (generated) => set({ generated }),
   setSave: (save) => set({ save }),
-  reset: () => set(initialUi),
+  setRefusal: (refusal) => set({ refusal }),
+  reset: () => set({ ...initialUi, relations: new Set() }),
 }));

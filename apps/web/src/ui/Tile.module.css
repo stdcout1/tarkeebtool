@@ -43,6 +43,11 @@
   color: var(--text-muted);
 }
 
+/* An implicit node (spec §15.2): a dashed ghost box, whatever its labels. */
+.hidden:not(.selected) {
+  border-style: dashed;
+}
+
 /* "In vocab bank" mark. */
 .dot {
   position: absolute;

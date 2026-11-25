@@ -331,3 +331,27 @@
   --role-fill: var(--surface-paper);
   --role-text: var(--text-ink);
 }
+
+/* ---------- role menu from the registry (spec §7) ---------- */
+
+/* Many roles can fit: the groups scroll, the search field stays in view. */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-height: var(--size-role-menu);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Not listed for this filler: still choosable (fit is advice), drawn quieter. */
+.chipUnlisted {
+  border-style: dashed;
+  background: var(--surface-paper);
+}
+
+/* Fits with notes, or for some schools only: the reason is in the title. */
+.fitMark {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+}

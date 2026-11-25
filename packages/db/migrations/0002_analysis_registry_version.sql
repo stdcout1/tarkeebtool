@@ -1,0 +1,1 @@
+ALTER TABLE "analyses" ADD COLUMN "registry_version" text NOT NULL;

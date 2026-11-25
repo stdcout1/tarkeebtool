@@ -1,38 +1,58 @@
 import {
-  type Analysis,
-  findSegment,
-  newAnalysis,
-  setRole,
-  setType,
-  splitWord,
+  type AnalysisDoc,
+  applyOp,
+  makeView,
+  newDoc,
+  type Op,
+  partsInOrder,
+  setRoleOp,
+  setTypeOp,
+  splitWordOps,
+  type View,
+  type WordType,
 } from '@tarkeeb/core';
 import { describe, expect, it } from 'vitest';
-import { type FlowEvent, initialFlow, type LabelFlowState, reduce } from './labelFlow.ts';
+import {
+  type Effect,
+  type FlowEvent,
+  initialFlow,
+  type LabelFlowState,
+  reduce,
+} from './labelFlow.ts';
 
 // The sample sentence split into its six parts, nothing labelled (the e2e fixture, §7).
-let n = 0;
-const blank = (): Analysis => {
-  n = 0;
-  const a = newAnalysis('ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ', () => `id${n++}`);
-  return splitWord(a, a.words[0]?.id as string, ['ذَهَبْ', 'تُ']);
+const idGen = () => {
+  let n = 0;
+  return () => `id${n++}`;
+};
+const apply = (d: AnalysisDoc, op: Op | null) => (op ? applyOp(d, op).doc : d);
+const v = (d: AnalysisDoc): View => makeView(d);
+const blank = (): AnalysisDoc => {
+  const newId = idGen();
+  const d = newDoc('ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ', newId);
+  return apply(d, splitWordOps(v(d), 0, ['ذَهَبْ', 'تُ'], newId));
 };
 const A = blank();
-const ids = A.words.flatMap((w) => w.segments.map((s) => s.id));
+const ids = partsInOrder(v(A)).map((p) => p.id);
 const [dhahab, tu, min] = ids as [string, string, string, string, string, string];
+const setType = (d: AnalysisDoc, id: string, t: WordType) => apply(d, setTypeOp(v(d), id, t));
+const setRole = (d: AnalysisDoc, id: string, r: string, t: WordType = 'ism') =>
+  apply(setType(d, id, t), setRoleOp(v(setType(d, id, t)), id, r));
+const partType = (d: AnalysisDoc, id: string) => partsInOrder(v(d)).find((p) => p.id === id)?.type;
 
-const run = (a: Analysis, events: FlowEvent[], from: LabelFlowState = initialFlow) => {
+const run = (a: AnalysisDoc, events: FlowEvent[], from: LabelFlowState = initialFlow) => {
   let state = from;
-  const effects = [];
+  const effects: Effect[] = [];
   for (const ev of events) {
-    const r = reduce(state, ev, a);
+    const r = reduce(state, ev, v(a));
     state = r.state;
     effects.push(...r.effects);
   }
   return { state, effects };
 };
 const kinds = (effects: { kind: string }[]) => effects.map((e) => e.kind);
-const commitAll = (a: Analysis, effects: { kind: string; op?: (x: Analysis) => Analysis }[]) =>
-  effects.reduce((x, e) => (e.kind === 'commit' && e.op ? e.op(x) : x), a);
+const commitAll = (a: AnalysisDoc, effects: Effect[]) =>
+  effects.reduce((x, e) => (e.kind === 'commit' ? apply(x, e.op(v(x))) : x), a);
 
 describe('label flow (§3b)', () => {
   it('1 · an untyped part opens on the type step', () => {
@@ -47,19 +67,19 @@ describe('label flow (§3b)', () => {
   });
 
   it('2 · a typed part without a role opens on the role step', () => {
-    const a = setType(A, dhahab, 'fil');
+    const a = setType(A, dhahab, 'fiil');
     expect(run(a, [{ type: 'CLICK_PART', id: dhahab }]).state.popover?.step).toBe('role');
   });
 
   it('3 · a labelled part is only selected', () => {
-    const a = setRole(A, dhahab, 'fil_madi');
+    const a = setRole(A, dhahab, 'role/fiil', 'fiil');
     const { state } = run(a, [{ type: 'CLICK_PART', id: dhahab }]);
     expect(state.selectedId).toBe(dhahab);
     expect(state.popover).toBeNull();
   });
 
   it('4 · the role chip reopens the role step (needs a type)', () => {
-    const a = setRole(A, dhahab, 'fil_madi');
+    const a = setRole(A, dhahab, 'role/fiil', 'fiil');
     expect(run(a, [{ type: 'CLICK_ROLE_CHIP', id: dhahab }]).state.popover?.step).toBe('role');
     expect(run(A, [{ type: 'CLICK_ROLE_CHIP', id: dhahab }]).state.popover).toBeNull();
   });
@@ -67,14 +87,14 @@ describe('label flow (§3b)', () => {
   it('5 · picking a type commits it and moves forward to the role step', () => {
     const { state, effects } = run(A, [
       { type: 'CLICK_PART', id: dhahab },
-      { type: 'PICK_TYPE', wordType: 'fil' },
+      { type: 'PICK_TYPE', wordType: 'fiil' },
     ]);
     expect(state.popover).toMatchObject({ step: 'role', dir: 'fwd' });
-    expect(findSegment(commitAll(A, effects), dhahab)?.type).toBe('fil');
+    expect(partType(commitAll(A, effects), dhahab)).toBe('fiil');
   });
 
   it('6 · Back returns to the type step without changing data', () => {
-    const { state, effects } = run(setType(A, dhahab, 'fil'), [
+    const { state, effects } = run(setType(A, dhahab, 'fiil'), [
       { type: 'CLICK_PART', id: dhahab },
       { type: 'BACK' },
     ]);
@@ -83,29 +103,31 @@ describe('label flow (§3b)', () => {
   });
 
   it('7 · picking a role commits it, closes and starts the advance', () => {
-    const a = setType(A, dhahab, 'fil');
+    const a = setType(A, dhahab, 'fiil');
     const { state, effects } = run(a, [
       { type: 'CLICK_PART', id: dhahab },
-      { type: 'PICK_ROLE', roleId: 'fil_madi' },
+      { type: 'PICK_ROLE', roleId: 'role/fiil' },
     ]);
     expect(state.popover?.phase).toBe('exit');
     expect(state.advancing).toBe(dhahab);
     expect(kinds(effects)).toEqual(['commit', 'announce', 'startAdvance']);
-    expect(effects[1]).toMatchObject({ text: 'ذَهَبْ: فعل ماضٍ. Next: تُ, choose its type.' });
-    // A role that doesn't fit the type is refused.
+    expect(effects[1]).toMatchObject({ text: 'ذَهَبْ: فعل. Next: تُ, choose its type.' });
+    // Fit is advice, never a block (spec §14): a role the registry doesn't list for verbs is kept.
     expect(
-      run(a, [
-        { type: 'CLICK_PART', id: dhahab },
-        { type: 'PICK_ROLE', roleId: 'fail' },
-      ]).effects,
-    ).toEqual([]);
+      kinds(
+        run(a, [
+          { type: 'CLICK_PART', id: dhahab },
+          { type: 'PICK_ROLE', roleId: 'role/fail' },
+        ]).effects,
+      ),
+    ).toEqual(['commit', 'announce', 'startAdvance']);
   });
 
   it('8 · when the timer fires the next unlabelled part opens', () => {
-    const a = setType(A, dhahab, 'fil');
+    const a = setType(A, dhahab, 'fiil');
     const picked = run(a, [
       { type: 'CLICK_PART', id: dhahab },
-      { type: 'PICK_ROLE', roleId: 'fil_madi' },
+      { type: 'PICK_ROLE', roleId: 'role/fiil' },
     ]);
     const after = commitAll(a, picked.effects);
     const { state } = run(after, [{ type: 'ADVANCE' }], picked.state);
@@ -116,11 +138,11 @@ describe('label flow (§3b)', () => {
 
   it('9 · with nothing left it closes, keeps the part and announces', () => {
     let a = A;
-    for (const id of ids.slice(1)) a = setRole(a, id, 'harf_jarr');
-    a = setType(a, dhahab, 'fil');
+    for (const id of ids.slice(1)) a = setRole(a, id, 'role/harf_jarr', 'harf');
+    a = setType(a, dhahab, 'fiil');
     const picked = run(a, [
       { type: 'CLICK_PART', id: dhahab },
-      { type: 'PICK_ROLE', roleId: 'fil_madi' },
+      { type: 'PICK_ROLE', roleId: 'role/fiil' },
     ]);
     const { state, effects } = run(
       commitAll(a, picked.effects),
@@ -131,7 +153,7 @@ describe('label flow (§3b)', () => {
     expect(state.selectedId).toBe(dhahab);
     expect(effects).toContainEqual({
       kind: 'announce',
-      text: 'All parts labelled. Next: connect them (C).',
+      text: 'All parts labelled. Next: group them (G).',
     });
   });
 
@@ -151,7 +173,7 @@ describe('label flow (§3b)', () => {
   });
 
   it('12 · clicking a labelled part while open closes and selects it', () => {
-    const a = setRole(A, min, 'harf_jarr');
+    const a = setRole(A, min, 'role/harf_jarr', 'harf');
     const { state } = run(a, [
       { type: 'CLICK_PART', id: dhahab },
       { type: 'CLICK_PART', id: min },
@@ -163,16 +185,16 @@ describe('label flow (§3b)', () => {
   it('13 · S on the type step opens the split for a word of two letters or more', () => {
     const { state } = run(A, [{ type: 'CLICK_PART', id: min }, { type: 'SPLIT' }]);
     expect(state.popover?.phase).toBe('exit');
-    expect(state.split).toMatchObject({ wordId: A.words[1]?.id, phase: 'enter' });
+    expect(state.split).toMatchObject({ wordIndex: 1, phase: 'enter' });
   });
 
   it('14 · closing the split after a cut opens the type step on the first new part', () => {
-    const a = newAnalysis('ذَهَبْتُ');
-    const wordId = a.words[0]?.id as string;
-    const opened = run(a, [{ type: 'OPEN_SPLIT', wordId }, { type: 'SPLIT_MADE' }]);
-    const cut = splitWord(a, wordId, ['ذَهَبْ', 'تُ']);
+    const newId = idGen();
+    const a = newDoc('ذَهَبْتُ', newId);
+    const opened = run(a, [{ type: 'OPEN_SPLIT', wordIndex: 0 }, { type: 'SPLIT_MADE' }]);
+    const cut = apply(a, splitWordOps(v(a), 0, ['ذَهَبْ', 'تُ'], newId));
     const { state } = run(cut, [{ type: 'SPLIT_CLOSE' }], opened.state);
-    const first = cut.words[0]?.segments[0]?.id;
+    const first = partsInOrder(v(cut))[0]?.id;
     expect(state.split).toBeNull();
     expect(state.popover).toMatchObject({ partId: first, step: 'type' });
   });
@@ -188,10 +210,10 @@ describe('label flow (§3b)', () => {
   });
 
   it('16 · a click while advancing cancels the timer and goes where clicked', () => {
-    const a = setType(A, dhahab, 'fil');
+    const a = setType(A, dhahab, 'fiil');
     const picked = run(a, [
       { type: 'CLICK_PART', id: dhahab },
-      { type: 'PICK_ROLE', roleId: 'fil_madi' },
+      { type: 'PICK_ROLE', roleId: 'role/fiil' },
     ]);
     const after = commitAll(a, picked.effects);
     const { state, effects } = run(after, [{ type: 'CLICK_PART', id: min }], picked.state);
@@ -205,7 +227,7 @@ describe('label flow (§3b)', () => {
   it('17 · another toolbar tool closes the popover', () => {
     const { state } = run(A, [
       { type: 'CLICK_PART', id: dhahab },
-      { type: 'TOOL', tool: 'connect' },
+      { type: 'TOOL', tool: 'group' },
     ]);
     expect(state.popover?.phase).toBe('exit');
   });
@@ -214,7 +236,7 @@ describe('label flow (§3b)', () => {
     const { state } = run(A, [{ type: 'CLICK_PART', id: dhahab }, { type: 'UNDO' }]);
     expect(state.popover).toBeNull();
     expect(state.selectedId).toBe(dhahab);
-    const gone = run(newAnalysis('ذَهَبْتُ'), [{ type: 'UNDO' }], state).state;
+    const gone = run(newDoc('ذَهَبْتُ'), [{ type: 'UNDO' }], state).state;
     expect(gone.selectedId).toBeNull();
   });
 });

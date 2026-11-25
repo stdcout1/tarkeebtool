@@ -1,0 +1,655 @@
+import {
+  type Advisory,
+  addAlternativeOps,
+  advisories,
+  attributeOf,
+  classAncestry,
+  complexityOf,
+  constructionLabel,
+  facetOf,
+  findValue,
+  type Id,
+  labelOf,
+  type Node,
+  newId,
+  orderSuggestion,
+  type Position,
+  partOf,
+  positionOf,
+  qualifierOf,
+  registry,
+  relationTypeOf,
+  roleOf,
+  rootClass,
+  setClassOp,
+  surfaceText,
+  TARKIB,
+  termLabel,
+  type Value,
+  type View,
+} from '@tarkeeb/core';
+import { type ReactNode, useState } from 'react';
+import { useSettings } from '../app/settings.ts';
+import { Button } from '../ui/Button.tsx';
+import { Icon } from '../ui/Icon.tsx';
+import styles from './Inspector.module.css';
+import { dispatch } from './label/runtime.ts';
+import { useDoc, useUi } from './store.ts';
+
+/** Leaf attributes offered as choices (closed value lists from the registry). */
+const LEAF_ATTRS = [
+  'attr/irab_status',
+  'attr/inflection_state',
+  'attr/inflection_kind',
+  'attr/irab_sign',
+  'attr/bina_marker',
+  'attr/taqdir_reason',
+  'attr/niyaba',
+  'attr/sarf',
+  'attr/definiteness',
+  'attr/gender',
+  'attr/number',
+  'attr/person',
+  'attr/tense',
+  'attr/voice',
+  'attr/transitivity',
+];
+const GROUP_ATTRS = ['attr/definiteness', 'attr/kawn', 'attr/taalluq_kind'];
+const USER_FACETS = ['facet/structure', 'facet/modality', 'facet/polarity', 'facet/kalam'];
+const POSITIONS: Position[] = ['rafa', 'nasb', 'jarr', 'jazm', 'none'];
+
+/** A facet's or attribute's values, flattened with their depth (for nested lists). */
+function flatValues(values: Value[] | undefined, depth = 0): { v: Value; depth: number }[] {
+  return (values ?? []).flatMap((v) => [{ v, depth }, ...flatValues(v.children, depth + 1)]);
+}
+
+/**
+ * The inspector (spec §13.3, left rail; here a card under the sentence like Notes): everything
+ * about the selected part or group that the diagram has no room for. Every list comes from the
+ * registry; every change is a spec op.
+ */
+export function Inspector({ view, id }: { view: View; id: Id }) {
+  const node = view.doc.nodes[id];
+  const close = () => useUi.getState().toggleInspector(false);
+  if (!node || node.kind === 'choice') return null;
+  const text = surfaceText(view, node);
+  return (
+    <section aria-label={`Inspector for ${text}`} className={styles.card}>
+      <div className={styles.header}>
+        <div className={styles.titleBlock}>
+          <span className={styles.caption}>
+            {node.kind === 'composition'
+              ? 'Group'
+              : node.kind === 'implicit'
+                ? 'Implicit word'
+                : 'Part'}
+          </span>
+          <h2 lang="ar" className={styles.title}>
+            {text}
+          </h2>
+        </div>
+        <Button
+          variant="ghost"
+          iconOnly
+          aria-label="Close the inspector"
+          icon={<Icon name="close" />}
+          onClick={close}
+        />
+      </div>
+      <div className={styles.grid}>
+        {node.kind === 'composition' ? (
+          <GroupFields view={view} node={node} />
+        ) : (
+          <PartFields node={node} />
+        )}
+        <EdgeFields view={view} id={id} />
+        <RelationFields view={view} id={id} />
+        <AlternativeFields view={view} id={id} />
+        <AdvisoryFields view={view} id={id} />
+      </div>
+    </section>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={styles.section}>
+      <h3 className={styles.sectionTitle}>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function Select({
+  label,
+  value,
+  options,
+  onChange,
+  empty = '—',
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string; depth?: number }[];
+  onChange: (v: string) => void;
+  empty?: string;
+}) {
+  return (
+    <label className={styles.field}>
+      <span className={styles.label}>{label}</span>
+      <select
+        lang="ar"
+        className={styles.select}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        <option value="">{empty}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {`${'  '.repeat(o.depth ?? 0)}${o.label}`}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function PartFields({ node }: { node: Extract<Node, { kind: 'leaf' | 'implicit' }> }) {
+  const apply = useDoc((s) => s.apply);
+  const root = rootClass(node.wordClass);
+  // Classes under the part's type (all classes when it has none yet), indented by depth.
+  const classes = registry.classes
+    .filter((c) => !root || classAncestry(c.id).at(-1) === `class/${root}`)
+    .map((c) => ({ value: c.id, label: c.ar, depth: classAncestry(c.id).length - 1 }));
+  const attrs = (node.attrs ?? {}) as Record<string, string | string[]>;
+  return (
+    <Section title="Word">
+      <Select
+        label="Class"
+        value={node.wordClass ?? ''}
+        options={classes}
+        empty="Not classified"
+        onChange={(v) => apply(setClassOp(node.id, v || undefined))}
+      />
+      {node.kind === 'implicit' && (
+        <p className={styles.note} lang="ar">
+          {[
+            attributeOf('attr/implicit_kind')?.values?.find((v) => v.id === node.implicitKind)?.ar,
+            node.text,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
+      <details className={styles.details}>
+        <summary>Attributes</summary>
+        <div className={styles.fields}>
+          {LEAF_ATTRS.map((a) => {
+            const def = attributeOf(a);
+            if (!def) return null;
+            const v = attrs[a];
+            return (
+              <Select
+                key={a}
+                label={def.ar}
+                value={typeof v === 'string' ? v : ''}
+                options={flatValues(def.values).map(({ v: x, depth }) => ({
+                  value: x.id,
+                  label: x.ar,
+                  depth,
+                }))}
+                onChange={(val) =>
+                  apply({
+                    op: 'attr.set',
+                    target: { node: node.id },
+                    attr: a,
+                    ...(val ? { value: val } : {}),
+                  })
+                }
+              />
+            );
+          })}
+        </div>
+      </details>
+    </Section>
+  );
+}
+
+function GroupFields({ view, node }: { view: View; node: Extract<Node, { kind: 'composition' }> }) {
+  const apply = useDoc((s) => s.apply);
+  const ui = useUi.getState();
+  const complexity = complexityOf(view, node);
+  const position = positionOf(view, node.id);
+  const fn = roleOf(view.parentOf.get(node.id)?.child.role)?.clause_function;
+  const derived: [string, string | undefined][] = [
+    ['facet/complexity', complexity],
+    [
+      'facet/mahall',
+      node.construction && constructionLabel(node).startsWith('جملة') ? position : undefined,
+    ],
+    ['facet/clause_function', fn ?? undefined],
+  ];
+  return (
+    <Section title="Group">
+      <div className={styles.row}>
+        <span className={styles.label}>Construction</span>
+        <button
+          type="button"
+          lang="ar"
+          className={`${styles.linkButton} m-press`}
+          onClick={() =>
+            ui.openPopover({ kind: 'groupLabel', id: node.id, step: 'construction', query: '' })
+          }
+        >
+          {constructionLabel(node)}
+        </button>
+      </div>
+      {node.construction && (
+        <div className={styles.fields}>
+          {USER_FACETS.map((f) => {
+            const def = facetOf(f);
+            if (!def) return null;
+            return (
+              <Select
+                key={f}
+                label={def.ar}
+                value={node.facets?.[f] ?? ''}
+                options={flatValues(def.values).map(({ v, depth }) => ({
+                  value: v.id,
+                  label: v.ar,
+                  depth,
+                }))}
+                onChange={(v) =>
+                  apply({ op: 'facet.set', nodeId: node.id, facet: f, ...(v ? { value: v } : {}) })
+                }
+              />
+            );
+          })}
+          {derived.map(([f, v]) =>
+            v ? (
+              <div key={f} className={styles.row}>
+                <span className={styles.label}>{facetOf(f)?.ar}</span>
+                <span lang="ar" className={styles.value} title="Derived from the graph">
+                  {findValue(facetOf(f)?.values, v)?.ar ?? v}
+                </span>
+              </div>
+            ) : null,
+          )}
+          {GROUP_ATTRS.map((a) => {
+            const def = attributeOf(a);
+            if (!def) return null;
+            const v = node.attrs?.[a];
+            return (
+              <Select
+                key={a}
+                label={def.ar}
+                value={typeof v === 'string' ? v : ''}
+                options={flatValues(def.values).map(({ v: x, depth }) => ({
+                  value: x.id,
+                  label: x.ar,
+                  depth,
+                }))}
+                onChange={(val) =>
+                  apply({
+                    op: 'attr.set',
+                    target: { node: node.id },
+                    attr: a,
+                    ...(val ? { value: val } : {}),
+                  })
+                }
+              />
+            );
+          })}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** The node's edge in its parent: role, qualifiers, position (derived, with an override). */
+function EdgeFields({ view, id }: { view: View; id: Id }) {
+  const apply = useDoc((s) => s.apply);
+  const suggest = useSettings((s) => s.suggestions);
+  const p = view.parentOf.get(id);
+  if (!p) return null;
+  const edge = p.child.edge;
+  const role = roleOf(p.child.role);
+  const quals = registry.qualifiers.filter(
+    (q) => q.applies_to.includes('any') || (p.child.role && q.applies_to.includes(p.child.role)),
+  );
+  const derived = (() => {
+    const { position: _drop, ...rest } = edge;
+    void _drop;
+    return positionOf(
+      {
+        ...view,
+        parentOf: new Map([[id, { parent: p.parent, child: { ...p.child, edge: rest } }]]),
+      },
+      id,
+    );
+  })();
+  const order = suggest ? orderSuggestion(view, id) : undefined;
+  const isPart = view.doc.nodes[id]?.kind !== 'composition';
+  return (
+    <Section title="In its parent">
+      <div className={styles.row}>
+        <span className={styles.label}>Role</span>
+        <button
+          type="button"
+          lang="ar"
+          className={`${styles.linkButton} m-press`}
+          onClick={() =>
+            isPart
+              ? dispatch({ type: 'OPEN_ROLE', id })
+              : useUi.getState().openPopover({ kind: 'groupLabel', id, step: 'role', query: '' })
+          }
+        >
+          {role ? labelOf(role, TARKIB) : p.child.role ? termLabel(p.child.role) : 'Not set'}
+        </button>
+        <span className={styles.meta} lang="ar">
+          in {constructionLabel(p.parent)}
+        </span>
+      </div>
+      {order && (
+        <div className={styles.suggestion}>
+          <span>
+            Suggested: <span lang="ar">{qualifierOf(order)?.ar}</span> (its order differs from the
+            construction's)
+          </span>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              apply({
+                op: 'qualifiers.set',
+                edgeId: edge.id,
+                qualifiers: [...p.child.qualifiers, order],
+              })
+            }
+          >
+            Accept
+          </Button>
+        </div>
+      )}
+      <fieldset className={styles.quals}>
+        <legend className={styles.label}>Qualifiers</legend>
+        <div dir="rtl" className={styles.qualList}>
+          {quals.map((q) => {
+            const on = (edge.qualifiers ?? []).includes(q.id);
+            return (
+              <button
+                key={q.id}
+                type="button"
+                lang="ar"
+                title={q.en}
+                aria-pressed={on}
+                className={`${styles.qual} m-state m-press`}
+                onClick={() =>
+                  apply({
+                    op: 'qualifiers.set',
+                    edgeId: edge.id,
+                    qualifiers: on
+                      ? (edge.qualifiers ?? []).filter((x) => x !== q.id)
+                      : [...(edge.qualifiers ?? []), q.id],
+                  })
+                }
+              >
+                {q.ar}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+      <Select
+        label={`Position (المحل)${derived ? ` · derived: ${findValue(attributeOf('attr/position')?.values, derived)?.ar ?? derived}` : ''}`}
+        value={edge.position ?? ''}
+        empty={edge.position ? 'Use the derived position' : 'Derived'}
+        options={POSITIONS.map((x) => ({
+          value: x,
+          label: findValue(attributeOf('attr/position')?.values, x)?.ar ?? x,
+        }))}
+        onChange={(v) =>
+          apply({ op: 'position.set', edgeId: edge.id, ...(v ? { position: v as Position } : {}) })
+        }
+      />
+    </Section>
+  );
+}
+
+function RelationFields({ view, id }: { view: View; id: Id }) {
+  const apply = useDoc((s) => s.apply);
+  const ui = useUi.getState();
+  const rels = view.relations.filter(
+    (r) => ('node' in r.from && r.from.node === id) || ('node' in r.to && r.to.node === id),
+  );
+  const name = (e: (typeof rels)[number]['from']) =>
+    'node' in e && view.doc.nodes[e.node]
+      ? surfaceText(view, view.resolve(e.node))
+      : 'abstract' in e
+        ? termLabel(e.abstract)
+        : 'context' in e
+          ? e.context
+          : '…';
+  return (
+    <Section title="Relations">
+      {rels.length === 0 && <p className={styles.note}>None.</p>}
+      <ul className={styles.list}>
+        {rels.map((r) => (
+          <li key={r.id} className={styles.row}>
+            <span lang="ar">
+              {relationTypeOf(r.type)?.ar ?? termLabel(r.type)}: {name(r.from)} ← {name(r.to)}
+            </span>
+            <Button
+              variant="ghost"
+              iconOnly
+              aria-label={`Remove the relation ${relationTypeOf(r.type)?.ar ?? r.type}`}
+              icon={<Icon name="close" size={16} />}
+              onClick={() => apply({ op: 'relation.remove', relationId: r.id })}
+            />
+          </li>
+        ))}
+      </ul>
+      <Button
+        variant="secondary"
+        icon={<Icon name="relate" size={16} />}
+        onClick={() => {
+          ui.setTool('relate');
+          ui.setPending(id);
+        }}
+      >
+        Add a relation from here
+      </Button>
+    </Section>
+  );
+}
+
+function AlternativeFields({ view, id }: { view: View; id: Id }) {
+  const apply = useDoc((s) => s.apply);
+  const pick = useDoc((s) => s.pick);
+  const doc = view.doc;
+  const choiceId = view.parentOf.get(id)?.child.choiceId;
+  const choice = choiceId ? doc.nodes[choiceId] : undefined;
+  const [role, setRole] = useState('');
+  const [name, setName] = useState('');
+  const add = (roleOnly?: string) => {
+    const r = addAlternativeOps(view, id, newId, roleOnly ? { roleOnly } : {});
+    if (r && apply(r.op)) pick(r.choiceId, r.alternativeId);
+  };
+  return (
+    <Section title="Alternatives (وجوه)">
+      {choice?.kind === 'choice' && (
+        <ul className={styles.list}>
+          {choice.alternatives.map((a, i) => {
+            const on = view.selection[choice.id] === a.id;
+            return (
+              <li key={a.id} className={styles.row}>
+                <button
+                  type="button"
+                  lang="ar"
+                  aria-pressed={on}
+                  className={`${styles.qual} m-state m-press`}
+                  onClick={() => pick(choice.id, a.id)}
+                >
+                  {a.label ?? (a.role ? termLabel(a.role) : `Alternative ${i + 1}`)}
+                </button>
+                <span className={styles.meta} lang="ar">
+                  {(a.schools ?? []).map((s) => termLabel(s)).join('، ')}
+                </span>
+                {choice.alternatives.length > 1 && (
+                  <Button
+                    variant="ghost"
+                    iconOnly
+                    aria-label="Remove this alternative"
+                    icon={<Icon name="close" size={16} />}
+                    onClick={() =>
+                      apply({
+                        op: 'choice.removeAlternative',
+                        choiceId: choice.id,
+                        alternativeId: a.id,
+                      })
+                    }
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div className={styles.actions}>
+        {view.parentOf.get(id) && (
+          <>
+            <Select
+              label="Same words, another role"
+              value={role}
+              options={registry.roles.map((r) => ({ value: r.id, label: r.ar }))}
+              onChange={setRole}
+            />
+            <Button variant="secondary" disabled={!role} onClick={() => add(role)}>
+              Add role alternative
+            </Button>
+          </>
+        )}
+        {doc.nodes[id]?.kind === 'composition' && (
+          <Button
+            variant="secondary"
+            icon={<Icon name="alternatives" size={16} />}
+            onClick={() => add()}
+          >
+            Add another analysis of this group
+          </Button>
+        )}
+      </div>
+      {Object.values(doc.nodes).some((n) => n.kind === 'choice') && (
+        <form
+          className={styles.actions}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!name.trim()) return;
+            const rid = newId();
+            if (
+              apply({
+                op: 'reading.set',
+                reading: { id: rid, label: name.trim(), select: { ...view.selection } },
+              })
+            ) {
+              useDoc.getState().setReading(rid);
+              setName('');
+            }
+          }}
+        >
+          <label className={styles.field}>
+            <span className={styles.label}>Save these choices as a reading</span>
+            <input
+              className={styles.input}
+              value={name}
+              placeholder="e.g. Kufan"
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <Button type="submit" variant="secondary" disabled={!name.trim()}>
+            Save reading
+          </Button>
+        </form>
+      )}
+    </Section>
+  );
+}
+
+function AdvisoryFields({ view, id }: { view: View; id: Id }) {
+  const apply = useDoc((s) => s.apply);
+  const edgeId = view.parentOf.get(id)?.child.edge.id;
+  const mine = advisories(view.doc, view).filter(
+    (a) =>
+      ('node' in a.target && a.target.node === id) ||
+      ('edge' in a.target && a.target.edge === edgeId),
+  );
+  return (
+    <Section title="Advisories">
+      {mine.length === 0 && <p className={styles.note}>Nothing to note.</p>}
+      <ul className={styles.list}>
+        {mine.map((a) => (
+          <AdvisoryItem key={a.rule + JSON.stringify(a.target)} a={a} apply={apply} />
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function AdvisoryItem({
+  a,
+  apply,
+}: {
+  a: Advisory;
+  apply: (op: Parameters<ReturnType<typeof useDoc.getState>['apply']>[0]) => boolean;
+}) {
+  const [reason, setReason] = useState('');
+  return (
+    <li
+      className={`${styles.advisory} ${a.overridden ? styles.overridden : ''}`}
+      data-severity={a.severity}
+    >
+      <span>{a.message}</span>
+      {a.overridden ? (
+        <span className={styles.meta}>
+          Overridden{a.overridden.reason ? `: ${a.overridden.reason}` : ''}{' '}
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={() => apply({ op: 'override.remove', target: a.target, rule: a.rule })}
+          >
+            Undo override
+          </button>
+        </span>
+      ) : (
+        <form
+          className={styles.override}
+          onSubmit={(e) => {
+            e.preventDefault();
+            apply({
+              op: 'override.add',
+              target: a.target,
+              override: {
+                rule: a.rule,
+                ...(reason.trim() ? { reason: reason.trim() } : {}),
+                at: new Date().toISOString(),
+              },
+            });
+          }}
+        >
+          <input
+            className={styles.input}
+            aria-label="Reason (optional)"
+            placeholder="Reason (optional)"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <Button type="submit" variant="secondary">
+            I mean this
+          </Button>
+        </form>
+      )}
+    </li>
+  );
+}
+
+/** For the toolbar: does the selection have anything to inspect? */
+export const canInspect = (view: View | null, id: Id | null) =>
+  !!view && !!id && (!!partOf(view, id) || view.doc.nodes[id]?.kind === 'composition');

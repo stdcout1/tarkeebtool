@@ -1,0 +1,140 @@
+import {
+  arrow,
+  autoUpdate,
+  FloatingPortal,
+  flip,
+  offset,
+  shift,
+  useFloating,
+} from '@floating-ui/react';
+import { G } from '@tarkeeb/core';
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
+import { Button } from '../../ui/Button.tsx';
+import { Icon } from '../../ui/Icon.tsx';
+import styles from './LabelPopover.module.css';
+
+/**
+ * A card anchored under an element of the diagram (a part's column or a group's label), in the
+ * label popover's look: caret, title row with a close button, Esc and outside clicks close it.
+ */
+export function Anchored({
+  anchor,
+  label,
+  caption,
+  title,
+  width = G.labelPopover.roleIsm,
+  onClose,
+  onBack,
+  children,
+}: {
+  /** CSS selector of the anchor element. */
+  anchor: string;
+  /** Accessible name of the dialog. */
+  label: string;
+  caption: ReactNode;
+  title: ReactNode;
+  width?: number;
+  onClose: () => void;
+  /** Shows a Back button in the title row. */
+  onBack?: () => void;
+  children: ReactNode;
+}) {
+  const caretRef = useRef<SVGSVGElement>(null);
+  const { refs, floatingStyles, placement, middlewareData } = useFloating({
+    placement: 'bottom',
+    transform: false,
+    whileElementsMounted: autoUpdate,
+    middleware: [
+      offset(G.labelPopover.offset),
+      flip({ padding: G.labelPopover.viewportPadding }),
+      shift({ padding: G.labelPopover.viewportPadding }),
+      arrow({ element: caretRef }),
+    ],
+  });
+  useLayoutEffect(() => {
+    refs.setReference(document.querySelector<HTMLElement>(anchor));
+  }, [anchor, refs]);
+
+  // Close on a click outside the card (clicks on the diagram's own controls act first).
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element;
+      if (refs.floating.current?.contains(t) || t.closest('[data-group-label],[data-part-id]'))
+        return;
+      close.current();
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [refs]);
+
+  const above = placement.startsWith('top');
+  const caretX = middlewareData.arrow?.x;
+  return (
+    <FloatingPortal>
+      <div
+        ref={refs.setFloating}
+        role="dialog"
+        aria-modal="false"
+        aria-label={label}
+        data-motion={above ? 'pop-up' : 'pop'}
+        data-state="enter"
+        className={styles.popover}
+        style={
+          {
+            ...floatingStyles,
+            width,
+            transformOrigin: `${caretX === undefined ? '50%' : `${caretX + 9}px`} ${above ? '100%' : '0'}`,
+          } as CSSProperties
+        }
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            onClose();
+          }
+        }}
+      >
+        <svg
+          ref={caretRef}
+          aria-hidden="true"
+          className={[styles.caret, above && styles.caretBelow].filter(Boolean).join(' ')}
+          width="18"
+          height="10"
+          viewBox="0 0 18 10"
+          style={{ left: caretX ?? 0 }}
+        >
+          <path d="M0 10 L9 1 L18 10" />
+        </svg>
+        <div className={styles.step}>
+          <div className={styles.header}>
+            {onBack && (
+              <Button
+                variant="secondary"
+                iconOnly
+                aria-label="Back"
+                icon={<Icon name="back" />}
+                onClick={onBack}
+              />
+            )}
+            <div className={styles.title}>
+              <span className={styles.caption}>{caption}</span>
+              <span lang="ar" className={styles.word}>
+                {title}
+              </span>
+            </div>
+            <Button
+              variant="ghost"
+              iconOnly
+              aria-label="Close"
+              icon={<Icon name="close" />}
+              className={styles.close}
+              onClick={onClose}
+            />
+          </div>
+          {children}
+        </div>
+      </div>
+    </FloatingPortal>
+  );
+}

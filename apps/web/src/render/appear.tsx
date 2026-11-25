@@ -39,7 +39,7 @@ export function useAppear(cls: string): string {
   return on ? cls : '';
 }
 
-type Tag = 'div' | 'span' | 'button' | 'path' | 'li' | 'section' | 'tr';
+type Tag = 'div' | 'span' | 'button' | 'path' | 'g' | 'li' | 'section' | 'tr';
 type AppearProps<T extends Tag> = { as: T; cls: string } & ComponentPropsWithoutRef<T>;
 
 export function Appear<T extends Tag>({ as, cls, className, ...rest }: AppearProps<T>) {

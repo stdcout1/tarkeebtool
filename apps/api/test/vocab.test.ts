@@ -1,12 +1,23 @@
-import { analyses, createDb } from '@tarkeeb/db';
+import { newDoc } from '@tarkeeb/core';
+import { analyses, createDb, sentences, vocabOccurrences } from '@tarkeeb/db';
 import { eq } from 'drizzle-orm';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 
 describe('vocab api', () => {
   const { db, client } = createDb();
   const app = createApp(db);
   afterAll(() => client.end());
+  // The e2e run shares this database: start each test from a clean practice sentence.
+  beforeEach(async () => {
+    const [s] = await db
+      .select({ id: sentences.id })
+      .from(sentences)
+      .where(eq(sentences.text, 'ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ'));
+    if (!s) return;
+    await db.delete(vocabOccurrences).where(eq(vocabOccurrences.sentenceId, s.id));
+    await db.delete(analyses).where(eq(analyses.sentenceId, s.id));
+  });
 
   const json = (method: string, body: unknown) => ({
     method,
@@ -19,20 +30,9 @@ describe('vocab api', () => {
       sentence: { id: string; text: string };
     };
     const sentenceId = s.sentence.id;
-    const words = s.sentence.text.split(' ');
-    const graph = {
-      schemaVersion: 1,
-      sentence: s.sentence.text,
-      words: words.map((text, i) => ({
-        id: `w${i}`,
-        kind: 'token',
-        text,
-        segments: [{ id: `s${i}`, text }],
-      })),
-      phrases: [],
-      edges: [],
-      notes: {} as Record<string, unknown>,
-    };
+    const doc = newDoc(s.sentence.text);
+    const firstLeaf = Object.values(doc.nodes).find((n) => n.kind === 'leaf')?.id as string;
+    expect((await app.request(`/api/analyses/${sentenceId}`, json('PUT', doc))).status).toBe(200);
 
     const before = (await (await app.request('/api/vocab/counts')).json()) as { verbs: number };
     const created = await app.request(
@@ -47,14 +47,16 @@ describe('vocab api', () => {
           formKind: 'simple',
           simplePattern: 3,
         },
-        occurrence: { sentenceId, segmentId: 's0' },
+        occurrence: { sentenceId, nodeId: firstLeaf },
       }),
     );
     expect(created.status).toBe(201);
     const { id } = (await created.json()) as { id: string };
 
-    graph.notes.s0 = { bank: 'fil', entryId: id };
-    expect((await app.request(`/api/analyses/${sentenceId}`, json('PUT', graph))).status).toBe(200);
+    const marks = (await (await app.request(`/api/analyses/${sentenceId}`)).json()) as {
+      vocab: unknown;
+    };
+    expect(marks.vocab).toEqual({ [firstLeaf]: { bank: 'fil', entryId: id } });
 
     const list = (await (await app.request('/api/vocab/verbs')).json()) as {
       id: string;
@@ -70,8 +72,10 @@ describe('vocab api', () => {
     expect(after.verbs).toBe(before.verbs + 1);
 
     expect((await app.request(`/api/vocab/verbs/${id}`, { method: 'DELETE' })).status).toBe(204);
-    const [row] = await db.select().from(analyses).where(eq(analyses.sentenceId, sentenceId));
-    expect(row?.graph.notes).toEqual({});
+    const cleared = (await (await app.request(`/api/analyses/${sentenceId}`)).json()) as {
+      vocab: unknown;
+    };
+    expect(cleared.vocab).toEqual({});
     await db.delete(analyses).where(eq(analyses.sentenceId, sentenceId));
   });
 

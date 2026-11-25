@@ -75,7 +75,19 @@ export const S = {
   bottomPadding: 24,
   bottomPaddingWordsOnly: 16,
   rowLabels: { words: 48, type: 116, role: 152 },
+
+  /** Popovers (Labelling and Split frames): width, and caret offset from the popover's left. */
+  popoverGap: 16,
+  /** Label popover (docs/HANDOFF-labelling-flow.md §4b): widths per step, gap under the part. */
+  labelPopover: { type: 336, role: 400, roleIsm: 456, offset: 8, viewportPadding: 16 },
+  splitPopover: { width: 520, caret: 420 },
+  hiddenPopover: { width: 432, caret: 216 },
+  /** Settings, opened upwards from the floating gear in the workspace corner. */
+  settingsPopover: { width: 336 },
 } as const;
+
+/** The editor's geometry (diagram and popovers), under the name the web app uses. */
+export const G = S;
 
 /** Shown on the role chip of a classified part with no role yet. */
 export const ROLE_PLACEHOLDER = 'الدور؟';

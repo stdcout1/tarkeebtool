@@ -1,21 +1,31 @@
 import {
+  caseOfPosition,
+  type FitResult,
+  familyOf,
+  fitRank,
+  type Id,
+  labelOf,
+  type Node,
   type Role,
-  type RoleGroupId,
-  roleById,
-  rolesFor,
-  type Suggestion,
-  type WordType,
+  registry,
+  roleFit,
+  rolesOfferedBy,
+  schoolOf,
+  searchTerms,
+  TARKIB,
+  type View,
 } from '@tarkeeb/core';
-import { type CSSProperties, useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 import { Icon } from '../../ui/Icon.tsx';
-import { Kbd } from '../../ui/Kbd.tsx';
 import { staggerIndex } from '../../ui/motion.ts';
 import styles from './LabelPopover.module.css';
 import { dispatch } from './runtime.ts';
 
-/** Chip colours: the role's case. Followers are drawn in `none` colours until linked. */
+/** Chip colours: the role's case. Followers and case-by-construction roles are drawn neutral. */
 const chipVars = (r: Role): CSSProperties => {
-  const c = r.case === 'follow' ? 'none' : r.case;
+  const c = caseOfPosition(
+    r.case === 'follows' || r.case === 'by_construction' ? undefined : (r.case as never),
+  );
   return {
     '--role-edge': `var(--case-${c}-edge)`,
     '--role-fill': `var(--case-${c}-fill)`,
@@ -23,15 +33,12 @@ const chipVars = (r: Role): CSSProperties => {
   } as CSSProperties;
 };
 
-const dotStyle = (g: RoleGroupId): CSSProperties | undefined =>
-  g === 'follow'
-    ? undefined
-    : {
-        background:
-          g === 'fil' || g === 'harf' || g === 'none'
-            ? 'var(--case-none-edge)'
-            : `var(--case-${g}-text)`,
-      };
+const FIT_NOTE: Record<FitResult['fit'], string> = {
+  fits: '',
+  notes: 'fits, with notes',
+  school: 'fits for some schools',
+  unlisted: 'not listed in the registry for this filler',
+};
 
 /** Arrow keys over the chips (§3c): ←/→ along reading order (RTL), ↑/↓ to the nearest chip in
  * the row above or below. */
@@ -57,52 +64,105 @@ function moveFocus(chips: HTMLElement[], from: HTMLElement, key: string): HTMLEl
   return best;
 }
 
-/** What the step's choices do. The label flow is the default; the phrase popover passes its own. */
+/** What the step's choices do. The label flow is the default; the group popover passes its own. */
 export interface RoleStepActions {
-  pick: (roleId: string, link?: { head: string; relation: string }) => void;
+  pick: (roleId: string) => void;
   back: () => void;
   query: (q: string) => void;
 }
 
 const flowActions: RoleStepActions = {
-  pick: (roleId, link) => dispatch({ type: 'PICK_ROLE', roleId, link }),
+  pick: (roleId) => dispatch({ type: 'PICK_ROLE', roleId }),
   back: () => dispatch({ type: 'BACK' }),
   query: (query) => dispatch({ type: 'SET_QUERY', query }),
 };
 
-/** Role step (§4d): the type's common roles by group, a search field for the rest. */
+export interface RoleGroup {
+  id: string;
+  ar: string;
+  en: string;
+  roles: { role: Role; fit: FitResult }[];
+}
+
+/**
+ * The role menu for a filler (spec §7, §12.4): roles its parent's construction offers first
+ * ("fits here"), then the registry's core roles that accept the filler, by family. The search
+ * field finds every role. Nothing is hidden for good and nothing is refused: fit is advice.
+ */
+export function roleMenu(
+  view: View,
+  filler: Node,
+  parentId: Id | undefined,
+  query: string,
+): RoleGroup[] {
+  const parent = parentId ? view.doc.nodes[parentId] : undefined;
+  const cx = parent?.kind === 'composition' ? parent.construction : null;
+  const fitOf = (r: Role) => roleFit(view, r, filler, parentId);
+  const byFit = (a: { fit: FitResult }, b: { fit: FitResult }) =>
+    fitRank(a.fit.fit) - fitRank(b.fit.fit);
+
+  if (query.trim()) {
+    const found = searchTerms(registry.roles, query).map((role) => ({ role, fit: fitOf(role) }));
+    return familyGroups(found.sort(byFit));
+  }
+  const offered = rolesOfferedBy(cx)
+    .map((role) => ({ role, fit: fitOf(role) }))
+    .filter((x) => x.fit.fit !== 'unlisted');
+  const here = new Set(offered.map((x) => x.role.id));
+  const rest = registry.roles
+    .filter((r) => r.status === 'core' && !here.has(r.id))
+    .map((role) => ({ role, fit: fitOf(role) }))
+    .filter((x) => x.fit.fit !== 'unlisted');
+  const out: RoleGroup[] = [];
+  if (offered.length) {
+    out.push({ id: 'here', ar: 'في هذا التركيب', en: 'fits here', roles: offered.sort(byFit) });
+  }
+  return [...out, ...familyGroups(rest)];
+}
+
+function familyGroups(xs: { role: Role; fit: FitResult }[]): RoleGroup[] {
+  return registry.families
+    .map((f) => ({
+      id: f.id,
+      ar: f.ar,
+      en: f.en ?? '',
+      roles: xs.filter((x) => x.role.family === f.id),
+    }))
+    .filter((g) => g.roles.length > 0);
+}
+
+/** Role step (§4d): the menu above, a search field for the rest. */
 export function RoleStep({
-  nodeId,
+  view,
+  filler,
+  parentId,
   current,
-  type,
   query,
-  suggestion,
   active,
   actions = flowActions,
 }: {
-  /** The part or phrase being labelled (focus moves to the first chip when it changes). */
-  nodeId: string;
+  view: View;
+  /** The part or group being given a role (focus moves to the first chip when it changes). */
+  filler: Node;
+  parentId: Id | undefined;
   /** Its current role, shown pressed. */
-  current: string | undefined;
-  type: WordType;
+  current: string | null | undefined;
   query: string;
-  suggestion: Suggestion | undefined;
   active: boolean;
   actions?: RoleStepActions;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const groups = rolesFor(type, query);
-  const suggested = suggestion ? roleById(suggestion.role) : undefined;
+  const groups = useMemo(
+    () => roleMenu(view, filler, parentId, query),
+    [view, filler, parentId, query],
+  );
 
-  // Focus the first option (the Suggested chip when there is one) on open and on a glide.
-  const focusOn = active ? nodeId : null;
+  const focusOn = active ? filler.id : null;
   useEffect(() => {
     if (focusOn) {
       root.current?.querySelector<HTMLElement>('[data-role-chip]')?.focus({ preventScroll: true });
     }
   }, [focusOn]);
-
-  const pick = actions.pick;
 
   let roving = 0;
   return (
@@ -133,74 +193,57 @@ export function RoleStep({
         }
       }}
     >
-      {suggested && suggestion && !query && (
-        <div className={styles.suggestedRow} data-stagger="">
-          <span className={styles.caption} style={staggerIndex(0)}>
-            Suggested
-          </span>
-          <button
-            type="button"
-            lang="ar"
-            data-role-chip=""
-            tabIndex={roving++ === 0 ? 0 : -1}
-            className={`${styles.chip} ${styles.chipSuggested} m-state m-press`}
-            style={{ ...chipVars(suggested), ...staggerIndex(0) }}
-            title={`Follows ${suggestion.headText} and links to it`}
-            onClick={() =>
-              pick(suggested.id, { head: suggestion.edge.head, relation: suggestion.edge.relation })
-            }
-          >
-            {suggested.ar}
-            <Kbd className={styles.chipKey}>Enter</Kbd>
-          </button>
-        </div>
-      )}
-
-      {groups.map((g) => (
-        <fieldset
-          key={g.id}
-          aria-label={`${g.ar}, ${g.en.split(' · ').at(-1)}`}
-          className={styles.group}
-        >
-          <div className={styles.groupHead}>
-            <span
-              aria-hidden="true"
-              className={g.id === 'follow' ? styles.ring : styles.dot}
-              style={dotStyle(g.id)}
-            />
-            <span lang="ar" className={styles.groupAr}>
-              {g.ar}
-            </span>
-            <span className={styles.groupEn}>{g.en}</span>
-          </div>
-          <div dir="rtl" className={styles.chips} data-stagger="">
-            {g.roles.map((r, i) => (
-              <button
-                key={r.id}
-                type="button"
-                lang="ar"
-                data-role-chip=""
-                tabIndex={roving++ === 0 ? 0 : -1}
-                title={r.en}
-                aria-pressed={current === r.id}
-                className={`${styles.chip} m-state m-press`}
-                style={{ ...chipVars(r), ...staggerIndex(i) }}
-                onClick={() => pick(r.id)}
-              >
-                {r.ar}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-      {groups.length === 0 && <p className={styles.empty}>No role matches “{query}”.</p>}
+      <div className={styles.groups}>
+        {groups.map((g) => (
+          <fieldset key={g.id} aria-label={`${g.ar}, ${g.en}`} className={styles.group}>
+            <div className={styles.groupHead}>
+              <span lang="ar" className={styles.groupAr}>
+                {g.ar}
+              </span>
+              <span className={styles.groupEn}>{g.en || familyOf(g.id)?.en}</span>
+            </div>
+            <div dir="rtl" className={styles.chips} data-stagger="">
+              {g.roles.map(({ role: r, fit }, i) => {
+                const note =
+                  fit.fit === 'school'
+                    ? `${FIT_NOTE.school}: ${(fit.schools ?? []).map((s) => schoolOf(s)?.ar ?? s).join('، ')}`
+                    : FIT_NOTE[fit.fit];
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    lang="ar"
+                    data-role-chip=""
+                    data-fit={fit.fit}
+                    tabIndex={roving++ === 0 ? 0 : -1}
+                    title={[r.en, note].filter(Boolean).join(' · ')}
+                    aria-pressed={current === r.id}
+                    aria-label={`${labelOf(r, TARKIB)}${note ? `, ${note}` : ''}`}
+                    className={`${styles.chip} ${fit.fit === 'unlisted' ? styles.chipUnlisted : ''} m-state m-press`}
+                    style={{ ...chipVars(r), ...staggerIndex(i) }}
+                    onClick={() => actions.pick(r.id)}
+                  >
+                    {labelOf(r, TARKIB)}
+                    {(fit.fit === 'notes' || fit.fit === 'school') && (
+                      <span aria-hidden="true" className={styles.fitMark}>
+                        •
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        ))}
+        {groups.length === 0 && <p className={styles.empty}>No role matches “{query}”.</p>}
+      </div>
 
       <label className={styles.search}>
         <Icon name="search" size={16} />
         <span className="visually-hidden">Search all roles</span>
         <input
           type="search"
-          placeholder="Search all roles"
+          placeholder="Search all roles (Arabic, English or id)"
           value={query}
           onChange={(e) => actions.query(e.target.value)}
         />

@@ -202,6 +202,54 @@ differs in the build.
 - **No i'rab line for a phrase's role** yet: traditional i'rab gives the role to the مضاف /
   منعوت itself. ADV phrases get a متعلق summary line like PP.
 
+## Tarkīb spec v0.2 (2026-11-25)
+
+The app now implements `docs/tarkib-spec` (handoff: `docs/tarkib-spec/HANDOFF.md`). The earlier
+model (words → segments with type/role, contiguous phrases, dependent → head edges) is gone.
+
+**User decisions**
+- Diagram: the spec's bottom-up brackets (§15.2), replacing dependent → head U-links.
+- Controls: an Inspector card under the sentence card (like Notes) instead of side rails; tools
+  Select · Split · Group · Relate · Implicit · Erase (Group replaces Connect + Phrase).
+- Examples: a seeded book "Spec examples" (ex01–ex05); ex06–ex08 only in tests and /preview.
+- Ops: the spec's typed ops in core with inverses for undo/redo; no `analysis_ops` DB log yet.
+- Old-format analyses: deleted (migration 0001), not converted. The dev DB had one.
+
+**Departures from the spec, and why**
+- *ex03 and ex04 are not seeded* although ex01–ex05 were agreed: the DB skill requires Qur'an text
+  in books to be Tanzil Uthmani, unaltered; the spec's examples use their own spelling. They load
+  at `/preview/examples/ex03|ex04` and in every test.
+- *Narrative and role-only alternatives*: `tools/narrate.py` prints the edge's role even when the
+  selected alternative overrides it (ex03, Ibn ʿAṭiyya's reading). We print the alternative's
+  role, as §9/§10.1 say; the golden test applies exactly that substitution.
+- *Engine-extension ops* (not in `schema/model.ts`): `class.set` (reclassify a leaf in place; the
+  spec only classifies via `leaf.create`), `put` (exact inverses as restore batches, and copying a
+  group that shares its words for "add another analysis"), `reading.remove`, `group.parentEdgeId`
+  and `reparent.index` (stable ids and placement). Forward edits otherwise use spec ops.
+- *Undo* replays stored inverses in the browser session; the op log is not persisted (agreed).
+- *Storage*: `analyses.graph` (jsonb) holds the `AnalysisDoc`; jsonb reorders keys, so save →
+  reload is value-equal, not byte-equal. Byte-stable round trips are tested on the JSON itself.
+- *Vocab links* live in `vocab_occurrences` (leaf node id in `segment_id`), not in the document:
+  the spec's schema has no place for them (`meta` is closed).
+- *A fresh sentence* is a segment + leaf per written word in an untyped group under `cx/nass`;
+  nothing is classified (the spec has unanalysed segments; leaves without a class keep tiles).
+- *Role menus*: a part classified only by its tripartite class (حرف) fits roles that want a
+  subclass (حرف جر): "unknown is skipped, not failed". Menus show the parent construction's
+  roles first, then core roles that fit, by family; search finds every role; any role can be
+  picked (rule 7 of the labelling flow no longer refuses).
+- *Status*: complete = every part has a class and a role, every group a construction, no open
+  edges. A split alone is "Not started".
+- *Suggestions setting* now gates the only suggestion the spec allows (مقدم/مؤخر, §10.2).
+- *Toolbar*: Notes became an icon button (like the new Inspector button) so the bar keeps one row.
+- *Not built yet* (spec phases beyond the handoff's "done means"): text edits with re-anchoring,
+  slots/holes UI (top-down building; the ops exist), presets, drag-to-reparent, collapse/zoom/
+  minimap, HarfBuzz glyph rendering, user overlays, computed governors.
+
+**Spec gaps met**: G1/G7 (no drawing convention: brackets per §15.2, dashed over gaps), G6
+(restored segments display as written), G20 (iʿrāb wording is ours, in one table), G22 (فاء
+labelled and left out of joins, as narrate.py), G24 (implicit nodes after their anchor; `inside`
+is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 kept out of seeds).
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·

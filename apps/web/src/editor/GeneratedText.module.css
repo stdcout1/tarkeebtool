@@ -63,3 +63,14 @@
 .label {
   font-weight: 700;
 }
+
+/* The tarkīb narrative is English prose with Arabic terms: left to right, body font. */
+.narrative {
+  align-self: stretch;
+  max-width: none;
+  font: var(--text-body);
+}
+
+.join {
+  font-weight: 600;
+}

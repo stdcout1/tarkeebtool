@@ -7,13 +7,15 @@ const field = (p: Page, name: string) =>
   p.getByRole('textbox', { name: new RegExp(`^${name.replace(/[/]/g, '\\/')}( |$)`) });
 const tile = (p: Page, t: string) =>
   host(p)
-    .locator('button[aria-pressed][lang=ar]')
+    .locator('button[data-part-id]')
     .filter({ hasText: new RegExp(`^${t}$`) });
+const TYPE = { اسم: 'اسم noun', فعل: 'فعل verb', حرف: 'حرف particle' } as const;
 
-async function label(p: Page, word: string, type: string, role: string) {
+async function label(p: Page, word: string, type: keyof typeof TYPE, role: string) {
   await tile(p, word).click();
-  await p.getByRole('button', { name: type, exact: true }).click();
+  await p.getByRole('dialog').getByRole('button', { name: TYPE[type], exact: true }).click();
   await p.getByRole('dialog').getByRole('button', { name: role, exact: true }).click();
+  await p.keyboard.press('Escape');
 }
 
 async function saveNote(p: Page, word: string, fields: Record<string, string>) {
@@ -33,15 +35,15 @@ test('edits are saved, notes reach all three banks, and Remove can be undone', a
   await p.goto('/books/practice-sentences/1');
   await expect(p.getByText('Not started')).toBeVisible();
 
-  await label(p, 'ذَهَبْتُ', 'فعل', 'فعل ماضٍ');
+  await label(p, 'ذَهَبْتُ', 'فعل', 'فعل');
   await label(p, 'إِلَى', 'حرف', 'حرف جر');
-  await label(p, 'المَسْجِدِ', 'اسم', 'اسم مجرور');
+  await label(p, 'المَسْجِدِ', 'اسم', 'مجرور');
   await expect(p.getByText('Saved', { exact: true })).toBeVisible();
 
   // Reload: the labels came back from the database.
   await p.reload();
   await expect(p.getByText('3 of 5 parts labelled')).toBeVisible();
-  await expect(host(p).getByRole('button', { name: 'Role for المَسْجِدِ: اسم مجرور' })).toBeVisible();
+  await expect(host(p).getByRole('button', { name: 'Role for المَسْجِدِ: مجرور' })).toBeVisible();
 
   // Notes start with only the word, as written; one entry per bank.
   await tile(p, 'المَسْجِدِ').click();
@@ -76,4 +78,11 @@ test('edits are saved, notes reach all three banks, and Remove can be undone', a
   await expect(p.getByRole('button', { name: 'Undo' })).toHaveCount(0, { timeout: 10_000 });
   await p.reload();
   await expect(p.getByText('Words arrive here from Notes in the editor.')).toBeVisible();
+});
+
+test('the seeded spec examples open complete, with their readings', async ({ page: p }) => {
+  await p.goto('/books/spec-examples/2');
+  await expect(p.getByText('Complete', { exact: true })).toBeVisible();
+  await expect(p.getByRole('combobox', { name: 'Reading' })).toHaveValue(/rd18/);
+  await expect(host(p).getByRole('button', { name: /^Group جملة اسمية خبرية/ })).toBeVisible();
 });

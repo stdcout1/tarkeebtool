@@ -35,6 +35,8 @@ export type Op =
   | { op: 'segment.merge'; segmentIds: Id[]; newId: Id }
   | { op: 'segment.setRestored'; segmentId: Id; restored?: string }
   | { op: 'leaf.create'; nodeId: Id; segmentId: Id; wordClass?: TermId }
+  /** Engine extension: (re)classify a leaf or implicit node in place, keeping its identity. */
+  | { op: 'class.set'; nodeId: Id; wordClass?: TermId }
   | {
       op: 'implicit.create';
       nodeId: Id;
@@ -318,6 +320,15 @@ function run(d: AnalysisDoc, op: Op): void {
         ...(op.wordClass ? { wordClass: op.wordClass } : {}),
       };
       return;
+
+    case 'class.set': {
+      const n = d.nodes[op.nodeId];
+      if (n?.kind !== 'leaf' && n?.kind !== 'implicit') fail(op, 'not a leaf or implicit node');
+      const leaf = n as Extract<Node, { kind: 'leaf' | 'implicit' }>;
+      if (op.wordClass) leaf.wordClass = op.wordClass;
+      else delete leaf.wordClass;
+      return;
+    }
 
     case 'implicit.create': {
       if (exists(d, op.nodeId)) fail(op, 'id is taken');

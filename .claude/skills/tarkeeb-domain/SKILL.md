@@ -1,99 +1,55 @@
 ---
 name: tarkeeb-domain
-description: Use when touching the tarkeeb grammar model in packages/core — the Analysis graph schema, tagsets (POS, relations, phrases, roles), graph invariants/validation, the case-colour rule, link suggestions, or the generated i'rab text and its golden fixture.
+description: Use when touching the tarkeeb grammar model in packages/core — the tarkīb spec's analysis document, the grammar registry (roles, constructions, classes, relations, facets…), views and readings, integrity invariants, ops and their inverses, advisories, the iʿrāb and tarkīb-narrative projections, or the bracket diagram scene.
 ---
 
-# Tarkeeb domain model
+# Tarkeeb domain model (the tarkīb spec, v0.2)
 
-Depth: `docs/HANDOFF.md` §5 (domain), §11 (golden fixture). Code: `packages/core`.
+**Source of truth: `docs/tarkib-spec/`** — `SPEC.md` (read §10 Data model, §12 Registry, §13
+Editing, §14 Validation, §15 Rendering), `registry/*.yaml`, `schema/model.ts`, `examples/`,
+`tools/narrate.py` and `tools/validate.py`. Where the spec and code disagree, the spec wins;
+departures are logged in `docs/decisions.md` ("Tarkīb spec").
 
 ## Hard rules
 
-- `packages/core` is framework-free: no React, no DB, no DOM, no Node-only APIs.
-- IDs are strings (nanoid), never array indexes — indexes shift when words are split
-  or hidden words inserted.
-- The analysis graph (JSON, validated with Zod) is the source of truth. SVG and CoNLL-U
-  are derived; CoNLL-U is lossy (no phrase nodes).
-- Every edit is a pure function `Analysis -> Analysis` (undo/redo comes for free).
-- The app never parses automatically. It may only *suggest*; the user accepts/dismisses.
+- `packages/core` is framework-free: no React, DB, DOM or Node-only APIs (no `structuredClone`).
+- The app never analyses grammar: no parsing, tagging or inference; nothing changes without a
+  user action. The only suggestion is مقدم/مؤخر from word order, off by default (§10.2).
+- **Only the integrity invariants I1–I8 may block an edit** (`model/integrity.ts`). Grammar fit
+  is advice: `advise/advisories.ts`, overridable with `{rule, reason}`, never stored itself.
+- **Every label, menu and advisory comes from the registry** (`registry/index.ts`). Never
+  hard-code a grammatical term. Projection connecting words (مرفوع، وعلامة رفعه…) are the only
+  wording in code (`project/irab.ts`, gap G20).
 
-## Glossary
+## Layout of `packages/core/src`
 
-| Term | Meaning |
-|---|---|
-| Word | Whitespace token as printed. `kind: 'token' \| 'hidden'` |
-| Part / segment | User-made piece of a word; a word's segments concatenate exactly to its text |
-| Type | `ism` اسم · `fil` فعل · `harf` حرف |
-| Role | What a part does (فاعل …); has a case or is a follower (`case: "follow"`) |
-| Case | `raf` · `nasb` · `jarr` · `jazm` · `none` |
-| Follower (تابع) | نعت، بدل، معطوف، توكيد — take case and colour of their head |
-| Edge | dependent → head, `relation` tag, `status: confirmed \| suggested` |
-| Phrase | Contiguous run of segments (`from`..`to`) that links as one unit. Kinds POSS مركب إضافي, DESC مركب وصفي, PP جار ومجرور, ADV شبه جملة ظرفية; clause tags S NS VS CS SC. Optional role; links either way |
-| Hidden word | Implied word (e.g. ضمير مستتر هُوَ), shown in brackets, no letters in the text |
-| متعلق | Relation `link`: a شبه جملة attaching to its verb/noun |
+| Path | What |
+| --- | --- |
+| `registry/` | `registry.json` compiled from the YAML (`npm run registry`; a test fails on drift); typed lookups, `labelOf(term, TARKIB)`, `searchTerms` (harakat/alif folding) |
+| `model/doc.ts` | `AnalysisDoc` and friends; Zod mirror of `analysis.schema.json` (`checkSchema` = I8). Never use Zod's output: key order must survive |
+| `model/view.ts` | `makeView(doc, {readingId, select})`: choices resolved; alternative roles override the edge role; alternative-scoped relations |
+| `model/derive.ts` | spans, `isDiscontinuous`, `surfaceText`, `positionOf` (edge override → role case → followers via their group), `headChild`, `complexityOf` |
+| `model/integrity.ts` | I1–I8 on every view (port of validate.py) |
+| `model/create.ts` / `status.ts` | `newDoc(text)`: a segment + leaf per word in an untyped sentence group under `cx/nass`; `docStatus`, `progress` |
+| `ops/ops.ts` | `applyOp(doc, op) → {doc, inverse}` with Immer; the spec's Op union plus engine extensions `class.set`, `put` (restore / shared-children copies), `reading.remove`, `group.parentEdgeId`, `reparent.index` |
+| `ops/edit.ts` | editor builders: `partsInOrder`, `setTypeOp`, `setRoleOp`, `splitWordOps`, `addImplicitOps`, `groupOp`, `eraseOp`, `addAlternativeOps`, `nextUnlabelled` |
+| `advise/` | content-model parser, `roleFit` (fits / notes / school / unlisted), `constructionsFor`, `orderSuggestion`, advisories |
+| `project/narrative.ts` | tarkīb narrative = `tools/narrate.py` (golden: `test/fixtures/narrative/*.txt`) |
+| `project/irab.ts` | word-by-word iʿrāb: group roles percolate to head words; exocentric groups get group sentences |
+| `diagram/scene.ts` | bracket layout (§15.3) → `Scene` for `apps/web/src/render/Diagram.tsx`; `G` = editor geometry |
 
-## Schema (`src/schema/`)
+## Model in one paragraph
 
-Zod schemas, types inferred with `z.infer`. Shape:
+Text → stand-off **segments** (grapheme-aligned; `restored` for fused letters) → nodes: **leaf**
+(segment + word class + attrs), **implicit** (مستتر/محذوف/مقدر/contained, optional text, anchor),
+**composition** (construction or null, ordered **role edges**; a null child is a hole), **choice**
+(alternatives, optionally overriding the edge role) → typed **relations** beside the tree →
+**readings** select alternatives. Roles live on edges, never on nodes. Groups may be
+discontinuous. A word's case **state** (leaf attr) ≠ its **position** (edge, derived) ≠ its sign.
 
-```ts
-Segment { id; text; type?; pos?; role? }
-Word    { id; kind: 'token'|'hidden'; text; segments: Segment[] }
-Phrase  { id; tag?: 'POSS'|'DESC'|'PP'|'ADV'|'S'|'NS'|'VS'|'CS'|'SC'; role?; from; to }
-Edge    { id; dep; head; relation; status: 'confirmed'|'suggested' }
-Analysis { schemaVersion: 1; sentence; words; phrases; edges;
-           notes: Record<segmentId, { bank: 'ism'|'fil'|'harf'; entryId }> }
-```
+## Testing
 
-Nodes = segments, phrases, hidden words. Edges point dependent → head, one head per node.
-
-## Invariants (`src/graph/validate.ts`)
-
-Violations are returned as warnings (never thrown, never blocking):
-
-1. Each word's segments concatenate exactly to the word text.
-2. Each node has at most one head; no cycles.
-3. Edges reference existing nodes; phrase spans are contiguous and don't partially overlap.
-4. **Complete** = every segment has type and role, and every node except the root(s) has a
-   head. Usually one root; clauses joined by a resumption particle may each have one.
-
-## Tagsets (`src/tagsets/*.json`)
-
-JSON, not TS enums (so smaller beginner tagsets can ship without code changes).
-
-- `pos.json` — Quranic Arabic Corpus POS tags with Arabic names.
-- `phrases.json` — POSS DESC PP ADV (`group: phrase`), S NS VS CS SC (`group: clause`);
-  `attaches: true` (PP, ADV) = links as متعلق, takes no role.
-- `relations.json` — the corpus's dependency tags → Arabic label drawn on the link.
-- `roles.json` — role chips: `id`, `ar`, `en`, allowed `types`, `case` (or `"follow"`),
-  `relation` (default for Connect; `null` for roots / no-relation roles).
-
-## Colour rule (`src/colour/`)
-
-- `caseOf(segment)` = its role's case.
-- Follower: `caseOf(head)`, resolved through its edge (recursively).
-- Phrase: its role's case, else `none`. Hidden word: from its segment's role.
-- A link's colour = the colour of its **dependent**; `none` links use `--link-neutral`.
-- Colour is never the only signal: chips always name the role.
-- Case tokens live in `src/colour/tokens.ts` (mirrors `apps/web/src/styles/tokens.css`).
-  A unit test checks WCAG contrast: text ≥ 7:1, edges/links/focus ≥ 3:1 on paper.
-
-## Suggestions
-
-v1 rule only: a segment with role `ism_majrur` directly after a `harf_jarr` segment that
-has no dependent → suggest edge `{dep: majrur, head: jarr, relation: 'gen',
-status: 'suggested'}`. Drawn dashed with "suggested · Enter". Enter accepts, Esc dismisses.
-
-## I'rab generator (`src/irab/`)
-
-- Templates in JSON keyed by role (+ case + sign), filled from the graph.
-- v1 assumes the visible sign (الظاهرة) with a per-part override.
-- **Extend by adding fixtures, not by special-casing code.** Golden fixture:
-  `packages/core/test/fixtures/sample-1.json`; expected lines are asserted exactly.
-
-## Vocab banks
-
-Ism (singular, soundPlurals[], brokenPlurals[], english, root[], note) · Verb (past,
-present, masdars[], formKind simple|complex, simplePattern 1–6 | complexForm 2–10,
-english, root[], note) · Particle (particle, meaning, note). Six simple patterns are in
-fixed order (نصر، ضرب، فتح، سمع، كرم، حسب) — see HANDOFF §5d.
+`test/model.test.ts` (examples: I1–I8, byte-stable round trip, validator parity),
+`narrative.test.ts` (narrate.py parity, every reading), `ops.test.ts` (random op sequences keep
+integrity; inverse restores; ex01 built bottom-up), `edit.test.ts`, `irab.test.ts`,
+`scene.test.ts`, `registry.test.ts`. Regenerate narrative goldens only with `tools/narrate.py`.

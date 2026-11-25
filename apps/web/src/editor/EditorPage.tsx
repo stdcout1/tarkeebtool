@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Analysis, newAnalysis } from '@tarkeeb/core';
+import { checkSchema, newDoc } from '@tarkeeb/core';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { api } from '../app/api.ts';
@@ -31,8 +31,12 @@ export function EditorPage() {
   const text = sentence.data?.sentence.text;
   useEffect(() => {
     if (!sentenceId || !text || !analysis.data || loaded === sentenceId) return;
-    const stored = analysis.data.graph ? Analysis.safeParse(analysis.data.graph) : null;
-    loadDoc(sentenceId, stored?.success ? stored.data : newAnalysis(text));
+    const stored = analysis.data.doc;
+    loadDoc(
+      sentenceId,
+      stored && checkSchema(stored).length === 0 ? stored : newDoc(text),
+      analysis.data.vocab ?? {},
+    );
     useUi.getState().reset();
     resetFlow();
     setLoaded(sentenceId);

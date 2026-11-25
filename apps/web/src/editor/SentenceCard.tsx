@@ -1,21 +1,38 @@
-import { type Analysis, analysisStatus, generateIrab, progress } from '@tarkeeb/core';
+import {
+  advisories,
+  docStatus,
+  irab,
+  narrative,
+  openAdvisories,
+  progress,
+  type View,
+  writtenWords,
+} from '@tarkeeb/core';
 import { type ReactNode, useMemo } from 'react';
 import { AppearProvider } from '../render/appear.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
-import { IrabList } from './IrabList.tsx';
+import { GeneratedText } from './GeneratedText.tsx';
 import styles from './SentenceCard.module.css';
 import type { SaveState } from './store.ts';
 
 export interface SentenceCardProps {
-  analysis: Analysis;
+  view: View;
   position: number;
   /** Word being split, shown in the header instead of the status. */
   splitting?: string | null;
   /** Autosave state; omitted for previews, which never save. */
   save?: SaveState;
   onExport: () => void;
+  /** Named readings and the one shown (spec §10.1 views). */
+  readingId?: string | null;
+  onReading?: (id: string | null) => void;
+  /** Relation arcs: drawn or hidden (spec §15.3). */
+  relationsShown?: boolean;
+  onRelations?: () => void;
+  generated: 'irab' | 'tarkib';
+  onGenerated: (g: 'irab' | 'tarkib') => void;
   /** The diagram. */
   children: ReactNode;
   /** Hint row under the diagram (Start frame). */
@@ -23,18 +40,30 @@ export interface SentenceCardProps {
 }
 
 export function SentenceCard({
-  analysis,
+  view,
   position,
   splitting,
   save,
   onExport,
+  readingId = null,
+  onReading,
+  relationsShown = false,
+  onRelations,
+  generated,
+  onGenerated,
   children,
   hint,
 }: SentenceCardProps) {
-  const status = analysisStatus(analysis);
-  const { labelled, total } = progress(analysis);
-  const irab = useMemo(() => generateIrab(analysis), [analysis]);
-  const words = analysis.words.filter((w) => w.kind === 'token').length;
+  const doc = view.doc;
+  const status = docStatus(doc);
+  const { labelled, parts } = progress(doc);
+  // A word with nothing labelled yet has nothing to say: its line is left out.
+  const lines = useMemo(() => irab(doc, view).filter((l) => l.body !== '.'), [doc, view]);
+  const story = useMemo(() => narrative(doc, view), [doc, view]);
+  const open = useMemo(() => openAdvisories(advisories(doc, view)), [doc, view]);
+  const words = writtenWords(doc).length;
+  const readings = Object.values(doc.readings ?? {});
+  const relations = Object.keys(doc.relations).length;
 
   return (
     <AppearProvider>
@@ -44,7 +73,7 @@ export function SentenceCard({
             <h1 className={styles.title}>Sentence {position}</h1>
             <span className={styles.meta}>
               {words} {words === 1 ? 'word' : 'words'}
-              {total !== words && ` · ${total} ${total === 1 ? 'part' : 'parts'}`}
+              {parts !== words && ` · ${parts} ${parts === 1 ? 'part' : 'parts'}`}
             </span>
           </div>
           <div className={styles.actions}>
@@ -65,6 +94,38 @@ export function SentenceCard({
                 </span>
               )
             )}
+            {readings.length > 0 && onReading && (
+              <label className={styles.reading}>
+                <span className="visually-hidden">Reading</span>
+                <select
+                  lang="ar"
+                  value={readingId ?? ''}
+                  onChange={(e) => onReading(e.target.value || null)}
+                  className={styles.readingSelect}
+                >
+                  {readings.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
+                  <option value="">Custom choices</option>
+                </select>
+              </label>
+            )}
+            {open.length > 0 && (
+              <span
+                className={styles.advisories}
+                title="Advisories: the registry's notes on fit. They never block."
+              >
+                <Icon name="info" size={16} strokeWidth={2} />
+                {open.length} {open.length === 1 ? 'note' : 'notes'}
+              </span>
+            )}
+            {relations > 0 && onRelations && (
+              <Button variant="secondary" aria-pressed={relationsShown} onClick={onRelations}>
+                Relations ({relations})
+              </Button>
+            )}
             {splitting ? (
               <span className={styles.statusText}>
                 Splitting{' '}
@@ -73,11 +134,11 @@ export function SentenceCard({
                 </span>
               </span>
             ) : (
-              <Status status={status} labelled={labelled} total={total} />
+              <Status status={status} labelled={labelled} total={parts} />
             )}
             <Button
               variant="secondary"
-              title="Download this sentence's analysis as JSON"
+              title="Download this sentence's analysis (spec JSON)"
               icon={<Icon name="download" size={16} strokeWidth={2} />}
               onClick={onExport}
             >
@@ -88,8 +149,10 @@ export function SentenceCard({
 
         {children}
         {hint && <div className={styles.hint}>{hint}</div>}
-        {/* Growth rule: the i'rab is the last layer; it appears with the first role and grows as you label. */}
-        {irab.length > 0 && <IrabList lines={irab} />}
+        {/* Growth rule: the generated text is the last layer; it appears with the first role. */}
+        {lines.length > 0 && (
+          <GeneratedText irab={lines} narrative={story} tab={generated} onTab={onGenerated} />
+        )}
       </section>
     </AppearProvider>
   );
@@ -100,7 +163,7 @@ function Status({
   labelled,
   total,
 }: {
-  status: ReturnType<typeof analysisStatus>;
+  status: ReturnType<typeof docStatus>;
   labelled: number;
   total: number;
 }) {
@@ -126,7 +189,7 @@ function Status({
       >
         <span
           className={`${styles.fill} m-fill`}
-          style={{ width: `${(labelled / total) * 100}%` }}
+          style={{ width: `${total ? (labelled / total) * 100 : 0}%` }}
         />
       </span>
     </span>

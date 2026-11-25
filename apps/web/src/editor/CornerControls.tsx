@@ -70,7 +70,8 @@ export function CornerControls() {
                   Suggestions
                 </span>
                 <span id={hintId} className={styles.rowHint}>
-                  Suggest links as you label. You always decide.
+                  Suggest مقدم / مؤخر where the word order differs from the construction’s. You
+                  always decide.
                 </span>
               </div>
               <Switch

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import type { Analysis } from '@tarkeeb/core';
+import type { AnalysisDoc } from '@tarkeeb/core';
 import { useEffect } from 'react';
 import { api } from '../app/api.ts';
 import { useDoc, useUi } from './store.ts';
@@ -11,12 +11,12 @@ export function useAutosave(sentenceId: string | null) {
   const qc = useQueryClient();
   useEffect(() => {
     if (!sentenceId) return;
-    let saved: Analysis | null = useDoc.getState().analysis;
+    let saved: AnalysisDoc | null = useDoc.getState().doc;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const flush = () => {
       clearTimeout(timer);
-      const graph = useDoc.getState().analysis;
+      const graph = useDoc.getState().doc;
       if (!graph || graph === saved || useDoc.getState().sentenceId !== sentenceId) return;
       const sending = graph;
       const { setSave } = useUi.getState();
@@ -26,7 +26,7 @@ export function useAutosave(sentenceId: string | null) {
         .then((res) => {
           saved = sending;
           // A newer edit is waiting for its own save: leave the state to that one.
-          if (useDoc.getState().analysis === sending) setSave({ state: 'saved' });
+          if (useDoc.getState().doc === sending) setSave({ state: 'saved' });
           qc.setQueryData(['analysis', sentenceId], res);
           void qc.invalidateQueries({ queryKey: ['books'] });
         })
@@ -34,7 +34,7 @@ export function useAutosave(sentenceId: string | null) {
     };
 
     const unsubscribe = useDoc.subscribe((s, prev) => {
-      if (s.analysis !== prev.analysis) {
+      if (s.doc !== prev.doc) {
         clearTimeout(timer);
         if (useUi.getState().save.state === 'saved') useUi.getState().setSave({ state: 'idle' });
         timer = setTimeout(flush, DELAY_MS);

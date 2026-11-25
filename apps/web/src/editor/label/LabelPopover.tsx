@@ -7,7 +7,7 @@ import {
   shift,
   useFloating,
 } from '@floating-ui/react';
-import { type Analysis, findSegment, G, type Segment, type Suggestion } from '@tarkeeb/core';
+import { G, type Part, partOf, type View } from '@tarkeeb/core';
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../../ui/Button.tsx';
 import { Icon } from '../../ui/Icon.tsx';
@@ -51,13 +51,11 @@ function useStepView(pop: LabelPopoverState | null, reduced: boolean) {
 }
 
 export interface LabelPopoverProps {
-  analysis: Analysis;
-  /** Suggestion for the part, when the Suggestions setting is on. */
-  suggestionFor: (partId: string) => Suggestion | undefined;
+  view: View;
 }
 
 /** The label popover: type step → role step, anchored under the part (§4). */
-export function LabelPopover({ analysis, suggestionFor }: LabelPopoverProps) {
+export function LabelPopover({ view: docView }: LabelPopoverProps) {
   const pop = useFlow((s) => s.popover);
   const reduced = useReducedMotion();
   const open = pop?.phase === 'enter';
@@ -65,8 +63,8 @@ export function LabelPopover({ analysis, suggestionFor }: LabelPopoverProps) {
   const presence = usePresence(open, pop && !reduced ? DUR.fast : 0);
 
   // Keep the last content on screen through the exit animation.
-  const last = useRef<{ pop: LabelPopoverState; seg: Segment } | null>(null);
-  const seg = pop ? findSegment(analysis, pop.partId) : undefined;
+  const last = useRef<{ pop: LabelPopoverState; seg: Part } | null>(null);
+  const seg = pop ? partOf(docView, pop.partId) : undefined;
   if (pop && seg) last.current = { pop, seg };
   const shown = last.current;
   const view = useStepView(shown?.pop ?? null, reduced);
@@ -121,12 +119,7 @@ export function LabelPopover({ analysis, suggestionFor }: LabelPopoverProps) {
   if (!presence.mounted || !shown) return null;
   const { seg: part } = shown;
   const type = part.type;
-  const width =
-    view.step === 'type'
-      ? G.labelPopover.type
-      : type === 'ism'
-        ? G.labelPopover.roleIsm
-        : G.labelPopover.role;
+  const width = view.step === 'type' ? G.labelPopover.type : G.labelPopover.roleIsm;
   const above = placement.startsWith('top');
   const caretX = middlewareData.arrow?.x;
   const caretCentre = caretX === undefined ? '50%' : `${caretX + 9}px`;
@@ -196,7 +189,7 @@ export function LabelPopover({ analysis, suggestionFor }: LabelPopoverProps) {
                   <>
                     Role ·{' '}
                     <span lang="ar" className={styles.captionAr}>
-                      {type ? { ism: 'اسم', fil: 'فعل', harf: 'حرف' }[type] : ''}
+                      {type ? { ism: 'اسم', fiil: 'فعل', harf: 'حرف' }[type] : ''}
                     </span>
                   </>
                 )}
@@ -215,18 +208,16 @@ export function LabelPopover({ analysis, suggestionFor }: LabelPopoverProps) {
             />
           </div>
           {view.step === 'type' ? (
-            <TypeStep analysis={analysis} part={part} active={open} />
+            <TypeStep view={docView} part={part} active={open} />
           ) : (
-            type && (
-              <RoleStep
-                nodeId={part.id}
-                current={part.role}
-                type={type}
-                query={shown.pop.query}
-                suggestion={suggestionFor(part.id)}
-                active={open}
-              />
-            )
+            <RoleStep
+              view={docView}
+              filler={part.node}
+              parentId={part.parentId}
+              current={part.role}
+              query={shown.pop.query}
+              active={open}
+            />
           )}
         </div>
       </div>

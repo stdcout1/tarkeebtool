@@ -1,4 +1,4 @@
-import type { Analysis, Segment, WordType } from '@tarkeeb/core';
+import type { Part, View, WordType } from '@tarkeeb/core';
 import { useEffect, useRef } from 'react';
 import { Icon } from '../../ui/Icon.tsx';
 import { Kbd } from '../../ui/Kbd.tsx';
@@ -8,25 +8,24 @@ import { dispatch } from './runtime.ts';
 
 const TYPES: { id: WordType; ar: string; en: string; key: string }[] = [
   { id: 'ism', ar: 'اسم', en: 'noun', key: '1' },
-  { id: 'fil', ar: 'فعل', en: 'verb', key: '2' },
+  { id: 'fiil', ar: 'فعل', en: 'verb', key: '2' },
   { id: 'harf', ar: 'حرف', en: 'particle', key: '3' },
 ];
 
 const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
 
 /** Type step (§4c): اسم / فعل / حرف, keys 1 2 3, S to split first. */
-export function TypeStep({
-  analysis,
-  part,
-  active,
-}: {
-  analysis: Analysis;
-  part: Segment;
-  active: boolean;
-}) {
+export function TypeStep({ view, part, active }: { view: View; part: Part; active: boolean }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const word = analysis.words.find((w) => w.segments.some((s) => s.id === part.id));
-  const canSplit = word?.kind === 'token' && [...graphemes.segment(word.text)].length >= 2;
+  const segs = Object.values(view.doc.segments).filter((s) => s.wordIndex === part.wordIndex);
+  const word =
+    part.node.kind === 'leaf' && segs.length
+      ? view.doc.source.text.slice(
+          Math.min(...segs.map((s) => s.span.start)),
+          Math.max(...segs.map((s) => s.span.end)),
+        )
+      : '';
+  const canSplit = [...graphemes.segment(word)].length >= 2;
 
   // Focus moves to the first option when the step opens, and when it glides to another part.
   const focusOn = active ? part.id : null;

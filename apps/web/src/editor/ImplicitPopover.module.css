@@ -45,3 +45,25 @@
   align-self: stretch;
   min-width: 0;
 }
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.kind {
+  height: var(--hit-target);
+  padding: 0 var(--space-md);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-chip);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  font: var(--ar-label);
+  cursor: pointer;
+}
+
+.kind[aria-pressed="true"] {
+  background: var(--fill-subtle);
+  border-color: var(--ink);
+}

@@ -108,6 +108,10 @@
   --size-tab: 48px;
   --size-type-option: 88px;
   --size-corner-button: 48px;
+  /* Role menu (registry roles that fit): scrolls past this height. */
+  --size-role-menu: 360px;
+  /* Inspector card: sections flow into columns at least this wide. */
+  --size-inspector-col: 280px;
   --modal-width: 640px;
   --modal-backdrop: rgba(42, 26, 11, 0.4);
   --size-key-w: 72px;

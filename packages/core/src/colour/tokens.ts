@@ -2,7 +2,14 @@
  * Design tokens (Gold & Parchment), mirrored from apps/web/src/styles/tokens.css.
  * Used by exports (SVG) and tests. Keep the two files in sync; a test checks they match.
  */
-import type { Case } from '../schema/analysis.ts';
+import type { Position } from '../model/doc.ts';
+
+/** Colour keys of the case palette (the token names in tokens.css). */
+export type Case = 'raf' | 'nasb' | 'jarr' | 'jazm' | 'none';
+
+/** The palette entry for a position (المحل); unknown or no position is `none`. */
+export const caseOfPosition = (p: Position | undefined): Case =>
+  p === 'rafa' ? 'raf' : p === undefined ? 'none' : p;
 
 export const gold = {
   50: '#FFF9EB',

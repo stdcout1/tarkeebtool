@@ -1,4 +1,11 @@
-import { G, type Word } from '@tarkeeb/core';
+import { G } from '@tarkeeb/core';
+
+/** A written word and its current parts (texts that concatenate to it). */
+export interface SplitWord {
+  text: string;
+  segments: { text: string }[];
+}
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
@@ -10,7 +17,7 @@ import styles from './SplitPopover.module.css';
 const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
 
 /** Boundaries (grapheme offsets, 1..n-1) between the word's current parts. */
-function boundariesOf(word: Word, letters: string[]): number[] {
+function boundariesOf(word: SplitWord, letters: string[]): number[] {
   const out: number[] = [];
   let chars = 0;
   let g = 0;
@@ -33,7 +40,7 @@ const partsFrom = (letters: string[], cuts: number[]) => {
 };
 
 export interface SplitPopoverProps {
-  word: Word;
+  word: SplitWord;
   top: number;
   left: number;
   caretX: number;

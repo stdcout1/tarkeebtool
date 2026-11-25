@@ -1,42 +1,35 @@
 import {
-  type Analysis,
-  addEdge,
-  addPhrase,
-  analysisStatus,
-  clearPart,
-  dismissSuggestion,
-  findSegment,
+  eraseOp,
   G,
+  groupOp,
   type Id,
-  insertHidden,
-  type Layout,
-  phraseBetween,
-  phraseTags,
-  removeEdge,
-  removePhrase,
-  type Suggestion,
-  setRole,
-  splitWord,
-  suggestions,
+  newId,
+  partOf,
+  type Scene,
+  splitWordOps,
+  surfaceText,
   type WordType,
+  writtenWords,
 } from '@tarkeeb/core';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import shell from '../app/Shell.module.css';
-import { useSettings } from '../app/settings.ts';
 import { Diagram } from '../render/Diagram.tsx';
+import { Button } from '../ui/Button.tsx';
 import { Collapse } from '../ui/Collapse.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
 import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { CornerControls } from './CornerControls.tsx';
-import { HiddenPopover } from './HiddenPopover.tsx';
+import { ImplicitPopover } from './ImplicitPopover.tsx';
+import { canInspect, Inspector } from './Inspector.tsx';
+import { GroupPopover } from './label/GroupPopover.tsx';
 import { LabelPopover } from './label/LabelPopover.tsx';
-import { PhrasePopover } from './label/PhrasePopover.tsx';
+import { RelationPopover } from './label/RelationPopover.tsx';
 import { dispatch, useFlow } from './label/runtime.ts';
-import { NotesCard } from './NotesCard.tsx';
+import { bankOf, NotesCard } from './NotesCard.tsx';
 import cardStyles from './SentenceCard.module.css';
 import { SentenceCard } from './SentenceCard.tsx';
 import { SplitPopover } from './SplitPopover.tsx';
-import { redo, undo, useDoc, useHistory, useUi } from './store.ts';
+import { currentView, redo, undo, useDoc, useHistory, useUi, useView } from './store.ts';
 import { TOOLS, Toolbar } from './Toolbar.tsx';
 
 export interface EditorViewProps {
@@ -59,111 +52,135 @@ function download(name: string, text: string, type: string) {
   URL.revokeObjectURL(url);
 }
 
-/** The editor for one sentence: toolbar, sentence card, popovers and notes. */
+/** Group tool: make a group of the picked nodes, then ask what it is (spec §13.2). */
+function makeGroup() {
+  const ui = useUi.getState();
+  const view = currentView();
+  if (!view || ui.picked.length === 0) return;
+  const op = groupOp(view, ui.picked, null, newId);
+  if (op?.op === 'group' && useDoc.getState().apply(op)) {
+    ui.clearPicked();
+    ui.select(op.nodeId);
+    ui.openPopover({ kind: 'groupLabel', id: op.nodeId, step: 'construction', query: '' });
+  }
+}
+
+/** The editor for one sentence: toolbar, sentence card, popovers, inspector and notes. */
 export function EditorView(p: EditorViewProps) {
-  const analysis = useDoc((s) => s.analysis) as Analysis;
+  const doc = useDoc((s) => s.doc);
+  const view = useView();
   const apply = useDoc((s) => s.apply);
   const sentenceId = useDoc((s) => s.sentenceId);
+  const vocab = useDoc((s) => s.vocab);
+  const readingId = useDoc((s) => s.readingId);
   const { canUndo, canRedo } = useHistory();
   const ui = useUi();
   const flowPopover = useFlow((s) => s.popover);
   const split = useFlow((s) => s.split);
   const announcement = useFlow((s) => s.announcement);
 
-  const suggestOn = useSettings((st) => st.suggestions);
-  // With suggestions off there are none: no dashed links, no Suggested row, Enter does nothing.
-  const sugg = useMemo(() => (suggestOn ? suggestions(analysis) : []), [analysis, suggestOn]);
-  const selected = ui.selected ? findSegment(analysis, ui.selected) : undefined;
-  const selectedSuggestion = sugg.find((s) => s.edge.dep === ui.selected);
-  const wordOf = useCallback(
-    (segId: Id) => analysis.words.find((w) => w.segments.some((s) => s.id === segId)),
-    [analysis],
-  );
+  const selectedPart = view && ui.selected ? partOf(view, ui.selected) : undefined;
 
   // A selection can vanish (erase, undo, re-split): drop it.
   useEffect(() => {
-    if (ui.selected && !selected) ui.select(null);
-  }, [ui, selected]);
+    if (doc && ui.selected && !doc.nodes[ui.selected]) ui.select(null);
+  }, [doc, ui]);
 
-  const accept = useCallback(
-    (s: Suggestion) => {
-      apply((a) => {
-        const withRole = findSegment(a, s.edge.dep)?.role ? a : setRole(a, s.edge.dep, s.role);
-        return addEdge(withRole, s.edge.dep, s.edge.head, s.edge.relation);
-      });
-      ui.closePopover();
-      dispatch({ type: 'CLOSE' });
-    },
-    [apply, ui],
-  );
+  // Keyboard: tools, undo/redo, Enter makes a group, I opens the inspector, Esc steps back.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
+        if (isTyping(e.target)) return;
+        e.preventDefault();
+        if (e.shiftKey || e.key.toLowerCase() === 'y') redo();
+        else undo();
+        dispatch({ type: 'UNDO' });
+        return;
+      }
+      if (mod || e.altKey || isTyping(e.target)) return;
+      if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return;
+      const st = useUi.getState();
+      const flow = useFlow.getState();
+      const tool = TOOLS.find((t) => t.key === e.key.toLowerCase());
+      if (tool) {
+        st.setTool(tool.id);
+        dispatch({ type: 'TOOL', tool: tool.id });
+        const v = currentView();
+        const part = v && st.selected ? partOf(v, st.selected) : undefined;
+        if (tool.id === 'split' && part?.node.kind === 'leaf') {
+          dispatch({ type: 'OPEN_SPLIT', wordIndex: part.wordIndex });
+        }
+      } else if (e.key === 'Enter' && st.tool === 'group' && st.picked.length) {
+        e.preventDefault();
+        makeGroup();
+      } else if (e.key.toLowerCase() === 'i' && canInspect(currentView(), st.selected)) {
+        st.toggleInspector();
+      } else if (e.key === 'Escape') {
+        if (st.pending) st.setPending(null);
+        else if (flow.split) dispatch({ type: 'SPLIT_CLOSE' });
+        else if (st.popover) st.closePopover();
+        else if (flow.popover?.phase === 'enter') dispatch({ type: 'CLOSE' });
+        else if (st.picked.length) st.clearPicked();
+        else dispatch({ type: 'DESELECT' });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
-  /** Two-click tools: Connect (dependent → head) and Phrase (first → last part). */
+  // The notes and inspector cards grow open under the sentence card (§5d).
+  const reduced = useReducedMotion();
+  const bank = selectedPart ? bankOf(selectedPart) : undefined;
+  const notesOpen = ui.notesOpen && !!selectedPart && !!bank;
+  const notes = usePresence(notesOpen, reduced ? 0 : DUR.fast + DUR.normal);
+  const notesPart = useRef(selectedPart);
+  if (notesOpen) notesPart.current = selectedPart;
+  const inspectorOpen = ui.inspectorOpen && canInspect(view, ui.selected);
+  const inspector = usePresence(inspectorOpen, reduced ? 0 : DUR.fast + DUR.normal);
+  const inspected = useRef(ui.selected);
+  if (inspectorOpen) inspected.current = ui.selected;
+
+  if (!doc || !view) return null;
+
   const twoClick = (id: Id) => {
     if (!ui.pending) {
       ui.setPending(id);
       return;
     }
-    if (ui.pending !== id) {
-      const first = ui.pending;
-      if (ui.tool === 'connect') apply((a) => addEdge(a, first, id));
-      else {
-        apply((a) => addPhrase(a, first, id));
-        // Unclassified: pick its kind. Guessed as a kind that takes a role: pick the role.
-        // Guessed جار ومجرور / ظرفية: nothing to ask (click its label to change it).
-        const doc = useDoc.getState().analysis;
-        const made = doc ? phraseBetween(doc, first, id) : undefined;
-        if (made && !made.tag) ui.openPhrase(made.id);
-        else if (made?.tag && !phraseTags[made.tag].attaches) ui.openPhrase(made.id, 'role');
-      }
-    }
-    ui.setPending(null);
+    if (ui.pending !== id) ui.openPopover({ kind: 'relation', from: ui.pending, to: id });
   };
 
-  const onPart = (id: Id) => {
-    const word = wordOf(id);
+  const onNode = (id: Id, isGroup: boolean) => {
     switch (ui.tool) {
       case 'select':
-        // The labelling flow (docs/HANDOFF-labelling-flow.md §3b).
         ui.closePopover();
-        ui.closePhrase();
-        dispatch({ type: 'CLICK_PART', id });
+        if (isGroup) {
+          if (flowPopover?.phase === 'enter') dispatch({ type: 'CLOSE' });
+          ui.select(id);
+          ui.openPopover({ kind: 'groupLabel', id, step: 'construction', query: '' });
+        } else dispatch({ type: 'CLICK_PART', id });
         break;
-      case 'split':
+      case 'split': {
+        const part = partOf(view, id);
         ui.select(id);
-        if (word?.kind === 'token') dispatch({ type: 'OPEN_SPLIT', wordId: word.id });
+        if (part?.node.kind === 'leaf') dispatch({ type: 'OPEN_SPLIT', wordIndex: part.wordIndex });
         break;
-      case 'connect':
-      case 'phrase':
+      }
+      case 'group':
+        ui.togglePick(id);
+        break;
+      case 'relate':
         ui.select(id);
         twoClick(id);
         break;
-      case 'hidden':
-        if (word) ui.openPopover('hidden', word.id);
+      case 'implicit':
+        if (!isGroup) ui.openPopover({ kind: 'implicit', id });
         break;
       case 'erase':
-        apply((a) => clearPart(a, id));
+        apply(eraseOp(view, id));
         break;
     }
-  };
-
-  const onPhrase = (id: Id) => {
-    if (ui.tool === 'erase') apply((a) => removePhrase(a, id));
-    else if (ui.tool === 'connect') twoClick(id);
-    else {
-      // Any other tool: open its kind / role popover (or close it on a second click).
-      ui.closePopover();
-      if (flowPopover?.phase === 'enter') dispatch({ type: 'CLOSE' });
-      if (ui.phrase?.id === id) ui.closePhrase();
-      else ui.openPhrase(id);
-    }
-  };
-
-  const onLink = (edgeId: Id, suggested: boolean) => {
-    const s = sugg.find((x) => x.edge.id === edgeId);
-    if (suggested && s) {
-      if (ui.tool === 'erase') apply((a) => dismissSuggestion(a, s.key));
-      else accept(s);
-    } else if (ui.tool === 'erase') apply((a) => removeEdge(a, edgeId));
   };
 
   const onType = (t: WordType) => dispatch({ type: 'TOOLBAR_TYPE', wordType: t });
@@ -180,102 +197,49 @@ export function EditorView(p: EditorViewProps) {
     dispatch({ type: 'UNDO' });
   };
 
-  // Keyboard: tools, undo/redo, Enter accepts a suggestion, Esc steps back.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const mod = e.metaKey || e.ctrlKey;
-      if (mod && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
-        if (isTyping(e.target)) return;
-        e.preventDefault();
-        if (e.shiftKey || e.key.toLowerCase() === 'y') redo();
-        else undo();
-        dispatch({ type: 'UNDO' });
-        return;
-      }
-      if (mod || e.altKey || isTyping(e.target)) return;
-      if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return;
-      const st = useUi.getState();
-      const tool = TOOLS.find((t) => t.key === e.key.toLowerCase());
-      const flow = useFlow.getState();
-      if (tool) {
-        st.setTool(tool.id);
-        dispatch({ type: 'TOOL', tool: tool.id });
-        const word = st.selected ? wordOf(st.selected) : undefined;
-        if (tool.id === 'split' && word?.kind === 'token') {
-          dispatch({ type: 'OPEN_SPLIT', wordId: word.id });
-        }
-      } else if (e.key === 'Enter' && selectedSuggestion && !st.popover && !flow.popover) {
-        e.preventDefault();
-        accept(selectedSuggestion);
-      } else if (e.key === 'Escape') {
-        if (st.pending) st.setPending(null);
-        else if (flow.split) dispatch({ type: 'SPLIT_CLOSE' });
-        else if (st.popover) st.closePopover();
-        else if (st.phrase) st.closePhrase();
-        else if (flow.popover?.phase === 'enter') dispatch({ type: 'CLOSE' });
-        else if (selectedSuggestion) {
-          const { key } = selectedSuggestion;
-          useDoc.getState().apply((a) => dismissSuggestion(a, key));
-        } else dispatch({ type: 'DESELECT' });
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [accept, selectedSuggestion, wordOf]);
-
-  const overlay = (L: Layout, reportBottom: (px: number) => void): ReactNode => {
-    const pop = split ? { kind: 'split' as const, id: split.wordId } : ui.popover;
-    if (!pop) return null;
-    const word = analysis.words.find((w) => w.id === pop.id);
-    const boxes = L.parts.filter((x) => x.wordId === pop.id);
+  const words = writtenWords(doc);
+  const overlay = (S: Scene, reportBottom: (px: number) => void): ReactNode => {
+    if (!split) return null;
+    const word = words.find((w) => w.wordIndex === split.wordIndex);
+    const boxes = S.tiles.filter((t) => t.kind === 'leaf' && t.wordIndex === split.wordIndex);
     if (!word || boxes.length === 0) return null;
     const centre =
       (Math.min(...boxes.map((b) => b.x)) + Math.max(...boxes.map((b) => b.x + b.width))) / 2;
-    const geo = pop.kind === 'split' ? G.splitPopover : G.hiddenPopover;
-    const left = clamp(centre - geo.caret, 0, L.width - geo.width);
-    const top = G.tileY + G.tileHeight + G.popoverGap;
-    return pop.kind === 'split' ? (
+    const geo = G.splitPopover;
+    const left = clamp(centre - geo.caret, 0, S.width - geo.width);
+    const top = S.top + G.tileY + G.tileHeight + G.popoverGap;
+    return (
       <SplitPopover
-        key={word.id}
-        word={word}
+        key={word.wordIndex}
+        word={{ text: word.text, segments: word.segments.map((s) => ({ text: s.quote.exact })) }}
         top={top}
         left={left}
         caretX={centre - left}
         onSplit={(parts) => {
-          apply((a) => splitWord(a, word.id, parts));
+          const v = currentView();
+          if (v) apply(splitWordOps(v, word.wordIndex, parts, newId));
           dispatch({ type: 'SPLIT_MADE' });
         }}
         onClose={() => dispatch({ type: 'SPLIT_CLOSE' })}
         onBottom={reportBottom}
       />
-    ) : (
-      <HiddenPopover
-        key={word.id}
-        afterText={word.text}
-        top={top}
-        left={left}
-        caretX={centre - left}
-        onAdd={(text) => {
-          apply((a) => insertHidden(a, word.id, text));
-          ui.closePopover();
-        }}
-        onClose={ui.closePopover}
-        onBottom={reportBottom}
-      />
     );
   };
 
-  // The notes card grows open under the sentence card and collapses after its content fades.
-  const reduced = useReducedMotion();
-  const notesOpen = ui.notesOpen && !!selected?.type;
-  const notes = usePresence(notesOpen, reduced ? 0 : DUR.fast + DUR.normal);
-  const notesPart = useRef(selected);
-  if (notesOpen) notesPart.current = selected;
-
-  const status = analysisStatus(analysis);
-  const splittingWord = split ? analysis.words.find((w) => w.id === split.wordId) : undefined;
-  const pendingName = ui.pending ? (findSegment(analysis, ui.pending)?.text ?? 'the phrase') : null;
-  const hint = toolHint(ui.tool, status === 'not_started' && !ui.selected, pendingName);
+  const splittingWord = split ? words.find((w) => w.wordIndex === split.wordIndex) : undefined;
+  const pendingName =
+    ui.pending && doc.nodes[ui.pending] ? surfaceText(view, view.resolve(ui.pending)) : null;
+  const pickedNames = ui.picked
+    .filter((id) => doc.nodes[id])
+    .map((id) => ({ id, name: surfaceText(view, view.resolve(id)) }));
+  const fresh = !Object.values(doc.nodes).some(
+    (n) =>
+      (n.kind === 'leaf' && n.wordClass) ||
+      (n.kind === 'composition' && n.children.some((c) => c.role)),
+  );
+  const hint = toolHint(ui.tool, fresh && !ui.selected, pendingName, pickedNames, ui.refusal);
+  const pop = ui.popover;
+  const groupOpen = pop?.kind === 'groupLabel' ? pop.id : null;
 
   return (
     <>
@@ -291,75 +255,110 @@ export function EditorView(p: EditorViewProps) {
         total={p.total}
         prevHref={p.prevHref}
         nextHref={p.nextHref}
-        complete={status === 'complete'}
-        selectedType={selected ? selected.type : null}
+        complete={false}
+        selectedType={selectedPart ? (selectedPart.type ?? undefined) : null}
         onType={onType}
         roleOpen={flowPopover?.phase === 'enter' && flowPopover.step === 'role'}
         onRole={() =>
-          selected &&
+          selectedPart &&
           dispatch(
             flowPopover?.phase === 'enter' && flowPopover.step === 'role'
               ? { type: 'CLOSE' }
-              : { type: 'OPEN_ROLE', id: selected.id },
+              : { type: 'OPEN_ROLE', id: selectedPart.id },
           )
         }
-        notesOpen={ui.notesOpen && !!selected?.type}
-        notesEnabled={!!selected?.type}
+        notesOpen={notesOpen}
+        notesEnabled={!!selectedPart && !!bank}
         onNotes={() => ui.toggleNotes()}
+        inspectorOpen={inspectorOpen}
+        inspectorEnabled={canInspect(view, ui.selected)}
+        onInspector={() => ui.toggleInspector()}
       />
       <main className={`${shell.workspace} m-fade`}>
         <SentenceCard
           key={p.position}
-          analysis={analysis}
+          view={view}
           position={p.position}
           splitting={splittingWord?.text}
           save={sentenceId ? ui.save : undefined}
+          readingId={readingId}
+          onReading={(id) => useDoc.getState().setReading(id)}
+          relationsShown={ui.relations === 'all'}
+          onRelations={ui.toggleAllRelations}
+          generated={ui.generated}
+          onGenerated={ui.setGenerated}
           onExport={() =>
             download(
               `sentence-${p.position}.json`,
-              `${JSON.stringify(analysis, null, 2)}\n`,
+              `${JSON.stringify(doc, null, 2)}\n`,
               'application/json',
             )
           }
           hint={hint}
         >
           <Diagram
-            analysis={analysis}
-            suggestions={sugg}
+            doc={doc}
+            view={view}
+            relations={ui.relations}
             selected={ui.selected}
+            picked={ui.picked}
             pending={ui.pending}
-            onPart={onPart}
+            inBank={new Set(Object.keys(vocab))}
+            onPart={(id) => onNode(id, false)}
             onRoleChip={(id) => {
               ui.closePopover();
               dispatch({ type: 'CLICK_ROLE_CHIP', id });
             }}
+            onGroup={(id) => onNode(id, true)}
+            onGroupRole={(id) => {
+              ui.select(id);
+              ui.openPopover({ kind: 'groupLabel', id, step: 'role', query: '' });
+            }}
+            onArc={(rid) => {
+              if (ui.tool === 'erase') apply({ op: 'relation.remove', relationId: rid });
+            }}
+            onChoice={(choiceId) => {
+              const target = view.resolve(choiceId);
+              ui.select(target.id);
+              ui.toggleInspector(true);
+            }}
             openPart={flowPopover?.phase === 'enter' ? flowPopover.partId : null}
-            onLink={onLink}
-            onPhrase={onPhrase}
-            openPhrase={ui.phrase?.id ?? null}
+            openGroup={groupOpen}
             onBackground={() => {
               ui.setPending(null);
               ui.closePopover();
-              ui.closePhrase();
               dispatch({ type: 'DESELECT' });
             }}
             overlay={overlay}
           />
         </SentenceCard>
-        {notes.mounted && notesPart.current && (
+        {inspector.mounted && inspected.current && (
+          <Collapse state={inspector.state}>
+            <Inspector view={view} id={inspected.current} />
+          </Collapse>
+        )}
+        {notes.mounted && notesPart.current && bankOf(notesPart.current) && (
           <Collapse state={notes.state}>
             <NotesCard
               key={notesPart.current.id}
-              segment={{ ...notesPart.current, type: notesPart.current.type as WordType }}
+              part={notesPart.current}
+              bank={bankOf(notesPart.current) as NonNullable<ReturnType<typeof bankOf>>}
             />
           </Collapse>
         )}
       </main>
-      <PhrasePopover analysis={analysis} />
-      <LabelPopover
-        analysis={analysis}
-        suggestionFor={(id) => sugg.find((x) => x.edge.dep === id)}
-      />
+      <LabelPopover view={view} />
+      {pop?.kind === 'groupLabel' && (
+        <GroupPopover
+          key={`${pop.id}:${pop.step}`}
+          view={view}
+          id={pop.id}
+          step={pop.step}
+          query={pop.query}
+        />
+      )}
+      {pop?.kind === 'relation' && <RelationPopover view={view} from={pop.from} to={pop.to} />}
+      {pop?.kind === 'implicit' && <ImplicitPopover key={pop.id} view={view} id={pop.id} />}
       <div aria-live="polite" className="visually-hidden">
         <span key={announcement.n}>{announcement.text}</span>
       </div>
@@ -368,41 +367,80 @@ export function EditorView(p: EditorViewProps) {
   );
 }
 
-function toolHint(tool: string, fresh: boolean, pending: string | null): ReactNode {
+function toolHint(
+  tool: string,
+  fresh: boolean,
+  pending: string | null,
+  picked: { id: Id; name: string }[],
+  refusal: string | null,
+): ReactNode {
   const ar = (t: string) => (
     <span lang="ar" className={cardStyles.hintAr}>
       {t}
     </span>
   );
+  const refused = refusal ? (
+    <span role="alert">
+      That edit would break the analysis's data ({refusal.replace(/^[a-z.]+: /, '')}), so it was not
+      made.
+    </span>
+  ) : null;
   switch (tool) {
     case 'split':
       return <span>Click a word to cut it into parts.</span>;
-    case 'connect':
-      return pending ? (
-        <span>Now click the head of {ar(pending)}. Esc cancels.</span>
-      ) : (
-        <span>Connect: click the dependent, then its head.</span>
-      );
-    case 'phrase':
-      return pending ? (
-        <span>Now click the last part of the phrase. Esc cancels.</span>
-      ) : (
-        <span>Phrase: click the first part, then the last, then pick its kind.</span>
-      );
-    case 'hidden':
-      return <span>Click a word to add an implied word after it.</span>;
-    case 'erase':
-      return <span>Click a part, link or phrase to erase it. Undo brings it back.</span>;
-    default:
-      return fresh ? (
+    case 'group':
+      return picked.length ? (
         <>
           <span>
-            Select a word to begin. Each layer of the analysis appears underneath as you add it.
+            Picked{' '}
+            {picked.map((n, i) => (
+              <span key={n.id}>
+                {i > 0 && ' · '}
+                {ar(n.name)}
+              </span>
+            ))}
+            . Pick more (gaps are fine), then
           </span>
+          <Button variant="primary" onClick={makeGroup}>
+            Group them
+          </Button>
           <span>
-            <Kbd>S</Kbd>splits a word into parts
+            <Kbd>Enter</Kbd>
           </span>
         </>
-      ) : null;
+      ) : (
+        <span>
+          Group: click the parts or groups that belong together, in any order, then Enter.
+        </span>
+      );
+    case 'relate':
+      return pending ? (
+        <span>Now click what {ar(pending)} relates to. Esc cancels.</span>
+      ) : (
+        <span>Relate: click a part or group, then the one it relates to (رابط، صاحب الحال…).</span>
+      );
+    case 'implicit':
+      return <span>Click a word to add an implied word after it.</span>;
+    case 'erase':
+      return (
+        <span>
+          Click a part (clears its labels), an implied word, a group's label (ungroups it) or a
+          relation. Undo brings it back.
+        </span>
+      );
+    default:
+      return (
+        refused ??
+        (fresh ? (
+          <>
+            <span>
+              Select a word to begin. Each layer of the analysis appears underneath as you add it.
+            </span>
+            <span>
+              <Kbd>S</Kbd>splits a word into parts
+            </span>
+          </>
+        ) : null)
+      );
   }
 }

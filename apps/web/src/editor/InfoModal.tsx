@@ -23,15 +23,26 @@ const STEPS: [string, ReactNode][] = [
       The next word opens by itself.
     </>,
   ],
-  ['Connect', 'Click a part, then its head. Followers take their head’s colour.'],
   [
     'Group',
     <>
-      Make a phrase, then pick its kind: {ar('مركب إضافي')}, {ar('مركب وصفي')}, {ar('جار ومجرور')}{' '}
-      or {ar('شبه جملة ظرفية')}. Give it a role and link it to words, either way.
+      Pick the parts or groups that belong together, gaps allowed, and say what they form (
+      {ar('مركب إضافي')}, {ar('جار ومجرور')}, {ar('جملة فعلية')}…) and their role. Groups build up
+      from the words, bottom-up.
     </>,
   ],
-  ['Read', 'The i’rab is written from the diagram as you go.'],
+  [
+    'Relate and imply',
+    <>
+      Draw {ar('رابط')}, {ar('صاحب الحال')} or {ar('تعلق')} between constituents, and add implied
+      words such as {ar('هو')} or {ar('كائن')}.
+    </>,
+  ],
+  [
+    'Inspect',
+    'Class, attributes, position, relations, other analyses and the registry’s notes. Notes are advice; they never block.',
+  ],
+  ['Read', 'The i’rab and the tarkīb are written from the diagram as you go.'],
 ];
 
 const KEYS: [string[], string][] = [
@@ -40,8 +51,9 @@ const KEYS: [string[], string][] = [
   [['Backspace'], 'Back to the types'],
   [['Ctrl', 'Z'], 'Undo'],
   [['Ctrl', 'Shift', 'Z'], 'Redo'],
-  [['Enter'], 'Accept the selected part’s suggestion'],
-  [['Esc'], 'Cancel, close, turn a suggestion down, then deselect'],
+  [['Enter'], 'Group the picked parts (Group tool)'],
+  [['I'], 'Open the inspector'],
+  [['Esc'], 'Cancel, close, then deselect'],
 ];
 
 /** How the editor works: the steps, the keys and the colour key. */

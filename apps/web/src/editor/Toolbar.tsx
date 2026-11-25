@@ -4,20 +4,20 @@ import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import styles from './Toolbar.module.css';
 
-export type Tool = 'select' | 'split' | 'connect' | 'hidden' | 'phrase' | 'erase';
+export type Tool = 'select' | 'split' | 'group' | 'relate' | 'implicit' | 'erase';
 
 export const TOOLS: { id: Tool; label: string; key: string; icon: IconName }[] = [
   { id: 'select', label: 'Select', key: 'v', icon: 'select' },
   { id: 'split', label: 'Split', key: 's', icon: 'split' },
-  { id: 'connect', label: 'Connect', key: 'c', icon: 'connect' },
-  { id: 'hidden', label: 'Hidden', key: 'h', icon: 'hidden' },
-  { id: 'phrase', label: 'Phrase', key: 'p', icon: 'phrase' },
+  { id: 'group', label: 'Group', key: 'g', icon: 'group' },
+  { id: 'relate', label: 'Relate', key: 'r', icon: 'relate' },
+  { id: 'implicit', label: 'Implicit', key: 'h', icon: 'implicit' },
   { id: 'erase', label: 'Erase', key: 'e', icon: 'erase' },
 ];
 
 const WORD_TYPES: { id: WordType; ar: string }[] = [
   { id: 'ism', ar: 'اسم' },
-  { id: 'fil', ar: 'فعل' },
+  { id: 'fiil', ar: 'فعل' },
   { id: 'harf', ar: 'حرف' },
 ];
 
@@ -42,6 +42,9 @@ export interface ToolbarProps {
   notesOpen: boolean;
   notesEnabled: boolean;
   onNotes: () => void;
+  inspectorOpen: boolean;
+  inspectorEnabled: boolean;
+  onInspector: () => void;
 }
 
 export function Toolbar(p: ToolbarProps) {
@@ -124,16 +127,32 @@ export function Toolbar(p: ToolbarProps) {
           Role
           <Icon name="chevronDown" size={16} strokeWidth={2} />
         </Button>
+        {/* Notes and Inspector are icon buttons (named for assistive tech) so the bar keeps one row. */}
         <Button
           variant="toolbar"
+          iconOnly
+          aria-label="Notes"
           aria-pressed={p.notesOpen}
           disabled={!p.notesEnabled}
-          title={hasSelection && !p.notesEnabled ? 'Give the part a type first' : undefined}
+          title={
+            hasSelection && !p.notesEnabled
+              ? 'Give the part a type first'
+              : 'Notes for the vocab banks'
+          }
           icon={<Icon name="notes" />}
           onClick={p.onNotes}
-        >
-          Notes
-        </Button>
+        />
+        <Button
+          variant="toolbar"
+          iconOnly
+          aria-label="Inspector"
+          aria-pressed={p.inspectorOpen}
+          disabled={!p.inspectorEnabled}
+          title="Inspector (I): class, attributes, position, relations, advisories, alternatives"
+          aria-keyshortcuts="I"
+          icon={<Icon name="inspector" />}
+          onClick={p.onInspector}
+        />
         <Link to="/vocab/isms" className={buttonClass('toolbar', false, styles.vocab)}>
           <Icon name="vocab" />
           Vocab

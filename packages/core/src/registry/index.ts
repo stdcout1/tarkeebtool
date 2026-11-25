@@ -3,10 +3,10 @@
  * here; nothing grammatical is hard-coded. Source: docs/tarkib-spec/registry/*.yaml, compiled by
  * scripts/build-registry.ts. Types follow docs/tarkib-spec/schema/registry.ts.
  */
-import { stripMarks } from '../irab/arabic.ts';
-import compiled from './registry.json';
 
-export type TermId = string;
+import type { TermId } from '../model/doc.ts';
+import { stripMarks } from '../text/arabic.ts';
+import compiled from './registry.json';
 
 export interface Label {
   ar: string;

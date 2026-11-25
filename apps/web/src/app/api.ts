@@ -1,4 +1,11 @@
-import type { Analysis, AnalysisStatus, IsmEntry, ParticleEntry, VerbEntry } from '@tarkeeb/core';
+import type {
+  AnalysisDoc,
+  AnalysisStatus,
+  IsmEntry,
+  ParticleEntry,
+  VerbEntry,
+} from '@tarkeeb/core';
+import type { VocabMarks } from '../editor/store.ts';
 
 export interface BookSummary {
   id: string;
@@ -18,7 +25,10 @@ export interface SentenceResponse {
 export interface AnalysisResponse {
   sentenceId: string;
   status: AnalysisStatus;
-  graph: Analysis | null;
+  /** The analysis document of the tarkīb spec, or null when none is saved yet. */
+  doc: AnalysisDoc | null;
+  /** "In a vocab bank" marks: leaf node id → bank and entry. */
+  vocab: VocabMarks;
   updatedAt: string | null;
 }
 
@@ -62,7 +72,7 @@ export interface EntryTypes {
 
 export interface SeenIn {
   sentenceId: string;
-  segmentId: string;
+  nodeId: string;
   position: number;
   text: string;
   bookSlug: string;
@@ -79,7 +89,8 @@ export interface VocabRecord<B extends BankSlug> {
 
 export interface Occurrence {
   sentenceId: string;
-  segmentId: string;
+  /** The leaf node of the part. */
+  nodeId: string;
 }
 
 export const api = {
@@ -87,8 +98,8 @@ export const api = {
   sentence: (slug: string, position: number) =>
     get<SentenceResponse>(`/books/${encodeURIComponent(slug)}/sentences/${position}`),
   analysis: (sentenceId: string) => get<AnalysisResponse>(`/analyses/${sentenceId}`),
-  saveAnalysis: (sentenceId: string, graph: Analysis) =>
-    send<AnalysisResponse>('PUT', `/analyses/${sentenceId}`, graph),
+  saveAnalysis: (sentenceId: string, doc: AnalysisDoc) =>
+    send<AnalysisResponse>('PUT', `/analyses/${sentenceId}`, doc),
 
   vocabCounts: () => get<Record<BankSlug, number>>('/vocab/counts'),
   vocab: <B extends BankSlug>(bank: B) => get<VocabRecord<B>[]>(`/vocab/${bank}`),

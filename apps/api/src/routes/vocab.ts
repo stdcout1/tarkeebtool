@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator';
-import { Analysis, type Bank, IsmEntry, ParticleEntry, setNote, VerbEntry } from '@tarkeeb/core';
+import { type Bank, IsmEntry, ParticleEntry, VerbEntry } from '@tarkeeb/core';
 import {
   analyses,
   books,
@@ -23,7 +23,8 @@ type BankSlug = keyof typeof BANKS;
 
 const BankParam = z.object({ bank: z.enum(['isms', 'verbs', 'particles']) });
 const EntryParam = BankParam.extend({ id: z.uuid() });
-const Occurrence = z.object({ sentenceId: z.uuid(), segmentId: z.string().min(1) });
+/** Where the entry was seen: a sentence and the leaf node of the part. */
+const Occurrence = z.object({ sentenceId: z.uuid(), nodeId: z.string().min(1) });
 
 const bodySchemas = {
   isms: z.object({ entry: IsmEntry, occurrence: Occurrence.optional() }),
@@ -114,12 +115,13 @@ async function occurrencesFor(db: Database, bank: BankSlug, ids: string[]) {
 
   const out = new Map<string, unknown[]>();
   for (const r of rows) {
-    const tokens = (r.graph?.words ?? []).filter((w) => w.kind === 'token');
-    const wordIndex = tokens.findIndex((w) => w.segments.some((s) => s.id === r.segmentId));
+    const leaf = r.graph?.nodes[r.segmentId];
+    const seg = leaf?.kind === 'leaf' ? r.graph?.segments[leaf.segmentId] : undefined;
+    const wordIndex = seg ? seg.wordIndex : -1;
     const list = out.get(r.entryId as string) ?? [];
     list.push({
       sentenceId: r.sentenceId,
-      segmentId: r.segmentId,
+      nodeId: r.segmentId,
       position: r.position,
       text: r.text,
       bookSlug: r.bookSlug,
@@ -144,12 +146,12 @@ async function linkOccurrence(
     .where(
       and(
         eq(vocabOccurrences.sentenceId, occ.sentenceId),
-        eq(vocabOccurrences.segmentId, occ.segmentId),
+        eq(vocabOccurrences.segmentId, occ.nodeId),
       ),
     );
   await db.insert(vocabOccurrences).values({
     sentenceId: occ.sentenceId,
-    segmentId: occ.segmentId,
+    segmentId: occ.nodeId,
     [fkKey[bank]]: entryId,
   });
 }
@@ -226,28 +228,8 @@ export function vocabRoutes(db: Database) {
       async (c) => {
         const { bank, id } = c.req.valid('param');
         const table = tables[bank];
-        await db.transaction(async (tx) => {
-          // Clear the "in vocab bank" mark from every analysis that points at this entry.
-          const occ = await tx
-            .select({ sentenceId: vocabOccurrences.sentenceId })
-            .from(vocabOccurrences)
-            .where(eq(fkColumn[bank], id));
-          const sentenceIds = [...new Set(occ.map((o) => o.sentenceId))];
-          if (sentenceIds.length) {
-            const rows = await tx
-              .select()
-              .from(analyses)
-              .where(inArray(analyses.sentenceId, sentenceIds));
-            for (const r of rows) {
-              let graph = Analysis.parse(r.graph);
-              for (const [segId, note] of Object.entries(graph.notes)) {
-                if (note.entryId === id) graph = setNote(graph, segId, null);
-              }
-              await tx.update(analyses).set({ graph }).where(eq(analyses.id, r.id));
-            }
-          }
-          await tx.delete(table).where(eq(table.id, id));
-        });
+        // Its occurrences go with it (ON DELETE CASCADE), and with them the "in vocab bank" marks.
+        await db.delete(table).where(eq(table.id, id));
         return c.body(null, 204);
       },
     );
