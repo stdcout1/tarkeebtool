@@ -31,6 +31,7 @@ import { GroupPopover } from './label/GroupPopover.tsx';
 import { LabelPopover } from './label/LabelPopover.tsx';
 import { PresetPopover } from './label/PresetPopover.tsx';
 import { RelationPopover } from './label/RelationPopover.tsx';
+import { usePrefetchRoleUsage } from './label/RoleStep.tsx';
 import { dispatch, useFlow } from './label/runtime.ts';
 import { bankOf, NotesCard } from './NotesCard.tsx';
 import cardStyles from './SentenceCard.module.css';
@@ -141,6 +142,7 @@ export function EditorView(p: EditorViewProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  usePrefetchRoleUsage();
   // The notes and inspector cards grow open under the sentence card (§5d).
   const reduced = useReducedMotion();
   const bank = selectedPart ? bankOf(selectedPart) : undefined;

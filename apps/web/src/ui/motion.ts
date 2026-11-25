@@ -53,7 +53,11 @@ export function usePresence(open: boolean, exitMs: number) {
 export function useLinger<T>(value: T | null | undefined, exitMs: number) {
   const last = useRef<T | undefined>(undefined);
   if (value !== null && value !== undefined) last.current = value;
-  const { mounted, state } = usePresence(value !== null && value !== undefined, exitMs);
+  const open = value !== null && value !== undefined;
+  const { mounted, state } = usePresence(open, exitMs);
+  // A value that is here shows at once (not one effect later: keys typed right after opening must
+  // reach it); only the leaving value waits for its exit.
+  if (open) return { value, state: 'enter' as const };
   return { value: mounted ? last.current : undefined, state };
 }
 

@@ -103,6 +103,8 @@ export const api = {
   sentence: (slug: string, position: number) =>
     get<SentenceResponse>(`/books/${encodeURIComponent(slug)}/sentences/${position}`),
   analysis: (sentenceId: string) => get<AnalysisResponse>(`/analyses/${sentenceId}`),
+  /** Role id → how often it is used across all saved analyses (gap G17). */
+  roleUsage: () => get<Record<string, number>>('/analyses/role-usage'),
   saveAnalysis: (sentenceId: string, doc: AnalysisDoc, log: LogEntry[] = []) =>
     send<AnalysisResponse>('PUT', `/analyses/${sentenceId}`, { doc, log }),
 

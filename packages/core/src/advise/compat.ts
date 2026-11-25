@@ -249,6 +249,23 @@ export function roleFit(view: View, role: Role, filler: Node, parentId: Id | und
 const rank = (f: Fit) => ({ fits: 0, notes: 1, unlisted: 2 })[f];
 export const fitRank = rank;
 
+/**
+ * How often each role is used across analyses (gap G17: menus rank by the learner's own use).
+ * Counts every filled edge in every composition, whatever reading it belongs to.
+ */
+export function roleUsage(
+  docs: Iterable<{ nodes: Record<string, unknown> }>,
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const d of docs)
+    for (const n of Object.values(d.nodes) as { kind?: string; children?: unknown }[]) {
+      if (n.kind !== 'composition' || !Array.isArray(n.children)) continue;
+      for (const e of n.children as { role?: string | null; childId?: string | null }[])
+        if (e.role && e.childId) out[e.role] = (out[e.role] ?? 0) + 1;
+    }
+  return out;
+}
+
 /** Roles the registry offers as slots of a construction (its parents list or its content model). */
 export function rolesOfferedBy(construction: string | null | undefined): Role[] {
   if (!construction) return [];

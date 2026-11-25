@@ -345,6 +345,14 @@ commit; each phase adds its own line below as it lands.
 - *حكاية advisory (built, G12):* any group built as `cx/hikaya` gets an info advisory
   (`cx/hikaya#used`), overridable like the rest ("I mean this"), so its use as an escape hatch
   is visible without being refused.
+- *Menu ranking by use (built, G17):* `GET /api/analyses/role-usage` counts filled role edges
+  across every saved analysis (core `roleUsage`). "Fits here" and search rank by fit, then use;
+  family groups by use alone; ties keep registry order. The editor prefetches the counts and a
+  menu freezes them when it opens, so chips never move under the pointer. Seeded examples count
+  too (they are analyses in the database).
+- *Fixes found on the way:* `useLinger` shows a value at once (only the exit waits): mounting
+  one effect late let Enter reach the type popover. The e2e `label` helper now waits for the
+  popover before checking its step (`isVisible()` doesn't wait; it was flaky before).
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
@@ -366,7 +374,7 @@ commit; each phase adds its own line below as it lands.
 | G14 elided text optional | Optional; presets supply the first text | — (by design) |
 | G15 corpora licences | Nothing bundled | Legal review before bundling QAC/PADT/CamelTB data |
 | G16 coloured joins | Plain HTML text tiles (one colour per tile) | HarfBuzz glyph paths or ZWJ fallback when segments are coloured inside a word |
-| G17 menu ranking | Being built (user, 2026-11-25): ranked by your own analyses | — |
+| G17 menu ranking | Ranked by use across your saved analyses | Per-construction counts if global ones mislead |
 | G18 one-step predicates | 13 predicates evaluated; governor/school ones skipped | Add predicates as needed |
 | G19 silent when unknown | By design | — |
 | G20 projection wording | Our iʿrāb wording (above); English narrative only | Align with a source; Arabic narrative |

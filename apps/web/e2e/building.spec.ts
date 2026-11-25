@@ -12,6 +12,8 @@ const TYPE = { اسم: 'اسم noun', فعل: 'فعل verb', حرف: 'حرف par
 async function label(p: Page, word: string, type: keyof typeof TYPE, role: string) {
   await tile(p, word).click();
   const d = p.getByRole('dialog');
+  // isVisible() does not wait: let the popover open first, then see which step it is on.
+  await expect(d).toBeVisible();
   if (await d.getByRole('button', { name: TYPE[type], exact: true }).isVisible()) {
     await d.getByRole('button', { name: TYPE[type], exact: true }).click();
   }

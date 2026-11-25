@@ -105,6 +105,16 @@ describe('api', () => {
     await db.delete(analyses).where(eq(analyses.sentenceId, s.id));
   });
 
+  it('GET /api/analyses/role-usage counts roles across saved analyses', async () => {
+    const res = await app.request('/api/analyses/role-usage');
+    expect(res.status).toBe(200);
+    const usage = (await res.json()) as Record<string, number>;
+    // The seeded spec examples use فاعل and فعل.
+    expect(usage['role/fail']).toBeGreaterThan(0);
+    expect(usage['role/fiil']).toBeGreaterThan(0);
+    expect(Object.values(usage).every((n) => Number.isInteger(n) && n > 0)).toBe(true);
+  });
+
   it('the seeded spec examples load complete', async () => {
     for (const [pos, ex] of [
       [1, 'ex01'],

@@ -6,6 +6,7 @@ import {
   historyFromLog,
   type LogEntry,
   parseDoc,
+  roleUsage,
 } from '@tarkeeb/core';
 import { analyses, analysisOps, type Database, sentences, vocabOccurrences } from '@tarkeeb/db';
 import { asc, eq } from 'drizzle-orm';
@@ -67,96 +68,106 @@ const invalid = (issues: { path: string; message: string }[]) => ({
 });
 
 export function analysisRoutes(db: Database) {
-  return new Hono()
-    .get('/:sentenceId', zValidator('param', Params, readableError('sentence id')), async (c) => {
-      const { sentenceId } = c.req.valid('param');
-      const [sentence] = await db
-        .select({ id: sentences.id })
-        .from(sentences)
-        .where(eq(sentences.id, sentenceId));
-      if (!sentence) return c.json({ error: 'No such sentence' }, 404);
+  return (
+    new Hono()
+      // How often each role is used across all analyses (role menus rank by it, gap G17).
+      .get('/role-usage', async (c) => {
+        const rows = await db.select({ graph: analyses.graph }).from(analyses);
+        return c.json(roleUsage(rows.map((r) => r.graph as { nodes: Record<string, unknown> })));
+      })
+      .get('/:sentenceId', zValidator('param', Params, readableError('sentence id')), async (c) => {
+        const { sentenceId } = c.req.valid('param');
+        const [sentence] = await db
+          .select({ id: sentences.id })
+          .from(sentences)
+          .where(eq(sentences.id, sentenceId));
+        if (!sentence) return c.json({ error: 'No such sentence' }, 404);
 
-      const [row] = await db.select().from(analyses).where(eq(analyses.sentenceId, sentenceId));
-      const vocab = await vocabMarks(db, sentenceId);
-      const h = await history(db, row?.id);
-      return c.json(
-        row
-          ? {
-              sentenceId,
-              status: row.status,
-              doc: row.graph,
-              vocab,
-              ...h,
-              updatedAt: row.updatedAt,
-            }
-          : { sentenceId, status: 'not_started', doc: null, vocab, ...h, updatedAt: null },
-      );
-    })
-    .put('/:sentenceId', zValidator('param', Params, readableError('sentence id')), async (c) => {
-      const { sentenceId } = c.req.valid('param');
-      const raw = await c.req.json().catch(() => null);
-      // Either the document itself, or { doc, log } with the new entries of its edit history.
-      const envelope = raw && typeof raw === 'object' && 'doc' in raw;
-      const body = envelope ? (raw as { doc: unknown }).doc : raw;
-      const log = Log.safeParse(envelope ? ((raw as { log?: unknown }).log ?? []) : []);
-      if (!log.success) {
+        const [row] = await db.select().from(analyses).where(eq(analyses.sentenceId, sentenceId));
+        const vocab = await vocabMarks(db, sentenceId);
+        const h = await history(db, row?.id);
         return c.json(
-          invalid(
-            log.error.issues.map((i) => ({ path: `log.${i.path.join('.')}`, message: i.message })),
-          ),
-          400,
+          row
+            ? {
+                sentenceId,
+                status: row.status,
+                doc: row.graph,
+                vocab,
+                ...h,
+                updatedAt: row.updatedAt,
+              }
+            : { sentenceId, status: 'not_started', doc: null, vocab, ...h, updatedAt: null },
         );
-      }
-      // Only the spec's integrity invariants (I1–I8) block a save; grammar never does (§14).
-      const schemaIssues = checkSchema(body);
-      if (schemaIssues.length) {
-        return c.json(
-          invalid(schemaIssues.map((m) => ({ path: m.split(':')[0] || '(root)', message: m }))),
-          400,
-        );
-      }
-      const doc = parseDoc(body);
-      const errs = checkIntegrity(doc).filter((i) => i.severity === 'error');
-      if (errs.length) {
-        return c.json(invalid(errs.map((e) => ({ path: e.code, message: e.message }))), 400);
-      }
+      })
+      .put('/:sentenceId', zValidator('param', Params, readableError('sentence id')), async (c) => {
+        const { sentenceId } = c.req.valid('param');
+        const raw = await c.req.json().catch(() => null);
+        // Either the document itself, or { doc, log } with the new entries of its edit history.
+        const envelope = raw && typeof raw === 'object' && 'doc' in raw;
+        const body = envelope ? (raw as { doc: unknown }).doc : raw;
+        const log = Log.safeParse(envelope ? ((raw as { log?: unknown }).log ?? []) : []);
+        if (!log.success) {
+          return c.json(
+            invalid(
+              log.error.issues.map((i) => ({
+                path: `log.${i.path.join('.')}`,
+                message: i.message,
+              })),
+            ),
+            400,
+          );
+        }
+        // Only the spec's integrity invariants (I1–I8) block a save; grammar never does (§14).
+        const schemaIssues = checkSchema(body);
+        if (schemaIssues.length) {
+          return c.json(
+            invalid(schemaIssues.map((m) => ({ path: m.split(':')[0] || '(root)', message: m }))),
+            400,
+          );
+        }
+        const doc = parseDoc(body);
+        const errs = checkIntegrity(doc).filter((i) => i.severity === 'error');
+        if (errs.length) {
+          return c.json(invalid(errs.map((e) => ({ path: e.code, message: e.message }))), 400);
+        }
 
-      const [sentence] = await db
-        .select({ id: sentences.id, text: sentences.text })
-        .from(sentences)
-        .where(eq(sentences.id, sentenceId));
-      if (!sentence) return c.json({ error: 'No such sentence' }, 404);
-      if (doc.source.text !== sentence.text.normalize('NFC')) {
-        return c.json(
-          invalid([{ path: 'source.text', message: 'does not match the stored sentence text' }]),
-          400,
-        );
-      }
+        const [sentence] = await db
+          .select({ id: sentences.id, text: sentences.text })
+          .from(sentences)
+          .where(eq(sentences.id, sentenceId));
+        if (!sentence) return c.json({ error: 'No such sentence' }, 404);
+        if (doc.source.text !== sentence.text.normalize('NFC')) {
+          return c.json(
+            invalid([{ path: 'source.text', message: 'does not match the stored sentence text' }]),
+            400,
+          );
+        }
 
-      const values = {
-        graph: doc,
-        schemaVersion: 2,
-        registryVersion: doc.registry.version,
-        status: docStatus(doc),
-      };
-      const [row] = await db
-        .insert(analyses)
-        .values({ sentenceId, ...values })
-        .onConflictDoUpdate({ target: analyses.sentenceId, set: values })
-        .returning();
-      if (row && log.data.length) {
-        await db
-          .insert(analysisOps)
-          .values(log.data.map((e) => ({ analysisId: row.id, ...e })))
-          .onConflictDoNothing();
-      }
-      return c.json({
-        sentenceId,
-        status: row?.status,
-        doc: row?.graph,
-        vocab: await vocabMarks(db, sentenceId),
-        ...(await history(db, row?.id)),
-        updatedAt: row?.updatedAt,
-      });
-    });
+        const values = {
+          graph: doc,
+          schemaVersion: 2,
+          registryVersion: doc.registry.version,
+          status: docStatus(doc),
+        };
+        const [row] = await db
+          .insert(analyses)
+          .values({ sentenceId, ...values })
+          .onConflictDoUpdate({ target: analyses.sentenceId, set: values })
+          .returning();
+        if (row && log.data.length) {
+          await db
+            .insert(analysisOps)
+            .values(log.data.map((e) => ({ analysisId: row.id, ...e })))
+            .onConflictDoNothing();
+        }
+        return c.json({
+          sentenceId,
+          status: row?.status,
+          doc: row?.graph,
+          vocab: await vocabMarks(db, sentenceId),
+          ...(await history(db, row?.id)),
+          updatedAt: row?.updatedAt,
+        });
+      })
+  );
 }

@@ -1,3 +1,4 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   caseOfPosition,
   type FitResult,
@@ -14,11 +15,19 @@ import {
   TARKIB,
   type View,
 } from '@tarkeeb/core';
-import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '../../app/api.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { staggerIndex } from '../../ui/motion.ts';
 import styles from './LabelPopover.module.css';
 import { dispatch } from './runtime.ts';
+
+const ROLE_USAGE = ['role-usage'];
+
+/** Loads role usage (gap G17) ahead of the role menus; the editor calls it once. */
+export function usePrefetchRoleUsage() {
+  useQuery({ queryKey: ROLE_USAGE, queryFn: api.roleUsage, staleTime: 60_000, retry: false });
+}
 
 /** Chip colours: the role's case. Followers and case-by-construction roles are drawn neutral. */
 const chipVars = (r: Role): CSSProperties => {
@@ -86,18 +95,22 @@ export interface RoleGroup {
  * The role menu for a filler (spec §7, §12.4): roles its parent's construction offers first
  * ("fits here"), then the registry's core roles that accept the filler, by family. The search
  * field finds every role. Nothing is hidden for good and nothing is refused: fit is advice.
+ * "Fits here" and search results rank by fit, then by how often the learner has used them
+ * (`usage`, gap G17); family groups rank by use alone. Ties keep registry order.
  */
 export function roleMenu(
   view: View,
   filler: Node,
   parentId: Id | undefined,
   query: string,
+  usage: Readonly<Record<string, number>> = {},
 ): RoleGroup[] {
   const parent = parentId ? view.doc.nodes[parentId] : undefined;
   const cx = parent?.kind === 'composition' ? parent.construction : null;
   const fitOf = (r: Role) => roleFit(view, r, filler, parentId);
-  const byFit = (a: { fit: FitResult }, b: { fit: FitResult }) =>
-    fitRank(a.fit.fit) - fitRank(b.fit.fit);
+  const used = (r: Role) => usage[r.id] ?? 0;
+  const byFit = (a: { role: Role; fit: FitResult }, b: { role: Role; fit: FitResult }) =>
+    fitRank(a.fit.fit) - fitRank(b.fit.fit) || used(b.role) - used(a.role);
 
   if (query.trim()) {
     const found = searchTerms(registry.roles, query).map((role) => ({ role, fit: fitOf(role) }));
@@ -115,7 +128,8 @@ export function roleMenu(
   if (offered.length) {
     out.push({ id: 'here', ar: 'في هذا التركيب', en: 'fits here', roles: offered.sort(byFit) });
   }
-  return [...out, ...familyGroups(rest)];
+  // Family groups keep registry order, except that roles the learner uses come first.
+  return [...out, ...familyGroups(rest.sort((a, b) => used(b.role) - used(a.role)))];
 }
 
 function familyGroups(xs: { role: Role; fit: FitResult }[]): RoleGroup[] {
@@ -150,9 +164,13 @@ export function RoleStep({
   actions?: RoleStepActions;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  // Usage as it was when the menu opened (the editor prefetches it): chips never reorder under
+  // the pointer. Without it (offline, previews) the menu keeps registry order.
+  const qc = useQueryClient();
+  const [usage] = useState(() => qc.getQueryData<Record<string, number>>(ROLE_USAGE));
   const groups = useMemo(
-    () => roleMenu(view, filler, parentId, query),
-    [view, filler, parentId, query],
+    () => roleMenu(view, filler, parentId, query, usage),
+    [view, filler, parentId, query, usage],
   );
 
   const focusOn = active ? filler.id : null;
