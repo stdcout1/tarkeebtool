@@ -1,7 +1,9 @@
 import {
   type AnalysisDoc,
   applyOp,
+  type History,
   type Id,
+  type LogEntry,
   makeView,
   type Op,
   OpError,
@@ -19,6 +21,9 @@ interface Step {
   inverse: Op;
 }
 
+/** Each step done, undone or redone becomes a log entry; autosave sends the unsaved ones. */
+const entry = (seq: number, kind: LogEntry['kind'], s: Step): LogEntry => ({ seq, kind, ...s });
+
 /**
  * The document: one sentence's analysis (docs/tarkib-spec, §10). Every edit is a spec op applied
  * by core; its inverse is kept, so undo and redo replay ops (§13.1). Which reading is shown is
@@ -34,6 +39,11 @@ interface DocState {
   select: Record<Id, Id>;
   past: Step[];
   future: Step[];
+  /** The edit history log (spec §13.1): the last sequence number used, and entries not saved yet. */
+  lastSeq: number;
+  unsaved: LogEntry[];
+  /** Autosave: these entries reached the server. */
+  markSaved: (upToSeq: number) => void;
   /** Applies an op; returns false (and reports why) when integrity would break. */
   apply: (op: Op | null | undefined) => boolean;
   undo: () => void;
@@ -53,12 +63,22 @@ export const useDoc = create<DocState>()((set, get) => ({
   select: {},
   past: [],
   future: [],
+  lastSeq: 0,
+  unsaved: [],
+  markSaved: (upTo) => set((s) => ({ unsaved: s.unsaved.filter((e) => e.seq > upTo) })),
   apply: (op) => {
-    const { doc, past } = get();
+    const { doc, past, lastSeq, unsaved } = get();
     if (!doc || !op) return false;
     try {
       const r = applyOp(doc, op);
-      set({ doc: r.doc, past: [...past, { op, inverse: r.inverse }].slice(-LIMIT), future: [] });
+      const step = { op, inverse: r.inverse };
+      set({
+        doc: r.doc,
+        past: [...past, step].slice(-LIMIT),
+        future: [],
+        lastSeq: lastSeq + 1,
+        unsaved: [...unsaved, entry(lastSeq + 1, 'do', step)],
+      });
       useUi.getState().setRefusal(null);
       return true;
     } catch (e) {
@@ -70,21 +90,30 @@ export const useDoc = create<DocState>()((set, get) => ({
     }
   },
   undo: () => {
-    const { doc, past, future } = get();
+    const { doc, past, future, lastSeq, unsaved } = get();
     const step = past.at(-1);
     if (!doc || !step) return;
     const r = applyOp(doc, step.inverse, { check: false });
-    set({ doc: r.doc, past: past.slice(0, -1), future: [step, ...future] });
+    set({
+      doc: r.doc,
+      past: past.slice(0, -1),
+      future: [step, ...future],
+      lastSeq: lastSeq + 1,
+      unsaved: [...unsaved, entry(lastSeq + 1, 'undo', step)],
+    });
   },
   redo: () => {
-    const { doc, past, future } = get();
+    const { doc, past, future, lastSeq, unsaved } = get();
     const step = future[0];
     if (!doc || !step) return;
     const r = applyOp(doc, step.op);
+    const again = { op: step.op, inverse: r.inverse };
     set({
       doc: r.doc,
-      past: [...past, { op: step.op, inverse: r.inverse }],
+      past: [...past, again],
       future: future.slice(1),
+      lastSeq: lastSeq + 1,
+      unsaved: [...unsaved, entry(lastSeq + 1, 'redo', again)],
     });
   },
   setReading: (readingId) => set({ readingId, select: {} }),
@@ -93,8 +122,13 @@ export const useDoc = create<DocState>()((set, get) => ({
   setVocab: (vocab) => set({ vocab }),
 }));
 
-/** Load a sentence without recording history. */
-export function loadDoc(sentenceId: string | null, doc: AnalysisDoc, vocab: VocabMarks = {}) {
+/** Load a sentence with its saved edit history (undo and redo survive a reload). */
+export function loadDoc(
+  sentenceId: string | null,
+  doc: AnalysisDoc,
+  vocab: VocabMarks = {},
+  saved: { history?: History; lastSeq?: number } = {},
+) {
   const first = Object.values(doc.readings ?? {})[0];
   useDoc.setState({
     sentenceId,
@@ -102,8 +136,10 @@ export function loadDoc(sentenceId: string | null, doc: AnalysisDoc, vocab: Voca
     vocab,
     readingId: first?.id ?? null,
     select: {},
-    past: [],
-    future: [],
+    past: saved.history?.past ?? [],
+    future: saved.history?.future ?? [],
+    lastSeq: saved.lastSeq ?? 0,
+    unsaved: [],
   });
 }
 

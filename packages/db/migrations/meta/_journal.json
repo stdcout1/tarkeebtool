@@ -22,6 +22,13 @@
       "when": 1795621781609,
       "tag": "0002_analysis_registry_version",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795637088360,
+      "tag": "0003_analysis_ops",
+      "breakpoints": true
     }
   ]
 }

@@ -148,3 +148,48 @@ describe('api', () => {
     }
   });
 });
+
+describe('edit history (spec §13.1)', () => {
+  const { db, client } = createDb();
+  const app = createApp(db);
+  afterAll(() => client.end());
+
+  it('stores the log with the document and rebuilds the undo and redo stacks', async () => {
+    const s = (await (await app.request('/api/books/practice-sentences/sentences/1')).json()) as {
+      sentence: { id: string; text: string };
+    };
+    await db.delete(analyses).where(eq(analyses.sentenceId, s.sentence.id));
+    const doc = newDoc(s.sentence.text);
+    const a = { op: 'relation.remove', relationId: 'a' };
+    const b = { op: 'relation.remove', relationId: 'b' };
+    const send = (log: unknown[]) =>
+      app.request(`/api/analyses/${s.sentence.id}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ doc, log }),
+      });
+    expect(
+      (
+        await send([
+          { seq: 1, kind: 'do', op: a, inverse: a },
+          { seq: 2, kind: 'do', op: b, inverse: b },
+        ])
+      ).status,
+    ).toBe(200);
+    // Re-sending an entry is harmless; the undo arrives in the next save.
+    const res = await send([
+      { seq: 2, kind: 'do', op: b, inverse: b },
+      { seq: 3, kind: 'undo', op: b, inverse: b },
+    ]);
+    const body = (await res.json()) as {
+      history: { past: unknown[]; future: unknown[] };
+      lastSeq: number;
+    };
+    expect(body.lastSeq).toBe(3);
+    expect(body.history.past).toEqual([{ op: a, inverse: a }]);
+    expect(body.history.future).toEqual([{ op: b, inverse: b }]);
+    const bad = await send([{ seq: 0, kind: 'nope', op: a, inverse: a }]);
+    expect(bad.status).toBe(400);
+    await db.delete(analyses).where(eq(analyses.sentenceId, s.sentence.id));
+  });
+});

@@ -1,7 +1,14 @@
 import { zValidator } from '@hono/zod-validator';
-import { checkIntegrity, checkSchema, docStatus, parseDoc } from '@tarkeeb/core';
-import { analyses, type Database, sentences, vocabOccurrences } from '@tarkeeb/db';
-import { eq } from 'drizzle-orm';
+import {
+  checkIntegrity,
+  checkSchema,
+  docStatus,
+  historyFromLog,
+  type LogEntry,
+  parseDoc,
+} from '@tarkeeb/core';
+import { analyses, analysisOps, type Database, sentences, vocabOccurrences } from '@tarkeeb/db';
+import { asc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { readableError } from '../validation.ts';
@@ -26,6 +33,33 @@ async function vocabMarks(db: Database, sentenceId: string) {
   );
 }
 
+/** New entries of the edit history, sent with the document by autosave (spec §13.1). */
+const Log = z.array(
+  z.object({
+    seq: z.number().int().min(1),
+    kind: z.enum(['do', 'undo', 'redo']),
+    op: z.looseObject({ op: z.string() }),
+    inverse: z.looseObject({ op: z.string() }),
+  }),
+);
+
+/** The undo/redo stacks rebuilt from the log, and the last sequence number. */
+async function history(db: Database, analysisId: string | undefined) {
+  if (!analysisId) return { history: { past: [], future: [] }, lastSeq: 0 };
+  const rows = await db
+    .select()
+    .from(analysisOps)
+    .where(eq(analysisOps.analysisId, analysisId))
+    .orderBy(asc(analysisOps.seq));
+  const log = rows.map((r) => ({
+    seq: r.seq,
+    kind: r.kind,
+    op: r.op,
+    inverse: r.inverse,
+  })) as LogEntry[];
+  return { history: historyFromLog(log), lastSeq: rows.at(-1)?.seq ?? 0 };
+}
+
 const invalid = (issues: { path: string; message: string }[]) => ({
   error: 'Invalid analysis document',
   message: issues.map((i) => `${i.path}: ${i.message}`).join('\n'),
@@ -44,15 +78,35 @@ export function analysisRoutes(db: Database) {
 
       const [row] = await db.select().from(analyses).where(eq(analyses.sentenceId, sentenceId));
       const vocab = await vocabMarks(db, sentenceId);
+      const h = await history(db, row?.id);
       return c.json(
         row
-          ? { sentenceId, status: row.status, doc: row.graph, vocab, updatedAt: row.updatedAt }
-          : { sentenceId, status: 'not_started', doc: null, vocab, updatedAt: null },
+          ? {
+              sentenceId,
+              status: row.status,
+              doc: row.graph,
+              vocab,
+              ...h,
+              updatedAt: row.updatedAt,
+            }
+          : { sentenceId, status: 'not_started', doc: null, vocab, ...h, updatedAt: null },
       );
     })
     .put('/:sentenceId', zValidator('param', Params, readableError('sentence id')), async (c) => {
       const { sentenceId } = c.req.valid('param');
-      const body = await c.req.json().catch(() => null);
+      const raw = await c.req.json().catch(() => null);
+      // Either the document itself, or { doc, log } with the new entries of its edit history.
+      const envelope = raw && typeof raw === 'object' && 'doc' in raw;
+      const body = envelope ? (raw as { doc: unknown }).doc : raw;
+      const log = Log.safeParse(envelope ? ((raw as { log?: unknown }).log ?? []) : []);
+      if (!log.success) {
+        return c.json(
+          invalid(
+            log.error.issues.map((i) => ({ path: `log.${i.path.join('.')}`, message: i.message })),
+          ),
+          400,
+        );
+      }
       // Only the spec's integrity invariants (I1–I8) block a save; grammar never does (§14).
       const schemaIssues = checkSchema(body);
       if (schemaIssues.length) {
@@ -90,11 +144,18 @@ export function analysisRoutes(db: Database) {
         .values({ sentenceId, ...values })
         .onConflictDoUpdate({ target: analyses.sentenceId, set: values })
         .returning();
+      if (row && log.data.length) {
+        await db
+          .insert(analysisOps)
+          .values(log.data.map((e) => ({ analysisId: row.id, ...e })))
+          .onConflictDoNothing();
+      }
       return c.json({
         sentenceId,
         status: row?.status,
         doc: row?.graph,
         vocab: await vocabMarks(db, sentenceId),
+        ...(await history(db, row?.id)),
         updatedAt: row?.updatedAt,
       });
     });

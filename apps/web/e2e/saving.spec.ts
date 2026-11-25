@@ -45,6 +45,17 @@ test('edits are saved, notes reach all three banks, and Remove can be undone', a
   await expect(p.getByText('3 of 5 parts labelled')).toBeVisible();
   await expect(host(p).getByRole('button', { name: 'Role for المَسْجِدِ: مجرور' })).toBeVisible();
 
+  // The edit history was saved too (spec §13.1): undo and redo still work after the reload.
+  await expect(p.getByRole('button', { name: 'Undo' })).toBeEnabled();
+  await p.keyboard.press('Control+z');
+  await expect(p.getByText('2 of 5 parts labelled')).toBeVisible();
+  await p.keyboard.press('Control+Shift+z');
+  await expect(p.getByText('3 of 5 parts labelled')).toBeVisible();
+  await expect(p.getByText('Saved', { exact: true })).toBeVisible();
+  await p.reload();
+  await expect(p.getByText('3 of 5 parts labelled')).toBeVisible();
+  await expect(p.getByRole('button', { name: 'Redo' })).toBeDisabled();
+
   // Notes start with only the word, as written; one entry per bank.
   await tile(p, 'المَسْجِدِ').click();
   await p.getByRole('button', { name: 'Notes' }).click();

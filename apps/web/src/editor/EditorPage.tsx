@@ -36,6 +36,10 @@ export function EditorPage() {
       sentenceId,
       stored && checkSchema(stored).length === 0 ? stored : newDoc(text),
       analysis.data.vocab ?? {},
+      // A fresh document starts a fresh history.
+      stored && checkSchema(stored).length === 0
+        ? { history: analysis.data.history, lastSeq: analysis.data.lastSeq }
+        : { lastSeq: analysis.data.lastSeq },
     );
     useUi.getState().reset();
     resetFlow();

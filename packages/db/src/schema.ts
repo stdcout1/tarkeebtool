@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -72,6 +73,29 @@ export const analyses = pgTable(
   },
   (t) => [
     check('analyses_status_check', sql`${t.status} in ('not_started', 'in_progress', 'complete')`),
+  ],
+);
+
+/**
+ * The edit history of an analysis (spec §13.1): every applied op with its inverse, in order.
+ * `kind` says whether the learner did it, or undid / redid an earlier step, so the undo and redo
+ * stacks can be rebuilt exactly after a reload. The document snapshot stays the source of truth.
+ */
+export const analysisOps = pgTable(
+  'analysis_ops',
+  {
+    analysisId: uuid('analysis_id')
+      .notNull()
+      .references(() => analyses.id, { onDelete: 'cascade' }),
+    seq: integer('seq').notNull(),
+    kind: text('kind', { enum: ['do', 'undo', 'redo'] }).notNull(),
+    op: jsonb('op').notNull(),
+    inverse: jsonb('inverse').notNull(),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.analysisId, t.seq] }),
+    check('analysis_ops_kind_check', sql`${t.kind} in ('do', 'undo', 'redo')`),
   ],
 );
 

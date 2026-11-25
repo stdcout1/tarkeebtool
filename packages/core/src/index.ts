@@ -11,6 +11,7 @@ export * from './model/presets.ts';
 export * from './model/status.ts';
 export * from './model/view.ts';
 export * from './ops/edit.ts';
+export * from './ops/history.ts';
 export * from './ops/ops.ts';
 export * from './project/irab.ts';
 export * from './project/narrative.ts';

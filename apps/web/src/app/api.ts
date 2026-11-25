@@ -1,7 +1,9 @@
 import type {
   AnalysisDoc,
   AnalysisStatus,
+  History,
   IsmEntry,
+  LogEntry,
   ParticleEntry,
   VerbEntry,
 } from '@tarkeeb/core';
@@ -29,6 +31,9 @@ export interface AnalysisResponse {
   doc: AnalysisDoc | null;
   /** "In a vocab bank" marks: leaf node id → bank and entry. */
   vocab: VocabMarks;
+  /** The undo and redo stacks rebuilt from the saved edit history, and its last sequence number. */
+  history: History;
+  lastSeq: number;
   updatedAt: string | null;
 }
 
@@ -98,8 +103,8 @@ export const api = {
   sentence: (slug: string, position: number) =>
     get<SentenceResponse>(`/books/${encodeURIComponent(slug)}/sentences/${position}`),
   analysis: (sentenceId: string) => get<AnalysisResponse>(`/analyses/${sentenceId}`),
-  saveAnalysis: (sentenceId: string, doc: AnalysisDoc) =>
-    send<AnalysisResponse>('PUT', `/analyses/${sentenceId}`, doc),
+  saveAnalysis: (sentenceId: string, doc: AnalysisDoc, log: LogEntry[] = []) =>
+    send<AnalysisResponse>('PUT', `/analyses/${sentenceId}`, { doc, log }),
 
   vocabCounts: () => get<Record<BankSlug, number>>('/vocab/counts'),
   vocab: <B extends BankSlug>(bank: B) => get<VocabRecord<B>[]>(`/vocab/${bank}`),

@@ -16,15 +16,20 @@ export function useAutosave(sentenceId: string | null) {
 
     const flush = () => {
       clearTimeout(timer);
-      const graph = useDoc.getState().doc;
-      if (!graph || graph === saved || useDoc.getState().sentenceId !== sentenceId) return;
+      const { doc: graph, unsaved } = useDoc.getState();
+      if (!graph || (graph === saved && !unsaved.length)) return;
+      if (useDoc.getState().sentenceId !== sentenceId) return;
       const sending = graph;
+      // The document and the new entries of its edit history (spec §13.1), in one request.
+      const log = [...unsaved];
       const { setSave } = useUi.getState();
       setSave({ state: 'saving' });
       api
-        .saveAnalysis(sentenceId, sending)
+        .saveAnalysis(sentenceId, sending, log)
         .then((res) => {
           saved = sending;
+          const last = log.at(-1);
+          if (last) useDoc.getState().markSaved(last.seq);
           // A newer edit is waiting for its own save: leave the state to that one.
           if (useDoc.getState().doc === sending) setSave({ state: 'saved' });
           qc.setQueryData(['analysis', sentenceId], res);
