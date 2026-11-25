@@ -83,6 +83,7 @@ export function EditorView(p: EditorViewProps) {
   const apply = useDoc((s) => s.apply);
   const sentenceId = useDoc((s) => s.sentenceId);
   const vocab = useDoc((s) => s.vocab);
+  const diagramNotes = useDoc((s) => s.notes);
   const readingId = useDoc((s) => s.readingId);
   const { canUndo, canRedo } = useHistory();
   const ui = useUi();
@@ -349,8 +350,12 @@ export function EditorView(p: EditorViewProps) {
                 'image/svg+xml',
               );
             else if (kind === 'text')
-              download(`${name}.txt`, exportText(doc, view), 'text/plain;charset=utf-8');
-            else await navigator.clipboard.writeText(exportText(doc, view));
+              download(
+                `${name}.txt`,
+                exportText(doc, view, diagramNotes),
+                'text/plain;charset=utf-8',
+              );
+            else await navigator.clipboard.writeText(exportText(doc, view, diagramNotes));
           }}
           hint={hint}
         >
@@ -360,6 +365,7 @@ export function EditorView(p: EditorViewProps) {
             relations={ui.relations}
             collapsed={ui.collapsed}
             onCollapse={ui.toggleCollapsed}
+            notes={diagramNotes}
             onMove={
               ui.tool === 'select'
                 ? (nodeId, groupId, index) => {

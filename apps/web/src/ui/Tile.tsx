@@ -12,6 +12,10 @@ export type TileProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   hiddenWord?: boolean;
   /** Shows the small ink dot: this part is in a vocab bank. */
   inBank?: boolean;
+  /** The learner highlighted it (diagram notes). */
+  highlight?: boolean;
+  /** The learner wrote a note on it: a small corner mark. */
+  noted?: boolean;
 };
 
 /** A word part as a pressable tile. Colours are CSS variable references. */
@@ -24,6 +28,8 @@ export function Tile({
   pending = false,
   hiddenWord = false,
   inBank = false,
+  highlight = false,
+  noted = false,
   className,
   style,
   children,
@@ -42,6 +48,7 @@ export function Tile({
         selected && styles.selected,
         pending && !selected && styles.pending,
         hiddenWord && styles.hidden,
+        highlight && styles.highlight,
         className,
       ]
         .filter(Boolean)
@@ -55,6 +62,8 @@ export function Tile({
           <span className="visually-hidden">, in vocab bank</span>
         </>
       )}
+      {/* The caller's accessible name says "has a note". */}
+      {noted && <span aria-hidden="true" className={styles.noteMark} />}
       {children}
     </button>
   );

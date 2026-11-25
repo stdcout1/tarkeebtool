@@ -1,6 +1,7 @@
 import type { AnalysisDoc } from '@tarkeeb/core';
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   index,
   integer,
@@ -197,4 +198,23 @@ export const userTerms = pgTable(
     check('user_terms_id_check', sql`${t.id} ~ '^user/(role|cx|class)/[a-z0-9_]+$'`),
     check('user_terms_id_kind', sql`split_part(${t.id}, '/', 2) = ${t.kind}`),
   ],
+);
+
+/**
+ * The learner's own notes and highlights on parts and groups of a sentence's diagram. They are
+ * not grammar, so they live beside the analysis document (whose `meta` is closed), keyed by the
+ * node id. A note whose node was erased stays, so Undo brings it back; it is just not shown.
+ */
+export const analysisNotes = pgTable(
+  'analysis_notes',
+  {
+    sentenceId: uuid('sentence_id')
+      .notNull()
+      .references(() => sentences.id, { onDelete: 'cascade' }),
+    nodeId: text('node_id').notNull(),
+    text: text('text').notNull().default(''),
+    highlight: boolean('highlight').notNull().default(false),
+    ...timestamps(),
+  },
+  (t) => [primaryKey({ columns: [t.sentenceId, t.nodeId] })],
 );

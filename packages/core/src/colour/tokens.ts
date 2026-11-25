@@ -26,6 +26,10 @@ export const gold = {
 
 export const ink = '#2A1A0B';
 
+/** The learner's highlight on a tile or group label (diagram notes): a pale marker green, so it
+ * never reads as a case colour; every case text keeps ≥ 7:1 on it. */
+export const highlight = '#E8F3C4';
+
 export const semantic = {
   surfaceWorkspace: gold[400],
   surfaceToolbar: gold[500],

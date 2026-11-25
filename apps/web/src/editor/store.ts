@@ -16,6 +16,9 @@ import type { Tool } from './Toolbar.tsx';
 /** "In a vocab bank" marks for the sentence: leaf node id → bank and entry (from the API). */
 export type VocabMarks = Record<Id, { bank: 'ism' | 'fil' | 'harf'; entryId: string }>;
 
+/** The learner's notes and highlights on the diagram (not grammar): node id → note. */
+export type DiagramNotes = Record<Id, { text: string; highlight: boolean }>;
+
 interface Step {
   op: Op;
   inverse: Op;
@@ -34,6 +37,7 @@ interface DocState {
   /** Server id of the sentence, or null for read-only previews (no autosave, no vocab). */
   sentenceId: string | null;
   vocab: VocabMarks;
+  notes: DiagramNotes;
   /** The view: a named reading and explicit picks per choice node. */
   readingId: Id | null;
   select: Record<Id, Id>;
@@ -51,6 +55,7 @@ interface DocState {
   setReading: (readingId: Id | null) => void;
   pick: (choiceId: Id, alternativeId: Id) => void;
   setVocab: (vocab: VocabMarks) => void;
+  setNotes: (notes: DiagramNotes) => void;
 }
 
 const LIMIT = 200;
@@ -59,6 +64,7 @@ export const useDoc = create<DocState>()((set, get) => ({
   doc: null,
   sentenceId: null,
   vocab: {},
+  notes: {},
   readingId: null,
   select: {},
   past: [],
@@ -120,6 +126,7 @@ export const useDoc = create<DocState>()((set, get) => ({
   pick: (choiceId, alternativeId) =>
     set((s) => ({ select: { ...s.select, [choiceId]: alternativeId } })),
   setVocab: (vocab) => set({ vocab }),
+  setNotes: (notes) => set({ notes }),
 }));
 
 /** Load a sentence with its saved edit history (undo and redo survive a reload). */
@@ -128,12 +135,14 @@ export function loadDoc(
   doc: AnalysisDoc,
   vocab: VocabMarks = {},
   saved: { history?: History; lastSeq?: number } = {},
+  notes: DiagramNotes = {},
 ) {
   const first = Object.values(doc.readings ?? {})[0];
   useDoc.setState({
     sentenceId,
     doc,
     vocab,
+    notes,
     readingId: first?.id ?? null,
     select: {},
     past: saved.history?.past ?? [],

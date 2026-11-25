@@ -369,6 +369,15 @@ commit; each phase adds its own line below as it lands.
   search with no match (prefilled). Use is marked by the existing `#custom` advisories. Not
   done: `doc.registry.overlays` stays unset (user ids already name themselves); deleting a term
   leaves analyses that use it showing its slug.
+- *Diagram notes and highlights (built):* not grammar, so outside the document (`meta` is
+  closed): table `analysis_notes` (migration 0005; sentence + node id → text, highlight),
+  returned with `GET /api/analyses/:id` as `notes`, set one at a time with
+  `PUT /api/analyses/:id/notes/:nodeId` (empty and unhighlighted = removed). Inspector → "My
+  note": a note and a Highlight switch. The diagram marks a noted tile or group label with a
+  corner tab (the note is its tooltip and part of its accessible name) and fills a highlighted
+  one with `--highlight` #E8F3C4 (core `highlight`; every case text ≥ 7:1 on it, tested).
+  Notes go into the text export. **Changed from the plan:** erasing a node keeps its note (Undo
+  brings both back); notes whose node is gone are just not shown. Previews keep notes in memory.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 

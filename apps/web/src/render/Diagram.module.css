@@ -273,3 +273,18 @@ button.arcLabel {
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* ---------- the learner's notes and highlights (not grammar) ---------- */
+
+.groupHighlight {
+  background: var(--highlight);
+}
+
+/* A noted group label: a small corner mark, like a noted tile. */
+.groupNoted {
+  background-image: linear-gradient(
+    225deg,
+    var(--text-muted) calc(var(--space-sm) - 1px),
+    transparent var(--space-sm)
+  );
+}

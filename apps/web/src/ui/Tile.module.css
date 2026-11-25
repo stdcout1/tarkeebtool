@@ -58,3 +58,19 @@
   border-radius: 50%;
   background: var(--ink);
 }
+
+/* The learner's highlight and note (diagram notes; not grammar). */
+.highlight {
+  background: var(--highlight);
+}
+
+.noteMark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: var(--space-md) solid var(--text-muted);
+  border-left: var(--space-md) solid transparent;
+  border-top-right-radius: calc(var(--radius-panel) - var(--border-tile));
+}

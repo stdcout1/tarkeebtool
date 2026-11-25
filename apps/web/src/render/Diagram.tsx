@@ -44,6 +44,8 @@ export interface DiagramProps {
   collapsed?: ReadonlySet<Id>;
   /** Collapse or expand a group. */
   onCollapse?: (id: Id) => void;
+  /** The learner's notes and highlights (not grammar). */
+  notes?: Readonly<Record<Id, { text: string; highlight: boolean }>>;
   /** Drag a part or group onto a group to move it there (Select tool); absent: no dragging. */
   onMove?: (nodeId: Id, groupId: Id, index: number) => void;
   /** Selected node: a part or a group. */
@@ -120,6 +122,7 @@ function DiagramBody({
   collapsed,
   onCollapse,
   onMove,
+  notes,
   selected = null,
   picked = [],
   pending = null,
@@ -260,6 +263,7 @@ function DiagramBody({
               onChoice={onChoice}
               onHole={onHole}
               onCollapse={onCollapse}
+              note={notes?.[b.nodeId]}
               filling={filling}
             />
           ))}
@@ -337,12 +341,19 @@ function DiagramBody({
                 pending={pending === p.nodeId}
                 hiddenWord={p.kind === 'implicit'}
                 inBank={inBank?.has(p.nodeId)}
-                title={p.restored ? `Restored: ${p.restored}` : undefined}
+                highlight={notes?.[p.nodeId]?.highlight}
+                noted={!!notes?.[p.nodeId]?.text}
+                title={
+                  [p.restored && `Restored: ${p.restored}`, notes?.[p.nodeId]?.text]
+                    .filter(Boolean)
+                    .join('\n') || undefined
+                }
                 aria-label={[
                   folded ? `Collapsed group ${p.text}` : p.text,
                   p.restored && `restored ${p.restored}`,
                   p.classLabel,
                   p.roleLabel,
+                  notes?.[p.nodeId]?.text && 'has a note',
                 ]
                   .filter(Boolean)
                   .join(', ')}
@@ -507,6 +518,7 @@ function BracketLabels({
   onChoice,
   onHole,
   onCollapse,
+  note,
   filling,
 }: {
   b: Bracket;
@@ -519,6 +531,7 @@ function BracketLabels({
   onChoice: ((id: Id) => void) | undefined;
   onHole: ((edgeId: Id) => void) | undefined;
   onCollapse: ((id: Id) => void) | undefined;
+  note: { text: string; highlight: boolean } | undefined;
   filling: Id | null;
 }) {
   const c = caseOfPosition(b.position);
@@ -528,6 +541,8 @@ function BracketLabels({
     b.untyped && styles.groupUntyped,
     (selected || picked) && styles.groupSelected,
     pending && styles.pendingLabel,
+    note?.highlight && styles.groupHighlight,
+    note?.text && styles.groupNoted,
   ]
     .filter(Boolean)
     .join(' ');
@@ -542,9 +557,10 @@ function BracketLabels({
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-pressed={selected || picked}
-          aria-label={`Group ${b.label.text}${b.role ? `, ${b.role.text}` : ''}${b.discontinuous ? ', split' : ''}`}
+          aria-label={`Group ${b.label.text}${b.role ? `, ${b.role.text}` : ''}${b.discontinuous ? ', split' : ''}${note?.text ? ', has a note' : ''}`}
           className={`${cls} m-state m-press`}
           style={box}
+          title={note?.text || undefined}
           onClick={() => onGroup(b.nodeId)}
         >
           {b.label.text}

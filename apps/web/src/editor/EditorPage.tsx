@@ -40,6 +40,7 @@ export function EditorPage() {
       stored && checkSchema(stored).length === 0
         ? { history: analysis.data.history, lastSeq: analysis.data.lastSeq }
         : { lastSeq: analysis.data.lastSeq },
+      analysis.data.notes ?? {},
     );
     useUi.getState().reset();
     resetFlow();

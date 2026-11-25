@@ -8,7 +8,7 @@ import type {
   UserTerm,
   VerbEntry,
 } from '@tarkeeb/core';
-import type { VocabMarks } from '../editor/store.ts';
+import type { DiagramNotes, VocabMarks } from '../editor/store.ts';
 
 export interface BookSummary {
   id: string;
@@ -32,6 +32,8 @@ export interface AnalysisResponse {
   doc: AnalysisDoc | null;
   /** "In a vocab bank" marks: leaf node id → bank and entry. */
   vocab: VocabMarks;
+  /** The learner's notes and highlights on parts and groups. */
+  notes: DiagramNotes;
   /** The undo and redo stacks rebuilt from the saved edit history, and its last sequence number. */
   history: History;
   lastSeq: number;
@@ -104,6 +106,9 @@ export const api = {
   sentence: (slug: string, position: number) =>
     get<SentenceResponse>(`/books/${encodeURIComponent(slug)}/sentences/${position}`),
   analysis: (sentenceId: string) => get<AnalysisResponse>(`/analyses/${sentenceId}`),
+  /** Set one note (an empty one without a highlight is removed); returns all the notes. */
+  saveNote: (sentenceId: string, nodeId: string, note: { text: string; highlight: boolean }) =>
+    send<DiagramNotes>('PUT', `/analyses/${sentenceId}/notes/${encodeURIComponent(nodeId)}`, note),
   /** Custom terms (spec §12 user overlays). */
   terms: () => get<UserTerm[]>('/terms'),
   saveTerm: (t: UserTerm) => send<UserTerm>('PUT', '/terms', t),

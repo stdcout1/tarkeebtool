@@ -34,9 +34,11 @@ import {
   type View,
 } from '@tarkeeb/core';
 import { type ReactNode, useState } from 'react';
+import { api } from '../app/api.ts';
 import { useSettings } from '../app/settings.ts';
 import { Button } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
+import { Switch } from '../ui/Switch.tsx';
 import styles from './Inspector.module.css';
 import { dispatch } from './label/runtime.ts';
 import { useDoc, useUi } from './store.ts';
@@ -110,6 +112,7 @@ export function Inspector({ view, id }: { view: View; id: Id }) {
         {node.kind === 'composition' && node.construction && <SlotFields view={view} id={id} />}
         <EdgeFields view={view} id={id} />
         <MoveField view={view} id={id} />
+        <NoteFields key={id} id={id} />
         <RelationFields view={view} id={id} />
         <AlternativeFields view={view} id={id} />
         <AdvisoryFields view={view} id={id} />
@@ -354,6 +357,55 @@ function GroupFields({ view, node }: { view: View; node: Extract<Node, { kind: '
           })}
         </div>
       )}
+    </Section>
+  );
+}
+
+/**
+ * The learner's own note and highlight on this part or group (not grammar: kept beside the
+ * analysis). Saved at once on the server when the sentence has one; previews keep it in memory.
+ */
+function NoteFields({ id }: { id: Id }) {
+  const note = useDoc((s) => s.notes[id]) ?? { text: '', highlight: false };
+  const [text, setText] = useState(note.text);
+  const [error, setError] = useState<string | null>(null);
+  const save = (next: { text: string; highlight: boolean }) => {
+    const { sentenceId, notes, setNotes } = useDoc.getState();
+    const local = { ...notes };
+    if (next.text.trim() || next.highlight) local[id] = { ...next, text: next.text.trim() };
+    else delete local[id];
+    setNotes(local);
+    if (!sentenceId) return;
+    api.saveNote(sentenceId, id, next).then(
+      (all) => {
+        setError(null);
+        if (useDoc.getState().sentenceId === sentenceId) setNotes(all);
+      },
+      (e: Error) => setError(`Could not save the note: ${e.message}`),
+    );
+  };
+  return (
+    <Section title="My note">
+      <label className={styles.field}>
+        <span className={styles.label}>Note</span>
+        <textarea
+          className={styles.input}
+          rows={2}
+          value={text}
+          placeholder="Anything to remember about it"
+          onChange={(e) => setText(e.target.value)}
+          onBlur={() => text.trim() !== note.text && save({ ...note, text })}
+        />
+      </label>
+      <div className={styles.row}>
+        <span className={styles.label}>Highlight</span>
+        <Switch
+          checked={note.highlight}
+          aria-label="Highlight on the diagram"
+          onChange={(highlight) => save({ text, highlight })}
+        />
+      </div>
+      {error && <p className={styles.note}>{error}</p>}
     </Section>
   );
 }

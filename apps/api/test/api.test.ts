@@ -105,6 +105,23 @@ describe('api', () => {
     await db.delete(analyses).where(eq(analyses.sentenceId, s.id));
   });
 
+  it('notes on the diagram are saved, read with the analysis and removed when emptied', async () => {
+    const s = await practice();
+    const put = (body: unknown) =>
+      app.request(`/api/analyses/${s.id}/notes/n1`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    expect((await put({ text: ' check this ', highlight: true })).status).toBe(200);
+    const get = (await (await app.request(`/api/analyses/${s.id}`)).json()) as {
+      notes: Record<string, { text: string; highlight: boolean }>;
+    };
+    expect(get.notes).toEqual({ n1: { text: 'check this', highlight: true } });
+    expect(await (await put({ text: '', highlight: false })).json()).toEqual({});
+    expect((await put({ text: 1 })).status).toBe(400);
+  });
+
   it('GET /api/analyses/role-usage counts roles across saved analyses', async () => {
     const res = await app.request('/api/analyses/role-usage');
     expect(res.status).toBe(200);

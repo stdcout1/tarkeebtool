@@ -8,8 +8,15 @@ import {
   parseDoc,
   roleUsage,
 } from '@tarkeeb/core';
-import { analyses, analysisOps, type Database, sentences, vocabOccurrences } from '@tarkeeb/db';
-import { asc, eq } from 'drizzle-orm';
+import {
+  analyses,
+  analysisNotes,
+  analysisOps,
+  type Database,
+  sentences,
+  vocabOccurrences,
+} from '@tarkeeb/db';
+import { and, asc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { readableError } from '../validation.ts';
@@ -33,6 +40,18 @@ async function vocabMarks(db: Database, sentenceId: string) {
     ]),
   );
 }
+
+/** The learner's notes and highlights on the diagram: node id → note. */
+async function notesOf(db: Database, sentenceId: string) {
+  const rows = await db
+    .select()
+    .from(analysisNotes)
+    .where(eq(analysisNotes.sentenceId, sentenceId));
+  return Object.fromEntries(rows.map((r) => [r.nodeId, { text: r.text, highlight: r.highlight }]));
+}
+
+const NoteParams = Params.extend({ nodeId: z.string().min(1).max(200) });
+const Note = z.object({ text: z.string().max(4000), highlight: z.boolean() });
 
 /** New entries of the edit history, sent with the document by autosave (spec §13.1). */
 const Log = z.array(
@@ -85,6 +104,7 @@ export function analysisRoutes(db: Database) {
 
         const [row] = await db.select().from(analyses).where(eq(analyses.sentenceId, sentenceId));
         const vocab = await vocabMarks(db, sentenceId);
+        const notes = await notesOf(db, sentenceId);
         const h = await history(db, row?.id);
         return c.json(
           row
@@ -93,10 +113,19 @@ export function analysisRoutes(db: Database) {
                 status: row.status,
                 doc: row.graph,
                 vocab,
+                notes,
                 ...h,
                 updatedAt: row.updatedAt,
               }
-            : { sentenceId, status: 'not_started', doc: null, vocab, ...h, updatedAt: null },
+            : {
+                sentenceId,
+                status: 'not_started',
+                doc: null,
+                vocab,
+                notes,
+                ...h,
+                updatedAt: null,
+              },
         );
       })
       .put('/:sentenceId', zValidator('param', Params, readableError('sentence id')), async (c) => {
@@ -165,9 +194,42 @@ export function analysisRoutes(db: Database) {
           status: row?.status,
           doc: row?.graph,
           vocab: await vocabMarks(db, sentenceId),
+          notes: await notesOf(db, sentenceId),
           ...(await history(db, row?.id)),
           updatedAt: row?.updatedAt,
         });
       })
+      // One note on a part or group; an empty note without a highlight is removed.
+      .put(
+        '/:sentenceId/notes/:nodeId',
+        zValidator('param', NoteParams, readableError('note target')),
+        zValidator('json', Note, readableError('note')),
+        async (c) => {
+          const { sentenceId, nodeId } = c.req.valid('param');
+          const note = c.req.valid('json');
+          const [sentence] = await db
+            .select({ id: sentences.id })
+            .from(sentences)
+            .where(eq(sentences.id, sentenceId));
+          if (!sentence) return c.json({ error: 'No such sentence' }, 404);
+          const text = note.text.trim();
+          if (!text && !note.highlight) {
+            await db
+              .delete(analysisNotes)
+              .where(
+                and(eq(analysisNotes.sentenceId, sentenceId), eq(analysisNotes.nodeId, nodeId)),
+              );
+          } else {
+            await db
+              .insert(analysisNotes)
+              .values({ sentenceId, nodeId, text, highlight: note.highlight })
+              .onConflictDoUpdate({
+                target: [analysisNotes.sentenceId, analysisNotes.nodeId],
+                set: { text, highlight: note.highlight },
+              });
+          }
+          return c.json(await notesOf(db, sentenceId));
+        },
+      )
   );
 }

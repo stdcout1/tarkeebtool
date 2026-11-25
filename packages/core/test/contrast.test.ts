@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type Case, caseColours, contrast, gold, ink, semantic } from '../src/colour/index.ts';
+import {
+  type Case,
+  caseColours,
+  contrast,
+  gold,
+  highlight,
+  ink,
+  semantic,
+} from '../src/colour/index.ts';
 
 const TEXT = 7;
 const NON_TEXT = 3;
@@ -29,7 +37,9 @@ describe('token contrast (HANDOFF §7)', () => {
     ...cases.flatMap((c): [string, string, string][] => [
       [`${c} text on paper`, caseColours[c].text, paper],
       [`${c} text on ${c} fill`, caseColours[c].text, caseColours[c].fill],
+      [`${c} text on a highlight`, caseColours[c].text, highlight],
     ]),
+    ['ink on a highlight', ink, highlight],
   ];
 
   const nonTextPairs: [string, string, string][] = [
