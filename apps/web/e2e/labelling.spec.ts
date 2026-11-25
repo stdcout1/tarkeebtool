@@ -109,7 +109,8 @@ test('7 · a click during the advance wins over the advance', async ({ page: p }
   await tile(p, 'ذَهَبْ').click();
   await pickType(p, 'فعل');
   await pickRole(p, 'فعل');
-  await tile(p, 'مِنَ').click({ timeout: 150 });
+  // Forced: the click must land inside the 180 ms advance, without waiting for animations to settle.
+  await tile(p, 'مِنَ').click({ timeout: 150, force: true });
   await expect(dialog(p, 'type', 'مِنَ')).toBeVisible();
   await p.waitForTimeout(400);
   await expect(dialog(p, 'type', 'مِنَ')).toBeVisible();
@@ -132,10 +133,16 @@ test('8 · the whole sentence can be labelled from the keyboard', async ({ page:
   for (const [word, key, role] of steps) {
     await expect(dialog(p, 'type', word)).toBeVisible();
     await p.keyboard.press(key);
-    await expect(dialog(p, 'role', word)).toBeVisible();
+    const d = dialog(p, 'role', word);
+    await expect(d).toBeVisible();
+    // Wait for each focus hand-off: first chip → search field → first matching chip.
+    await expect(d.locator('[data-role-chip]').first()).toBeFocused();
     await p.keyboard.press('Tab');
+    await expect(d.getByRole('searchbox')).toBeFocused();
     await p.keyboard.type(role);
+    await expect(d.getByRole('searchbox')).toHaveValue(role);
     await p.keyboard.press('Shift+Tab');
+    await expect(d.locator('[data-role-chip]').first()).toBeFocused();
     await p.keyboard.press('Enter');
   }
   await expect(p.getByText('6 of 6 parts labelled')).toBeVisible();

@@ -131,7 +131,9 @@ test('the inspector: class, attributes, position override and an advisory overri
   await p.screenshot({ path: 'test-results/inspector.png', fullPage: true });
 });
 
-test('top-down: a construction first, its slots, then the words that fill them', async ({ page: p }) => {
+test('top-down: a construction first, its slots, then the words that fill them', async ({
+  page: p,
+}) => {
   await p.goto('/preview/blank');
   await expect(tile(p, 'مِنَ')).toBeVisible();
   await p.keyboard.press('g');

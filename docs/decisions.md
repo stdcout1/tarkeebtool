@@ -250,6 +250,74 @@ model (words → segments with type/role, contiguous phrases, dependent → head
 labelled and left out of joins, as narrate.py), G24 (implicit nodes after their anchor; `inside`
 is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 kept out of seeds).
 
+## After the spec landed (user, 2026-11-25)
+
+- **The generated iʿrāb wording stays ours for now — revisit later.** The connecting words in
+  `packages/core/src/project/irab.ts` (مرفوع، وعلامة رفعه…، في محل…، والجملة…) are not taken
+  from a book. To revisit: choose a reference (e.g. Qabāwa, or 50 published iʿrāb strings per
+  spec §17.3) and align the templates (gap G20).
+- **Any Arabic text is allowed** in books, Qur'anic quotations included (was: Tanzil Uthmani
+  only). ex03 and ex04 are now seeded too (positions 4–5 of "Spec examples").
+- **Imports are checked, not trusted** (gap G31): core `checkImportText` rejects presentation
+  forms (except ﴾﴿), private-use glyphs, vowel marks with no letter, known PDF damage and
+  non-NFC text; the seed fails on any of them.
+- **Qiṣaṣ story 1 is the sample text** (`/` opens it). It was transcribed by hand from the page
+  images, never from the PDF text layer; one sentence per logical line, titles and subtitles
+  included; chapter number, page and verse go in `reference`. The transcription lives in the
+  gitignored `research/books/` (copyrighted, like G33) and the seed loads it when present. It
+  needs proofreading: harakat follow the page where legible; Qur'anic quotations were typed in
+  plain vowelled orthography (not the printed Uthmani, without ayah numbers); a likely misprint
+  (يّفهم) was kept as printed.
+- **A fresh sentence leaves punctuation out of its words** (segments are stand-off spans).
+- **Edit history persists** (§13.1): `analysis_ops` logs do/undo/redo with op and inverse;
+  autosave sends new entries with the document; loading rebuilds both stacks.
+- **Top-down slots** (§13.2): holes from the construction's content model, drawn as dashed role
+  chips beside the group label; click a hole, then what fills it. Engine extension `slot.remove`
+  (the spec has no op to remove an empty slot). With no child roles yet, the construction menu
+  lists every construction.
+- **Presets** (§5): the eight registry macros are parsed from `expands_to` and expanded into
+  ordinary nodes. Implied words take the first text offered (كائن of كائن|مستقر) and are drawn
+  before the first picked part of their group; `=fiil of $2` makes an implied word with no text;
+  `host{…}` adds its slots to the first pick's group.
+
+## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
+
+| Gap | Where the app stands | To do later |
+| --- | --- | --- |
+| G1 drawing style | Brackets per §15.2 (construction label, then role) | Test with tarkīb readers; adopt a convention if a drawn source turns up (SPEC §20 item 2) |
+| G2 شبه جملة label | Closed in the spec | — |
+| G3 112 roles enough? | Registry as shipped; custom `user/` terms are valid | QAC/MASAQ crosswalk; regression over the 106 Solving Tarkeeb items |
+| G4 default school | Not chosen in the UI; registry default (mutaakhkhirun) | A user-chosen default school, `school/tarkib` offered |
+| G5 computed governors | Not shown at all | Off-by-default dashed suggestions, stored only when accepted |
+| G6 restored forms | Displayed as written; no UI to set them | Segmentation UI for restored forms (عمّ = عن + ما) |
+| G7 discontinuity drawing | Dashed over gaps, placed below overlapped groups; no bridge hops | User testing with مَنْ قَالَ لَا أَدْرِي وَهُوَ يَتَعَلَّمُ; crossing hops |
+| G8 long passages | One card, horizontal scroll | Split-by-clause view, collapse, virtualisation |
+| G9 consistent readings | Readings as saved selections | Explicit constraints between choices |
+| G10 school-level positions | Positions not tagged by school | Authority-level tags |
+| G11 one analysis per reading | `source.reading` unused | Variant texts linked across readings |
+| G12 حكاية as escape hatch | Allowed, not reported | Report its use |
+| G13 irregular case | Reason attribute available in the inspector | Extend the open `taqdir_reason` list as needed |
+| G14 elided text optional | Optional; presets supply the first text | — (by design) |
+| G15 corpora licences | Nothing bundled | Legal review before bundling QAC/PADT/CamelTB data |
+| G16 coloured joins | Plain HTML text tiles (one colour per tile) | HarfBuzz glyph paths or ZWJ fallback when segments are coloured inside a word |
+| G17 menu ranking | Fit only, no frequency | Learn from the user's own analyses |
+| G18 one-step predicates | 13 predicates evaluated; governor/school ones skipped | Add predicates as needed |
+| G19 silent when unknown | By design | — |
+| G20 projection wording | Our iʿrāb wording (above); English narrative only | Align with a source; Arabic narrative |
+| G21 tarkīb vs QAC heads | Not exported to QAC | Per-construction projection rules for a crosswalk |
+| G22 فاء / parentheticals | فاء labelled, left out of joins | Settle parenthetical attachment |
+| G23 facet authority | Facets editable, no authority shown | Show the authority beside the label |
+| G24 implicit placement | After/before/inside the anchor; presets: before their group's first pick | User testing |
+| G25 re-anchoring | No text editing | Text edits with re-anchoring and a stale-segment repair list |
+| G26 engineering groups | Offered as in the registry | Expert review |
+| G27 unverified analyses | Examples used as given | Check against Qabāwa and al-Durr al-Maṣūn before calling them gold |
+| G28 مَن الشرطية | Closed in the spec | — |
+| G29 school disputes as flags | As in the registry | Authority-level provenance |
+| G30 paywalled works | — | SPEC §20 items 3–9 |
+| G31 PDF import | No PDF extraction; import check; Qiṣaṣ transcribed by hand | Proofread the transcription; prefer publisher source files |
+| G32 Urdu narrative | English only (as narrate.py) | Needs the Urdu Ḥall-e-Tarkīb |
+| G33 copyrighted examples | ex06–ex08 and Qiṣaṣ kept out of git (Qiṣaṣ in gitignored research/books) | Rights check before shipping any of them |
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·

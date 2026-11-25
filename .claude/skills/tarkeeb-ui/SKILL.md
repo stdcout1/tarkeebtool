@@ -58,6 +58,9 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
 - **Group tool**: click parts/groups (gaps allowed), Enter → an untyped group, then its popover
   (`label/GroupPopover.tsx`): construction ranked by `constructionsFor` (content-model fit) or
   untyped → the group's role (same `RoleStep` as parts). Clicking a bracket label reopens it.
+- **Presets**: with picks, "Preset…" (`label/PresetPopover.tsx`) applies a registry macro to them.
+- **Slots (top-down)**: the inspector adds holes (dashed role chips beside a group's label);
+  click a hole, then the part or group that fills it (`ui.filling`). Erase removes a hole.
 - **Relate**: two clicks → `label/RelationPopover.tsx` (the role's `expects_relation` first).
   **Implicit**: `ImplicitPopover.tsx` (مستتر presets, or محذوف/مقدر/في الفعل + optional text).
 - **Inspector card** (`Inspector.tsx`, toolbar or I): class, attributes, facets (derived ones
@@ -94,6 +97,8 @@ opens the inspector. Text widths are measured in the browser (core stays DOM-fre
 - Keys: V S G R H E tools, Ctrl/Cmd+Z / Shift+Ctrl/Cmd+Z, Enter groups the picks, I inspector,
   Esc cancels the Relate source → closes popovers → clears picks → deselects.
 - Previews (never save): `/preview/blank`, `/preview/split`, `/preview/examples/ex01…ex08`.
+- History: every do/undo/redo is a log entry (`useDoc.unsaved`); autosave sends `{doc, log}`;
+  `loadDoc` restores the stacks from the API's `history`. `/` opens the sample book (Qiṣaṣ).
 
 ## Motion
 

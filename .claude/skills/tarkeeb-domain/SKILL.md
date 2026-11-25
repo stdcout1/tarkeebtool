@@ -31,8 +31,11 @@ departures are logged in `docs/decisions.md` ("Tarkīb spec").
 | `model/derive.ts` | spans, `isDiscontinuous`, `surfaceText`, `positionOf` (edge override → role case → followers via their group), `headChild`, `complexityOf` |
 | `model/integrity.ts` | I1–I8 on every view (port of validate.py) |
 | `model/create.ts` / `status.ts` | `newDoc(text)`: a segment + leaf per word in an untyped sentence group under `cx/nass`; `docStatus`, `progress` |
-| `ops/ops.ts` | `applyOp(doc, op) → {doc, inverse}` with Immer; the spec's Op union plus engine extensions `class.set`, `put` (restore / shared-children copies), `reading.remove`, `group.parentEdgeId`, `reparent.index` |
-| `ops/edit.ts` | editor builders: `partsInOrder`, `setTypeOp`, `setRoleOp`, `splitWordOps`, `addImplicitOps`, `groupOp`, `eraseOp`, `addAlternativeOps`, `nextUnlabelled` |
+| `ops/ops.ts` | `applyOp(doc, op) → {doc, inverse}` with Immer; the spec's Op union plus engine extensions `class.set`, `put` (restore / shared-children copies), `slot.remove`, `reading.remove`, `group.parentEdgeId`, `reparent.index` |
+| `ops/edit.ts` | editor builders: `partsInOrder`, `setTypeOp`, `setRoleOp`, `splitWordOps`, `addImplicitOps`, `groupOp`, `eraseOp`, `addAlternativeOps`, `nextUnlabelled`, slots (`slotsOf`, `addSlotsOps`, `fillSlotOp`) |
+| `ops/presets.ts` | the registry's preset macros: `parsePreset` (`expands_to`), `expandPresetOps` |
+| `ops/history.ts` | the op log (do/undo/redo) → undo/redo stacks (`historyFromLog`); persisted in `analysis_ops` |
+| `text/importCheck.ts` | `checkImportText`: G31 import check run by the seed on every sentence |
 | `advise/` | content-model parser, `roleFit` (fits / notes / school / unlisted), `constructionsFor`, `orderSuggestion`, advisories |
 | `project/narrative.ts` | tarkīb narrative = `tools/narrate.py` (golden: `test/fixtures/narrative/*.txt`) |
 | `project/irab.ts` | word-by-word iʿrāb: group roles percolate to head words; exocentric groups get group sentences |
