@@ -1,8 +1,8 @@
 import { makeView, scene } from '@tarkeeb/core';
 import { describe, expect, it } from 'vitest';
 import { examples } from '../app/examples.ts';
-import { exportText } from './exportText.ts';
 import { sceneToSvg } from './exportSvg.ts';
+import { exportText } from './exportText.ts';
 
 const doc = examples.ex01 as NonNullable<typeof examples.ex01>;
 const view = makeView(doc);

@@ -11,6 +11,7 @@ import {
   surfaceText,
   TARKIB,
   termLabel,
+  type View,
   type WordType,
   writtenWords,
 } from '@tarkeeb/core';
@@ -57,6 +58,8 @@ function download(name: string, text: string, type: string) {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+const isGroup = (v: View | null | undefined, id: Id) => v?.doc.nodes[id]?.kind === 'composition';
 
 /** Group tool: make a group of the picked nodes, then ask what it is (spec §13.2). */
 function makeGroup() {
@@ -122,6 +125,8 @@ export function EditorView(p: EditorViewProps) {
         makeGroup();
       } else if (e.key.toLowerCase() === 'i' && canInspect(currentView(), st.selected)) {
         st.toggleInspector();
+      } else if (e.key === '-' && st.selected && isGroup(currentView(), st.selected)) {
+        st.toggleCollapsed(st.selected);
       } else if (e.key === 'Escape') {
         if (st.filling) st.setFilling(null);
         else if (st.pending) st.setPending(null);
@@ -334,7 +339,10 @@ export function EditorView(p: EditorViewProps) {
             else if (kind === 'svg')
               download(
                 `${name}.svg`,
-                await exportDiagramSvg(doc, view, { relations: ui.relations }),
+                await exportDiagramSvg(doc, view, {
+                  relations: ui.relations,
+                  collapsed: ui.collapsed,
+                }),
                 'image/svg+xml',
               );
             else if (kind === 'text')
@@ -347,6 +355,8 @@ export function EditorView(p: EditorViewProps) {
             doc={doc}
             view={view}
             relations={ui.relations}
+            collapsed={ui.collapsed}
+            onCollapse={ui.toggleCollapsed}
             selected={ui.selected}
             picked={ui.picked}
             pending={ui.pending}

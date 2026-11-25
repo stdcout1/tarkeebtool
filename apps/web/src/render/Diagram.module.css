@@ -207,3 +207,39 @@ button.arcLabel {
   color: var(--text-ink);
   box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
 }
+
+/* ---------- collapsed groups (gap G8) ---------- */
+
+/* Fold / unfold toggle: beside a group's label, or on top of a collapsed tile. */
+.fold {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-kbd);
+  height: var(--size-kbd);
+  padding: 0;
+  border: var(--border-thin) solid var(--border-default);
+  border-radius: 50%;
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.fold:hover,
+.fold:focus-visible {
+  color: var(--text-ink);
+  border-color: var(--text-ink);
+}
+
+/* On a collapsed tile: centred on its top edge (the alternatives marker owns the corner). */
+.unfold {
+  z-index: 1;
+}
+
+/* A collapsed group reads as a stack of tiles. */
+.tile[data-collapsed] {
+  box-shadow:
+    var(--space-xs) var(--space-xs) 0 calc(-1 * var(--border-tile)) var(--surface-paper),
+    var(--space-xs) var(--space-xs) 0 0 var(--tile-edge, var(--border-default));
+}

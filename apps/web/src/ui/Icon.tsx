@@ -6,6 +6,8 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Download,
   Eraser,
   GitFork,
@@ -51,6 +53,8 @@ const icons = {
   plus: Plus,
   back: ArrowLeft,
   download: Download,
+  collapse: ChevronsDownUp,
+  expand: ChevronsUpDown,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

@@ -94,6 +94,18 @@ export const ROLE_PLACEHOLDER = 'الدور؟';
 /** Shown under the bracket of a group with no construction yet. */
 export const CONSTRUCTION_PLACEHOLDER = 'التركيب؟';
 
+/** Structural ancestors of a node in a view, nearest first. */
+function ancestorsOf(view: View, id: Id): Id[] {
+  const out: Id[] = [];
+  for (
+    let p = view.parentOf.get(id);
+    p && !out.includes(p.parent.id);
+    p = view.parentOf.get(p.parent.id)
+  )
+    out.push(p.parent.id);
+  return out;
+}
+
 const ceil8 = (n: number) => Math.ceil(n / 8) * 8;
 const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
 export const letterCount = (text: string) => [...graphemes.segment(text)].length;
@@ -109,9 +121,9 @@ export interface Box {
 }
 
 export interface Tile {
-  /** Leaf or implicit node. */
+  /** Leaf or implicit node; or a collapsed group, drawn as one tile (`kind: 'group'`). */
   nodeId: Id;
-  kind: 'leaf' | 'implicit';
+  kind: 'leaf' | 'implicit' | 'group';
   segmentId?: Id;
   wordIndex: number;
   /** The edge that attaches the node (null when it has no parent in this view). */
@@ -188,6 +200,12 @@ export interface Scene {
 export interface SceneOptions {
   /** Relation types to draw ('all' or a set); default none (spec §15.3). */
   relations?: 'all' | ReadonlySet<string>;
+  /**
+   * Groups folded into one tile (gap G8, view state only): the tile shows the group's words, its
+   * construction in the class row and its role; nothing inside it is drawn. A collapsed group
+   * inside another collapsed group is covered by the outer one.
+   */
+  collapsed?: ReadonlySet<Id>;
 }
 
 /** A construction's diagram label: its template filled from the node's facets. */
@@ -264,6 +282,48 @@ export function scene(
   });
   slots.sort((x, y) => x.order - y.order);
 
+  // Collapsed groups: each terminal inside one is covered by the outermost collapsed group.
+  const coveredBy = new Map<Id, CompositionNode>();
+  const cover = (n: Node, g: CompositionNode) => {
+    if (n.kind !== 'composition') return;
+    for (const c of view.children(n)) {
+      if (!coveredBy.has(c.node.id)) coveredBy.set(c.node.id, g);
+      cover(c.node, g);
+    }
+  };
+  if (opts.collapsed?.size) {
+    const outer = view.reached.filter(
+      (n): n is CompositionNode =>
+        n.kind === 'composition' &&
+        !!opts.collapsed?.has(n.id) &&
+        !ancestorsOf(view, n.id).some((a) => opts.collapsed?.has(a)),
+    );
+    for (const g of outer) cover(g, g);
+  }
+  const folded = new Set<Id>(); // collapsed groups drawn as a tile
+  type Shown = Slot & { group?: CompositionNode; texts?: { text: string; wordIndex: number }[] };
+  const shownSlots: Shown[] = [];
+  for (const sl of slots) {
+    const g = sl.node ? coveredBy.get(sl.node.id) : undefined;
+    if (!g) {
+      shownSlots.push(sl);
+      continue;
+    }
+    const text = sl.implicit
+      ? `(${sl.node?.kind === 'implicit' ? (sl.node.text ?? '∅') : ''})`
+      : segmentText(doc, sl.seg as Segment);
+    const first = shownSlots.find((x) => x.group?.id === g.id);
+    if (first) first.texts?.push({ text, wordIndex: sl.wordIndex });
+    else {
+      shownSlots.push({ ...sl, node: g, group: g, texts: [{ text, wordIndex: sl.wordIndex }] });
+      folded.add(g.id);
+    }
+  }
+  const foldedText = (texts: { text: string; wordIndex: number }[]) =>
+    texts
+      .map((t, i) => (i > 0 && texts[i - 1]?.wordIndex !== t.wordIndex ? ' ' : '') + t.text)
+      .join('');
+
   // Percolated position: a head word shows its group's position when its own edge has none.
   const headPosition = new Map<Id, Position>();
   const percolate = (n: Node, inherited: Position | undefined) => {
@@ -278,19 +338,22 @@ export function scene(
   for (const r of view.roots) percolate(r, undefined);
 
   const choiceOf = (id: Id) => view.parentOf.get(id)?.child.choiceId;
-  const tileData = slots.map((s) => {
+  const tileData = shownSlots.map((s) => {
     const n = s.node;
-    const text = s.implicit
-      ? `(${n?.kind === 'implicit' ? (n.text ?? '∅') : ''})`
-      : segmentText(doc, s.seg as Segment);
+    const text = s.group
+      ? foldedText(s.texts ?? [])
+      : s.implicit
+        ? `(${n?.kind === 'implicit' ? (n.text ?? '∅') : ''})`
+        : segmentText(doc, s.seg as Segment);
     const parent = n ? view.parentOf.get(n.id) : undefined;
     const cls =
       n && n.kind !== 'composition' && n.kind !== 'choice' ? classOf(n.wordClass) : undefined;
-    const classLabel =
-      cls?.ar ??
-      (n && n.kind !== 'composition' && n.kind !== 'choice' && n.wordClass
-        ? termLabel(n.wordClass)
-        : '');
+    const classLabel = s.group
+      ? constructionLabel(s.group)
+      : (cls?.ar ??
+        (n && n.kind !== 'composition' && n.kind !== 'choice' && n.wordClass
+          ? termLabel(n.wordClass)
+          : ''));
     const roleLabel = roleText(parent?.child);
     const rolePlaceholder = !roleLabel && !!classLabel && !!parent;
     const chip = roleLabel || (rolePlaceholder ? ROLE_PLACEHOLDER : '');
@@ -342,7 +405,10 @@ export function scene(
       ? true
       : n.kind === 'composition' && view.children(n).some((c) => hasTerminals(c.node));
   // A group drawn needs something to bracket: a group of holes only waits until one is filled.
-  const groups = view.reached.filter((n): n is CompositionNode => drawn(n) && hasTerminals(n));
+  const groups = view.reached.filter(
+    (n): n is CompositionNode =>
+      drawn(n) && hasTerminals(n) && !coveredBy.has(n.id) && !folded.has(n.id),
+  );
 
   // Relation arcs need a band above the words; compute after x positions.
   const showRel = (type: string) =>
@@ -370,10 +436,10 @@ export function scene(
     let x = cursor;
     for (const t of r) {
       x -= t.width;
-      if (t.n && (t.n.kind === 'leaf' || t.n.kind === 'implicit')) {
+      if (t.n && (t.n.kind === 'leaf' || t.n.kind === 'implicit' || t.s.group)) {
         tiles.push({
           nodeId: t.n.id,
-          kind: t.n.kind,
+          kind: t.s.group ? 'group' : (t.n.kind as 'leaf' | 'implicit'),
           ...(t.s.seg ? { segmentId: t.s.seg.id } : {}),
           wordIndex: t.s.wordIndex,
           edgeId: t.edgeId,
@@ -396,8 +462,12 @@ export function scene(
 
   // Extents of any node (from its terminals' tiles).
   const terminalTiles = (n: Node): Tile[] => {
+    const own = tileOf.get(n.id);
+    if (own) return [own];
     if (n.kind === 'leaf' || n.kind === 'implicit') {
-      const t = tileOf.get(n.id);
+      // Inside a collapsed group: stands for the group's tile.
+      const g = coveredBy.get(n.id);
+      const t = g ? tileOf.get(g.id) : undefined;
       return t ? [t] : [];
     }
     if (n.kind === 'composition') return view.children(n).flatMap((c) => terminalTiles(c.node));
@@ -413,7 +483,7 @@ export function scene(
   // Levels: 1 + tallest drawn child; a discontinuous group goes below groups it overlaps.
   const level = new Map<Id, number>();
   const levelOf = (n: Node): number => {
-    if (n.kind !== 'composition') return 0;
+    if (n.kind !== 'composition' || folded.has(n.id)) return 0;
     const cached = level.get(n.id);
     if (cached !== undefined) return cached;
     const kids = view.children(n).map((c) => levelOf(c.node));
@@ -512,7 +582,7 @@ export function scene(
 
   // ---- 4. relation band above the words
   const nodeX = (id: Id): number | undefined => {
-    const t = tileOf.get(id);
+    const t = tileOf.get(id) ?? tileOf.get(coveredBy.get(id)?.id ?? '');
     if (t) return t.centre;
     const n = doc.nodes[id] ? view.resolve(id) : undefined;
     const e = n ? extent(n) : undefined;

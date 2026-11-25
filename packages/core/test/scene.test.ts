@@ -96,3 +96,36 @@ describe('holes (top-down slots)', () => {
     expect((b?.holes[0]?.x ?? 0) + (b?.holes[0]?.width ?? 0)).toBeLessThanOrEqual(b?.label.x ?? 0);
   });
 });
+
+describe('collapsed groups (gap G8)', () => {
+  const doc = loadExample('ex01');
+  const open = scene(doc, m);
+  const idafa = open.brackets[0]?.nodeId as string;
+  const s = scene(doc, m, makeView(doc), { collapsed: new Set([idafa]) });
+
+  it('draws the group as one tile with its words, construction and role', () => {
+    expect(s.tiles.map((t) => t.kind)).toEqual(['leaf', 'leaf', 'group']);
+    const g = s.tiles[2];
+    expect(g?.nodeId).toBe(idafa);
+    expect(g?.text).toBe('كِتَابَ النَّحْوِ');
+    expect(g?.classLabel).toBe('مركب إضافي');
+    expect(g?.roleLabel).toBe('مفعول به');
+    expect(g?.position).toBe('nasb');
+  });
+
+  it('drops the brackets inside it and keeps its parent attached to the tile', () => {
+    expect(s.brackets.map((b) => b.label.text)).toEqual(['جملة فعلية خبرية']);
+    expect(s.brackets[0]?.drops.map((d) => d.nodeId).sort()).toEqual(
+      ['ex01:n1', 'ex01:n2', idafa].sort(),
+    );
+    expect(s.height).toBeLessThan(open.height);
+  });
+
+  it('an inner collapsed group under a collapsed one is covered by the outer', () => {
+    const clause = open.brackets[1]?.nodeId as string;
+    const both = scene(doc, m, makeView(doc), { collapsed: new Set([idafa, clause]) });
+    expect(both.tiles).toHaveLength(1);
+    expect(both.tiles[0]?.nodeId).toBe(clause);
+    expect(both.brackets).toHaveLength(0);
+  });
+});

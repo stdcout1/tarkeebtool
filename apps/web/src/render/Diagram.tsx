@@ -39,6 +39,10 @@ export interface DiagramProps {
   view: View;
   /** Relation types to draw (spec §15.3: off unless asked for or just drawn). */
   relations: 'all' | ReadonlySet<string>;
+  /** Groups drawn folded into one tile (gap G8). */
+  collapsed?: ReadonlySet<Id>;
+  /** Collapse or expand a group. */
+  onCollapse?: (id: Id) => void;
   /** Selected node: a part or a group. */
   selected?: Id | null;
   /** Nodes picked by the Group tool. */
@@ -110,6 +114,8 @@ function DiagramBody({
   doc,
   view,
   relations,
+  collapsed,
+  onCollapse,
   selected = null,
   picked = [],
   pending = null,
@@ -129,8 +135,8 @@ function DiagramBody({
   measure,
 }: DiagramProps & { measure: ReturnType<typeof useMeasure> }) {
   const S = useMemo(
-    () => (measure ? layoutScene(doc, measure, view, { relations }) : null),
-    [doc, measure, view, relations],
+    () => (measure ? layoutScene(doc, measure, view, { relations, collapsed }) : null),
+    [doc, measure, view, relations, collapsed],
   );
   const [overlayBottom, setOverlayBottom] = useState(0);
   const reportBottom = useCallback((px: number) => setOverlayBottom(px), []);
@@ -243,6 +249,7 @@ function DiagramBody({
               onGroupRole={onGroupRole}
               onChoice={onChoice}
               onHole={onHole}
+              onCollapse={onCollapse}
               filling={filling}
             />
           ))}
@@ -292,6 +299,10 @@ function DiagramBody({
           ) : null;
           // A changed role re-keys the chip, so it lands again (§5d row 9).
           const chipKey = p.roleLabel || 'placeholder';
+          // A collapsed group is one tile that acts as its group (label popover, role, tools).
+          const folded = p.kind === 'group';
+          const onTile = folded ? onGroup : onPart;
+          const onChip = folded ? onGroupRole : onRoleChip;
           return (
             <Appear
               key={p.nodeId}
@@ -316,14 +327,34 @@ function DiagramBody({
                 pending={pending === p.nodeId}
                 hiddenWord={p.kind === 'implicit'}
                 inBank={inBank?.has(p.nodeId)}
-                aria-label={[p.text, p.classLabel, p.roleLabel].filter(Boolean).join(', ')}
-                data-part-id={p.nodeId}
-                aria-haspopup={onPart ? 'dialog' : undefined}
-                aria-expanded={onPart ? openPart === p.nodeId : undefined}
-                onClick={onPart ? () => onPart(p.nodeId) : undefined}
+                aria-label={[
+                  folded ? `Collapsed group ${p.text}` : p.text,
+                  p.classLabel,
+                  p.roleLabel,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+                {...(folded
+                  ? { 'data-group-label': p.nodeId, 'data-collapsed': '' }
+                  : { 'data-part-id': p.nodeId })}
+                aria-haspopup={onTile ? 'dialog' : undefined}
+                aria-expanded={onTile ? (folded ? openGroup : openPart) === p.nodeId : undefined}
+                onClick={onTile ? () => onTile(p.nodeId) : undefined}
               >
                 {p.text}
               </NewTile>
+              {folded && onCollapse && (
+                <button
+                  type="button"
+                  className={`${styles.fold} ${styles.unfold} m-state m-press`}
+                  style={{ top: G.tileY - 10 }}
+                  aria-label={`Expand group ${p.classLabel}`}
+                  title="Expand the group (-)"
+                  onClick={() => onCollapse(p.nodeId)}
+                >
+                  <Icon name="expand" size={12} strokeWidth={2.25} />
+                </button>
+              )}
               {p.choiceId && <AltMarker choiceId={p.choiceId} top={0} onChoice={onChoice} />}
               {p.classLabel && (
                 <Appear as="span" cls="m-rise" className={styles.slot} style={{ top: G.typeY }}>
@@ -331,7 +362,7 @@ function DiagramBody({
                 </Appear>
               )}
               {roleChip &&
-                (onRoleChip ? (
+                (onChip ? (
                   <Appear
                     key={chipKey}
                     as="button"
@@ -340,7 +371,7 @@ function DiagramBody({
                     className={`${styles.chipButton} m-press`}
                     style={{ top: G.roleY }}
                     aria-label={`Role for ${p.text}: ${p.roleLabel || 'not set'}`}
-                    onClick={() => onRoleChip(p.nodeId)}
+                    onClick={() => onChip(p.nodeId)}
                   >
                     {roleChip}
                   </Appear>
@@ -425,6 +456,7 @@ function BracketLabels({
   onGroupRole,
   onChoice,
   onHole,
+  onCollapse,
   filling,
 }: {
   b: Bracket;
@@ -436,6 +468,7 @@ function BracketLabels({
   onGroupRole: ((id: Id) => void) | undefined;
   onChoice: ((id: Id) => void) | undefined;
   onHole: ((edgeId: Id) => void) | undefined;
+  onCollapse: ((id: Id) => void) | undefined;
   filling: Id | null;
 }) {
   const c = caseOfPosition(b.position);
@@ -470,6 +503,18 @@ function BracketLabels({
         <div lang="ar" dir="rtl" data-group-label={b.nodeId} className={cls} style={box}>
           {b.label.text}
         </div>
+      )}
+      {onCollapse && (
+        <button
+          type="button"
+          className={`${styles.fold} m-state m-press`}
+          style={{ left: b.label.x + b.label.width + 4, top: b.label.y + 2 }}
+          aria-label={`Collapse group ${b.label.text}`}
+          title="Collapse the group into one tile (-)"
+          onClick={() => onCollapse(b.nodeId)}
+        >
+          <Icon name="collapse" size={12} strokeWidth={2.25} />
+        </button>
       )}
       {b.holes.map((h) => (
         <button

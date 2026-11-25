@@ -331,6 +331,13 @@ commit; each phase adds its own line below as it lands.
   copied from the page (the editor's labels are HTML), with every token resolved and Amiri
   400/700 embedded so it opens anywhere; interactive marks (selection, alternatives) are left
   out. The text is the sentence, then the iʿrāb lines, then the tarkīb narrative.
+- *Collapse (built, G8):* `scene(…, { collapsed })` folds a group into one tile (kind
+  `group`): its words, its construction in the class row, its role and position; nothing inside
+  is drawn, its parent's drop lands on the tile, relations to hidden nodes end on it, and an outer
+  collapsed group covers inner ones. View state only (`ui.collapsed`, cleared on leaving the
+  sentence), never in the document or undo. Toggle: the small button beside a group label, the
+  one on top of a collapsed tile, or `-` on a selected group. The tile acts as its group (label
+  popover, role, tools) and reads as a stack. Export draws what is collapsed.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 

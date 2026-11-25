@@ -199,6 +199,8 @@ interface UiState {
   /** Relation types drawn on the diagram: all, or only those drawn this session (§15.3). */
   relations: 'all' | Set<string>;
   generated: 'irab' | 'tarkib';
+  /** Groups folded into one tile on the diagram (gap G8; view only, kept while on this sentence). */
+  collapsed: ReadonlySet<Id>;
   save: SaveState;
   /** Why the last edit was refused (an integrity invariant), if it was. */
   refusal: string | null;
@@ -215,6 +217,7 @@ interface UiState {
   showRelation: (type: string) => void;
   toggleAllRelations: () => void;
   setGenerated: (g: 'irab' | 'tarkib') => void;
+  toggleCollapsed: (id: Id) => void;
   setSave: (s: SaveState) => void;
   setRefusal: (r: string | null) => void;
   reset: () => void;
@@ -231,6 +234,7 @@ const initialUi = {
   inspectorOpen: false,
   relations: new Set<string>() as 'all' | Set<string>,
   generated: 'irab' as const,
+  collapsed: new Set<Id>() as ReadonlySet<Id>,
   save: { state: 'idle' } as SaveState,
   refusal: null,
 };
@@ -254,7 +258,13 @@ export const useUi = create<UiState>()((set) => ({
     set((s) => (s.relations === 'all' ? s : { relations: new Set([...s.relations, type]) })),
   toggleAllRelations: () => set((s) => ({ relations: s.relations === 'all' ? new Set() : 'all' })),
   setGenerated: (generated) => set({ generated }),
+  toggleCollapsed: (id) =>
+    set((s) => {
+      const next = new Set(s.collapsed);
+      if (!next.delete(id)) next.add(id);
+      return { collapsed: next };
+    }),
   setSave: (save) => set({ save }),
   setRefusal: (refusal) => set({ refusal }),
-  reset: () => set({ ...initialUi, relations: new Set() }),
+  reset: () => set({ ...initialUi, relations: new Set(), collapsed: new Set() }),
 }));

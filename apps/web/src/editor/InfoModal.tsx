@@ -53,6 +53,7 @@ const KEYS: [string[], string][] = [
   [['Ctrl', 'Shift', 'Z'], 'Redo'],
   [['Enter'], 'Group the picked parts (Group tool)'],
   [['I'], 'Open the inspector'],
+  [['-'], 'Collapse or expand the selected group'],
   [['Esc'], 'Cancel, close, then deselect'],
 ];
 
