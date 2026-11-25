@@ -229,6 +229,67 @@
 .m-collapse[data-state="exit"] > * > [data-collapse-content] {
   animation: fade-out var(--dur-fast) var(--ease-exit) both;
 }
+/* A removed row or line (useExitList): fade out (fast), then collapse its height (normal).
+   interpolate-size lets height animate from auto; without it the row simply goes once faded. */
+@keyframes collapse-out {
+  to {
+    height: 0;
+    min-height: 0;
+    padding-block: 0;
+    margin-block: 0;
+    border-block-width: 0;
+  }
+}
+[data-exit] {
+  interpolate-size: allow-keywords;
+  overflow: hidden;
+  pointer-events: none;
+  animation:
+    fade-out var(--dur-fast) var(--ease-exit) both,
+    collapse-out var(--dur-normal) var(--ease-standard) var(--dur-fast) both;
+}
+/* Table rows can't be shorter than their cells: collapse the cells instead. */
+tr[data-exit] > td {
+  interpolate-size: allow-keywords;
+  overflow: hidden;
+  animation: collapse-out var(--dur-normal) var(--ease-standard) var(--dur-fast) both;
+}
+tr[data-exit] > td > * {
+  display: block;
+  overflow: hidden;
+  animation: collapse-out var(--dur-normal) var(--ease-standard) var(--dur-fast) both;
+}
+
+/* A changed line crossfades (§5d row 13): the old text fades out over the new one rising in. */
+.m-xfade {
+  position: relative;
+}
+.m-xfade > .m-xfade-body,
+.m-xfade > [data-xfade-old] {
+  display: flex;
+  flex: 1;
+  gap: inherit;
+}
+.m-xfade > [data-xfade-old] {
+  position: absolute;
+  inset: 0;
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
+}
+.m-xfade > [data-xfade-new] {
+  animation: fade-in var(--dur-normal) var(--ease-enter) var(--dur-fast) both;
+}
+
+/* A new tile (§5d row 19): scale 0.96 → 1 with its fade. */
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.m-tile-in {
+  animation: tile-in var(--dur-moderate) var(--ease-standard) both;
+}
+
 .m-pill {
   transition:
     transform var(--dur-normal) var(--ease-standard),
@@ -262,5 +323,9 @@
   }
   .m-press:active {
     transform: none;
+  }
+  .m-tile-in {
+    /* biome-ignore lint/complexity/noImportantStyles: as above (§5f). */
+    animation: fade-in 100ms var(--ease-enter) both !important;
   }
 }

@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 // Mirrors styles/motion.css (docs/HANDOFF-labelling-flow.md §5c). motion.test.ts parses
 // motion.css and fails if these drift. Never write a duration anywhere else.
@@ -46,6 +46,74 @@ export function usePresence(open: boolean, exitMs: number) {
     return () => window.clearTimeout(t);
   }, [open, exitMs]);
   return { mounted, state };
+}
+
+/** usePresence for a value: while `value` is set it is shown ("enter"); once it goes away the last
+ * value stays mounted ("exit") for `exitMs`, so a popover can play its exit with its last props. */
+export function useLinger<T>(value: T | null | undefined, exitMs: number) {
+  const last = useRef<T | undefined>(undefined);
+  if (value !== null && value !== undefined) last.current = value;
+  const { mounted, state } = usePresence(value !== null && value !== undefined, exitMs);
+  return { value: mounted ? last.current : undefined, state };
+}
+
+/** Exit time of a removed row or line: fade out (fast), then collapse (normal) — §5d rows 13, 30. */
+export const ROW_EXIT = DUR.fast + DUR.normal;
+
+/**
+ * Keeps removed items of a keyed list in place for `exitMs`, marked `exiting`, so they can fade
+ * and collapse (`data-exit` in motion.css). A key that comes back cancels its exit. `exitMs` 0
+ * drops removed items at once.
+ */
+export function useExitList<T>(
+  items: readonly T[],
+  keyOf: (t: T) => string,
+  exitMs: number,
+  /** Only these removed items play the exit (default: all). */
+  shouldExit: (t: T) => boolean = () => true,
+) {
+  const [gone, setGone] = useState<Map<string, { item: T; after: string | null }>>(new Map());
+  const prev = useRef<readonly T[]>(items);
+  const fns = useRef({ keyOf, shouldExit });
+  fns.current = { keyOf, shouldExit };
+  const live = new Set(items.map(keyOf));
+  useEffect(() => {
+    const { keyOf, shouldExit } = fns.current;
+    const old = prev.current;
+    prev.current = items;
+    if (exitMs <= 0) return;
+    const now = new Set(items.map(keyOf));
+    const added = new Map<string, { item: T; after: string | null }>();
+    old.forEach((t, i) => {
+      const k = keyOf(t);
+      if (!now.has(k) && shouldExit(t))
+        added.set(k, { item: t, after: i > 0 ? keyOf(old[i - 1] as T) : null });
+    });
+    if (!added.size) return;
+    setGone((g) => new Map([...g, ...added]));
+    const t = window.setTimeout(
+      () =>
+        setGone((g) => {
+          const n = new Map(g);
+          for (const k of added.keys()) n.delete(k);
+          return n;
+        }),
+      exitMs,
+    );
+    return () => window.clearTimeout(t);
+  }, [items, exitMs]);
+  // Live items in order, each removed one re-inserted after the item it followed.
+  const out: { item: T; key: string; exiting: boolean }[] = items.map((item) => ({
+    item,
+    key: keyOf(item),
+    exiting: false,
+  }));
+  for (const [key, g] of gone) {
+    if (live.has(key)) continue;
+    const at = g.after === null ? -1 : out.findIndex((o) => o.key === g.after);
+    out.splice(at + 1, 0, { item: g.item, key, exiting: true });
+  }
+  return out;
 }
 
 /** `--i` for a staggered child (motion.css caps the delay at STAGGER_CAP steps). */

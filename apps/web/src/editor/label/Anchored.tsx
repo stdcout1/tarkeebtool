@@ -25,6 +25,7 @@ export function Anchored({
   width = G.labelPopover.roleIsm,
   onClose,
   onBack,
+  state = 'enter',
   children,
 }: {
   /** CSS selector of the anchor element. */
@@ -37,6 +38,8 @@ export function Anchored({
   onClose: () => void;
   /** Shows a Back button in the title row. */
   onBack?: () => void;
+  /** Presence state from usePresence/useLinger; the exiting card is inert. */
+  state?: 'enter' | 'exit';
   children: ReactNode;
 }) {
   const caretRef = useRef<SVGSVGElement>(null);
@@ -79,7 +82,8 @@ export function Anchored({
         aria-modal="false"
         aria-label={label}
         data-motion={above ? 'pop-up' : 'pop'}
-        data-state="enter"
+        data-state={state}
+        inert={state === 'exit'}
         className={styles.popover}
         style={
           {

@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, CSSProperties } from 'react';
 import styles from './Tile.module.css';
 
-type TileProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+export type TileProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   edge?: string;
   textColour?: string;
   labelled?: boolean;

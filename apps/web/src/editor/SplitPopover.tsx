@@ -47,6 +47,8 @@ export interface SplitPopoverProps {
   onSplit: (parts: string[]) => void;
   onClose: () => void;
   onBottom: (px: number) => void;
+  /** Presence state: the popover plays its exit after closing (§5d row 20). */
+  state?: 'enter' | 'exit';
 }
 
 /** Split a word into parts by hand, letter by letter (Split frame). */
@@ -58,6 +60,7 @@ export function SplitPopover({
   onSplit,
   onClose,
   onBottom,
+  state = 'enter',
 }: SplitPopoverProps) {
   const letters = useMemo(
     () => [...graphemes.segment(word.text)].map((g) => g.segment),
@@ -133,6 +136,7 @@ export function SplitPopover({
       className={styles.popover}
       onClose={onClose}
       onBottom={onBottom}
+      state={state}
     >
       {/* biome-ignore lint/a11y/noStaticElementInteractions: keyboard model for the letter keys (Shift+←/→, Enter). */}
       <div ref={root} tabIndex={-1} className={styles.body} onKeyDown={onKeyDown}>

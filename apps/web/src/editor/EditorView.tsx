@@ -20,7 +20,7 @@ import { Diagram } from '../render/Diagram.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Collapse } from '../ui/Collapse.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
-import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
+import { DUR, useLinger, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { CornerControls } from './CornerControls.tsx';
 import { ImplicitPopover } from './ImplicitPopover.tsx';
 import { canInspect, Inspector } from './Inspector.tsx';
@@ -145,6 +145,12 @@ export function EditorView(p: EditorViewProps) {
   const inspector = usePresence(inspectorOpen, reduced ? 0 : DUR.fast + DUR.normal);
   const inspected = useRef(ui.selected);
   if (inspectorOpen) inspected.current = ui.selected;
+  // Split and implicit popovers play their exit with their last props (§5d rows 1, 20).
+  const splitShown = useLinger(split, reduced ? 0 : DUR.fast);
+  const implicitShown = useLinger(
+    ui.popover?.kind === 'implicit' ? ui.popover.id : null,
+    reduced ? 0 : DUR.fast,
+  );
 
   if (!doc || !view) return null;
 
@@ -210,9 +216,10 @@ export function EditorView(p: EditorViewProps) {
 
   const words = writtenWords(doc);
   const overlay = (S: Scene, reportBottom: (px: number) => void): ReactNode => {
-    if (!split) return null;
-    const word = words.find((w) => w.wordIndex === split.wordIndex);
-    const boxes = S.tiles.filter((t) => t.kind === 'leaf' && t.wordIndex === split.wordIndex);
+    const shown = splitShown.value;
+    if (!shown) return null;
+    const word = words.find((w) => w.wordIndex === shown.wordIndex);
+    const boxes = S.tiles.filter((t) => t.kind === 'leaf' && t.wordIndex === shown.wordIndex);
     if (!word || boxes.length === 0) return null;
     const centre =
       (Math.min(...boxes.map((b) => b.x)) + Math.max(...boxes.map((b) => b.x + b.width))) / 2;
@@ -233,6 +240,7 @@ export function EditorView(p: EditorViewProps) {
         }}
         onClose={() => dispatch({ type: 'SPLIT_CLOSE' })}
         onBottom={reportBottom}
+        state={splitShown.state}
       />
     );
   };
@@ -394,7 +402,14 @@ export function EditorView(p: EditorViewProps) {
       )}
       {pop?.kind === 'relation' && <RelationPopover view={view} from={pop.from} to={pop.to} />}
       {pop?.kind === 'preset' && <PresetPopover view={view} picks={ui.picked} />}
-      {pop?.kind === 'implicit' && <ImplicitPopover key={pop.id} view={view} id={pop.id} />}
+      {implicitShown.value && doc.nodes[implicitShown.value] && (
+        <ImplicitPopover
+          key={implicitShown.value}
+          view={view}
+          id={implicitShown.value}
+          state={implicitShown.state}
+        />
+      )}
       <div aria-live="polite" className="visually-hidden">
         <span key={announcement.n}>{announcement.text}</span>
       </div>

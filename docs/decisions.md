@@ -320,6 +320,12 @@ commit; each phase adds its own line below as it lands.
   uses موصوف/صفة and "majrur", i.e. the tarkīb labels the diagram, narrative and menus already
   prefer; ARAB1 doesn't cover شرط/جزاء or النداء, so those keep the tarkīb labels too. The iʿrāb
   keeps its classical wording (G20, deferred).
+- *Motion restored (built):* removed iʿrāb/narrative lines and bank rows fade (100) then
+  collapse (200) via `useExitList` + `[data-exit]`; height animates with `interpolate-size`
+  (browsers without it drop the row once faded); bank rows animate only when Removed, not when
+  filtered. A changed line crossfades in place (`ui/Crossfade`; lines are keyed by node, not
+  text). Split and implicit popovers play `pop-out` (`useLinger`, inert while leaving). A new
+  tile scales 0.96 → 1 over 300 ms on the tile itself (the column's transform is its position).
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 

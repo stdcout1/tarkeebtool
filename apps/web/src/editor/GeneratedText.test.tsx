@@ -43,3 +43,37 @@ describe('GeneratedText', () => {
     expect(items).toHaveLength(narrative(doc, view).length);
   });
 });
+
+describe('GeneratedText motion (§5d row 13)', () => {
+  const lines = irab(doc, view);
+  const at = (ls: typeof lines) => (
+    <GeneratedText irab={ls} narrative={[]} tab="irab" onTab={() => {}} />
+  );
+
+  it('keeps a removed line in place, marked to exit, then drops it', async () => {
+    const { vi } = await import('vitest');
+    const { act } = await import('@testing-library/react');
+    vi.useFakeTimers();
+    const { rerender, container } = render(at(lines));
+    rerender(at(lines.slice(1)));
+    const exiting = container.querySelectorAll('li[data-exit]');
+    expect(exiting).toHaveLength(1);
+    expect(exiting[0]?.textContent?.trim()).toBe(lines[0]?.text);
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(container.querySelectorAll('li[data-exit]')).toHaveLength(0);
+    expect(container.querySelectorAll('li')).toHaveLength(lines.length - 1);
+    vi.useRealTimers();
+  });
+
+  it('crossfades a changed line in the same list item', () => {
+    const { rerender, container } = render(at(lines));
+    const first = lines[0] as (typeof lines)[number];
+    rerender(at([{ ...first, body: 'تغيّر', text: `${first.label}: تغيّر` }, ...lines.slice(1)]));
+    expect(container.querySelectorAll('li')).toHaveLength(lines.length);
+    const li = container.querySelector('li') as HTMLElement;
+    expect(li.querySelector('[data-xfade-old]')?.textContent).toContain(first.body);
+    expect(li.querySelector('[data-xfade-new]')?.textContent).toContain('تغيّر');
+  });
+});

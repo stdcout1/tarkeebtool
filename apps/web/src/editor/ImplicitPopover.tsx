@@ -27,7 +27,15 @@ const kindLabel = (k: ImplicitKind) =>
  * estimated word (محذوف، مقدر), or a pronoun "inside the verb" (tarkīb's convention), drawn in
  * brackets after the clicked part and placed in its group. Its text is optional (spec §10.1).
  */
-export function ImplicitPopover({ view, id }: { view: View; id: Id }) {
+export function ImplicitPopover({
+  view,
+  id,
+  state = 'enter',
+}: {
+  view: View;
+  id: Id;
+  state?: 'enter' | 'exit';
+}) {
   const apply = useDoc((s) => s.apply);
   const [text, setText] = useState('');
   const [kind, setKind] = useState<ImplicitKind>('mahdhuf');
@@ -46,6 +54,7 @@ export function ImplicitPopover({ view, id }: { view: View; id: Id }) {
       title={part.text}
       width={432}
       onClose={close}
+      state={state}
     >
       <fieldset className={styles.presets}>
         <legend className={styles.caption}>{kindLabel('mustatir')}</legend>

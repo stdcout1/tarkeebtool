@@ -15,7 +15,7 @@ import shell from '../app/Shell.module.css';
 import { Appear, AppearProvider } from '../render/appear.tsx';
 import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
-import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
+import { DUR, ROW_EXIT, useExitList, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { Tabs } from '../ui/Tabs.tsx';
 import { Toast } from '../ui/Toast.tsx';
 import { cleanEntry, IsmForm, ParticleForm, VerbForm } from './forms.tsx';
@@ -44,6 +44,8 @@ const blank: { [B in BankSlug]: EntryTypes[B] } = {
 
 const NEW = 'new';
 const norm = (s: string) => stripMarks(s).toLowerCase();
+
+const rowKey = (r: { id: string }) => r.id;
 
 function haystack(bank: BankSlug, e: EntryTypes[BankSlug]): string {
   if (bank === 'isms') {
@@ -105,6 +107,10 @@ function Bank({ bank }: { bank: BankSlug }) {
     const q = norm(query.trim());
     return visible.filter((r) => !q || norm(haystack(bank, r.entry)).includes(q));
   }, [visible, query, bank]);
+  // A removed entry fades, then its row closes (§5d row 30); filtering just hides rows.
+  const shownList = useExitList(rows, rowKey, reduced ? 0 : ROW_EXIT, (r) => r.id === removing);
+  const shown = shownList.map((s) => s.item);
+  const exiting = new Set(shownList.filter((s) => s.exiting).map((s) => s.key));
 
   // Open the first entry by default, as in the frames.
   useEffect(() => {
@@ -167,14 +173,16 @@ function Bank({ bank }: { bank: BankSlug }) {
               <div className={styles.layout}>
                 {bank === 'particles' ? (
                   <ParticleGrid
-                    rows={rows as VocabRecord<'particles'>[]}
+                    rows={shown as VocabRecord<'particles'>[]}
+                    exiting={exiting}
                     selected={selected}
                     onSelect={setSelected}
                   />
                 ) : (
                   <EntryTable
                     bank={bank}
-                    rows={rows}
+                    rows={shown}
+                    exiting={exiting}
                     loading={list.isPending}
                     query={query}
                     selected={selected}
@@ -225,6 +233,7 @@ function Bank({ bank }: { bank: BankSlug }) {
 function EntryTable(p: {
   bank: BankSlug;
   rows: VocabRecord<BankSlug>[];
+  exiting: Set<string>;
   loading: boolean;
   query: string;
   selected: string | null;
@@ -294,6 +303,7 @@ function EntryTable(p: {
                   as="tr"
                   cls="m-rise"
                   key={r.id}
+                  {...(p.exiting.has(r.id) ? { 'data-exit': '', 'aria-hidden': true } : {})}
                   aria-selected={r.id === p.selected}
                   onClick={() => p.onSelect(r.id)}
                 >
@@ -383,6 +393,7 @@ function FormCell({ verb }: { verb: VerbEntry }) {
 
 function ParticleGrid(p: {
   rows: VocabRecord<'particles'>[];
+  exiting: Set<string>;
   selected: string | null;
   onSelect: (id: string) => void;
 }) {
@@ -394,6 +405,7 @@ function ParticleGrid(p: {
             as="button"
             cls="m-rise"
             key={r.id}
+            {...(p.exiting.has(r.id) ? { 'data-exit': '', 'aria-hidden': true, tabIndex: -1 } : {})}
             type="button"
             aria-pressed={r.id === p.selected}
             className={`${styles.particleCard} m-state m-press`}

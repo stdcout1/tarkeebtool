@@ -21,8 +21,8 @@ import {
 import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { DUR, useReducedMotion } from '../ui/motion.ts';
-import { Tile } from '../ui/Tile.tsx';
-import { Appear, AppearProvider } from './appear.tsx';
+import { Tile, type TileProps } from '../ui/Tile.tsx';
+import { Appear, AppearProvider, useAppear } from './appear.tsx';
 import { caseStyle } from './caseStyle.ts';
 import styles from './Diagram.module.css';
 import { useMeasure } from './measure.ts';
@@ -305,7 +305,7 @@ function DiagramBody({
                 height: columnHeight,
               }}
             >
-              <Tile
+              <NewTile
                 className={`${styles.tile} m-tile m-press`}
                 style={{ top: G.tileY, width: p.width }}
                 edge={p.roleLabel ? cs.edge : undefined}
@@ -323,7 +323,7 @@ function DiagramBody({
                 onClick={onPart ? () => onPart(p.nodeId) : undefined}
               >
                 {p.text}
-              </Tile>
+              </NewTile>
               {p.choiceId && <AltMarker choiceId={p.choiceId} top={0} onChoice={onChoice} />}
               {p.classLabel && (
                 <Appear as="span" cls="m-rise" className={styles.slot} style={{ top: G.typeY }}>
@@ -517,4 +517,11 @@ function BracketLabels({
         ))}
     </>
   );
+}
+
+/** A tile that, when it appears after the first paint, scales in 0.96 → 1 (§5d row 19). The scale
+ * sits on the tile, not its column, whose transform carries the position. */
+function NewTile({ className, ...rest }: TileProps) {
+  const cls = useAppear('m-tile-in');
+  return <Tile className={[className, cls].filter(Boolean).join(' ')} {...rest} />;
 }
