@@ -342,6 +342,9 @@ commit; each phase adds its own line below as it lands.
   (`segment.setRestored`). The iʿrāb names the part by it (`segmentWord`); the diagram keeps the
   written text (restored in the tile's tooltip and accessible name) and the narrative keeps it
   too, because `tools/narrate.py` prints written text (ex06/ex08 golden).
+- *حكاية advisory (built, G12):* any group built as `cx/hikaya` gets an info advisory
+  (`cx/hikaya#used`), overridable like the rest ("I mean this"), so its use as an escape hatch
+  is visible without being refused.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
@@ -358,7 +361,7 @@ commit; each phase adds its own line below as it lands.
 | G9 consistent readings | Readings as saved selections | Explicit constraints between choices |
 | G10 school-level positions | Positions not tagged by school | Authority-level tags |
 | G11 one analysis per reading | `source.reading` unused | Variant texts linked across readings |
-| G12 حكاية as escape hatch | Being built (user, 2026-11-25): an info advisory when used | — |
+| G12 حكاية as escape hatch | Reported: an info advisory on each use | — |
 | G13 irregular case | Reason attribute available in the inspector | Extend the open `taqdir_reason` list as needed |
 | G14 elided text optional | Optional; presets supply the first text | — (by design) |
 | G15 corpora licences | Nothing bundled | Legal review before bundling QAC/PADT/CamelTB data |

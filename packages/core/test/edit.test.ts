@@ -281,3 +281,20 @@ describe('restored forms (gap G6)', () => {
     ).toEqual(['عَ', 'مَّ']);
   });
 });
+
+describe('حكاية advisory (gap G12)', () => {
+  it('reports each use of the escape hatch as info', async () => {
+    const { advisories } = await import('../src/advise/advisories.ts');
+    const e = editor('مِنْ حَرْفُ جَرٍّ');
+    const first = partsInOrder(e.view())[0]?.id as string;
+    e.run(groupOp(e.view(), [first], 'cx/hikaya', e.newId));
+    const gid = e.view().parentOf.get(first)?.parent.id as string;
+    const after = advisories(e.doc, e.view()).filter((a) => a.rule === 'cx/hikaya#used');
+    expect(after).toHaveLength(1);
+    e.run({ op: 'construction.set', nodeId: gid, construction: null });
+    expect(advisories(e.doc, e.view()).filter((a) => a.rule === 'cx/hikaya#used')).toEqual([]);
+    e.run({ op: 'construction.set', nodeId: gid, construction: 'cx/hikaya' });
+    const again = advisories(e.doc, e.view()).filter((a) => a.rule === 'cx/hikaya#used');
+    expect(again[0]).toMatchObject({ severity: 'info', target: { node: gid } });
+  });
+});

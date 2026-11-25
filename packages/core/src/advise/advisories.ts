@@ -114,6 +114,22 @@ function compositionAdvisories(view: View, n: CompositionNode): Advisory[] {
     );
   }
 
+  // حكاية is an escape hatch (gap G12): anything can be quoted, so its use is reported.
+  if (n.construction === 'cx/hikaya') {
+    out.push(
+      withOverride(
+        {
+          rule: 'cx/hikaya#used',
+          severity: 'info',
+          target: node,
+          message:
+            'حكاية quotes its words as they are, without analysing them. Keep it for quoted words and names; for anything else, consider a fuller analysis.',
+        },
+        n.overrides,
+      ),
+    );
+  }
+
   // Content-model fit (tools/validate.py): roles not listed, required slots empty, too many.
   const cm = contentModel(cx?.content);
   if (cx && cm) {
