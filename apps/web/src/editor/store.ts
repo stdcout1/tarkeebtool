@@ -172,6 +172,7 @@ export type Popover =
   | { kind: 'implicit'; id: Id }
   | { kind: 'group'; ids: Id[] }
   | { kind: 'relation'; from: Id; to: Id }
+  | { kind: 'preset' }
   | { kind: 'groupLabel'; id: Id; step: 'construction' | 'role'; query: string };
 
 /** Autosave state, shown quietly in the card header. */

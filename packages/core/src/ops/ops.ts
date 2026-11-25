@@ -348,7 +348,10 @@ function run(d: AnalysisDoc, op: Op): void {
       if (!op.childIds.length) fail(op, 'nothing to group');
       if (op.edgeIds.length !== op.childIds.length) fail(op, 'need one edge id per child');
       // The group takes the first child's place (or becomes a root if that child was one).
-      const firstChild = op.childIds[0] as Id;
+      // The group takes the place of its first child that has one (a new implied word has none).
+      const firstChild =
+        op.childIds.find((id) => edgesTo(d, id).length > 0 || d.roots.includes(id)) ??
+        (op.childIds[0] as Id);
       const place = edgesTo(d, firstChild)[0];
       const wasRoot = d.roots.indexOf(firstChild);
       const roles = op.childIds.map((id, i) => {

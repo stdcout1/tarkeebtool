@@ -26,6 +26,7 @@ import { ImplicitPopover } from './ImplicitPopover.tsx';
 import { canInspect, Inspector } from './Inspector.tsx';
 import { GroupPopover } from './label/GroupPopover.tsx';
 import { LabelPopover } from './label/LabelPopover.tsx';
+import { PresetPopover } from './label/PresetPopover.tsx';
 import { RelationPopover } from './label/RelationPopover.tsx';
 import { dispatch, useFlow } from './label/runtime.ts';
 import { bankOf, NotesCard } from './NotesCard.tsx';
@@ -392,6 +393,7 @@ export function EditorView(p: EditorViewProps) {
         />
       )}
       {pop?.kind === 'relation' && <RelationPopover view={view} from={pop.from} to={pop.to} />}
+      {pop?.kind === 'preset' && <PresetPopover view={view} picks={ui.picked} />}
       {pop?.kind === 'implicit' && <ImplicitPopover key={pop.id} view={view} id={pop.id} />}
       <div aria-live="polite" className="visually-hidden">
         <span key={announcement.n}>{announcement.text}</span>
@@ -437,6 +439,12 @@ function toolHint(
           </span>
           <Button variant="primary" onClick={makeGroup}>
             Group them
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => useUi.getState().openPopover({ kind: 'preset' })}
+          >
+            Preset…
           </Button>
           <span>
             <Kbd>Enter</Kbd>

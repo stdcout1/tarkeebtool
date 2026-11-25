@@ -3,6 +3,7 @@
  * Pure and framework-free. They never decide grammar: every op records a choice the learner made.
  */
 
+import { cmOrder, cmRequired, contentModel } from '../advise/contentModel.ts';
 import { segmentText } from '../model/derive.ts';
 import type {
   AnalysisDoc,
@@ -16,7 +17,6 @@ import type {
   TermId,
 } from '../model/doc.ts';
 import type { View } from '../model/view.ts';
-import { cmOrder, cmRequired, contentModel } from '../advise/contentModel.ts';
 import { constructionOf, rootClass } from '../registry/index.ts';
 import type { Op } from './ops.ts';
 
@@ -408,10 +408,22 @@ export function slotsOf(view: View, groupId: Id): Slot[] {
 
 /** Add holes: for the given roles, or for every required role that is still empty. */
 export function addSlotsOps(view: View, groupId: Id, newId: () => Id, roles?: TermId[]): Op | null {
-  const want = roles ?? slotsOf(view, groupId).filter((s) => s.required && !s.filled && !s.holes.length).map((s) => s.role);
+  const want =
+    roles ??
+    slotsOf(view, groupId)
+      .filter((s) => s.required && !s.filled && !s.holes.length)
+      .map((s) => s.role);
   if (!want.length) return null;
-  return { op: 'batch', label: 'slots', ops: want.map((role) => ({ op: 'slot.add', parentId: groupId, edgeId: newId(), role })) };
+  return {
+    op: 'batch',
+    label: 'slots',
+    ops: want.map((role) => ({ op: 'slot.add', parentId: groupId, edgeId: newId(), role })),
+  };
 }
 
 /** Fill a hole with a part or group: it moves into the slot and takes the slot's role. */
-export const fillSlotOp = (edgeId: Id, nodeId: Id): Op => ({ op: 'slot.fill', edgeId, childId: nodeId });
+export const fillSlotOp = (edgeId: Id, nodeId: Id): Op => ({
+  op: 'slot.fill',
+  edgeId,
+  childId: nodeId,
+});

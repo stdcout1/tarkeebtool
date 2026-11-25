@@ -227,7 +227,12 @@ describe('top-down slots (spec §13.2)', () => {
     e.run({ op: 'slot.remove', edgeId: khabar?.holes[0] as string });
     expect(slotsOf(e.view(), sentence).find((s) => s.role === 'role/khabar')?.holes).toEqual([]);
     // A word can't fill a slot of a group inside itself (I2), and a filled slot can't be removed.
-    expect(() => applyOp(e.doc, { op: 'slot.remove', edgeId: e.view().parentOf.get(z)?.child.edge.id as string })).toThrow();
+    expect(() =>
+      applyOp(e.doc, {
+        op: 'slot.remove',
+        edgeId: e.view().parentOf.get(z)?.child.edge.id as string,
+      }),
+    ).toThrow();
     void q;
   });
 });

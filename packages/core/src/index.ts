@@ -13,6 +13,7 @@ export * from './model/view.ts';
 export * from './ops/edit.ts';
 export * from './ops/history.ts';
 export * from './ops/ops.ts';
+export * from './ops/presets.ts';
 export * from './project/irab.ts';
 export * from './project/narrative.ts';
 export * from './registry/index.ts';

@@ -158,3 +158,18 @@ test('top-down: a construction first, its slots, then the words that fill them',
   await expect(host(p).getByRole('button', { name: 'Role for البَيْتِ: مجرور' })).toBeVisible();
   await p.screenshot({ path: 'test-results/top-down.png', fullPage: true });
 });
+
+test('a preset builds a standard analysis with its implied words', async ({ page: p }) => {
+  await p.goto('/preview/blank');
+  await expect(tile(p, 'المَسْجِدِ')).toBeVisible();
+  await p.keyboard.press('g');
+  await tile(p, 'المَسْجِدِ').click();
+  await p.getByRole('button', { name: 'Preset…' }).click();
+  const d = p.getByRole('dialog', { name: 'Apply a preset to the picked parts' });
+  // Presets needing two parts are disabled for one pick.
+  await expect(d.getByRole('button', { name: 'خبر شبه جملة متعلق بمحذوف (اسم)' })).toBeDisabled();
+  await d.getByRole('button', { name: 'التحذير' }).click();
+  await expect(tile(p, '(احذر)')).toBeVisible();
+  await expect(host(p).getByRole('button', { name: 'Role for المَسْجِدِ: مفعول به' })).toBeVisible();
+  await expect(host(p).getByRole('button', { name: /^Group جملة فعلية/ })).toBeVisible();
+});
