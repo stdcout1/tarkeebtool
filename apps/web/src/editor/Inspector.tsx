@@ -103,7 +103,7 @@ export function Inspector({ view, id }: { view: View; id: Id }) {
         {node.kind === 'composition' ? (
           <GroupFields view={view} node={node} />
         ) : (
-          <PartFields node={node} />
+          <PartFields view={view} node={node} />
         )}
         {node.kind === 'composition' && node.construction && <SlotFields view={view} id={id} />}
         <EdgeFields view={view} id={id} />
@@ -157,7 +157,13 @@ function Select({
   );
 }
 
-function PartFields({ node }: { node: Extract<Node, { kind: 'leaf' | 'implicit' }> }) {
+function PartFields({
+  view,
+  node,
+}: {
+  view: View;
+  node: Extract<Node, { kind: 'leaf' | 'implicit' }>;
+}) {
   const apply = useDoc((s) => s.apply);
   const root = rootClass(node.wordClass);
   // Classes under the part's type (all classes when it has none yet), indented by depth.
@@ -174,6 +180,13 @@ function PartFields({ node }: { node: Extract<Node, { kind: 'leaf' | 'implicit' 
         empty="Not classified"
         onChange={(v) => apply(setClassOp(node.id, v || undefined))}
       />
+      {node.kind === 'leaf' && (
+        <RestoredField
+          key={node.segmentId}
+          segmentId={node.segmentId}
+          value={view.doc.segments[node.segmentId]?.restored ?? ''}
+        />
+      )}
       {node.kind === 'implicit' && (
         <p className={styles.note} lang="ar">
           {[
@@ -215,6 +228,38 @@ function PartFields({ node }: { node: Extract<Node, { kind: 'leaf' | 'implicit' 
         </div>
       </details>
     </Section>
+  );
+}
+
+/** Restored form (gap G6): the full words a written form stands for, e.g. عمّ → عن + ما on its
+ * two parts. The iʿrāb names the part by it; the diagram keeps showing what is written. */
+function RestoredField({ segmentId, value }: { segmentId: Id; value: string }) {
+  const apply = useDoc((s) => s.apply);
+  const [text, setText] = useState(value);
+  const commit = () => {
+    const t = text.trim();
+    if (t === value) return;
+    apply({ op: 'segment.setRestored', segmentId, ...(t ? { restored: t } : {}) });
+  };
+  return (
+    <label className={styles.field}>
+      <span className={styles.label}>Restored form</span>
+      <input
+        className={styles.input}
+        lang="ar"
+        dir="rtl"
+        value={text}
+        placeholder="As written"
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commit();
+          }
+        }}
+      />
+    </label>
   );
 }
 

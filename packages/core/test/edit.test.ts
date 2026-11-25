@@ -247,3 +247,37 @@ describe('top-down slots (spec §13.2)', () => {
     void q;
   });
 });
+
+describe('restored forms (gap G6)', () => {
+  it("names a part by its restored form in the i'rab; diagram and narrative keep the written text", async () => {
+    const { irab } = await import('../src/project/irab.ts');
+    const { narrative } = await import('../src/project/narrative.ts');
+    const { scene } = await import('../src/diagram/scene.ts');
+    const e = editor('عَمَّ يَتَسَاءَلُونَ');
+    e.run(splitWordOps(e.view(), 0, ['عَ', 'مَّ'], e.newId));
+    const [a, b] = partsInOrder(e.view());
+    const segOf = (id: string) => {
+      const n = e.doc.nodes[id];
+      return n?.kind === 'leaf' ? n.segmentId : '';
+    };
+    e.run({ op: 'segment.setRestored', segmentId: segOf(a?.id as string), restored: 'عَنْ' });
+    e.run({ op: 'segment.setRestored', segmentId: segOf(b?.id as string), restored: 'مَا' });
+    e.run(setTypeOp(e.view(), a?.id as string, 'harf'));
+    e.run(setTypeOp(e.view(), b?.id as string, 'ism'));
+    const v = e.view();
+    const labels = irab(e.doc, v).map((l) => l.label);
+    expect(labels).toContain('عَنْ');
+    expect(labels).toContain('مَا');
+    expect(
+      narrative(e.doc, v)
+        .map((l) => l.text)
+        .join('\n'),
+    ).not.toContain('عَنْ');
+    const m = { sentence: () => 40, typeChip: () => 20, roleChip: () => 20, label: () => 20 };
+    expect(
+      scene(e.doc, m, v)
+        .tiles.map((t) => t.text)
+        .slice(0, 2),
+    ).toEqual(['عَ', 'مَّ']);
+  });
+});

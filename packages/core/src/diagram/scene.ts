@@ -129,6 +129,8 @@ export interface Tile {
   /** The edge that attaches the node (null when it has no parent in this view). */
   edgeId: Id | null;
   text: string;
+  /** The segment's restored form, if set (gap G6); the tile still shows the written text. */
+  restored?: string;
   x: number;
   width: number;
   centre: number;
@@ -444,6 +446,7 @@ export function scene(
           wordIndex: t.s.wordIndex,
           edgeId: t.edgeId,
           text: t.text,
+          ...(!t.s.group && t.s.seg?.restored ? { restored: t.s.seg.restored } : {}),
           x,
           width: t.width,
           centre: x + t.width / 2,

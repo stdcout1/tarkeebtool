@@ -17,6 +17,13 @@ export function segmentsInOrder(doc: AnalysisDoc): Segment[] {
 export const segmentText = (doc: AnalysisDoc, s: Segment) =>
   doc.source.text.slice(s.span.start, s.span.end);
 
+/**
+ * A segment as its own word: the restored form when one is set (عمّ → عن + ما, gap G6), else the
+ * written text. The iʿrāb names each part by it; the diagram and the narrative (as narrate.py)
+ * show what is written.
+ */
+export const segmentWord = (doc: AnalysisDoc, s: Segment) => s.restored ?? segmentText(doc, s);
+
 /** Leaves (and implicit nodes) under a node in this view, in child (canonical) order. */
 export function terminals(view: View, n: Node): Node[] {
   if (n.kind === 'leaf' || n.kind === 'implicit') return [n];

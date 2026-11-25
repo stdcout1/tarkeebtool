@@ -327,8 +327,10 @@ function DiagramBody({
                 pending={pending === p.nodeId}
                 hiddenWord={p.kind === 'implicit'}
                 inBank={inBank?.has(p.nodeId)}
+                title={p.restored ? `Restored: ${p.restored}` : undefined}
                 aria-label={[
                   folded ? `Collapsed group ${p.text}` : p.text,
+                  p.restored && `restored ${p.restored}`,
                   p.classLabel,
                   p.roleLabel,
                 ]

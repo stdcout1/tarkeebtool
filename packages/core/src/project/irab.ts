@@ -6,7 +6,7 @@
  * (G20: configurable). The projection renders the user's analysis; it adds none.
  */
 
-import { positionOf, segmentText, surfaceText } from '../model/derive.ts';
+import { positionOf, segmentWord, surfaceText } from '../model/derive.ts';
 import type { AnalysisDoc, Id, Node, Position, Segment } from '../model/doc.ts';
 import { makeView, type View, type ViewChild, type ViewSpec } from '../model/view.ts';
 import {
@@ -151,7 +151,7 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
     const got = percolated.get(n.id);
     const label =
       n.kind === 'leaf'
-        ? segmentText(doc, doc.segments[n.segmentId] as Segment)
+        ? segmentWord(doc, doc.segments[n.segmentId] as Segment)
         : `(${n.text ?? '∅'})`;
     const cls = classOf(n.wordClass)?.ar;
     const role = got?.child.role ? `${termLabel(got.child.role)}${quals(got.child)}` : '';

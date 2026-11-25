@@ -338,6 +338,10 @@ commit; each phase adds its own line below as it lands.
   sentence), never in the document or undo. Toggle: the small button beside a group label, the
   one on top of a collapsed tile, or `-` on a selected group. The tile acts as its group (label
   popover, role, tools) and reads as a stack. Export draws what is collapsed.
+- *Restored forms (built, G6):* Inspector → Word → "Restored form" sets `segment.restored`
+  (`segment.setRestored`). The iʿrāb names the part by it (`segmentWord`); the diagram keeps the
+  written text (restored in the tile's tooltip and accessible name) and the narrative keeps it
+  too, because `tools/narrate.py` prints written text (ex06/ex08 golden).
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
@@ -348,7 +352,7 @@ commit; each phase adds its own line below as it lands.
 | G3 112 roles enough? | Registry as shipped; custom `user/` terms are valid | QAC/MASAQ crosswalk; regression over the 106 Solving Tarkeeb items |
 | G4 default school | Schools hidden, not checked (user, 2026-11-25); one label per term, ARAB1's | — |
 | G5 computed governors | Not shown at all; deferred (user, 2026-11-25) | Off-by-default dashed suggestions, stored only when accepted |
-| G6 restored forms | Being built (user, 2026-11-25): Inspector field, used by iʿrāb and narrative | — |
+| G6 restored forms | Inspector field; the iʿrāb uses it, the diagram and narrative show the written text | Segmentation UI for overlapping restored segments |
 | G7 discontinuity drawing | Dashed over gaps, placed below overlapped groups; no bridge hops | User testing with مَنْ قَالَ لَا أَدْرِي وَهُوَ يَتَعَلَّمُ; crossing hops |
 | G8 long passages | One card, horizontal scroll; collapsible groups being built (user, 2026-11-25) | Split-by-clause view, virtualisation |
 | G9 consistent readings | Readings as saved selections | Explicit constraints between choices |
