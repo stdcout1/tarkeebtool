@@ -40,6 +40,7 @@ in
 
     # Parallel worktrees: workmux (from numtide/llm-agents.nix) and its tmux backend.
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.workmux
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
     pkgs.tmux
 
     # native addon toolchain (node-gyp) for any deps without prebuilt binaries
