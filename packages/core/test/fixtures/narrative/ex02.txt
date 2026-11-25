@@ -1,0 +1,5 @@
+زَيْدٌ = مبتدأ (علم).
+قَامَ = فعل ماض.
+The pronoun inside the verb, which is “هو”, is the فاعل.
+The فعل along with its فاعل join up to become the خبر («قَامَ (هو)»).
+The مبتدأ along with its خبر join up to become a جملة اسمية خبرية.

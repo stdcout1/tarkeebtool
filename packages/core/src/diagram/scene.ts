@@ -1,0 +1,659 @@
+/**
+ * The tarkīb diagram (spec §15): a pure layout from a view to a scene the renderer paints.
+ *
+ * - Words sit at the top, right to left; each segment is a tile with its class and its role
+ *   beneath, and a bar in the colour of its position (محل). Implicit nodes are dashed ghost tiles
+ *   in brackets at their anchor.
+ * - Every group draws a bracket under its members with drop lines to each member, its
+ *   construction label under the bracket and its role in its parent under that. A group's level
+ *   is 1 + its tallest child's; groups whose labels collide on a level take extra rows.
+ * - Discontinuous groups: the bracket is dashed over non-members, and the group sits below every
+ *   group whose span it overlaps (§15.3).
+ * - Relations are arcs above the words, labelled with their type; markers show alternatives.
+ * The renderer never edits the analysis and the layout never decides grammar.
+ */
+
+import { headChild, isDiscontinuous, positionOf, segmentText } from '../model/derive.ts';
+import type { AnalysisDoc, CompositionNode, Id, Node, Position, Segment } from '../model/doc.ts';
+import { makeView, type View, type ViewChild, type ViewSpec } from '../model/view.ts';
+import {
+  classOf,
+  constructionOf,
+  facetOf,
+  findValue,
+  labelOf,
+  qualifierOf,
+  relationTypeOf,
+  roleOf,
+  TARKIB,
+  termLabel,
+} from '../registry/index.ts';
+
+export interface Measure {
+  /** Amiri at the tile size: a segment's text. */
+  sentence: (text: string) => number;
+  /** Class chip text. */
+  typeChip: (text: string) => number;
+  /** Role chip text. */
+  roleChip: (text: string) => number;
+  /** Bracket and relation labels. */
+  label: (text: string) => number;
+}
+
+/** Geometry (8px grid). Tiles keep the editor's existing sizes (HANDOFF §6). */
+export const S = {
+  hostMinWidth: 960,
+  sideMargin: 80,
+  wordGap: 48,
+  partGap: 8,
+  minPartWidth: 56,
+  tilePadX: 8,
+  chipPadX: 8,
+  roomPerLetter: 16,
+  roomOffset: 40,
+  wordTint: { inset: 8, top: 8, height: 96 },
+  tileY: 16,
+  tileHeight: 80,
+  typeY: 112,
+  typeHeight: 24,
+  roleY: 144,
+  roleHeight: 32,
+  barY: 192,
+  barHeight: 8,
+  barInset: 8,
+  /** First bracket line below the bars; then one row per step. */
+  bracketTop: 232,
+  rowStep: 96,
+  tick: 8,
+  labelGap: 8,
+  labelHeight: 24,
+  labelPadX: 12,
+  roleLabelGap: 4,
+  /** Relation arcs above the words. */
+  arcLevel: 20,
+  arcLabelHeight: 20,
+  bottomPadding: 24,
+  bottomPaddingWordsOnly: 16,
+  rowLabels: { words: 48, type: 116, role: 152 },
+} as const;
+
+/** Shown on the role chip of a classified part with no role yet. */
+export const ROLE_PLACEHOLDER = 'الدور؟';
+/** Shown under the bracket of a group with no construction yet. */
+export const CONSTRUCTION_PLACEHOLDER = 'التركيب؟';
+
+const ceil8 = (n: number) => Math.ceil(n / 8) * 8;
+const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
+export const letterCount = (text: string) => [...graphemes.segment(text)].length;
+const letterRoom = (text: string) =>
+  Math.max(0, S.roomPerLetter * letterCount(text) - S.roomOffset);
+
+export interface Box {
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface Tile {
+  /** Leaf or implicit node. */
+  nodeId: Id;
+  kind: 'leaf' | 'implicit';
+  segmentId?: Id;
+  wordIndex: number;
+  /** The edge that attaches the node (null when it has no parent in this view). */
+  edgeId: Id | null;
+  text: string;
+  x: number;
+  width: number;
+  centre: number;
+  classLabel: string;
+  roleLabel: string;
+  rolePlaceholder: boolean;
+  position: Position | undefined;
+  /** The choice this node was reached through, if any (alternative marker). */
+  choiceId?: Id;
+}
+
+export interface WordTint {
+  wordIndex: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface Bracket {
+  nodeId: Id;
+  edgeId: Id | null;
+  construction: string | null;
+  level: number;
+  row: number;
+  y: number;
+  /** Horizontal pieces of the bracket line, solid over members, dashed over gaps. */
+  pieces: { x1: number; x2: number; dashed: boolean }[];
+  /** Drop lines from the bracket up to each member. */
+  drops: { x: number; y1: number; y2: number; nodeId: Id }[];
+  label: Box;
+  /** Role in the parent, under the construction label. */
+  role: Box | null;
+  position: Position | undefined;
+  untyped: boolean;
+  discontinuous: boolean;
+  choiceId?: Id;
+  /** Horizontal extent, for hit-testing and hover. */
+  x1: number;
+  x2: number;
+  /** The x and bottom y where this group's own parent attaches. */
+  anchor: { x: number; y: number };
+}
+
+export interface Arc {
+  relationId: Id;
+  type: string;
+  d: string;
+  label: Box;
+  /** Endpoints present in the drawing (stubs name abstract, context or external targets). */
+  stub?: string;
+}
+
+export interface Scene {
+  width: number;
+  height: number;
+  contentBottom: number;
+  /** Vertical offset of everything below the relation band. */
+  top: number;
+  tints: WordTint[];
+  tiles: Tile[];
+  brackets: Bracket[];
+  arcs: Arc[];
+  rows: { id: 'words' | 'type' | 'role' | 'groups'; y: number }[];
+}
+
+export interface SceneOptions {
+  /** Relation types to draw ('all' or a set); default none (spec §15.3). */
+  relations?: 'all' | ReadonlySet<string>;
+}
+
+/** A construction's diagram label: its template filled from the node's facets. */
+export function constructionLabel(n: CompositionNode): string {
+  const cx = constructionOf(n.construction);
+  if (!cx) return n.construction ? termLabel(n.construction) : CONSTRUCTION_PLACEHOLDER;
+  if (!cx.label) return labelOf(cx);
+  return cx.label
+    .replace(/\{(facet\/[a-z_]+)\}/g, (_, f: string) => {
+      const v = n.facets?.[f];
+      return v ? (findValue(facetOf(f)?.values, v)?.ar ?? v) : '';
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const roleText = (c: ViewChild | undefined) => {
+  if (!c?.role) return '';
+  const r = roleOf(c.role);
+  const base = r ? labelOf(r, TARKIB) : termLabel(c.role, TARKIB);
+  const q = c.qualifiers.map((id) => qualifierOf(id)?.ar ?? termLabel(id));
+  return q.length ? `${base} ${q.join(' ')}` : base;
+};
+
+export function scene(
+  doc: AnalysisDoc,
+  m: Measure,
+  spec: ViewSpec | View = {},
+  opts: SceneOptions = {},
+): Scene {
+  const view = 'resolve' in spec ? spec : makeView(doc, spec);
+  const segs = Object.values(doc.segments).sort((a, b) => a.span.start - b.span.start);
+  const segIndex = new Map(segs.map((s, i) => [s.id, i]));
+
+  // ---- 1. terminals: leaves on their segments; implicit nodes at their anchors
+  const leafOf = new Map<Id, Node>();
+  const implicits: Node[] = [];
+  for (const n of view.reached) {
+    if (n.kind === 'leaf') leafOf.set(n.segmentId, n);
+    if (n.kind === 'implicit') implicits.push(n);
+  }
+  type Slot = { node?: Node; seg?: Segment; wordIndex: number; implicit: boolean; order: number };
+  const slots: Slot[] = segs.map((s, i) => ({
+    node: leafOf.get(s.id),
+    seg: s,
+    wordIndex: s.wordIndex,
+    implicit: false,
+    order: i,
+  }));
+  const wordCount = segs.length ? Math.max(...segs.map((s) => s.wordIndex)) + 1 : 0;
+  implicits.forEach((n, k) => {
+    if (n.kind !== 'implicit') return;
+    const a = n.anchor ? segIndex.get(n.anchor.segmentId) : undefined;
+    const anchorSeg = a !== undefined ? segs[a] : undefined;
+    const side = n.anchor?.side ?? 'after';
+    // inside: a part of the anchor's word; before/after: a word of its own beside it.
+    const wordIndex = side === 'inside' && anchorSeg ? anchorSeg.wordIndex : wordCount + 1 + k;
+    const order =
+      a === undefined
+        ? segs.length + k
+        : side === 'before'
+          ? a - 0.5 + k * 0.001
+          : side === 'inside'
+            ? a + 0.25 + k * 0.001
+            : // after: after the anchor's whole word
+              Math.max(
+                ...segs
+                  .filter((s) => s.wordIndex === anchorSeg?.wordIndex)
+                  .map((s) => segIndex.get(s.id) ?? a),
+              ) +
+              0.5 +
+              k * 0.001;
+    slots.push({ node: n, wordIndex, implicit: true, order });
+  });
+  slots.sort((x, y) => x.order - y.order);
+
+  // Percolated position: a head word shows its group's position when its own edge has none.
+  const headPosition = new Map<Id, Position>();
+  const percolate = (n: Node, inherited: Position | undefined) => {
+    if (n.kind !== 'composition') {
+      if (inherited) headPosition.set(n.id, inherited);
+      return;
+    }
+    const own = positionOf(view, n.id) ?? inherited;
+    const h = headChild(view, n);
+    for (const c of view.children(n)) percolate(c.node, c.edge.id === h?.edge.id ? own : undefined);
+  };
+  for (const r of view.roots) percolate(r, undefined);
+
+  const choiceOf = (id: Id) => view.parentOf.get(id)?.child.choiceId;
+  const tileData = slots.map((s) => {
+    const n = s.node;
+    const text = s.implicit
+      ? `(${n?.kind === 'implicit' ? (n.text ?? '∅') : ''})`
+      : segmentText(doc, s.seg as Segment);
+    const parent = n ? view.parentOf.get(n.id) : undefined;
+    const cls =
+      n && n.kind !== 'composition' && n.kind !== 'choice' ? classOf(n.wordClass) : undefined;
+    const classLabel =
+      cls?.ar ??
+      (n && n.kind !== 'composition' && n.kind !== 'choice' && n.wordClass
+        ? termLabel(n.wordClass)
+        : '');
+    const roleLabel = roleText(parent?.child);
+    const rolePlaceholder = !roleLabel && !!classLabel && !!parent;
+    const chip = roleLabel || (rolePlaceholder ? ROLE_PLACEHOLDER : '');
+    const width = ceil8(
+      Math.max(
+        S.minPartWidth,
+        m.sentence(text) + 2 * S.tilePadX + letterRoom(text),
+        chip ? m.roleChip(chip) + 2 * S.chipPadX : 0,
+        classLabel ? m.typeChip(classLabel) + 2 * S.chipPadX : 0,
+      ),
+    );
+    const position = n ? (positionOf(view, n.id) ?? headPosition.get(n.id)) : undefined;
+    return {
+      s,
+      n,
+      text,
+      classLabel,
+      roleLabel,
+      rolePlaceholder,
+      width,
+      edgeId: parent?.child.edge.id ?? null,
+      position,
+      choiceId: n ? choiceOf(n.id) : undefined,
+    };
+  });
+
+  // ---- 2. place words right to left (parts of one word touch; words are spaced)
+  const runs: (typeof tileData)[] = [];
+  for (const t of tileData) {
+    const last = runs.at(-1);
+    if (last && last[0]?.s.wordIndex === t.s.wordIndex) last.push(t);
+    else runs.push([t]);
+  }
+  const runWidth = (r: typeof tileData) =>
+    r.reduce((n, t) => n + t.width, 0) + S.partGap * (r.length - 1);
+  const content =
+    runs.reduce((n, r) => n + runWidth(r), 0) + S.wordGap * Math.max(0, runs.length - 1);
+
+  // ---- 3. groups: which to draw, their levels, extents and rows
+  const drawn = (n: Node): n is CompositionNode => {
+    if (n.kind !== 'composition') return false;
+    if (n.construction === 'cx/nass') return false; // the text root is not drawn
+    if (n.construction) return true;
+    const p = view.parentOf.get(n.id);
+    return !!p?.child.role || view.children(n).some((c) => !!c.role);
+  };
+  const groups = view.reached.filter(drawn);
+
+  // Relation arcs need a band above the words; compute after x positions.
+  const showRel = (type: string) =>
+    opts.relations === 'all' || (opts.relations instanceof Set && opts.relations.has(type));
+  const visibleRels = view.relations.filter((r) => showRel(r.type));
+
+  // Tile x positions (top offset applied later).
+  const width = Math.max(S.hostMinWidth, content + 2 * S.sideMargin);
+  const right = (width + content) / 2;
+  const tiles: Tile[] = [];
+  const tints: WordTint[] = [];
+  let cursor = right;
+  for (const r of runs) {
+    const w = runWidth(r);
+    const left = cursor - w;
+    if (r.length > 1 && !r.every((t) => t.s.implicit)) {
+      tints.push({
+        wordIndex: r[0]?.s.wordIndex ?? 0,
+        x: left - S.wordTint.inset,
+        y: S.wordTint.top,
+        width: w + 2 * S.wordTint.inset,
+        height: S.wordTint.height,
+      });
+    }
+    let x = cursor;
+    for (const t of r) {
+      x -= t.width;
+      if (t.n && (t.n.kind === 'leaf' || t.n.kind === 'implicit')) {
+        tiles.push({
+          nodeId: t.n.id,
+          kind: t.n.kind,
+          ...(t.s.seg ? { segmentId: t.s.seg.id } : {}),
+          wordIndex: t.s.wordIndex,
+          edgeId: t.edgeId,
+          text: t.text,
+          x,
+          width: t.width,
+          centre: x + t.width / 2,
+          classLabel: t.classLabel,
+          roleLabel: t.roleLabel,
+          rolePlaceholder: t.rolePlaceholder,
+          position: t.position,
+          ...(t.choiceId ? { choiceId: t.choiceId } : {}),
+        });
+      }
+      x -= S.partGap;
+    }
+    cursor = left - S.wordGap;
+  }
+  const tileOf = new Map(tiles.map((t) => [t.nodeId, t]));
+
+  // Extents of any node (from its terminals' tiles).
+  const terminalTiles = (n: Node): Tile[] => {
+    if (n.kind === 'leaf' || n.kind === 'implicit') {
+      const t = tileOf.get(n.id);
+      return t ? [t] : [];
+    }
+    if (n.kind === 'composition') return view.children(n).flatMap((c) => terminalTiles(c.node));
+    return [];
+  };
+  const extent = (n: Node) => {
+    const ts = terminalTiles(n);
+    return ts.length
+      ? { x1: Math.min(...ts.map((t) => t.x)), x2: Math.max(...ts.map((t) => t.x + t.width)) }
+      : undefined;
+  };
+
+  // Levels: 1 + tallest drawn child; a discontinuous group goes below groups it overlaps.
+  const level = new Map<Id, number>();
+  const levelOf = (n: Node): number => {
+    if (n.kind !== 'composition') return 0;
+    const cached = level.get(n.id);
+    if (cached !== undefined) return cached;
+    const kids = view.children(n).map((c) => levelOf(c.node));
+    const own = drawn(n) ? 1 + Math.max(0, ...kids) : Math.max(0, ...kids);
+    level.set(n.id, own);
+    return own;
+  };
+  for (const g of groups) levelOf(g);
+  const descendants = (n: Node, acc = new Set<Id>()): Set<Id> => {
+    if (n.kind === 'composition')
+      for (const c of view.children(n)) {
+        acc.add(c.node.id);
+        descendants(c.node, acc);
+      }
+    return acc;
+  };
+  const disc = new Set(groups.filter((g) => isDiscontinuous(view, g)).map((g) => g.id));
+  for (let pass = 0; pass < groups.length; pass++) {
+    let changed = false;
+    for (const g of groups) {
+      if (!disc.has(g.id)) continue;
+      const e = extent(g);
+      const mine = descendants(g);
+      for (const o of groups) {
+        if (o.id === g.id || mine.has(o.id) || descendants(o).has(g.id)) continue;
+        const f = extent(o);
+        if (
+          e &&
+          f &&
+          f.x1 < e.x2 &&
+          e.x1 < f.x2 &&
+          (level.get(o.id) ?? 0) >= (level.get(g.id) ?? 0)
+        ) {
+          level.set(g.id, (level.get(o.id) ?? 0) + 1);
+          changed = true;
+        }
+      }
+    }
+    // Parents stay below their children.
+    for (const g of groups) {
+      const kids = view
+        .children(g)
+        .map((c) => (c.node.kind === 'composition' ? (level.get(c.node.id) ?? 0) : 0));
+      const need = 1 + Math.max(0, ...kids);
+      if ((level.get(g.id) ?? 0) < need) {
+        level.set(g.id, need);
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+
+  // Rows: per level, pack groups whose label boxes would collide into extra rows.
+  const labelsOf = (g: CompositionNode) => {
+    const e = extent(g) ?? { x1: 0, x2: 0 };
+    const centre = (e.x1 + e.x2) / 2;
+    const text = constructionLabel(g);
+    const rt = roleText(view.parentOf.get(g.id)?.child);
+    const w = Math.max(
+      ceil8(m.label(text) + 2 * S.labelPadX),
+      rt ? ceil8(m.roleChip(rt) + 2 * S.chipPadX) : 0,
+    );
+    return {
+      e,
+      centre,
+      text,
+      rt,
+      lo: Math.min(e.x1, centre - w / 2),
+      hi: Math.max(e.x2, centre + w / 2),
+    };
+  };
+  const byLevel = new Map<number, CompositionNode[]>();
+  for (const g of groups) {
+    const l = level.get(g.id) ?? 1;
+    byLevel.set(l, [...(byLevel.get(l) ?? []), g]);
+  }
+  const rowOf = new Map<Id, number>();
+  let nextRow = 0;
+  for (const l of [...byLevel.keys()].sort((a, b) => a - b)) {
+    const rows: { lo: number; hi: number }[][] = [];
+    const gs = (byLevel.get(l) ?? []).sort((a, b) => labelsOf(b).centre - labelsOf(a).centre);
+    for (const g of gs) {
+      const L = labelsOf(g);
+      let r = rows.findIndex((row) =>
+        row.every((x) => L.hi + S.labelGap <= x.lo || x.hi + S.labelGap <= L.lo),
+      );
+      if (r < 0) {
+        rows.push([]);
+        r = rows.length - 1;
+      }
+      rows[r]?.push({ lo: L.lo, hi: L.hi });
+      rowOf.set(g.id, nextRow + r);
+    }
+    nextRow += Math.max(1, rows.length);
+  }
+
+  // ---- 4. relation band above the words
+  const nodeX = (id: Id): number | undefined => {
+    const t = tileOf.get(id);
+    if (t) return t.centre;
+    const n = doc.nodes[id] ? view.resolve(id) : undefined;
+    const e = n ? extent(n) : undefined;
+    return e ? (e.x1 + e.x2) / 2 : undefined;
+  };
+  type ArcDraft = { r: (typeof visibleRels)[number]; x1: number; x2: number; stub?: string };
+  const drafts: ArcDraft[] = visibleRels.flatMap((r) => {
+    const end = (e: (typeof r)['from']) => ('node' in e ? nodeX(e.node) : undefined);
+    const name = (e: (typeof r)['from']) =>
+      'abstract' in e
+        ? termLabel(e.abstract)
+        : 'context' in e
+          ? e.context
+          : 'external' in e
+            ? e.external.doc
+            : undefined;
+    const a = end(r.from);
+    const b = end(r.to);
+    if (a !== undefined && b !== undefined) return [{ r, x1: a, x2: b }];
+    const at = a ?? b;
+    return at === undefined
+      ? []
+      : [{ r, x1: at, x2: at - 48, stub: name(a === undefined ? r.from : r.to) }];
+  });
+  drafts.sort((p, q) => Math.abs(p.x2 - p.x1) - Math.abs(q.x2 - q.x1));
+  const arcLevels: { lo: number; hi: number; level: number }[] = [];
+  const arcLevel = new Map<Id, number>();
+  for (const d of drafts) {
+    const lo = Math.min(d.x1, d.x2);
+    const hi = Math.max(d.x1, d.x2);
+    let lv = 1;
+    for (const o of arcLevels) if (o.lo < hi && lo < o.hi && o.level >= lv) lv = o.level + 1;
+    arcLevels.push({ lo, hi, level: lv });
+    arcLevel.set(d.r.id, lv);
+  }
+  const maxArc = Math.max(0, ...arcLevel.values());
+  const top = maxArc ? maxArc * S.arcLevel + S.arcLabelHeight + S.labelGap : 0;
+
+  // ---- 5. brackets
+  const brackets: Bracket[] = [];
+  const anchors = new Map<Id, { x: number; y: number }>();
+  for (const t of tiles) anchors.set(t.nodeId, { x: t.centre, y: top + S.barY + S.barHeight });
+  const sorted = [...groups].sort((a, b) => (rowOf.get(a.id) ?? 0) - (rowOf.get(b.id) ?? 0));
+  for (const g of sorted) {
+    const L = labelsOf(g);
+    const row = rowOf.get(g.id) ?? 0;
+    const y = top + S.bracketTop + row * S.rowStep;
+    // Solid over each member's extent, dashed across gaps between members (§15.3).
+    const members = view.children(g).flatMap((c) => {
+      const e = extent(c.node);
+      return e ? [{ ...e, c }] : [];
+    });
+    members.sort((a, b) => a.x1 - b.x1);
+    const pieces: Bracket['pieces'] = [];
+    members.forEach((mb, i) => {
+      pieces.push({ x1: mb.x1 + 1, x2: mb.x2 - 1, dashed: false });
+      const next = members[i + 1];
+      if (next && next.x1 > mb.x2) {
+        // A gap that holds non-members is dashed; the space between adjacent words stays solid.
+        const between = tiles.some(
+          (t) =>
+            t.x >= mb.x2 &&
+            t.x + t.width <= next.x1 &&
+            !members.some((x) => t.x >= x.x1 && t.x + t.width <= x.x2),
+        );
+        pieces.push({ x1: mb.x2 - 1, x2: next.x1 + 1, dashed: between });
+      }
+    });
+    const drops = members.map((mb) => {
+      const a = anchors.get(mb.c.node.id) ?? { x: (mb.x1 + mb.x2) / 2, y: y - S.tick };
+      return { x: a.x, y1: a.y, y2: y, nodeId: mb.c.node.id };
+    });
+    const lw = ceil8(m.label(L.text) + 2 * S.labelPadX);
+    const label: Box = {
+      text: L.text,
+      x: L.centre - lw / 2,
+      y: y + S.labelGap,
+      width: lw,
+      height: S.labelHeight,
+    };
+    const rw = L.rt ? ceil8(m.roleChip(L.rt) + 2 * S.chipPadX) : 0;
+    const role: Box | null = L.rt
+      ? {
+          text: L.rt,
+          x: L.centre - rw / 2,
+          y: label.y + S.labelHeight + S.roleLabelGap,
+          width: rw,
+          height: S.labelHeight,
+        }
+      : null;
+    const bottom = (role ?? label).y + S.labelHeight;
+    anchors.set(g.id, { x: L.centre, y: bottom });
+    const parent = view.parentOf.get(g.id);
+    brackets.push({
+      nodeId: g.id,
+      edgeId: parent?.child.edge.id ?? null,
+      construction: g.construction,
+      level: level.get(g.id) ?? 1,
+      row,
+      y,
+      pieces,
+      drops,
+      label,
+      role,
+      position: positionOf(view, g.id),
+      untyped: !g.construction,
+      discontinuous: disc.has(g.id),
+      ...(parent?.child.choiceId ? { choiceId: parent.child.choiceId } : {}),
+      x1: L.e.x1,
+      x2: L.e.x2,
+      anchor: { x: L.centre, y: bottom },
+    });
+  }
+
+  // ---- 6. arcs (above the tiles: y grows upward from the tile top)
+  const arcs: Arc[] = drafts.map((d) => {
+    const lv = arcLevel.get(d.r.id) ?? 1;
+    const y0 = top + S.tileY;
+    const yTop = y0 - lv * S.arcLevel;
+    const text = relationTypeOf(d.r.type)?.ar ?? termLabel(d.r.type);
+    const lw = ceil8(m.label(d.stub ? `${text} ← ${d.stub}` : text) + 2 * S.labelPadX);
+    const cx = (d.x1 + d.x2) / 2;
+    return {
+      relationId: d.r.id,
+      type: d.r.type,
+      d: `M ${d.x1} ${y0} C ${d.x1} ${yTop} ${d.x2} ${yTop} ${d.x2} ${y0}`,
+      label: {
+        text: d.stub ? `${text} ← ${d.stub}` : text,
+        x: cx - lw / 2,
+        y: yTop - S.arcLabelHeight / 2 - 4,
+        width: lw,
+        height: S.arcLabelHeight,
+      },
+      ...(d.stub ? { stub: d.stub } : {}),
+    };
+  });
+
+  // ---- 7. size and row labels
+  const anyClass = tiles.some((t) => t.classLabel);
+  const anyRole = tiles.some((t) => t.roleLabel || t.rolePlaceholder);
+  const contentBottom = Math.max(
+    top + S.tileY + S.tileHeight,
+    tints.length ? top + S.wordTint.top + S.wordTint.height : 0,
+    anyClass || anyRole ? top + S.barY + S.barHeight : 0,
+    ...brackets.map((b) => (b.role ?? b.label).y + S.labelHeight),
+  );
+  const rows: Scene['rows'] = [{ id: 'words', y: top + S.rowLabels.words }];
+  if (anyClass) rows.push({ id: 'type', y: top + S.rowLabels.type });
+  if (anyClass || anyRole) rows.push({ id: 'role', y: top + S.rowLabels.role });
+  if (brackets.length) rows.push({ id: 'groups', y: top + S.bracketTop + S.labelGap + 4 });
+  const wordsOnly = !anyClass && !anyRole && !brackets.length;
+  return {
+    width,
+    height: contentBottom + (wordsOnly ? S.bottomPaddingWordsOnly : S.bottomPadding),
+    contentBottom,
+    top,
+    tints: tints.map((t) => ({ ...t, y: t.y + top })),
+    tiles,
+    brackets,
+    arcs,
+    rows,
+  };
+}

@@ -1,0 +1,6043 @@
+{
+ "name": "tarkib-registry",
+ "version": "0.2.0",
+ "status": "draft",
+ "defaults": {
+  "school": "school/mutaakhkhirun",
+  "label_language": "ar"
+ },
+ "schools": [
+  {
+   "id": "school/basri",
+   "ar": "البصريون",
+   "en": "Basran"
+  },
+  {
+   "id": "school/kufi",
+   "ar": "الكوفيون",
+   "en": "Kufan"
+  },
+  {
+   "id": "school/baghdadi",
+   "ar": "البغداديون",
+   "en": "Baghdadi",
+   "verify": true
+  },
+  {
+   "id": "school/andalusi",
+   "ar": "الأندلسيون",
+   "en": "Andalusian",
+   "verify": true
+  },
+  {
+   "id": "school/mutaakhkhirun",
+   "ar": "المتأخرون",
+   "en": "later standard synthesis",
+   "note": "Engineering label for the post-Ibn Malik consensus used by most modern i'rab books; not a historical school."
+  },
+  {
+   "id": "school/tarkib",
+   "ar": "التركيب في المدارس الهندية",
+   "en": "Indo-Pakistani tarkib practice",
+   "note": "Pedagogical tradition, not a grammatical school. Tags the grouping conventions and labels attested in Solving Tarkeeb (src/solving_tarkeeb)."
+  }
+ ],
+ "authorities": [
+  {
+   "id": "auth/sibawayh",
+   "ar": "سيبويه",
+   "school": "school/basri",
+   "died_ah": 180
+  },
+  {
+   "id": "auth/akhfash",
+   "ar": "الأخفش الأوسط",
+   "school": "school/basri",
+   "died_ah": 215,
+   "verify": true
+  },
+  {
+   "id": "auth/mubarrad",
+   "ar": "المبرد",
+   "school": "school/basri",
+   "died_ah": 285
+  },
+  {
+   "id": "auth/farra",
+   "ar": "الفراء",
+   "school": "school/kufi",
+   "died_ah": 207
+  },
+  {
+   "id": "auth/thalab",
+   "ar": "ثعلب",
+   "school": "school/kufi",
+   "died_ah": 291
+  },
+  {
+   "id": "auth/ibn_al_sarraj",
+   "ar": "ابن السراج",
+   "school": "school/basri",
+   "died_ah": 316
+  },
+  {
+   "id": "auth/farisi",
+   "ar": "أبو علي الفارسي",
+   "school": "school/baghdadi",
+   "died_ah": 377,
+   "verify": true
+  },
+  {
+   "id": "auth/ibn_jinni",
+   "ar": "ابن جني",
+   "school": "school/baghdadi",
+   "died_ah": 392,
+   "verify": true
+  },
+  {
+   "id": "auth/zamakhshari",
+   "ar": "الزمخشري",
+   "school": "school/baghdadi",
+   "died_ah": 538,
+   "verify": true
+  },
+  {
+   "id": "auth/ibn_al_anbari",
+   "ar": "أبو البركات الأنباري",
+   "died_ah": 577
+  },
+  {
+   "id": "auth/ibn_malik",
+   "ar": "ابن مالك",
+   "school": "school/andalusi",
+   "died_ah": 672
+  },
+  {
+   "id": "auth/abu_hayyan",
+   "ar": "أبو حيان",
+   "school": "school/andalusi",
+   "died_ah": 745
+  },
+  {
+   "id": "auth/ibn_hisham",
+   "ar": "ابن هشام الأنصاري",
+   "school": "school/mutaakhkhirun",
+   "died_ah": 761
+  },
+  {
+   "id": "auth/samin_halabi",
+   "ar": "السمين الحلبي",
+   "school": "school/mutaakhkhirun",
+   "died_ah": 756
+  },
+  {
+   "id": "auth/nanotwi",
+   "ar": "محمد أحسن النانوتوي",
+   "en": "Muhammad Ahsan Nanotwi",
+   "school": "school/tarkib",
+   "note": "author of the Urdu Hall-e-Tarkeeb"
+  },
+  {
+   "id": "auth/qabawa",
+   "ar": "فخر الدين قباوة",
+   "en": "Fakhr al-Din Qabawa",
+   "school": "school/mutaakhkhirun",
+   "note": "modern author; explicitly argues against some simplifications of school i'rab"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src/mughni",
+   "title": "مغني اللبيب عن كتب الأعاريب",
+   "author": "auth/ibn_hisham",
+   "use": "sentence typology; clauses with and without case position; ta'alluq; i'rab of clauses",
+   "urls": [
+    "https://shamela.ws/book/5352/24",
+    "https://faculty.ksu.edu.sa/sites/default/files/ljml_lzrfy_0.doc"
+   ]
+  },
+  {
+   "id": "src/qatr",
+   "title": "قطر الندى وبل الصدى (matn)",
+   "author": "auth/ibn_hisham",
+   "use": "tanazu', ishtighal",
+   "urls": [
+    "https://usul.ai/ar/t/matn-qatr-nada/12"
+   ]
+  },
+  {
+   "id": "src/insaf",
+   "title": "الإنصاف في مسائل الخلاف بين النحويين البصريين والكوفيين",
+   "author": "auth/ibn_al_anbari",
+   "use": "Basran/Kufan disputes (raafi' al-mubtada', tanazu', fasl bayn al-mutadayifayn ...)",
+   "urls": [
+    "https://shamela.ws/book/7362/69"
+   ]
+  },
+  {
+   "id": "src/kitab",
+   "title": "الكتاب",
+   "author": "auth/sibawayh",
+   "urls": [
+    "https://ar.wikisource.org/wiki/%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8_(%D8%B3%D9%8A%D8%A8%D9%88%D9%8A%D9%87)/%D8%A7%D9%84%D8%AC%D8%B2%D8%A1_%D8%A7%D9%84%D8%A3%D9%88%D9%84"
+   ]
+  },
+  {
+   "id": "src/durr_masun",
+   "title": "الدر المصون في علوم الكتاب المكنون",
+   "author": "auth/samin_halabi",
+   "use": "alternative analyses per verse",
+   "urls": [
+    "https://quranpedia.net/ayahs/56/78/1/546"
+   ]
+  },
+  {
+   "id": "src/irab_mufassal",
+   "title": "الإعراب المفصل لكتاب الله المرتل (بهجت عبد الواحد صالح)",
+   "use": "i'rab source used by the QAC guidelines",
+   "urls": [
+    "https://corpus.quran.com/documentation/prepositionphrase.jsp"
+   ]
+  },
+  {
+   "id": "src/qabawa",
+   "title": "إعراب الجمل وأشباه الجمل (فخر الدين قباوة)",
+   "author": "auth/qabawa",
+   "edition": "Aleppo: Dar al-Qalam al-Arabi (year not legible in the scan); 404-page scan supplied by the user. Printed page = scan page - 1.",
+   "use": "sentence types by sadr (pp. 21-23); clause position criterion (p. 34); one consideration per clause (p. 96); clause lists with and without position (ch. 2-3); shibh al-jumla, al-kawn al-amm/al-khass, mustaqarr/laghw, position of the elided muta'allaq (ch. 4; intro p. 9; p. 320)"
+  },
+  {
+   "id": "src/dorar",
+   "title": "الموسوعة العربية (الدرر السنية)",
+   "urls": [
+    "https://dorar.net/arabia/251",
+    "https://dorar.net/arabia/283",
+    "https://dorar.net/arabia/4691",
+    "https://dorar.net/arabia/249"
+   ]
+  },
+  {
+   "id": "src/qac",
+   "title": "Quranic Arabic Corpus documentation and treebank",
+   "urls": [
+    "https://corpus.quran.com/documentation/syntaxrelation.jsp",
+    "https://corpus.quran.com/documentation/tagset.jsp",
+    "https://corpus.quran.com/documentation/dependencygraph.jsp"
+   ]
+  },
+  {
+   "id": "src/dukes_thesis",
+   "title": "Statistical Parsing by Machine Learning from a Classical Arabic Treebank (Dukes, 2013)",
+   "urls": [
+    "https://arxiv.org/pdf/1510.07193"
+   ]
+  },
+  {
+   "id": "src/masaq",
+   "title": "MASAQ (Sawalha et al., 2025)",
+   "urls": [
+    "https://aclanthology.org/2025.clrel-1.7.pdf"
+   ]
+  },
+  {
+   "id": "src/catib",
+   "title": "CATiB (Habash & Roth, 2009)",
+   "urls": [
+    "https://preview.aclanthology.org/fix_video/P09-2056.pdf"
+   ]
+  },
+  {
+   "id": "src/solving_tarkeeb",
+   "title": "Solving Tarkeeb (translation of Muhammad Ahsan Nanotwi, Hall-e-Tarkeeb)",
+   "author": "auth/nanotwi",
+   "edition": "Nidaa-ul-Haqq; translation and commentary by Muhammad Huzaifah ibn Adam aal-Ebrahim, edited by Mufti A. H. Elias; 146-page PDF supplied by the user",
+   "use": "the tarkib procedure and its labels: 161 worked items from Mufid al-Talibin, word labels, join statements, sentence labels (pp. 6-145)",
+   "urls": [
+    "https://www.scribd.com/document/451248070/solving-tarkeeb-1-pdf"
+   ]
+  },
+  {
+   "id": "src/ubada_kuswardono",
+   "title": "Murakkab classification of Ubada, as reported by Kuswardono",
+   "urls": [
+    "https://journal.unnes.ac.id/journals/laa/article/download/9586/2456/53941"
+   ]
+  },
+  {
+   "id": "src/qisas_1",
+   "title": "Qisas, story 1: Sayyiduna Ibrahim (user-supplied PDF, Al Qalam layout, 15 pp.)",
+   "use": "sample of a preloaded reader text; partially vowelled; its PDF text layer is corrupted (see gap G31)",
+   "note": "Title and style resemble Abul Hasan Ali Nadwi's Qisas al-Nabiyyin; not checked against an edition.",
+   "verify": true
+  }
+ ],
+ "families": [
+  {
+   "id": "fam/umda",
+   "ar": "العمد (ركنا الإسناد)",
+   "en": "core predication"
+  },
+  {
+   "id": "fam/nawasikh",
+   "ar": "النواسخ",
+   "en": "abrogators"
+  },
+  {
+   "id": "fam/fudla",
+   "ar": "الفضلات والمكملات",
+   "en": "complements and adjuncts"
+  },
+  {
+   "id": "fam/tawabi",
+   "ar": "التوابع",
+   "en": "followers"
+  },
+  {
+   "id": "fam/murakkab",
+   "ar": "أجزاء المركبات",
+   "en": "phrase-internal parts"
+  },
+  {
+   "id": "fam/asalib",
+   "ar": "الأساليب",
+   "en": "special constructions"
+  },
+  {
+   "id": "fam/huruf",
+   "ar": "وظائف الحروف",
+   "en": "particle functions"
+  },
+  {
+   "id": "fam/nass",
+   "ar": "الجمل في النص",
+   "en": "text-level clause functions"
+  }
+ ],
+ "roles": [
+  {
+   "id": "role/mubtada",
+   "ar": "مبتدأ",
+   "alt": [
+    {
+     "ar": "مسند إليه"
+    }
+   ],
+   "en": "topic / subject of a nominal sentence",
+   "family": "fam/umda",
+   "defn": "Nominal at the head of a nominal predication, free of a verbal governor, about which the khabar is predicated.",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_ismiyya",
+    "cx/jumla_ismiyya_wasf"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/masdar_muawwal",
+     "note": "وأن تصوموا خير لكم"
+    },
+    {
+     "cat": "cat/mahki"
+    },
+    {
+     "cx": "cx/mawsul_sila"
+    },
+    {
+     "class": "class/ism_shart",
+     "note": "مَن يعمل سوءا يجز به: the conditional noun is mubtada'; which clause is its khabar is disputed"
+    }
+   ],
+   "requires_note": "An indefinite mubtada' needs a musawwigh (fronted shibh-jumla khabar, description, idafa, preceding negation or interrogation, ...). Advisory only.",
+   "implicit": [
+    "mahdhuf"
+   ],
+   "governor": {
+    "basri": "abstract/ibtida",
+    "kufi": "mutual with role/khabar (tarafu')"
+   },
+   "qac": null,
+   "status": "core",
+   "sources": [
+    "src/insaf",
+    "src/dorar"
+   ]
+  },
+  {
+   "id": "role/khabar",
+   "ar": "خبر",
+   "alt": [
+    {
+     "ar": "مسند"
+    }
+   ],
+   "en": "predicate of a nominal sentence",
+   "family": "fam/umda",
+   "defn": "What is predicated of the mubtada' and completes the utterance.",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_ismiyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism",
+     "note": "مفرد"
+    },
+    {
+     "cat": "cat/jumla",
+     "requires": [
+      {
+       "pred": "pred/filler_contains_relation",
+       "rel": "rel/raabit",
+       "to": "sibling:role/mubtada",
+       "note": "unless the clause is the mubtada' itself in meaning"
+      },
+      {
+       "pred": "pred/not",
+       "of": {
+        "pred": "pred/filler_facet",
+        "facet": "facet/modality",
+        "value": "nida"
+       },
+       "note": "a vocative clause is not a khabar"
+      }
+     ],
+     "note": "Dorar lists conditions: not vocative; not opened by لكن/بل/حتى; contains a rabit"
+    },
+    {
+     "cat": "cat/shibh_jumla",
+     "note": "Analyses differ: (a) the shibh jumla itself is the khabar; (b) it attaches to an elided noun khabar (كائن/مستقر); (c) it attaches to an elided verb (استقر), making the khabar a clause. Use preset/khabar_shibh_jumla to build (b) or (c).\n"
+    }
+   ],
+   "cardinality": {
+    "default": "1..*",
+    "note": "ta'addud al-khabar accepted by most; some reanalyse extra khabars as khabar of an elided mubtada' or as na't",
+    "verify": true
+   },
+   "implicit": [
+    "mahdhuf"
+   ],
+   "clause_function": "khabariyya",
+   "governor": {
+    "basri": "role/mubtada (or abstract/ibtida, by authority)",
+    "kufi": "mutual with role/mubtada"
+   },
+   "qac": "pred",
+   "status": "core",
+   "sources": [
+    "src/dorar",
+    "src/mughni"
+   ]
+  },
+  {
+   "id": "role/fiil",
+   "ar": "فعل",
+   "alt": [
+    {
+     "ar": "مسند"
+    }
+   ],
+   "en": "verb (predicate of a verbal sentence)",
+   "family": "fam/umda",
+   "defn": "The verb slot of a verbal sentence. Its label coincides with the word class, as in tarkib diagrams.",
+   "case": "by_construction",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_madh_dhamm",
+    "cx/jumla_nida",
+    "cx/fiil_murakkab"
+   ],
+   "accepts": [
+    {
+     "class": "class/fiil"
+    },
+    {
+     "cx": "cx/fiil_murakkab",
+     "schools": [
+      "school/tarkib"
+     ],
+     "note": "particle + verb labelled as one verb (Solving Tarkeeb pp. 114, 125)"
+    }
+   ],
+   "implicit": [
+    "mahdhuf",
+    "muqaddar"
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/fail",
+   "ar": "فاعل",
+   "en": "agent / subject of a verb",
+   "family": "fam/umda",
+   "defn": "Nominal to which an active verb or verb-like governor is attributed.",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya_wasf",
+    "cx/ism_amil",
+    "cx/jumla_madh_dhamm",
+    "cx/jumla_ism_fiil",
+    "cx/jumla_nida"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "class": "class/damir_muttasil"
+    },
+    {
+     "cat": "cat/masdar_muawwal"
+    },
+    {
+     "cx": "cx/mawsul_sila"
+    },
+    {
+     "cat": "cat/jumla",
+     "schools": [
+      "school/kufi"
+     ],
+     "note": "Most Basrans deny a clause as fa'il; disputed case: ثم بدا لهم ... ليسجننه (12:35)",
+     "verify": true
+    }
+   ],
+   "implicit": [
+    "mustatir",
+    "mahdhuf"
+   ],
+   "order_note": "Basran: always after its verb; a preceding noun is mubtada'. Kufan: may precede (زيد قام).",
+   "agreement_note": "Verb agrees in gender; in number only with a pronoun subject (standard). The 'akaluni al-baraghith' usage marks number with an overt subject; its analysis is disputed.",
+   "governor": {
+    "default": "sibling:role/fiil"
+   },
+   "qac": "subj",
+   "status": "core",
+   "sources": [
+    "src/insaf"
+   ]
+  },
+  {
+   "id": "role/naib_fail",
+   "ar": "نائب فاعل",
+   "alt": [
+    {
+     "ar": "المفعول الذي لم يسم فاعله",
+     "note": "older term",
+     "verify": true
+    }
+   ],
+   "en": "subject of a passive verb",
+   "family": "fam/umda",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya_wasf",
+    "cx/ism_amil"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "class": "class/damir_muttasil"
+    },
+    {
+     "cat": "cat/masdar_muawwal"
+    },
+    {
+     "cat": "cat/shibh_jumla",
+     "note": "PP or zarf as na'ib fa'il, e.g. with intransitive verbs",
+     "verify": true
+    },
+    {
+     "cat": "cat/jumla",
+     "note": "quoted clause after قيل; qualify with qual/maqul_qawl",
+     "verify": true
+    }
+   ],
+   "requires": [
+    {
+     "pred": "pred/governor_attr",
+     "attr": "attr/voice",
+     "value": "majhul"
+    }
+   ],
+   "implicit": [
+    "mustatir"
+   ],
+   "governor": {
+    "default": "sibling:role/fiil"
+   },
+   "qac": "pass",
+   "status": "core"
+  },
+  {
+   "id": "role/fiil_naqis",
+   "ar": "فعل ناقص",
+   "en": "incomplete verb",
+   "family": "fam/nawasikh",
+   "case": "by_construction",
+   "parents": [
+    "cx/jumla_kana",
+    "cx/jumla_kada"
+   ],
+   "accepts": [
+    {
+     "class": "class/fiil",
+     "requires": [
+      {
+       "pred": "pred/filler_lexgroup",
+       "lexgroup": [
+        "lex/kana",
+        "lex/kada"
+       ]
+      }
+     ]
+    }
+   ],
+   "implicit": [
+    "mahdhuf"
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/ism_kana",
+   "ar": "اسم كان",
+   "alt": [
+    {
+     "ar": "اسم الفعل الناقص"
+    }
+   ],
+   "en": "subject of kana and sisters",
+   "family": "fam/nawasikh",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_kana"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "class": "class/damir_muttasil"
+    },
+    {
+     "cat": "cat/masdar_muawwal"
+    }
+   ],
+   "implicit": [
+    "mustatir"
+   ],
+   "note": "Can be damir al-sha'n with a clause as khabar",
+   "governor": {
+    "default": "sibling:role/fiil_naqis"
+   },
+   "qac": "subjx",
+   "status": "core"
+  },
+  {
+   "id": "role/khabar_kana",
+   "ar": "خبر كان",
+   "en": "predicate of kana and sisters",
+   "family": "fam/nawasikh",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_kana"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla",
+     "requires": [
+      {
+       "pred": "pred/filler_contains_relation",
+       "rel": "rel/raabit",
+       "to": "sibling:role/ism_kana"
+      }
+     ]
+    },
+    {
+     "cat": "cat/shibh_jumla"
+    }
+   ],
+   "clause_function": "khabariyya",
+   "governor": {
+    "default": "sibling:role/fiil_naqis"
+   },
+   "qac": "predx",
+   "status": "core"
+  },
+  {
+   "id": "role/ism_kada",
+   "ar": "اسم كاد",
+   "en": "subject of kada and sisters",
+   "family": "fam/nawasikh",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_kada"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "class": "class/damir_muttasil"
+    }
+   ],
+   "implicit": [
+    "mustatir"
+   ],
+   "qac": "subjx",
+   "status": "core"
+  },
+  {
+   "id": "role/khabar_kada",
+   "ar": "خبر كاد",
+   "en": "predicate of kada and sisters",
+   "family": "fam/nawasikh",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_kada"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla",
+     "requires": [
+      {
+       "pred": "pred/filler_cx",
+       "cx": [
+        "cx/jumla_fiiliyya"
+       ]
+      },
+      {
+       "pred": "pred/filler_head_class",
+       "class": [
+        "class/fiil_mudari"
+       ]
+      }
+     ],
+     "note": "with or without أن depending on the verb (usual with عسى, rare with كاد, never with verbs of starting)"
+    }
+   ],
+   "clause_function": "khabariyya",
+   "qac": "predx",
+   "status": "core",
+   "verify": true
+  },
+  {
+   "id": "role/harf_nasikh",
+   "ar": "حرف ناسخ",
+   "alt": [
+    {
+     "ar": "حرف مشبه بالفعل"
+    }
+   ],
+   "en": "inna-type particle",
+   "family": "fam/nawasikh",
+   "case": "none",
+   "parents": [
+    "cx/jumla_inna",
+    "cx/jumla_la_nafiya_lil_jins",
+    "cx/jumla_ma_hijaziyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_nasikh"
+    },
+    {
+     "class": "class/harf_nafy"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/ism_inna",
+   "ar": "اسم إن",
+   "en": "subject of inna and sisters",
+   "family": "fam/nawasikh",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_inna"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "class": "class/damir_muttasil"
+    },
+    {
+     "cat": "cat/masdar_muawwal"
+    }
+   ],
+   "implicit": [
+    "mahdhuf"
+   ],
+   "note": "damir al-sha'n after the lightened forms",
+   "qac": "subjx",
+   "status": "core"
+  },
+  {
+   "id": "role/khabar_inna",
+   "ar": "خبر إن",
+   "en": "predicate of inna and sisters",
+   "family": "fam/nawasikh",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_inna"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla",
+     "requires": [
+      {
+       "pred": "pred/filler_contains_relation",
+       "rel": "rel/raabit",
+       "to": "sibling:role/ism_inna"
+      }
+     ]
+    },
+    {
+     "cat": "cat/shibh_jumla"
+    }
+   ],
+   "order_note": "may precede the ism only when it is a shibh jumla (إن في ذلك لعبرة)",
+   "clause_function": "khabariyya",
+   "qac": "predx",
+   "status": "core"
+  },
+  {
+   "id": "role/ism_la",
+   "ar": "اسم لا النافية للجنس",
+   "en": "noun negated generically",
+   "family": "fam/nawasikh",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_la_nafiya_lil_jins"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism",
+     "requires": [
+      {
+       "pred": "pred/filler_attr",
+       "attr": "attr/definiteness",
+       "value": "nakira"
+      }
+     ]
+    }
+   ],
+   "note": "single noun is mabni 'ala ma yunsab bih in a nasb position; mudaf and shabih bil-mudaf are mansub",
+   "status": "core"
+  },
+  {
+   "id": "role/khabar_la",
+   "ar": "خبر لا النافية للجنس",
+   "family": "fam/nawasikh",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_la_nafiya_lil_jins"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/shibh_jumla"
+    },
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "implicit": [
+    "mahdhuf"
+   ],
+   "note": "often elided (لا ضير)",
+   "status": "core"
+  },
+  {
+   "id": "role/ism_ma",
+   "ar": "اسم ما الحجازية وأخواتها",
+   "en": "subject of ma/la/lata/in resembling laysa",
+   "family": "fam/nawasikh",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_ma_hijaziyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "status": "extended"
+  },
+  {
+   "id": "role/khabar_ma",
+   "ar": "خبر ما الحجازية وأخواتها",
+   "family": "fam/nawasikh",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_ma_hijaziyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cx": "cx/jar_majrur",
+     "note": "with an extra ba' (وما ربك بظلام): jarr in form, nasb in position"
+    }
+   ],
+   "status": "extended"
+  },
+  {
+   "id": "role/maful_bih",
+   "ar": "مفعول به",
+   "en": "direct object",
+   "family": "fam/fudla",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya_wasf",
+    "cx/ism_amil",
+    "cx/jumla_ism_fiil",
+    "cx/jumla_nida"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "class": "class/damir_muttasil"
+    },
+    {
+     "class": "class/damir_munfasil",
+     "note": "إياك نعبد"
+    },
+    {
+     "cat": "cat/masdar_muawwal"
+    },
+    {
+     "cat": "cat/jumla",
+     "note": "maqul al-qawl; second object of zanna-verbs; third of a'lama; clause after a suspended governor (ta'liq)"
+    }
+   ],
+   "cardinality": {
+    "default": "0..3",
+    "note": "depends on the verb's transitivity (attr/transitivity, lex/zanna, lex/alama_ara)"
+   },
+   "implicit": [
+    "mahdhuf"
+   ],
+   "clause_function": "mafuliyya",
+   "governor": {
+    "default": "sibling:role/fiil"
+   },
+   "qac": "obj",
+   "status": "core"
+  },
+  {
+   "id": "role/maful_mutlaq",
+   "ar": "مفعول مطلق",
+   "en": "cognate (absolute) object",
+   "family": "fam/fudla",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/ism_amil"
+   ],
+   "accepts": [
+    {
+     "class": "class/masdar"
+    },
+    {
+     "cat": "cat/ism",
+     "note": "substitutes: description, number, demonstrative, كل/بعض, synonym masdar; add qual/naib_an_maful_mutlaq"
+    }
+   ],
+   "note": "Can stand without an overt verb (صبرا، سقيا) with an implicit governor",
+   "qac": "cog",
+   "status": "core"
+  },
+  {
+   "id": "role/maful_fih",
+   "ar": "مفعول فيه",
+   "alt": [
+    {
+     "ar": "ظرف"
+    },
+    {
+     "ar": "المحل",
+     "school": "school/kufi",
+     "verify": true
+    }
+   ],
+   "en": "adverbial of time or place",
+   "family": "fam/fudla",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/ism_amil"
+   ],
+   "accepts": [
+    {
+     "class": "class/zarf"
+    },
+    {
+     "cat": "cat/ism",
+     "note": "substitutes for a zarf; add qual/naib_an_zarf"
+    }
+   ],
+   "cardinality": {
+    "default": "0..*"
+   },
+   "note": "Also a shibh jumla that needs a muta'allaq bih; draw rel/taalluq when the head is not the clause's verb",
+   "status": "core"
+  },
+  {
+   "id": "role/maful_lah",
+   "ar": "مفعول لأجله",
+   "alt": [
+    {
+     "ar": "مفعول له"
+    }
+   ],
+   "en": "object of purpose",
+   "family": "fam/fudla",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_fiiliyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/masdar"
+    }
+   ],
+   "qac": "prp",
+   "status": "core"
+  },
+  {
+   "id": "role/maful_maah",
+   "ar": "مفعول معه",
+   "en": "comitative object",
+   "family": "fam/fudla",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_fiiliyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "note": "follows واو المعية, which is a sibling with role/harf_maiyya",
+   "qac": "com",
+   "status": "core"
+  },
+  {
+   "id": "role/hal",
+   "ar": "حال",
+   "en": "circumstantial qualifier",
+   "family": "fam/fudla",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya",
+    "cx/jumla_ismiyya_wasf",
+    "cx/jumla_kana",
+    "cx/ism_amil",
+    "cx/jumla_inna",
+    "cx/murakkab_hali"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism",
+     "note": "usually indefinite and derived"
+    },
+    {
+     "cat": "cat/jumla",
+     "requires": [
+      {
+       "pred": "pred/any",
+       "of": [
+        {
+         "pred": "pred/filler_contains_relation",
+         "rel": "rel/raabit",
+         "to": "relation:rel/sahib_hal"
+        },
+        {
+         "pred": "pred/filler_has_child_role",
+         "role": "role/harf_hal"
+        }
+       ]
+      }
+     ],
+     "note": "rabit is the waw of hal, a pronoun, or both"
+    },
+    {
+     "cat": "cat/shibh_jumla",
+     "note": "attached to an elided hal (متعلق بمحذوف حال)"
+    }
+   ],
+   "cardinality": {
+    "default": "0..*"
+   },
+   "expects_relation": "rel/sahib_hal",
+   "clause_function": "haliyya",
+   "note": "Tarkib groups the hal with its owner instead (cx/murakkab_hali; Solving Tarkeeb pp. 7-8, 41-42, 128). Both analyses are supported.",
+   "qac": "circ",
+   "status": "core"
+  },
+  {
+   "id": "role/tamyiz",
+   "ar": "تمييز",
+   "alt": [
+    {
+     "ar": "التفسير",
+     "school": "school/kufi",
+     "verify": true
+    }
+   ],
+   "en": "specification",
+   "family": "fam/fudla",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya",
+    "cx/jumla_madh_dhamm",
+    "cx/murakkab_tamyizi",
+    "cx/ism_amil"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "note": "tamyiz dhat lives in cx/murakkab_tamyizi; Arab i'rab makes tamyiz nisba a clause-level child (طاب زيد نفسا). Tarkib groups it with the noun it clarifies (تزيد الحكمة الشريف شرفا: the مميز and تمييز become the مفعول به; Solving Tarkeeb p. 31).",
+   "qac": "spec",
+   "status": "core"
+  },
+  {
+   "id": "role/mustathna",
+   "ar": "مستثنى",
+   "en": "excepted element",
+   "family": "fam/fudla",
+   "case": "by_construction",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "expects_relation": "rel/mustathna_minh",
+   "note": "With illa in a complete affirmative sentence it is mansub; in a complete negative one it may follow the excepted-from as badal; in an incomplete (mufarragh) sentence there is no mustathna: the noun takes the missing role and illa is adat hasr (QAC tag RES). With ghayr/siwa the excepted element is ghayr itself; with khala/'ada/hasha the noun is maf'ul bih (verb reading) or majrur (particle reading), both attested analyses.\n",
+   "qac": "exp",
+   "status": "core",
+   "verify": true
+  },
+  {
+   "id": "role/mutaalliq",
+   "ar": "متعلق",
+   "alt": [
+    {
+     "ar": "شبه جملة متعلقة"
+    }
+   ],
+   "en": "attached prepositional phrase or zarf",
+   "family": "fam/fudla",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya",
+    "cx/jumla_ismiyya_wasf",
+    "cx/jumla_kana",
+    "cx/ism_amil",
+    "cx/jumla_inna"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/shibh_jumla"
+    }
+   ],
+   "cardinality": {
+    "default": "0..*"
+   },
+   "expects_relation": "rel/taalluq",
+   "note": "Tarkib lists the PP as متعلق of the governor in the same composition; when the head is elsewhere or elided, also draw rel/taalluq. Solving Tarkeeb names an elided head ثابت or كائن and joins it with its متعلق into the خبر, صفة or حال (pp. 11-12, 42, 90). Qabawa prefers a derived noun over a verb for the elided general kawn and gives the case position to it, not to the PP (pp. 9, 320).",
+   "qac": "link",
+   "status": "core"
+  },
+  {
+   "id": "role/jumla_talab",
+   "ar": "جملة الطلب",
+   "en": "command or request clause",
+   "family": "fam/fudla",
+   "case": "none",
+   "parents": [
+    "cx/jumla_talab_wa_jawab"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "status": "draft",
+   "verify": true
+  },
+  {
+   "id": "role/jawab_talab",
+   "ar": "جواب الطلب",
+   "en": "jussive result of a command",
+   "family": "fam/fudla",
+   "case": "jazm",
+   "parents": [
+    "cx/jumla_talab_wa_jawab"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "note": "Alternative analysis: jawab of an implicit condition (إن تدرس تنجح)",
+   "qac": "imrs",
+   "status": "extended",
+   "verify": true
+  },
+  {
+   "id": "role/manut",
+   "ar": "منعوت",
+   "alt": [
+    {
+     "ar": "موصوف",
+     "school": "school/tarkib"
+    }
+   ],
+   "en": "noun described",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_tawsifi"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/naat",
+   "ar": "نعت",
+   "alt": [
+    {
+     "ar": "صفة",
+     "school": "school/basri"
+    },
+    {
+     "ar": "نعت",
+     "school": "school/kufi"
+    },
+    {
+     "ar": "صفة",
+     "school": "school/tarkib"
+    }
+   ],
+   "en": "attributive adjective",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_tawsifi"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla",
+     "requires": [
+      {
+       "pred": "pred/sibling_attr",
+       "role": "role/manut",
+       "attr": "attr/definiteness",
+       "value": "nakira"
+      },
+      {
+       "pred": "pred/filler_contains_relation",
+       "rel": "rel/raabit",
+       "to": "sibling:role/manut"
+      }
+     ]
+    },
+    {
+     "cat": "cat/shibh_jumla",
+     "requires": [
+      {
+       "pred": "pred/sibling_attr",
+       "role": "role/manut",
+       "attr": "attr/definiteness",
+       "value": "nakira"
+      }
+     ]
+    }
+   ],
+   "agreement_note": "haqiqi: case, definiteness, gender, number; sababi: case and definiteness (gender with the following noun)",
+   "note": "A 'cut' na't (na't maqtu') changes the structure: it becomes maf'ul bih or khabar of an implicit governor; build it as an alternative analysis",
+   "clause_function": "tabia_li_mufrad",
+   "cardinality": {
+    "default": "1..*"
+   },
+   "qac": "adj",
+   "status": "core"
+  },
+  {
+   "id": "role/matuf_alayh",
+   "ar": "معطوف عليه",
+   "en": "first conjunct",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_atfi"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla"
+    },
+    {
+     "cat": "cat/shibh_jumla"
+    },
+    {
+     "cat": "cat/fiil"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/harf_atf",
+   "ar": "حرف عطف",
+   "en": "conjunction",
+   "family": "fam/tawabi",
+   "case": "none",
+   "parents": [
+    "cx/murakkab_atfi"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_atf"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/matuf",
+   "ar": "معطوف",
+   "alt": [
+    {
+     "ar": "معطوف عطف نسق"
+    }
+   ],
+   "en": "following conjunct",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_atfi"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla"
+    },
+    {
+     "cat": "cat/shibh_jumla"
+    },
+    {
+     "cat": "cat/fiil"
+    }
+   ],
+   "clause_function": "tabia_li_jumla_dhat_mahall",
+   "note": "qualify with qual/ala_al_mahall or qual/ala_al_tawahhum when the case follows a position or an imagined form",
+   "qac": "conj",
+   "status": "core"
+  },
+  {
+   "id": "role/mubdal_minh",
+   "ar": "مبدل منه",
+   "en": "noun replaced",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_badali"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/badal",
+   "ar": "بدل",
+   "alt": [
+    {
+     "ar": "الترجمة / التبيين / التكرير",
+     "school": "school/kufi",
+     "verify": true
+    }
+   ],
+   "en": "apposition (substitute)",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_badali"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "governor": {
+    "note": "some hold the badal has an implicit repeated governor (على نية تكرار العامل)",
+    "verify": true
+   },
+   "qac": "app",
+   "status": "core"
+  },
+  {
+   "id": "role/muakkad",
+   "ar": "مؤكَّد",
+   "en": "emphasized element",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_tawkidi"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla"
+    },
+    {
+     "cat": "cat/fiil"
+    },
+    {
+     "cat": "cat/harf"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/tawkid",
+   "ar": "توكيد",
+   "en": "emphasis",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_tawkidi"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla"
+    },
+    {
+     "cat": "cat/fiil"
+    },
+    {
+     "cat": "cat/harf"
+    }
+   ],
+   "note": "lafzi repeats any category; ma'nawi uses نفس، عين، كل، جميع، كلا، كلتا + pronoun",
+   "status": "core"
+  },
+  {
+   "id": "role/mubayyan",
+   "ar": "مبيَّن",
+   "en": "element clarified",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_bayani"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "status": "extended"
+  },
+  {
+   "id": "role/atf_bayan",
+   "ar": "عطف بيان",
+   "en": "explicative apposition",
+   "family": "fam/tawabi",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_bayani"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "note": "Often interchangeable with badal mutabiq; record as alternative analyses",
+   "status": "extended"
+  },
+  {
+   "id": "role/mudaf",
+   "ar": "مضاف",
+   "en": "annexing noun (head of idafa)",
+   "family": "fam/murakkab",
+   "case": "by_construction",
+   "parents": [
+    "cx/murakkab_idafi"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism",
+     "requires": [
+      {
+       "pred": "pred/not",
+       "of": {
+        "pred": "pred/filler_class",
+        "class": [
+         "class/damir"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "head_of": "cx/murakkab_idafi",
+   "status": "core"
+  },
+  {
+   "id": "role/mudaf_ilayh",
+   "ar": "مضاف إليه",
+   "en": "annexed noun (genitive complement)",
+   "family": "fam/murakkab",
+   "case": "jarr",
+   "parents": [
+    "cx/murakkab_idafi"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "class": "class/damir_muttasil"
+    },
+    {
+     "cat": "cat/masdar_muawwal"
+    },
+    {
+     "cat": "cat/jumla",
+     "note": "after إذ، إذا، حيث، يوم، حين ... (clause in a jarr position)"
+    }
+   ],
+   "clause_function": "mudaf_ilayha",
+   "qac": "poss",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_jarr",
+   "ar": "حرف جر",
+   "alt": [
+    {
+     "ar": "حرف خفض",
+     "school": "school/kufi"
+    }
+   ],
+   "en": "preposition",
+   "family": "fam/murakkab",
+   "case": "none",
+   "parents": [
+    "cx/jar_majrur"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_jarr"
+    }
+   ],
+   "qac": "gen",
+   "status": "core",
+   "sources": [
+    "src/dorar"
+   ]
+  },
+  {
+   "id": "role/majrur",
+   "ar": "اسم مجرور",
+   "alt": [
+    {
+     "ar": "مجرور",
+     "school": "school/tarkib"
+    }
+   ],
+   "en": "object of a preposition",
+   "family": "fam/murakkab",
+   "case": "jarr",
+   "parents": [
+    "cx/jar_majrur"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "class": "class/damir_muttasil"
+    },
+    {
+     "cat": "cat/masdar_muawwal"
+    },
+    {
+     "cat": "cat/mahki"
+    }
+   ],
+   "head_of": null,
+   "status": "core"
+  },
+  {
+   "id": "role/mumayyaz",
+   "ar": "مميَّز",
+   "en": "specified element",
+   "family": "fam/murakkab",
+   "case": "by_construction",
+   "parents": [
+    "cx/murakkab_tamyizi"
+   ],
+   "accepts": [
+    {
+     "class": "class/adad"
+    },
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/adad_juz_awwal",
+   "ar": "الجزء الأول من العدد المركب",
+   "family": "fam/murakkab",
+   "case": "by_construction",
+   "parents": [
+    "cx/murakkab_adadi"
+   ],
+   "accepts": [
+    {
+     "class": "class/adad"
+    }
+   ],
+   "status": "extended"
+  },
+  {
+   "id": "role/adad_juz_thani",
+   "ar": "الجزء الثاني من العدد المركب",
+   "family": "fam/murakkab",
+   "case": "none",
+   "parents": [
+    "cx/murakkab_adadi"
+   ],
+   "accepts": [
+    {
+     "class": "class/adad"
+    }
+   ],
+   "qac": "cpnd",
+   "status": "extended"
+  },
+  {
+   "id": "role/mazj_juz_awwal",
+   "ar": "صدر المركب المزجي",
+   "family": "fam/murakkab",
+   "case": "by_construction",
+   "parents": [
+    "cx/murakkab_mazji"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "status": "extended"
+  },
+  {
+   "id": "role/mazj_juz_thani",
+   "ar": "عجز المركب المزجي",
+   "family": "fam/murakkab",
+   "case": "none",
+   "parents": [
+    "cx/murakkab_mazji"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "status": "extended"
+  },
+  {
+   "id": "role/mawsul",
+   "ar": "اسم موصول",
+   "alt": [
+    {
+     "ar": "موصول"
+    }
+   ],
+   "en": "relative noun",
+   "family": "fam/murakkab",
+   "case": "by_construction",
+   "parents": [
+    "cx/mawsul_sila"
+   ],
+   "accepts": [
+    {
+     "class": "class/ism_mawsul"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/sila",
+   "ar": "صلة الموصول",
+   "en": "relative clause",
+   "family": "fam/murakkab",
+   "case": "none",
+   "parents": [
+    "cx/mawsul_sila"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla",
+     "requires": [
+      {
+       "pred": "pred/filler_contains_relation",
+       "rel": "rel/aid",
+       "to": "sibling:role/mawsul"
+      },
+      {
+       "pred": "pred/filler_facet",
+       "facet": "facet/modality",
+       "value": "khabariyya"
+      }
+     ]
+    },
+    {
+     "cat": "cat/shibh_jumla"
+    },
+    {
+     "cat": "cat/ism",
+     "requires": [
+      {
+       "pred": "pred/sibling_class",
+       "role": "role/mawsul",
+       "class": [
+        "class/al_mawsula"
+       ]
+      }
+     ],
+     "note": "explicit description after al- read as a relative"
+    }
+   ],
+   "clause_function": "sila",
+   "qac": "sub",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_masdari",
+   "ar": "حرف مصدري",
+   "en": "subordinating particle",
+   "family": "fam/murakkab",
+   "case": "none",
+   "parents": [
+    "cx/masdar_muawwal"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_masdari"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/sila_harfiyya",
+   "ar": "صلة الموصول الحرفي",
+   "en": "clause of an interpreted masdar",
+   "family": "fam/murakkab",
+   "case": "none",
+   "parents": [
+    "cx/masdar_muawwal"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "clause_function": "sila",
+   "qac": "sub",
+   "status": "core"
+  },
+  {
+   "id": "role/mahki",
+   "ar": "محكي",
+   "en": "quoted material",
+   "family": "fam/murakkab",
+   "case": "none",
+   "parents": [
+    "cx/hikaya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    },
+    {
+     "cat": "cat/jumla"
+    },
+    {
+     "cat": "cat/shibh_jumla"
+    },
+    {
+     "cat": "cat/fiil"
+    },
+    {
+     "cat": "cat/harf"
+    }
+   ],
+   "status": "extended"
+  },
+  {
+   "id": "role/amil_wasf",
+   "ar": "العامل (اسم مشتق أو مصدر)",
+   "en": "governing derived noun or masdar",
+   "family": "fam/murakkab",
+   "case": "by_construction",
+   "parents": [
+    "cx/ism_amil"
+   ],
+   "accepts": [
+    {
+     "class": [
+      "class/ism_fail",
+      "class/ism_maful",
+      "class/sifa_mushabbaha",
+      "class/sighat_mubalagha",
+      "class/ism_tafdil",
+      "class/masdar",
+      "class/ism_fiil"
+     ]
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "role/adat_shart",
+   "ar": "أداة شرط",
+   "en": "conditional particle",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_shartiyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_shart"
+    }
+   ],
+   "note": "When the conditional word is a noun (من، ما، متى ...) it plays a nominal role instead; see cx/shart_pair",
+   "status": "core"
+  },
+  {
+   "id": "role/jumlat_shart",
+   "ar": "فعل الشرط / جملة الشرط",
+   "alt": [
+    {
+     "ar": "شرط",
+     "school": "school/tarkib"
+    }
+   ],
+   "en": "protasis",
+   "family": "fam/asalib",
+   "case": "by_construction",
+   "parents": [
+    "cx/jumla_shartiyya",
+    "cx/shart_pair"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "clause_function": null,
+   "note": "classified as having no position",
+   "qac": "cond",
+   "status": "core"
+  },
+  {
+   "id": "role/jawab_shart",
+   "ar": "جواب الشرط",
+   "alt": [
+    {
+     "ar": "جزاء",
+     "school": "school/tarkib",
+     "note": "Solving Tarkeeb pp. 21, 38; a preceding main clause with لو/إن الوصلية is a جزاء مقدم (p. 133)"
+    }
+   ],
+   "en": "apodosis",
+   "family": "fam/asalib",
+   "case": "by_construction",
+   "parents": [
+    "cx/jumla_shartiyya",
+    "cx/shart_pair",
+    "cx/amma_tafsil"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "implicit": [
+    "mahdhuf"
+   ],
+   "note": "jazm position when the condition is jussive and the jawab carries fa'/idha; otherwise no position",
+   "expects_relation": "rel/dalil",
+   "qac": "rslt",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_rabit",
+   "ar": "رابط الجواب",
+   "en": "linking fa'/idha of the apodosis",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya",
+    "cx/amma_tafsil"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_rabit"
+    },
+    {
+     "class": "class/harf_mufajaa"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/jumlat_qasam",
+   "ar": "جملة القسم",
+   "en": "oath clause (with an overt oath verb)",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_qasamiyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "note": "e.g. أقسم بمواقع النجوم: verb + hidden subject + PP holding the muqsam bih",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_qasam",
+   "ar": "حرف قسم",
+   "en": "oath particle",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_qasamiyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_qasam"
+    },
+    {
+     "class": "class/harf_jarr"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/fiil_qasam",
+   "ar": "فعل القسم",
+   "en": "oath verb",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_qasamiyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/fiil"
+    }
+   ],
+   "implicit": [
+    "mahdhuf"
+   ],
+   "note": "usually elided (أقسم)",
+   "status": "core"
+  },
+  {
+   "id": "role/muqsam_bih",
+   "ar": "مقسم به",
+   "en": "thing sworn by",
+   "family": "fam/asalib",
+   "case": "jarr",
+   "parents": [
+    "cx/jumla_qasamiyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/jawab_qasam",
+   "ar": "جواب القسم",
+   "en": "what is sworn",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_qasamiyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "implicit": [
+    "mahdhuf"
+   ],
+   "clause_function": "jawab_qasam",
+   "expects_relation": "rel/dalil",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_nida",
+   "ar": "حرف نداء",
+   "en": "vocative particle",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_nida"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_nida"
+    }
+   ],
+   "implicit": [
+    "mahdhuf"
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/munada",
+   "ar": "منادى",
+   "en": "addressee",
+   "family": "fam/asalib",
+   "case": "nasb",
+   "parents": [
+    "cx/jumla_nida"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "note": "Solving Tarkeeb pp. 113-115 makes the addressee the مفعول به of the implied أدعو inside the نداء group, and uses the label منادى for the addressed content (role/jawab_nida).",
+   "governor": {
+    "basri": "implicit verb أدعو/أنادي (يا substitutes for it)",
+    "other": "the particle itself",
+    "verify": true
+   },
+   "qac": "voc",
+   "status": "core"
+  },
+  {
+   "id": "role/adat_istithna",
+   "ar": "أداة استثناء",
+   "en": "exceptive particle",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/adat_istithna"
+    },
+    {
+     "class": "class/fiil",
+     "note": "خلا/عدا/حاشا read as verbs"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/adat_hasr",
+   "ar": "أداة حصر",
+   "en": "restriction particle",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/jumla_ismiyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/adat_hasr"
+    },
+    {
+     "class": "class/adat_istithna"
+    }
+   ],
+   "qac": "res",
+   "status": "core"
+  },
+  {
+   "id": "role/makhsus",
+   "ar": "المخصوص بالمدح أو الذم",
+   "en": "specified object of praise or blame",
+   "family": "fam/asalib",
+   "case": "rafa",
+   "parents": [
+    "cx/jumla_madh_dhamm"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "note": "Analyses: postponed mubtada' (the preceding clause is its khabar) or khabar of an elided mubtada'. Build either as an alternative.",
+   "status": "extended",
+   "verify": true
+  },
+  {
+   "id": "role/harf_tafsil",
+   "ar": "حرف شرط وتفصيل",
+   "en": "amma",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/amma_tafsil"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_tafsil"
+    }
+   ],
+   "qac": "exl",
+   "status": "core"
+  },
+  {
+   "id": "role/ism_fiil",
+   "ar": "اسم فعل",
+   "en": "verbal interjection-noun",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_ism_fiil"
+   ],
+   "accepts": [
+    {
+     "class": "class/ism_fiil"
+    }
+   ],
+   "status": "extended"
+  },
+  {
+   "id": "role/damir_fasl",
+   "ar": "ضمير الفصل",
+   "alt": [
+    {
+     "ar": "عماد",
+     "school": "school/kufi"
+    }
+   ],
+   "en": "separating pronoun",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumla_ismiyya",
+    "cx/jumla_kana",
+    "cx/jumla_inna"
+   ],
+   "accepts": [
+    {
+     "class": "class/damir_munfasil"
+    }
+   ],
+   "note": "No case position for most; some analyses make it mubtada' instead (then the structure changes)",
+   "status": "extended",
+   "verify": true
+  },
+  {
+   "id": "role/harf_nafy",
+   "ar": "حرف نفي",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_nafy"
+    }
+   ],
+   "qac": "neg",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_nahy",
+   "ar": "لا الناهية",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/fiil_murakkab"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_nahy"
+    }
+   ],
+   "qac": "pro",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_amr",
+   "ar": "لام الأمر",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_amr"
+    }
+   ],
+   "qac": "impv",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_jazim",
+   "ar": "حرف جزم",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/fiil_murakkab"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_jazim"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/harf_nasib",
+   "ar": "حرف نصب",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/fiil_murakkab"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_nasib"
+    }
+   ],
+   "note": "أن is usually harf_masdari inside cx/masdar_muawwal",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_istifham",
+   "ar": "حرف استفهام",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_istifham"
+    }
+   ],
+   "qac": "intg",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_tawkid",
+   "ar": "حرف توكيد",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_tawkid"
+    }
+   ],
+   "qac": "emph",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_istiqbal",
+   "ar": "حرف استقبال",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/fiil_murakkab"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_istiqbal"
+    }
+   ],
+   "qac": "fut",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_tahqiq",
+   "ar": "حرف تحقيق",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya",
+    "cx/fiil_murakkab"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_tahqiq"
+    }
+   ],
+   "qac": "cert",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_zaid",
+   "ar": "حرف زائد",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_zaid"
+    },
+    {
+     "class": "class/harf_jarr"
+    }
+   ],
+   "qac": "sup",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_kaff",
+   "ar": "حرف كاف",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_inna",
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_kaff"
+    }
+   ],
+   "note": "إنما: inna + ma kaffa cancels government",
+   "qac": "prev",
+   "status": "core"
+  },
+  {
+   "id": "role/harf_tanbih",
+   "ar": "حرف تنبيه",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_tanbih"
+    }
+   ],
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_jawab",
+   "ar": "حرف جواب",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause",
+    "cx/nass"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_jawab"
+    }
+   ],
+   "qac": "ans",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_istidrak",
+   "ar": "حرف استدراك",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_istidrak"
+    }
+   ],
+   "qac": "amd",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_idrab",
+   "ar": "حرف إضراب",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause",
+    "cx/nass"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_idrab"
+    }
+   ],
+   "qac": "ret",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_radd",
+   "ar": "حرف ردع",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause",
+    "cx/nass"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_radd"
+    }
+   ],
+   "qac": "avr",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_tahdid",
+   "ar": "حرف تحضيض",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_tahdid"
+    }
+   ],
+   "qac": "exh",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_ibtida",
+   "ar": "حرف ابتداء",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_ibtida"
+    }
+   ],
+   "qac": "inc",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_istinaf",
+   "ar": "حرف استئناف",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause",
+    "cx/nass"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_istinaf"
+    },
+    {
+     "class": "class/harf_atf",
+     "note": "the same و/ف is analysed as resumptive or coordinating"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/harf_mufajaa",
+   "ar": "حرف فجاءة",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_mufajaa"
+    }
+   ],
+   "qac": "sur",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_tafsir",
+   "ar": "حرف تفسير",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_tafsir"
+    }
+   ],
+   "qac": "int",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_tasawiya",
+   "ar": "حرف تسوية",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_tasawiya"
+    }
+   ],
+   "qac": "eq",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_sababiyya",
+   "ar": "فاء السببية",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_sababiyya"
+    }
+   ],
+   "qac": "caus",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_hal",
+   "ar": "واو الحال",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_hal"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/harf_maiyya",
+   "ar": "واو المعية",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_fiiliyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_maiyya"
+    }
+   ],
+   "status": "core"
+  },
+  {
+   "id": "role/jumla_ibtidaiyya",
+   "ar": "جملة ابتدائية",
+   "en": "opening clause",
+   "family": "fam/nass",
+   "case": "none",
+   "parents": [
+    "cx/nass"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "clause_function": "ibtidaiyya",
+   "status": "core"
+  },
+  {
+   "id": "role/jumla_istinafiyya",
+   "ar": "جملة استئنافية",
+   "en": "resumptive clause",
+   "family": "fam/nass",
+   "case": "none",
+   "parents": [
+    "cx/nass",
+    "any_clause"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "clause_function": "istinafiyya",
+   "status": "core"
+  },
+  {
+   "id": "role/jumla_mutarida",
+   "ar": "جملة اعتراضية",
+   "en": "parenthetical clause",
+   "family": "fam/nass",
+   "case": "none",
+   "parents": [
+    "any"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "clause_function": "mutarida",
+   "note": "Usually sits inside the span of its host: expect a discontinuous host",
+   "status": "core"
+  },
+  {
+   "id": "role/jumla_tafsiriyya",
+   "ar": "جملة تفسيرية",
+   "en": "explanatory clause",
+   "family": "fam/nass",
+   "case": "none",
+   "parents": [
+    "any"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "clause_function": "tafsiriyya",
+   "expects_relation": "rel/tafsir",
+   "status": "core"
+  },
+  {
+   "id": "role/dhu_al_hal",
+   "ar": "ذو الحال",
+   "alt": [
+    {
+     "ar": "صاحب الحال"
+    }
+   ],
+   "en": "owner of the hal, inside a hal group",
+   "family": "fam/murakkab",
+   "defn": "The constituent a hal describes, when tarkib groups the hal with it; the group then fills that constituent's role (for example fa'il).",
+   "case": "by_construction",
+   "parents": [
+    "cx/murakkab_hali"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "implicit": [
+    "mustatir",
+    "contained"
+   ],
+   "note": "pp. 7-8, 41-42, 128. Often a pronoun inside the verb, so the group is discontinuous.",
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/ism_ishara",
+   "ar": "اسم الإشارة",
+   "en": "demonstrative heading a demonstrative group",
+   "family": "fam/murakkab",
+   "case": "by_construction",
+   "parents": [
+    "cx/murakkab_ishari"
+   ],
+   "accepts": [
+    {
+     "class": "class/ism_ishara"
+    }
+   ],
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/mushar_ilayh",
+   "ar": "مشار إليه",
+   "en": "noun pointed out",
+   "family": "fam/murakkab",
+   "case": "follows",
+   "parents": [
+    "cx/murakkab_ishari"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "note": "p. 10. Arab i'rab usually makes it badal, na't or atf bayan.",
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/qawl",
+   "ar": "قول",
+   "en": "speech act (verb of saying with its subject and attachments)",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/jumlat_qawl"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla",
+     "note": "a verbal clause without its quoted content"
+    }
+   ],
+   "note": "p. 113 and n. 53 (p. 115): قول is like the verb, مقولة like its object",
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/maqula",
+   "ar": "مقولة",
+   "alt": [
+    {
+     "ar": "مقول القول"
+    }
+   ],
+   "en": "quoted content",
+   "family": "fam/asalib",
+   "case": "nasb",
+   "parents": [
+    "cx/jumlat_qawl",
+    "cx/jumla_fiiliyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    },
+    {
+     "cat": "cat/ism"
+    }
+   ],
+   "clause_function": "mafuliyya",
+   "note": "Tarkib gives no case; Arab i'rab: في محل نصب مفعول به. pp. 113-115, 128, 142",
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/mufassar",
+   "ar": "مفسَّر",
+   "en": "clause being explained",
+   "family": "fam/nass",
+   "case": "none",
+   "parents": [
+    "cx/jumla_mufassara"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "note": "pp. 113-115",
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/tafsir",
+   "ar": "تفسير",
+   "en": "explanation",
+   "family": "fam/nass",
+   "case": "none",
+   "parents": [
+    "cx/jumla_mufassara"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/muallal",
+   "ar": "معلَّل",
+   "en": "clause given a reason",
+   "family": "fam/nass",
+   "case": "none",
+   "parents": [
+    "cx/jumla_taliliyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "note": "pp. 116-121",
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/talil",
+   "ar": "تعليل",
+   "en": "reason clause",
+   "family": "fam/nass",
+   "case": "none",
+   "parents": [
+    "cx/jumla_taliliyya"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/harf_talil",
+   "ar": "حرف التعليل",
+   "en": "particle of reason (فاء التعليل)",
+   "family": "fam/huruf",
+   "case": "none",
+   "parents": [
+    "cx/jumla_taliliyya"
+   ],
+   "accepts": [
+    {
+     "class": "class/harf_atf"
+    },
+    {
+     "class": "class/harf"
+    }
+   ],
+   "note": "Solving Tarkeeb labels it فاء التعليل (pp. 116, 119)",
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/nida",
+   "ar": "نداء",
+   "en": "the call (يا standing for أدعو",
+   "with its implied subject and the addressee)": null,
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/nida_wa_jawab"
+   ],
+   "accepts": [
+    {
+     "cx": "cx/jumla_nida"
+    },
+    {
+     "cx": "cx/jumla_fiiliyya",
+     "note": "as built by preset/nida_sibawayh"
+    }
+   ],
+   "note": "p. 113",
+   "origin": "P",
+   "status": "extended"
+  },
+  {
+   "id": "role/jawab_nida",
+   "ar": "جواب النداء",
+   "alt": [
+    {
+     "ar": "منادى",
+     "school": "school/tarkib",
+     "note": "Solving Tarkeeb pp. 113-115 uses this label for the addressed content; check the Urdu original (gap G32)"
+    }
+   ],
+   "en": "content addressed after a vocative",
+   "family": "fam/asalib",
+   "case": "none",
+   "parents": [
+    "cx/nida_wa_jawab"
+   ],
+   "accepts": [
+    {
+     "cat": "cat/jumla"
+    }
+   ],
+   "clause_function": "istinafiyya",
+   "note": "Qabawa lists جواب النداء among resumptive clauses with no position (contents, ch. 2)",
+   "origin": "T",
+   "status": "extended"
+  }
+ ],
+ "constructions": [
+  {
+   "id": "cx/jumla_ismiyya",
+   "ar": "جملة اسمية",
+   "en": "nominal sentence",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "(harf_ibtida | harf_istifham | harf_nafy | harf_tanbih | harf_istinaf)* , mubtada , damir_fasl? , khabar+ , (mutaalliq | hal | tamyiz | mustathna | adat_istithna | adat_hasr)*",
+   "order": "free",
+   "facets": {
+    "facet/structure": "ismiyya",
+    "facet/modality": "khabariyya"
+   },
+   "label": "جملة {facet/structure} {facet/modality}",
+   "origin": "T",
+   "sources": [
+    "src/mughni"
+   ]
+  },
+  {
+   "id": "cx/jumla_ismiyya_wasf",
+   "ar": "جملة اسمية (مبتدأ وصف وفاعل سد مسد الخبر)",
+   "en": "nominal sentence with a descriptive mubtada' and a subject that replaces the khabar",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "(harf_istifham | harf_nafy)? , mubtada , (fail | naib_fail) , (maful_bih | mutaalliq | hal)*",
+   "order": "canonical",
+   "facets": {
+    "facet/structure": "ismiyya"
+   },
+   "note": "أقائم الزيدان؟ Ibn Hisham reports it as ismiyya (for those who allow it: al-Akhfash and the Kufans); another lexicon entry counts it fi'liyya. The fa'il takes qual/sadda_masadd_khabar.",
+   "origin": "T",
+   "sources": [
+    "src/mughni"
+   ]
+  },
+  {
+   "id": "cx/jumla_fiiliyya",
+   "ar": "جملة فعلية",
+   "en": "verbal sentence",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "(harf_istifham | harf_nafy | harf_nahy | harf_amr | harf_jazim | harf_nasib | harf_tawkid |\n harf_istiqbal | harf_tahqiq | harf_tahdid | harf_istinaf | harf_rabit | harf_sababiyya)* ,\nfiil , (fail | naib_fail) , (maful_bih{0,3} & maqula? & maful_mutlaq? & maful_fih* & maful_lah? & (harf_maiyya , maful_maah)? &\n hal* & tamyiz? & (adat_istithna , mustathna)* & adat_hasr? & mutaalliq*)",
+   "order": "free",
+   "facets": {
+    "facet/structure": "fiiliyya",
+    "facet/modality": "khabariyya"
+   },
+   "label": "جملة {facet/structure} {facet/modality}",
+   "note": "Imperative and prohibitive clauses set facet/modality to amr / nahy. role/maqula is the tarkib label for quoted speech kept inside the clause (Solving Tarkeeb pp. 128, 142).",
+   "origin": "T"
+  },
+  {
+   "id": "cx/jumla_kana",
+   "ar": "جملة كان وأخواتها",
+   "en": "kana-type clause",
+   "derived_from": {
+    "cx": "cx/jumla_ismiyya",
+    "map": {
+     "mubtada": "ism_kana",
+     "khabar": "khabar_kana"
+    }
+   },
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "(harf_nafy | harf_istifham | harf_istinaf)* , fiil_naqis , ism_kana , damir_fasl? , khabar_kana , (mutaalliq | hal)*",
+   "order": "free",
+   "facets": {
+    "facet/structure": "fiiliyya"
+   },
+   "label": "جملة {facet/structure} {facet/modality}",
+   "note": "Ibn Hisham classifies كان زيد قائما as fi'liyya, and Solving Tarkeeb labels a ليس clause جملة فعلية خبرية (p. 90). The template keeps ism/khabar kana as distinct roles.",
+   "origin": "T",
+   "sources": [
+    "src/mughni"
+   ]
+  },
+  {
+   "id": "cx/jumla_kada",
+   "ar": "جملة كاد وأخواتها",
+   "en": "clause of verbs of appropinquation, hope and inception",
+   "derived_from": {
+    "cx": "cx/jumla_ismiyya",
+    "map": {
+     "mubtada": "ism_kada",
+     "khabar": "khabar_kada"
+    }
+   },
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "fiil_naqis , ism_kada , khabar_kada",
+   "order": "canonical",
+   "facets": {
+    "facet/structure": "fiiliyya"
+   },
+   "note": "عسى can be 'complete' (tamma): عسى أن يقوم زيد, then the masdar mu'awwal is its fa'il; build that with cx/jumla_fiiliyya",
+   "origin": "T",
+   "verify": true
+  },
+  {
+   "id": "cx/jumla_inna",
+   "ar": "جملة إن وأخواتها",
+   "en": "inna-type clause",
+   "derived_from": {
+    "cx": "cx/jumla_ismiyya",
+    "map": {
+     "mubtada": "ism_inna",
+     "khabar": "khabar_inna"
+    }
+   },
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "harf_nasikh , harf_kaff? , ism_inna , damir_fasl? , harf_tawkid? , khabar_inna , (mutaalliq | hal)*",
+   "order": "free",
+   "facets": {
+    "facet/structure": "ismiyya"
+   },
+   "note": "Leading particles do not count for the sadr, so the clause stays ismiyya. With ما الكافة (إنما) government is cancelled: model the rest as cx/jumla_ismiyya or cx/jumla_fiiliyya inside.",
+   "origin": "T",
+   "sources": [
+    "src/mughni"
+   ]
+  },
+  {
+   "id": "cx/jumla_la_nafiya_lil_jins",
+   "ar": "جملة لا النافية للجنس",
+   "en": "clause with generic negation",
+   "derived_from": {
+    "cx": "cx/jumla_ismiyya",
+    "map": {
+     "mubtada": "ism_la",
+     "khabar": "khabar_la"
+    }
+   },
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "harf_nasikh , ism_la , khabar_la?",
+   "order": "canonical",
+   "facets": {
+    "facet/structure": "ismiyya",
+    "facet/polarity": "manfiyya"
+   },
+   "origin": "T"
+  },
+  {
+   "id": "cx/jumla_ma_hijaziyya",
+   "ar": "جملة ما الحجازية وأخواتها",
+   "en": "clause with ma/la/lata/in resembling laysa",
+   "derived_from": {
+    "cx": "cx/jumla_ismiyya",
+    "map": {
+     "mubtada": "ism_ma",
+     "khabar": "khabar_ma"
+    }
+   },
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "harf_nasikh , ism_ma , khabar_ma",
+   "order": "canonical",
+   "facets": {
+    "facet/structure": "ismiyya",
+    "facet/polarity": "manfiyya"
+   },
+   "origin": "T",
+   "status": "extended"
+  },
+  {
+   "id": "cx/jumla_shartiyya",
+   "ar": "جملة شرطية (بأداة حرفية)",
+   "en": "conditional sentence with a particle",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "adat_shart , jumlat_shart , jawab_shart",
+   "order": "canonical",
+   "facets": {
+    "facet/structure": "shartiyya"
+   },
+   "alt": [
+    {
+     "ar": "جملة شرطية جزائية",
+     "school": "school/tarkib",
+     "note": "شرط + جزاء (Solving Tarkeeb pp. 21, 38)"
+    }
+   ],
+   "note": "Ibn Hisham counts it fi'liyya; al-Zamakhshari and Qabawa (pp. 21-23) a separate type. Set facet/structure as your authority does. With لو/إن الوصلية, tarkib makes the preceding main clause a جزاء مقدم (Solving Tarkeeb p. 133): order is advisory, so the jawab may precede the particle.",
+   "origin": "T"
+  },
+  {
+   "id": "cx/shart_pair",
+   "ar": "جملتا الشرط والجواب",
+   "en": "protasis-apodosis pair governed by a conditional noun outside the pair",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "jumlat_shart , jawab_shart",
+   "order": "canonical",
+   "note": "For مَن يعمل سوءا يجز به: مَن is mubtada' (class/ism_shart) and governs both verbs in jazm (draw rel/amil). Which clause is the khabar is disputed (the protasis, the apodosis, or both); this pair construction lets the user express 'both'. Use alternatives for the others.\n",
+   "origin": "E"
+  },
+  {
+   "id": "cx/jumla_qasamiyya",
+   "ar": "جملة القسم",
+   "en": "oath sentence",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "harf_istinaf? , harf_zaid? , (jumlat_qasam | (fiil_qasam? , harf_qasam , muqsam_bih)) , jumla_mutarida* , jawab_qasam",
+   "order": "canonical",
+   "facets": {
+    "facet/modality": "qasam"
+   },
+   "note": "Two shapes: with an overt oath verb, the oath is its own verbal clause (jumlat_qasam) whose PP holds the muqsam bih; with an implicit verb (والله لأفعلن) the flat slots fiil_qasam/harf_qasam/muqsam_bih are used. The jawab may be elided or far away (draw rel/dalil).",
+   "origin": "T"
+  },
+  {
+   "id": "cx/jumla_nida",
+   "ar": "جملة النداء",
+   "en": "vocative sentence",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "fiil? , fail? , harf_nida? , (munada | maful_bih)",
+   "order": "canonical",
+   "facets": {
+    "facet/modality": "nida"
+   },
+   "note": "Sibawayh's analysis supplies an implicit verb (أدعو) as role/fiil; leave it out under the analysis where يا governs. Tarkib pairs this call (as role/nida) with the content that follows it in cx/nida_wa_jawab. Qabawa classes vocative sentences as fi'liyya because of the implied verb (p. 22).",
+   "origin": "T"
+  },
+  {
+   "id": "cx/jumla_madh_dhamm",
+   "ar": "جملة المدح والذم",
+   "en": "praise/blame sentence (ni'ma / bi'sa)",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "fiil , fail , tamyiz? , makhsus?",
+   "order": "canonical",
+   "facets": {
+    "facet/modality": "madh_dhamm"
+   },
+   "note": "Alternatives: makhsus as postponed mubtada' with the fi'l clause as khabar (then wrap in cx/jumla_ismiyya), or khabar of an elided mubtada'. Kufans held ni'ma/bi'sa to be nouns (Insaf).",
+   "origin": "P",
+   "verify": true
+  },
+  {
+   "id": "cx/jumla_ism_fiil",
+   "ar": "جملة اسم الفعل",
+   "en": "clause headed by a verbal noun-interjection",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "ism_fiil , fail , maful_bih?",
+   "order": "canonical",
+   "facets": {
+    "facet/structure": "ismiyya"
+   },
+   "note": "Ibn Hisham: هيهات العقيق is ismiyya; another lexicon entry: fi'liyya.",
+   "origin": "T",
+   "sources": [
+    "src/mughni"
+   ]
+  },
+  {
+   "id": "cx/jumla_talab_wa_jawab",
+   "ar": "الطلب وجوابه",
+   "en": "command with jussive result",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "jumla_talab , jawab_talab",
+   "slots_note": "jumla_talab is filled by any clause with facet/modality talabiyya",
+   "order": "canonical",
+   "origin": "E",
+   "status": "draft",
+   "verify": true
+  },
+  {
+   "id": "cx/amma_tafsil",
+   "ar": "أسلوب أما التفصيلية",
+   "en": "amma construction",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": null,
+   "content": "harf_tafsil , jawab_shart",
+   "order": "canonical",
+   "note": "The condition is implicit (مهما يكن من شيء) and the fa' of the jawab often lands inside the jawab's own clause (فأما اليتيم فلا تقهر: اليتيم is the object of تقهر, so the jawab clause is discontinuous around the fa'). Insert an implicit node for the condition if your analysis uses one. Solving Tarkeeb (p. 9) analyses وبعد فهذه...: the و stands for أمّا (qual/naib_an_amma), the phrase after it is a substitute شرط (qual/qaim_maqam_shart), and the فاء is جزائية.\n",
+   "origin": "T"
+  },
+  {
+   "id": "cx/murakkab_idafi",
+   "ar": "مركب إضافي",
+   "en": "construct phrase (idafa)",
+   "kind": "phrase",
+   "category": "cat/ism",
+   "head": "role/mudaf",
+   "content": "mudaf , mudaf_ilayh",
+   "order": "fixed",
+   "discontinuous": "allowed",
+   "note": "Separation of mudaf and mudaf ilayh is attested (Ibn 'Amir's reading of 6:137); grammarians disagreed on whether it is allowed outside poetry.",
+   "tarkib": "مرکب اضافی",
+   "origin": "T"
+  },
+  {
+   "id": "cx/murakkab_tawsifi",
+   "ar": "مركب وصفي (نعتي)",
+   "alt": [
+    {
+     "ar": "مركب توصيفي",
+     "note": "tarkib usage"
+    }
+   ],
+   "en": "noun-adjective phrase",
+   "kind": "phrase",
+   "category": "cat/ism",
+   "head": "role/manut",
+   "content": "manut , naat+",
+   "order": "fixed",
+   "discontinuous": "allowed",
+   "note": "A na't can be separated from its noun by a parenthetical (56:76: لقسم لو تعلمون عظيم).",
+   "tarkib": "مرکب توصیفی",
+   "origin": "P"
+  },
+  {
+   "id": "cx/murakkab_atfi",
+   "ar": "مركب عطفي",
+   "en": "coordination",
+   "kind": "phrase",
+   "category": "by_children",
+   "head": "role/matuf_alayh",
+   "content": "matuf_alayh , (harf_atf , matuf)+",
+   "order": "fixed",
+   "discontinuous": "allowed",
+   "alt": [
+    {
+     "ar": "جملة معطوفة",
+     "school": "school/tarkib",
+     "note": "label when the conjuncts are clauses (Solving Tarkeeb pp. 8, 12, 15)"
+    }
+   ],
+   "note": "Category follows the conjuncts (nominal, clausal, PP). Conjuncts may be separated (2:127: إبراهيم ... وإسماعيل).",
+   "origin": "T"
+  },
+  {
+   "id": "cx/murakkab_badali",
+   "ar": "مركب بدلي",
+   "en": "substitution (badal) phrase",
+   "kind": "phrase",
+   "category": "by_children",
+   "head": "role/mubdal_minh",
+   "content": "mubdal_minh , badal",
+   "order": "fixed",
+   "discontinuous": "allowed",
+   "origin": "E"
+  },
+  {
+   "id": "cx/murakkab_tawkidi",
+   "ar": "مركب توكيدي",
+   "en": "emphasis phrase",
+   "kind": "phrase",
+   "category": "by_children",
+   "head": "role/muakkad",
+   "content": "muakkad , tawkid+",
+   "order": "fixed",
+   "origin": "E"
+  },
+  {
+   "id": "cx/murakkab_bayani",
+   "ar": "مركب بياني (عطف بيان)",
+   "en": "explicative apposition phrase",
+   "kind": "phrase",
+   "category": "cat/ism",
+   "head": "role/mubayyan",
+   "content": "mubayyan , atf_bayan",
+   "order": "fixed",
+   "origin": "E",
+   "status": "extended"
+  },
+  {
+   "id": "cx/murakkab_tamyizi",
+   "ar": "مركب تمييزي",
+   "en": "specified-noun phrase (tamyiz dhat)",
+   "kind": "phrase",
+   "category": "cat/ism",
+   "head": "role/mumayyaz",
+   "content": "mumayyaz , tamyiz",
+   "order": "fixed",
+   "note": "Numbers and measures (عشرون رجلا، رطل زيتا). With 3–10 and hundreds the specifier is grammatically mudaf ilayh: use cx/murakkab_idafi. Tarkib also groups a tamyiz of relation with the noun it clarifies, and the group takes that noun's role (Solving Tarkeeb p. 31; n. 15 gives أحد عشر كوكبا).",
+   "discontinuous": "allowed",
+   "origin": "P",
+   "sources": [
+    "src/solving_tarkeeb"
+   ]
+  },
+  {
+   "id": "cx/murakkab_adadi",
+   "ar": "مركب عددي (بنائي)",
+   "alt": [
+    {
+     "ar": "مركب بنائي",
+     "note": "tarkib usage"
+    }
+   ],
+   "en": "compound numeral (11–19)",
+   "kind": "compound",
+   "category": "cat/ism",
+   "head": "role/adad_juz_awwal",
+   "content": "adad_juz_awwal , adad_juz_thani",
+   "order": "fixed",
+   "note": "Both parts built on fatha in a case position (except the first part of اثنا عشر/اثنتا عشرة).",
+   "tarkib": "مرکب بنائی",
+   "origin": "T"
+  },
+  {
+   "id": "cx/murakkab_mazji",
+   "ar": "مركب مزجي",
+   "en": "blended compound name",
+   "kind": "compound",
+   "category": "cat/ism",
+   "head": "role/mazj_juz_awwal",
+   "content": "mazj_juz_awwal , mazj_juz_thani",
+   "order": "fixed",
+   "note": "بعلبك، حضرموت. Tarkib manuals call the diptote kind مرکب منع صرف; names in -wayh (سيبويه) are a separate (sawti) type.",
+   "tarkib": "مرکب منع صرف",
+   "origin": "T",
+   "status": "extended",
+   "verify": true
+  },
+  {
+   "id": "cx/jar_majrur",
+   "ar": "جار ومجرور",
+   "alt": [
+    {
+     "ar": "شبه جملة"
+    }
+   ],
+   "en": "prepositional phrase",
+   "kind": "phrase",
+   "category": "cat/shibh_jumla",
+   "head": null,
+   "content": "harf_jarr , majrur",
+   "order": "fixed",
+   "note": "With an extra (za'id) preposition the phrase does not need a muta'allaq: give the composition the majrur's real role (fa'il, mubtada', khabar_ma ...) and mark the harf with qual/harf_jarr_zaid. Example: ما جاءنا من بشير — بشير is fa'il, majrur in form and marfu' in position.\n",
+   "tarkib": "جار مجرور",
+   "origin": "T"
+  },
+  {
+   "id": "cx/masdar_muawwal",
+   "ar": "مصدر مؤول",
+   "en": "interpreted verbal noun",
+   "kind": "phrase",
+   "category": "cat/masdar_muawwal",
+   "head": null,
+   "content": "harf_masdari , sila_harfiyya",
+   "order": "fixed",
+   "note": "أن/أنّ/ما/كي/لو + clause, read as a noun in any nominal role.",
+   "origin": "T"
+  },
+  {
+   "id": "cx/mawsul_sila",
+   "ar": "الموصول وصلته",
+   "en": "relative noun with its relative clause",
+   "kind": "phrase",
+   "category": "cat/ism",
+   "head": "role/mawsul",
+   "content": "mawsul , sila",
+   "order": "fixed",
+   "note": "I'rab assigns the external role to the relative noun (in a case position) and says the sila has none.",
+   "origin": "T"
+  },
+  {
+   "id": "cx/ism_amil",
+   "ar": "اسم عامل ومعمولاته",
+   "en": "governing derived noun or masdar with its dependents",
+   "kind": "phrase",
+   "category": "cat/ism",
+   "head": "role/amil_wasf",
+   "content": "amil_wasf & (fail | naib_fail)? & maful_bih{0,2} & mutaalliq* & maful_fih* & hal* & tamyiz? & maful_mutlaq?",
+   "order": "free",
+   "note": "Groups a participle, elative, masdar or ism fi'l with what it governs, e.g. قائمٌ (هو) في الدار as a khabar. Solving Tarkeeb uses this grouping without naming it: 'X along with its متعلق becomes the خبر' (pp. 10, 42-43, 90), including an elided ثابت or كائن. Name: engineering; grouping: tarkib.",
+   "origin": "P",
+   "sources": [
+    "src/solving_tarkeeb"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "cx/hikaya",
+   "ar": "حكاية",
+   "en": "quoted material used as a noun",
+   "kind": "wrapper",
+   "category": "cat/mahki",
+   "head": null,
+   "content": "mahki",
+   "order": "fixed",
+   "note": "Escape hatch for metalinguistic use (مِنْ حرفُ جر) and quoted names; anything can be quoted.",
+   "origin": "T"
+  },
+  {
+   "id": "cx/nass",
+   "ar": "نص",
+   "en": "text (discourse root)",
+   "kind": "text",
+   "category": null,
+   "head": null,
+   "content": "(jumla_ibtidaiyya | jumla_istinafiyya | jumla_mutarida | harf_istinaf | harf_jawab | harf_radd | harf_idrab)*",
+   "order": "free",
+   "note": "Engineering root for a verse or passage with several independent sentences. Sentences coordinated at text level form a cx/murakkab_atfi under it.",
+   "origin": "E"
+  },
+  {
+   "id": "cx/murakkab_hali",
+   "ar": "ذو الحال وحاله",
+   "en": "hal group (tarkib)",
+   "kind": "phrase",
+   "category": "cat/ism",
+   "head": "role/dhu_al_hal",
+   "content": "dhu_al_hal & hal+",
+   "order": "free",
+   "discontinuous": "allowed",
+   "note": "The hal joins its owner and the group takes the owner's role (pp. 7-8, 41-42, 128). The owner is often a pronoun inside the verb and the hal follows the object or the quoted speech, so the group is discontinuous. Arab i'rab keeps the hal as a clause child with rel/sahib_hal.",
+   "origin": "P",
+   "sources": [
+    "src/solving_tarkeeb"
+   ]
+  },
+  {
+   "id": "cx/murakkab_ishari",
+   "ar": "اسم الإشارة والمشار إليه",
+   "alt": [
+    {
+     "ar": "مركب إشاري",
+     "verify": true
+    }
+   ],
+   "en": "demonstrative group (tarkib)",
+   "kind": "phrase",
+   "category": "cat/ism",
+   "head": "role/ism_ishara",
+   "content": "ism_ishara , mushar_ilayh",
+   "order": "fixed",
+   "note": "هذه الرسالة المسماة...: the described noun with its adjective becomes the مشار إليه, and the demonstrative with it becomes the مبتدأ (p. 10).",
+   "origin": "P",
+   "sources": [
+    "src/solving_tarkeeb"
+   ]
+  },
+  {
+   "id": "cx/jumlat_qawl",
+   "ar": "القول والمقولة",
+   "en": "speech with its quoted content (tarkib)",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": "role/qawl",
+   "content": "qawl , maqula",
+   "order": "canonical",
+   "facets": {
+    "facet/structure": "fiiliyya",
+    "facet/modality": "khabariyya"
+   },
+   "note": "قال with its fa'il and muta'alliq becomes the قول; the قول with its مقولة becomes a جملة فعلية خبرية (pp. 113-115; n. 53). The same book elsewhere keeps the مقولة inside the verbal clause (pp. 128, 142).",
+   "origin": "P",
+   "sources": [
+    "src/solving_tarkeeb"
+   ]
+  },
+  {
+   "id": "cx/jumla_mufassara",
+   "ar": "المفسَّر والتفسير",
+   "en": "clause with its explanation (tarkib)",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": "role/mufassar",
+   "content": "mufassar , harf_tafsir? , tafsir",
+   "order": "canonical",
+   "note": "Clauses joined by فاء التفسير nest to the right: [مفسَّر1 + [مفسَّر2 + تفسير2] as تفسير1] (pp. 113-115). The fa' is labelled but left out of the join statements.",
+   "origin": "P",
+   "sources": [
+    "src/solving_tarkeeb"
+   ]
+  },
+  {
+   "id": "cx/jumla_taliliyya",
+   "ar": "جملة تعليلية",
+   "en": "clause with its reason (tarkib)",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": "role/muallal",
+   "content": "muallal , harf_talil? , talil",
+   "order": "canonical",
+   "note": "The معلَّل and its تعليل, introduced by فاء التعليل, join up to become a جملة تعليلية (pp. 116-121).",
+   "origin": "P",
+   "sources": [
+    "src/solving_tarkeeb"
+   ]
+  },
+  {
+   "id": "cx/nida_wa_jawab",
+   "ar": "النداء وجوابه",
+   "en": "vocative call with the content it introduces (tarkib)",
+   "kind": "clause",
+   "category": "cat/jumla",
+   "head": "role/nida",
+   "content": "nida , jawab_nida",
+   "order": "canonical",
+   "note": "The call (يا standing for أدعو, with أنا and the addressee as مفعول به) is the نداء; the content that follows is joined to it (pp. 113-115). Qabawa lists جواب النداء among resumptive clauses with no position.",
+   "origin": "P",
+   "sources": [
+    "src/solving_tarkeeb",
+    "src/qabawa"
+   ]
+  },
+  {
+   "id": "cx/fiil_murakkab",
+   "ar": "الفعل مع أداته",
+   "en": "verb with its particle, labelled as one verb (tarkib)",
+   "kind": "phrase",
+   "category": "cat/fiil",
+   "head": "role/fiil",
+   "content": "(harf_nafy | harf_jazim | harf_nasib | harf_nahy | harf_istiqbal | harf_tahqiq) , fiil",
+   "order": "fixed",
+   "note": "Solving Tarkeeb labels لا يعرفون and لم ينبت as one verb (pp. 114, 125). Use it to keep the particle inside the verb slot; otherwise the particle stays a clause child.",
+   "origin": "P",
+   "sources": [
+    "src/solving_tarkeeb"
+   ]
+  }
+ ],
+ "presets": [
+  {
+   "id": "preset/khabar_shibh_jumla_ism",
+   "ar": "خبر شبه جملة متعلق بمحذوف (اسم)",
+   "expands_to": "cx/jumla_ismiyya{ mubtada: $1, khabar: cx/ism_amil{ amil_wasf: implicit(كائن|مستقر), fail: implicit(mustatir), mutaalliq: $2 } }"
+  },
+  {
+   "id": "preset/khabar_shibh_jumla_fiil",
+   "ar": "خبر شبه جملة متعلق بمحذوف (فعل)",
+   "expands_to": "cx/jumla_ismiyya{ mubtada: $1, khabar: cx/jumla_fiiliyya{ fiil: implicit(استقر), fail: implicit(mustatir), mutaalliq: $2 } }"
+  },
+  {
+   "id": "preset/ishtighal_nasb",
+   "ar": "الاشتغال (النصب بفعل محذوف يفسره المذكور)",
+   "expands_to": "cx/nass{ jumla_ibtidaiyya: cx/jumla_fiiliyya{ fiil: implicit(=fiil of $2), fail: implicit(mustatir), maful_bih: $1 }, jumla_tafsiriyya: $2 }",
+   "note": "زيدا ضربته. The rafa' reading is an ordinary nominal sentence; build it as an alternative.",
+   "sources": [
+    "src/qatr"
+   ]
+  },
+  {
+   "id": "preset/tahdhir",
+   "ar": "التحذير",
+   "expands_to": "cx/jumla_fiiliyya{ fiil: implicit(احذر|باعد), fail: implicit(mustatir), maful_bih: $1 }"
+  },
+  {
+   "id": "preset/ighra",
+   "ar": "الإغراء",
+   "expands_to": "cx/jumla_fiiliyya{ fiil: implicit(الزم), fail: implicit(mustatir), maful_bih: $1 }"
+  },
+  {
+   "id": "preset/ikhtisas",
+   "ar": "الاختصاص",
+   "expands_to": "host{ ..., jumla_mutarida: cx/jumla_fiiliyya{ fiil: implicit(أخص), fail: implicit(mustatir), maful_bih: $1 } }",
+   "note": "نحن -العربَ- أقرى الناس للضيف: the parenthetical makes the host discontinuous."
+  },
+  {
+   "id": "preset/nida_sibawayh",
+   "ar": "النداء بفعل مقدر (سيبويه)",
+   "expands_to": "cx/jumla_nida{ fiil: implicit(أدعو), harf_nida: $1, munada: $2 }"
+  },
+  {
+   "id": "preset/taajjub_ma_afala",
+   "ar": "التعجب بصيغة ما أفعله",
+   "expands_to": "cx/jumla_ismiyya{ mubtada: $1(ما), khabar: cx/jumla_fiiliyya{ fiil: $2, fail: implicit(mustatir), maful_bih: $3 } }"
+  }
+ ],
+ "categories": [
+  {
+   "id": "cat/ism",
+   "ar": "مفرد / اسم",
+   "en": "nominal (single word or nominal phrase)",
+   "note": "'Mufrad' in i'rab contrasts with jumla and shibh jumla; a multi-word idafa is still mufrad."
+  },
+  {
+   "id": "cat/masdar_muawwal",
+   "parent": "cat/ism",
+   "ar": "مصدر مؤول",
+   "en": "interpreted verbal noun (particle + clause read as a noun)"
+  },
+  {
+   "id": "cat/mahki",
+   "parent": "cat/ism",
+   "ar": "محكي",
+   "en": "quoted material used as a noun (hikaya)"
+  },
+  {
+   "id": "cat/jumla",
+   "ar": "جملة",
+   "en": "clause"
+  },
+  {
+   "id": "cat/shibh_jumla",
+   "ar": "شبه جملة",
+   "en": "quasi-clause (prepositional phrase or adverbial zarf)",
+   "note": "Arab-world usage. Some Indo-Pakistani tarkib manuals reportedly use the same label for a participle with its dependents; unverified (gap G2)."
+  },
+  {
+   "id": "cat/fiil",
+   "ar": "فعل",
+   "en": "verb slot"
+  },
+  {
+   "id": "cat/harf",
+   "ar": "حرف",
+   "en": "particle slot"
+  }
+ ],
+ "classDefaults": {
+  "class/ism": [
+   "cat/ism"
+  ],
+  "class/zarf": [
+   "cat/ism",
+   "cat/shibh_jumla"
+  ],
+  "class/fiil": [
+   "cat/fiil"
+  ],
+  "class/harf": [
+   "cat/harf"
+  ]
+ },
+ "classes": [
+  {
+   "id": "class/ism",
+   "ar": "اسم",
+   "en": "noun / nominal",
+   "qac": "N"
+  },
+  {
+   "id": "class/alam",
+   "parent": "class/ism",
+   "ar": "علم",
+   "en": "proper noun",
+   "qac": "PN"
+  },
+  {
+   "id": "class/ism_jins",
+   "parent": "class/ism",
+   "ar": "اسم جنس",
+   "en": "common noun"
+  },
+  {
+   "id": "class/sifa",
+   "parent": "class/ism",
+   "ar": "صفة",
+   "en": "adjective (descriptive)",
+   "qac": "ADJ"
+  },
+  {
+   "id": "class/damir",
+   "parent": "class/ism",
+   "ar": "ضمير",
+   "en": "pronoun",
+   "qac": "PRON"
+  },
+  {
+   "id": "class/damir_munfasil",
+   "parent": "class/damir",
+   "ar": "ضمير منفصل",
+   "en": "independent pronoun"
+  },
+  {
+   "id": "class/damir_muttasil",
+   "parent": "class/damir",
+   "ar": "ضمير متصل",
+   "en": "attached pronoun"
+  },
+  {
+   "id": "class/damir_mustatir",
+   "parent": "class/damir",
+   "ar": "ضمير مستتر",
+   "en": "hidden pronoun",
+   "implicit_only": true
+  },
+  {
+   "id": "class/damir_shan",
+   "parent": "class/damir",
+   "ar": "ضمير الشأن والقصة",
+   "en": "pronoun of the matter"
+  },
+  {
+   "id": "class/damir_fasl",
+   "parent": "class/damir",
+   "ar": "ضمير الفصل (العماد)",
+   "en": "separating pronoun",
+   "note": "Basrans treat it as having no case position; Kufans call it 'imad; status as ism or harf disputed",
+   "verify": true
+  },
+  {
+   "id": "class/ism_ishara",
+   "parent": "class/ism",
+   "ar": "اسم إشارة",
+   "en": "demonstrative",
+   "qac": "DEM"
+  },
+  {
+   "id": "class/ism_mawsul",
+   "parent": "class/ism",
+   "ar": "اسم موصول",
+   "en": "relative noun",
+   "qac": "REL"
+  },
+  {
+   "id": "class/al_mawsula",
+   "parent": "class/ism_mawsul",
+   "ar": "أل الموصولة",
+   "en": "al- read as a relative (e.g. in الضارب)",
+   "note": "disputed: relative noun vs definite article",
+   "verify": true
+  },
+  {
+   "id": "class/ism_istifham",
+   "parent": "class/ism",
+   "ar": "اسم استفهام",
+   "en": "interrogative noun"
+  },
+  {
+   "id": "class/ism_shart",
+   "parent": "class/ism",
+   "ar": "اسم شرط",
+   "en": "conditional noun"
+  },
+  {
+   "id": "class/ism_fiil",
+   "parent": "class/ism",
+   "ar": "اسم فعل",
+   "en": "verbal noun-interjection",
+   "qac": "IMPN"
+  },
+  {
+   "id": "class/zarf",
+   "parent": "class/ism",
+   "ar": "ظرف",
+   "en": "adverbial noun"
+  },
+  {
+   "id": "class/zarf_zaman",
+   "parent": "class/zarf",
+   "ar": "ظرف زمان",
+   "en": "time adverb",
+   "qac": "T"
+  },
+  {
+   "id": "class/zarf_makan",
+   "parent": "class/zarf",
+   "ar": "ظرف مكان",
+   "en": "location adverb",
+   "qac": "LOC"
+  },
+  {
+   "id": "class/masdar",
+   "parent": "class/ism",
+   "ar": "مصدر",
+   "en": "verbal noun"
+  },
+  {
+   "id": "class/masdar_mimi",
+   "parent": "class/masdar",
+   "ar": "مصدر ميمي"
+  },
+  {
+   "id": "class/ism_masdar",
+   "parent": "class/ism",
+   "ar": "اسم مصدر"
+  },
+  {
+   "id": "class/ism_fail",
+   "parent": "class/ism",
+   "ar": "اسم فاعل",
+   "en": "active participle"
+  },
+  {
+   "id": "class/ism_maful",
+   "parent": "class/ism",
+   "ar": "اسم مفعول",
+   "en": "passive participle"
+  },
+  {
+   "id": "class/sifa_mushabbaha",
+   "parent": "class/ism",
+   "ar": "صفة مشبهة",
+   "en": "assimilated adjective"
+  },
+  {
+   "id": "class/sighat_mubalagha",
+   "parent": "class/ism",
+   "ar": "صيغة مبالغة",
+   "en": "intensive form"
+  },
+  {
+   "id": "class/ism_tafdil",
+   "parent": "class/ism",
+   "ar": "اسم تفضيل",
+   "en": "elative"
+  },
+  {
+   "id": "class/ism_zaman_makan",
+   "parent": "class/ism",
+   "ar": "اسم زمان أو مكان"
+  },
+  {
+   "id": "class/ism_ala",
+   "parent": "class/ism",
+   "ar": "اسم آلة"
+  },
+  {
+   "id": "class/adad",
+   "parent": "class/ism",
+   "ar": "عدد",
+   "en": "numeral"
+  },
+  {
+   "id": "class/kinaya",
+   "parent": "class/ism",
+   "ar": "كناية (كم، كذا، كأين)",
+   "en": "indefinite quantifier"
+  },
+  {
+   "id": "class/ism_mahki",
+   "parent": "class/ism",
+   "ar": "لفظ محكي",
+   "en": "quoted form used as a noun"
+  },
+  {
+   "id": "class/fiil",
+   "ar": "فعل",
+   "en": "verb",
+   "qac": "V"
+  },
+  {
+   "id": "class/fiil_madi",
+   "parent": "class/fiil",
+   "ar": "فعل ماض",
+   "en": "perfect"
+  },
+  {
+   "id": "class/fiil_mudari",
+   "parent": "class/fiil",
+   "ar": "فعل مضارع",
+   "en": "imperfect"
+  },
+  {
+   "id": "class/fiil_amr",
+   "parent": "class/fiil",
+   "ar": "فعل أمر",
+   "en": "imperative"
+  },
+  {
+   "id": "class/harf",
+   "ar": "حرف",
+   "en": "particle"
+  },
+  {
+   "id": "class/harf_jarr",
+   "parent": "class/harf",
+   "ar": "حرف جر",
+   "en": "preposition",
+   "qac": "P"
+  },
+  {
+   "id": "class/harf_atf",
+   "parent": "class/harf",
+   "ar": "حرف عطف",
+   "en": "coordinating conjunction",
+   "qac": "CONJ"
+  },
+  {
+   "id": "class/harf_nida",
+   "parent": "class/harf",
+   "ar": "حرف نداء",
+   "en": "vocative particle",
+   "qac": "VOC"
+  },
+  {
+   "id": "class/harf_nasib",
+   "parent": "class/harf",
+   "ar": "حرف نصب",
+   "en": "subjunctive/accusative particle",
+   "qac": "ACC"
+  },
+  {
+   "id": "class/harf_jazim",
+   "parent": "class/harf",
+   "ar": "حرف جزم",
+   "en": "jussive particle"
+  },
+  {
+   "id": "class/harf_nasikh",
+   "parent": "class/harf",
+   "ar": "حرف ناسخ (مشبه بالفعل)",
+   "en": "inna-type particle",
+   "qac": "ACC",
+   "lexgroup": "lex/inna"
+  },
+  {
+   "id": "class/harf_masdari",
+   "parent": "class/harf",
+   "ar": "حرف مصدري",
+   "en": "subordinating particle",
+   "qac": "SUB"
+  },
+  {
+   "id": "class/harf_nafy",
+   "parent": "class/harf",
+   "ar": "حرف نفي",
+   "en": "negative particle",
+   "qac": "NEG"
+  },
+  {
+   "id": "class/harf_nahy",
+   "parent": "class/harf",
+   "ar": "لا الناهية",
+   "en": "prohibition particle",
+   "qac": "PRO"
+  },
+  {
+   "id": "class/harf_amr",
+   "parent": "class/harf",
+   "ar": "لام الأمر",
+   "en": "imperative lam",
+   "qac": "IMPV"
+  },
+  {
+   "id": "class/harf_istifham",
+   "parent": "class/harf",
+   "ar": "حرف استفهام",
+   "en": "interrogative particle",
+   "qac": "INTG"
+  },
+  {
+   "id": "class/harf_shart",
+   "parent": "class/harf",
+   "ar": "حرف شرط",
+   "en": "conditional particle",
+   "qac": "COND"
+  },
+  {
+   "id": "class/harf_tawkid",
+   "parent": "class/harf",
+   "ar": "حرف توكيد (لام التوكيد، نون التوكيد)",
+   "en": "emphatic particle",
+   "qac": "EMPH"
+  },
+  {
+   "id": "class/harf_istiqbal",
+   "parent": "class/harf",
+   "ar": "حرف استقبال",
+   "en": "future particle",
+   "qac": "FUT"
+  },
+  {
+   "id": "class/harf_tahqiq",
+   "parent": "class/harf",
+   "ar": "حرف تحقيق",
+   "en": "particle of certainty",
+   "qac": "CERT"
+  },
+  {
+   "id": "class/harf_tafsil",
+   "parent": "class/harf",
+   "ar": "حرف تفصيل (أما)",
+   "en": "explanation particle",
+   "qac": "EXL"
+  },
+  {
+   "id": "class/harf_jawab",
+   "parent": "class/harf",
+   "ar": "حرف جواب",
+   "en": "answer particle",
+   "qac": "ANS"
+  },
+  {
+   "id": "class/adat_istithna",
+   "parent": "class/harf",
+   "ar": "أداة استثناء",
+   "en": "exceptive particle",
+   "qac": "EXP"
+  },
+  {
+   "id": "class/adat_hasr",
+   "parent": "class/harf",
+   "ar": "أداة حصر",
+   "en": "restriction particle",
+   "qac": "RES"
+  },
+  {
+   "id": "class/harf_zaid",
+   "parent": "class/harf",
+   "ar": "حرف زائد",
+   "en": "supplemental particle",
+   "qac": "SUP"
+  },
+  {
+   "id": "class/harf_kaff",
+   "parent": "class/harf",
+   "ar": "حرف كاف (ما الكافة)",
+   "en": "preventive particle",
+   "qac": "PREV"
+  },
+  {
+   "id": "class/harf_tanbih",
+   "parent": "class/harf",
+   "ar": "حرف تنبيه",
+   "en": "attention particle"
+  },
+  {
+   "id": "class/harf_istidrak",
+   "parent": "class/harf",
+   "ar": "حرف استدراك",
+   "en": "amendment particle",
+   "qac": "AMD"
+  },
+  {
+   "id": "class/harf_idrab",
+   "parent": "class/harf",
+   "ar": "حرف إضراب",
+   "en": "retraction particle",
+   "qac": "RET"
+  },
+  {
+   "id": "class/harf_radd",
+   "parent": "class/harf",
+   "ar": "حرف ردع",
+   "en": "aversion particle",
+   "qac": "AVR"
+  },
+  {
+   "id": "class/harf_tahdid",
+   "parent": "class/harf",
+   "ar": "حرف تحضيض وعرض",
+   "en": "exhortation particle",
+   "qac": "EXH"
+  },
+  {
+   "id": "class/harf_ibtida",
+   "parent": "class/harf",
+   "ar": "حرف ابتداء (لام الابتداء، حتى الابتدائية)",
+   "en": "inceptive particle",
+   "qac": "INC"
+  },
+  {
+   "id": "class/harf_istinaf",
+   "parent": "class/harf",
+   "ar": "حرف استئناف",
+   "en": "resumption particle",
+   "qac": "REM"
+  },
+  {
+   "id": "class/harf_mufajaa",
+   "parent": "class/harf",
+   "ar": "حرف فجاءة",
+   "en": "surprise particle",
+   "qac": "SUR"
+  },
+  {
+   "id": "class/harf_tafsir",
+   "parent": "class/harf",
+   "ar": "حرف تفسير",
+   "en": "interpretation particle",
+   "qac": "INT"
+  },
+  {
+   "id": "class/harf_tasawiya",
+   "parent": "class/harf",
+   "ar": "حرف تسوية",
+   "en": "equalization particle",
+   "qac": "EQ"
+  },
+  {
+   "id": "class/harf_sababiyya",
+   "parent": "class/harf",
+   "ar": "حرف سببية",
+   "en": "particle of cause",
+   "qac": "CAUS"
+  },
+  {
+   "id": "class/harf_hal",
+   "parent": "class/harf",
+   "ar": "واو الحال",
+   "en": "circumstantial particle",
+   "qac": "CIRC"
+  },
+  {
+   "id": "class/harf_maiyya",
+   "parent": "class/harf",
+   "ar": "واو المعية",
+   "en": "comitative particle",
+   "qac": "COM"
+  },
+  {
+   "id": "class/harf_rabit",
+   "parent": "class/harf",
+   "ar": "حرف رابط لجواب الشرط",
+   "en": "result particle",
+   "qac": "RSLT"
+  },
+  {
+   "id": "class/harf_qasam",
+   "parent": "class/harf",
+   "ar": "حرف قسم",
+   "en": "oath particle"
+  },
+  {
+   "id": "class/harf_tarif",
+   "parent": "class/harf",
+   "ar": "أل التعريف",
+   "en": "definite article",
+   "note": "QAC does not make al- a separate node"
+  },
+  {
+   "id": "class/harf_khitab",
+   "parent": "class/harf",
+   "ar": "حرف خطاب",
+   "en": "address suffix (كاف ذلك، كاف إياك)",
+   "note": "segmentation of إياك is itself an analytical choice"
+  },
+  {
+   "id": "class/huruf_muqatta_a",
+   "parent": "class/harf",
+   "ar": "حروف مقطعة",
+   "en": "disconnected letters",
+   "qac": "INL"
+  }
+ ],
+ "lexgroups": [
+  {
+   "id": "lex/kana",
+   "ar": "كان وأخواتها",
+   "members": [
+    "كان",
+    "أصبح",
+    "أضحى",
+    "ظل",
+    "أمسى",
+    "بات",
+    "صار",
+    "ليس",
+    "ما زال",
+    "ما برح",
+    "ما فتئ",
+    "ما انفك",
+    "ما دام"
+   ]
+  },
+  {
+   "id": "lex/kada",
+   "ar": "كاد وأخواتها (أفعال المقاربة والرجاء والشروع)",
+   "members": [
+    "كاد",
+    "أوشك",
+    "كرب",
+    "عسى",
+    "حرى",
+    "اخلولق",
+    "شرع",
+    "أنشأ",
+    "طفق",
+    "أخذ",
+    "جعل",
+    "هب",
+    "بدأ"
+   ]
+  },
+  {
+   "id": "lex/zanna",
+   "ar": "ظن وأخواتها (أفعال القلوب والتحويل)",
+   "members": [
+    "ظن",
+    "حسب",
+    "خال",
+    "زعم",
+    "رأى",
+    "علم",
+    "وجد",
+    "درى",
+    "ألفى",
+    "جعل",
+    "صير",
+    "اتخذ",
+    "ترك",
+    "رد"
+   ]
+  },
+  {
+   "id": "lex/alama_ara",
+   "ar": "أعلم وأرى (ما ينصب ثلاثة مفاعيل)",
+   "members": [
+    "أعلم",
+    "أرى",
+    "أنبأ",
+    "نبأ",
+    "أخبر",
+    "خبر",
+    "حدث"
+   ]
+  },
+  {
+   "id": "lex/nima_bisa",
+   "ar": "نعم وبئس وما جرى مجراهما",
+   "members": [
+    "نعم",
+    "بئس",
+    "ساء",
+    "حبذا",
+    "لا حبذا"
+   ]
+  },
+  {
+   "id": "lex/taajjub",
+   "ar": "صيغتا التعجب",
+   "members": [
+    "ما أفعله",
+    "أفعل به"
+   ]
+  },
+  {
+   "id": "lex/inna",
+   "ar": "إن وأخواتها",
+   "members": [
+    "إن",
+    "أن",
+    "كأن",
+    "لكن",
+    "ليت",
+    "لعل"
+   ]
+  },
+  {
+   "id": "lex/la_nafiya_lil_jins",
+   "ar": "لا النافية للجنس",
+   "members": [
+    "لا"
+   ]
+  },
+  {
+   "id": "lex/mushabbaha_bi_laysa",
+   "ar": "الحروف المشبهة بليس",
+   "members": [
+    "ما",
+    "لا",
+    "لات",
+    "إن"
+   ]
+  }
+ ],
+ "attributes": [
+  {
+   "id": "attr/irab_status",
+   "ar": "الإعراب والبناء",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "murab",
+     "ar": "معرب"
+    },
+    {
+     "id": "mabni",
+     "ar": "مبني"
+    }
+   ]
+  },
+  {
+   "id": "attr/inflection_state",
+   "ar": "الحالة الإعرابية الظاهرة أو المقدرة",
+   "en": "case or mood actually carried by the word",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "rafa",
+     "ar": "رفع"
+    },
+    {
+     "id": "nasb",
+     "ar": "نصب"
+    },
+    {
+     "id": "jarr",
+     "ar": "جر"
+    },
+    {
+     "id": "jazm",
+     "ar": "جزم"
+    }
+   ],
+   "note": "Usually equals the edge position; differs in جر الجوار, extra prepositions (jarr in form, other position), and imagined coordination."
+  },
+  {
+   "id": "attr/inflection_kind",
+   "ar": "نوع الإعراب",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "zahir",
+     "ar": "ظاهر"
+    },
+    {
+     "id": "muqaddar",
+     "ar": "مقدر"
+    },
+    {
+     "id": "mahalli",
+     "ar": "محلي",
+     "note": "built words and clauses"
+    }
+   ]
+  },
+  {
+   "id": "attr/taqdir_reason",
+   "ar": "سبب التقدير",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "taadhdhur",
+     "ar": "التعذر",
+     "note": "final alif (موسى)"
+    },
+    {
+     "id": "thiqal",
+     "ar": "الثقل",
+     "note": "final ya' of manqus (القاضي) in rafa and jarr"
+    },
+    {
+     "id": "munasaba",
+     "ar": "اشتغال المحل بحركة المناسبة",
+     "note": "noun + ya' of the speaker"
+    },
+    {
+     "id": "harf_jarr_zaid",
+     "ar": "اشتغال المحل بحركة حرف الجر الزائد"
+    },
+    {
+     "id": "hikaya",
+     "ar": "اشتغال المحل بحركة الحكاية"
+    },
+    {
+     "id": "jiwar",
+     "ar": "اشتغال المحل بحركة الجوار",
+     "note": "case attraction"
+    }
+   ],
+   "open": true
+  },
+  {
+   "id": "attr/irab_sign",
+   "ar": "علامة الإعراب",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "damma",
+     "ar": "الضمة"
+    },
+    {
+     "id": "fatha",
+     "ar": "الفتحة"
+    },
+    {
+     "id": "kasra",
+     "ar": "الكسرة"
+    },
+    {
+     "id": "sukun",
+     "ar": "السكون"
+    },
+    {
+     "id": "waw",
+     "ar": "الواو"
+    },
+    {
+     "id": "alif",
+     "ar": "الألف"
+    },
+    {
+     "id": "ya",
+     "ar": "الياء"
+    },
+    {
+     "id": "thubut_nun",
+     "ar": "ثبوت النون"
+    },
+    {
+     "id": "hadhf_nun",
+     "ar": "حذف النون"
+    },
+    {
+     "id": "hadhf_harf_illa",
+     "ar": "حذف حرف العلة"
+    }
+   ]
+  },
+  {
+   "id": "attr/niyaba",
+   "ar": "نيابة العلامة",
+   "on": "leaf",
+   "en": "substitute sign and its reason",
+   "values": [
+    {
+     "id": "mamnu_min_sarf",
+     "ar": "ممنوع من الصرف (الفتحة عن الكسرة)"
+    },
+    {
+     "id": "jam_muannath_salim",
+     "ar": "جمع مؤنث سالم (الكسرة عن الفتحة)"
+    },
+    {
+     "id": "asma_khamsa",
+     "ar": "الأسماء الخمسة"
+    },
+    {
+     "id": "muthanna",
+     "ar": "المثنى"
+    },
+    {
+     "id": "jam_mudhakkar_salim",
+     "ar": "جمع مذكر سالم"
+    },
+    {
+     "id": "af_al_khamsa",
+     "ar": "الأفعال الخمسة"
+    }
+   ]
+  },
+  {
+   "id": "attr/bina_marker",
+   "ar": "علامة البناء",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "damm",
+     "ar": "مبني على الضم"
+    },
+    {
+     "id": "fath",
+     "ar": "مبني على الفتح"
+    },
+    {
+     "id": "kasr",
+     "ar": "مبني على الكسر"
+    },
+    {
+     "id": "sukun",
+     "ar": "مبني على السكون"
+    },
+    {
+     "id": "hadhf_nun",
+     "ar": "مبني على حذف النون"
+    },
+    {
+     "id": "hadhf_harf_illa",
+     "ar": "مبني على حذف حرف العلة"
+    },
+    {
+     "id": "ma_yurfa_bih",
+     "ar": "مبني على ما يرفع به"
+    },
+    {
+     "id": "ma_yunsab_bih",
+     "ar": "مبني على ما ينصب به"
+    },
+    {
+     "id": "fath_juzayn",
+     "ar": "مبني على فتح الجزأين"
+    }
+   ]
+  },
+  {
+   "id": "attr/position",
+   "ar": "المحل / الموقع الإعرابي",
+   "en": "case or mood position demanded by the role",
+   "on": "edge",
+   "values": [
+    {
+     "id": "rafa",
+     "ar": "رفع"
+    },
+    {
+     "id": "nasb",
+     "ar": "نصب"
+    },
+    {
+     "id": "jarr",
+     "ar": "جر"
+    },
+    {
+     "id": "jazm",
+     "ar": "جزم"
+    },
+    {
+     "id": "none",
+     "ar": "لا محل له"
+    }
+   ],
+   "derive": "role.case, resolved through the construction and governor; user override wins"
+  },
+  {
+   "id": "attr/sarf",
+   "ar": "الصرف",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "munsarif",
+     "ar": "منصرف"
+    },
+    {
+     "id": "mamnu",
+     "ar": "ممنوع من الصرف"
+    }
+   ]
+  },
+  {
+   "id": "attr/gender",
+   "ar": "الجنس",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "mudhakkar",
+     "ar": "مذكر"
+    },
+    {
+     "id": "muannath",
+     "ar": "مؤنث"
+    }
+   ],
+   "sub": [
+    {
+     "id": "haqiqi",
+     "ar": "حقيقي"
+    },
+    {
+     "id": "majazi",
+     "ar": "مجازي"
+    }
+   ]
+  },
+  {
+   "id": "attr/number",
+   "ar": "العدد",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "mufrad",
+     "ar": "مفرد"
+    },
+    {
+     "id": "muthanna",
+     "ar": "مثنى"
+    },
+    {
+     "id": "jam_mudhakkar_salim",
+     "ar": "جمع مذكر سالم"
+    },
+    {
+     "id": "jam_muannath_salim",
+     "ar": "جمع مؤنث سالم"
+    },
+    {
+     "id": "jam_taksir",
+     "ar": "جمع تكسير"
+    },
+    {
+     "id": "ism_jam",
+     "ar": "اسم جمع"
+    }
+   ]
+  },
+  {
+   "id": "attr/person",
+   "ar": "الشخص",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "mutakallim",
+     "ar": "متكلم"
+    },
+    {
+     "id": "mukhatab",
+     "ar": "مخاطب"
+    },
+    {
+     "id": "ghaib",
+     "ar": "غائب"
+    }
+   ]
+  },
+  {
+   "id": "attr/definiteness",
+   "ar": "التعريف والتنكير",
+   "on": "node",
+   "values": [
+    {
+     "id": "nakira",
+     "ar": "نكرة"
+    },
+    {
+     "id": "marifa",
+     "ar": "معرفة",
+     "children": [
+      {
+       "id": "damir",
+       "ar": "ضمير"
+      },
+      {
+       "id": "alam",
+       "ar": "علم"
+      },
+      {
+       "id": "ishara",
+       "ar": "اسم إشارة"
+      },
+      {
+       "id": "mawsul",
+       "ar": "اسم موصول"
+      },
+      {
+       "id": "bi_al",
+       "ar": "معرف بأل"
+      },
+      {
+       "id": "bil_idafa",
+       "ar": "مضاف إلى معرفة"
+      },
+      {
+       "id": "munada_maqsud",
+       "ar": "منادى مقصود"
+      }
+     ]
+    }
+   ],
+   "note": "On a composition, definiteness is that of its head (idafa inherits from the mudaf ilayh)."
+  },
+  {
+   "id": "attr/derivation",
+   "ar": "الجمود والاشتقاق",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "jamid",
+     "ar": "جامد"
+    },
+    {
+     "id": "mushtaqq",
+     "ar": "مشتق"
+    }
+   ]
+  },
+  {
+   "id": "attr/tense",
+   "ar": "زمن الفعل",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "madi",
+     "ar": "ماض"
+    },
+    {
+     "id": "mudari",
+     "ar": "مضارع"
+    },
+    {
+     "id": "amr",
+     "ar": "أمر"
+    }
+   ]
+  },
+  {
+   "id": "attr/voice",
+   "ar": "البناء للمعلوم والمجهول",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "maalum",
+     "ar": "مبني للمعلوم"
+    },
+    {
+     "id": "majhul",
+     "ar": "مبني للمجهول"
+    }
+   ]
+  },
+  {
+   "id": "attr/transitivity",
+   "ar": "اللزوم والتعدي",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "lazim",
+     "ar": "لازم"
+    },
+    {
+     "id": "mutaaddi_1",
+     "ar": "متعد لمفعول"
+    },
+    {
+     "id": "mutaaddi_2",
+     "ar": "متعد لمفعولين"
+    },
+    {
+     "id": "mutaaddi_3",
+     "ar": "متعد لثلاثة"
+    }
+   ],
+   "note": "Feeds the advisory cardinality of role/maful_bih"
+  },
+  {
+   "id": "attr/completeness",
+   "ar": "التمام والنقصان",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "tamm",
+     "ar": "تام"
+    },
+    {
+     "id": "naqis",
+     "ar": "ناقص"
+    }
+   ]
+  },
+  {
+   "id": "attr/conjugability",
+   "ar": "التصرف والجمود",
+   "on": "leaf",
+   "values": [
+    {
+     "id": "mutasarrif",
+     "ar": "متصرف"
+    },
+    {
+     "id": "jamid",
+     "ar": "جامد"
+    }
+   ]
+  },
+  {
+   "id": "attr/verb_form",
+   "ar": "وزن الفعل",
+   "on": "leaf",
+   "open": true,
+   "note": "I-X etc.; matches the verb bank's form field"
+  },
+  {
+   "id": "attr/root",
+   "ar": "الجذر",
+   "on": "leaf",
+   "open": true
+  },
+  {
+   "id": "attr/lemma",
+   "ar": "الأصل المعجمي",
+   "on": "leaf",
+   "open": true
+  },
+  {
+   "id": "attr/lexgroup",
+   "ar": "المجموعة المعجمية",
+   "on": "leaf",
+   "open": true,
+   "note": "lex/kana, lex/zanna, ... (word_classes.yaml)"
+  },
+  {
+   "id": "attr/implicit_kind",
+   "ar": "نوع التقدير",
+   "on": "node",
+   "values": [
+    {
+     "id": "mustatir",
+     "ar": "ضمير مستتر",
+     "sub": [
+      {
+       "id": "wujuban",
+       "ar": "وجوبا"
+      },
+      {
+       "id": "jawazan",
+       "ar": "جوازا"
+      }
+     ]
+    },
+    {
+     "id": "mahdhuf",
+     "ar": "محذوف",
+     "sub": [
+      {
+       "id": "wujuban",
+       "ar": "وجوبا"
+      },
+      {
+       "id": "jawazan",
+       "ar": "جوازا"
+      }
+     ]
+    },
+    {
+     "id": "muqaddar",
+     "ar": "مقدر",
+     "note": "supplied by taqdir without a claim of deletion"
+    },
+    {
+     "id": "contained",
+     "ar": "ضمير في الفعل (دون تقطيع)",
+     "note": "tarkib convention: the subject pronoun is 'inside' the verb and named by its independent form even when it is a visible suffix (لستَ: أنت; يعرفون: هم). Solving Tarkeeb pp. 14, 30, 121, 125. Segment the suffix as a leaf instead if you prefer.",
+     "origin": "P"
+    }
+   ],
+   "note": "Text of an implicit node is optional; the QAC warns that postulating words can suggest a meaning."
+  },
+  {
+   "id": "attr/sigha",
+   "ar": "الصيغة",
+   "en": "tarkib verb-form label (number, gender, person)",
+   "on": "leaf",
+   "derived_from": [
+    "attr/number",
+    "attr/gender",
+    "attr/person"
+   ],
+   "label_parts": {
+    "number": {
+     "mufrad": "واحد",
+     "muthanna": "تثنية",
+     "plural": "جمع"
+    },
+    "gender": {
+     "mudhakkar": "مذكر",
+     "muannath": "مؤنث"
+    },
+    "person": {
+     "ghaib": "غائب",
+     "mukhatab": "حاضر",
+     "mutakallim": "متكلم"
+    }
+   },
+   "template": "{number} {gender} {person}; first person drops the gender (واحد متكلم)",
+   "note": "Attested: الواحد المذكر الغائب (Solving Tarkeeb p. 20), الواحد المذكر الحاضر (p. 38), واحد متكلم (p. 6). The dual and plural labels follow the same pattern but were not seen in the source.",
+   "origin": "P",
+   "verify": true
+  },
+  {
+   "id": "attr/kawn",
+   "ar": "الكون",
+   "en": "kind of elided governor of a shibh jumla",
+   "on": "node",
+   "values": [
+    {
+     "id": "amm",
+     "ar": "كون عام",
+     "note": "general existence: كائن، مستقر، ثابت، استقرّ; may be elided"
+    },
+    {
+     "id": "khass",
+     "ar": "كون خاص",
+     "note": "specific meaning; must be stated unless context shows it"
+    }
+   ],
+   "note": "Qabawa ch. 4 (الكون العام، الكون الخاص). He prefers estimating the general kawn as a derived noun, not a verb (p. 9). Solving Tarkeeb supplies ثابت or كائن.",
+   "origin": "T"
+  },
+  {
+   "id": "attr/taalluq_kind",
+   "ar": "نوع شبه الجملة",
+   "en": "settled vs idle attachment",
+   "on": "node",
+   "values": [
+    {
+     "id": "mustaqarr",
+     "ar": "مستقر",
+     "note": "attached to an elided general kawn"
+    },
+    {
+     "id": "laghw",
+     "ar": "لغو",
+     "note": "attached to a stated or specific governor"
+    }
+   ],
+   "note": "Qabawa ch. 4 (المستقر واللغو). Set on the shibh jumla (cx/jar_majrur or a zarf leaf).",
+   "origin": "T"
+  }
+ ],
+ "relations": [
+  {
+   "id": "rel/amil",
+   "ar": "العامل والمعمول",
+   "en": "government (governor -> governed)",
+   "from": [
+    "node",
+    "abstract"
+   ],
+   "to": [
+    "node"
+   ],
+   "attrs": {
+    "effect": [
+     "rafa",
+     "nasb",
+     "jarr",
+     "jazm"
+    ],
+    "status": [
+     "active",
+     "ilgha",
+     "taliq"
+    ],
+    "via": "optional node"
+   },
+   "note": "Shown as a computed default from the registry (governor field of roles) only when the user turns it on; stored only when the user accepts or draws it. Schools differ on governors, including the Kufan mutual raising of mubtada' and khabar (a 2-cycle, so not a tree).\n",
+   "sources": [
+    "src/insaf",
+    "src/dukes_thesis"
+   ]
+  },
+  {
+   "id": "rel/raabit",
+   "ar": "الرابط",
+   "en": "link from a clause back to what it attaches to",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ],
+   "attrs": {
+    "kind": [
+     "damir",
+     "ishara",
+     "iadat_al_lafz",
+     "umum",
+     "waw_haliyya"
+    ]
+   },
+   "note": "Required (advisory) for clauses that fill khabar, na't, hal; see roles.yaml `requires`."
+  },
+  {
+   "id": "rel/aid",
+   "ar": "العائد",
+   "en": "resumptive pronoun of a relative clause",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ],
+   "specializes": "rel/raabit"
+  },
+  {
+   "id": "rel/marji",
+   "ar": "مرجع الضمير",
+   "en": "pronoun antecedent (coreference)",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ],
+   "note": "Includes hidden pronouns; may cross sentences. QurAna is a precedent corpus for Qur'anic pronoun antecedents."
+  },
+  {
+   "id": "rel/sahib_hal",
+   "ar": "صاحب الحال",
+   "en": "owner of the hal",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ]
+  },
+  {
+   "id": "rel/mustathna_minh",
+   "ar": "المستثنى منه",
+   "en": "what the exception is taken from",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ]
+  },
+  {
+   "id": "rel/taalluq",
+   "ar": "التعلق",
+   "en": "attachment of a PP or zarf to its head",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ],
+   "note": "Head may be a verb, a verbal derivative, or an implicit node (كائن، استقر). The QAC calls it link/muta'alliq.",
+   "sources": [
+    "src/qac"
+   ]
+  },
+  {
+   "id": "rel/tanazu",
+   "ar": "التنازع",
+   "en": "second governor competing for the same governed word",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ],
+   "note": "Basrans let the second governor act, Kufans the first; the other governor gets a pronoun (draw rel/marji).",
+   "sources": [
+    "src/qatr",
+    "src/insaf"
+   ]
+  },
+  {
+   "id": "rel/tafsir",
+   "ar": "التفسير",
+   "en": "explanation (mufassir -> mufassar)",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ],
+   "note": "ishtighal (overt verb explains implicit verb), damir al-sha'n, jumla tafsiriyya."
+  },
+  {
+   "id": "rel/dalil",
+   "ar": "الدليل على المحذوف",
+   "en": "evidence licensing an elided element",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node",
+    "context"
+   ],
+   "note": "Taqdir needs a qarina; this records which words point to the elided material."
+  },
+  {
+   "id": "rel/jiwar",
+   "ar": "الجر على الجوار",
+   "en": "case attraction from a neighbour",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ],
+   "note": "هذا جحرُ ضبٍّ خربٍ: خرب is na't of جحر but takes the jarr of ضب.",
+   "sources": [
+    "src/dorar"
+   ]
+  },
+  {
+   "id": "rel/coref",
+   "ar": "الإحالة",
+   "en": "generic coreference",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "node"
+   ]
+  },
+  {
+   "id": "rel/xref",
+   "ar": "إحالة إلى موضع آخر",
+   "en": "reference to a token or node in another sentence or document",
+   "from": [
+    "node"
+   ],
+   "to": [
+    "external"
+   ],
+   "note": "Mirrors the QAC's reference nodes, which point into another verse's graph."
+  }
+ ],
+ "abstractGovernors": [
+  {
+   "id": "abstract/ibtida",
+   "ar": "الابتداء",
+   "en": "inception (being at the head",
+   "free of governors)": null,
+   "school": "school/basri"
+  },
+  {
+   "id": "abstract/tajarrud",
+   "ar": "التجرد من الناصب والجازم",
+   "en": "absence of subjunctive/jussive governors (raises the imperfect)",
+   "verify": true
+  },
+  {
+   "id": "abstract/wuqu_mawqi_al_ism",
+   "ar": "وقوع المضارع موقع الاسم",
+   "en": "imperfect standing where a noun can (Basran account of its raf')",
+   "verify": true
+  },
+  {
+   "id": "abstract/tabaiyya",
+   "ar": "التبعية",
+   "en": "following (governor of the follower",
+   "per some)": null,
+   "verify": true
+  }
+ ],
+ "facets": [
+  {
+   "id": "facet/structure",
+   "ar": "نوع الجملة باعتبار صدرها",
+   "en": "structural type by first constituent",
+   "source": "default",
+   "values": [
+    {
+     "id": "ismiyya",
+     "ar": "اسمية",
+     "en": "nominal"
+    },
+    {
+     "id": "fiiliyya",
+     "ar": "فعلية",
+     "en": "verbal"
+    },
+    {
+     "id": "zarfiyya",
+     "ar": "ظرفية",
+     "en": "adverbial",
+     "authorities": [
+      "auth/ibn_hisham"
+     ],
+     "note": "e.g. أعندك زيد؟ / أفي الدار زيد؟ when the zarf/PP governs the noun"
+    },
+    {
+     "id": "shartiyya",
+     "ar": "شرطية",
+     "en": "conditional",
+     "authorities": [
+      "auth/zamakhshari",
+      "auth/qabawa"
+     ],
+     "note": "Ibn Hisham folds it into fi'liyya"
+    }
+   ],
+   "criteria_note": "Criteria differ. Ibn Hisham classifies by the sadr (musnad or musnad ilayh), ignoring preceding particles: كان زيد قائما and ظننته قائما are fi'liyya; هيهات العقيق is ismiyya. Another lexicon entry counts أقائم الزيدان and هيهات الأمر as fi'liyya. Kufans read زيد قام as fi'liyya (fa'il fronted). Qabawa (pp. 21-23): three types, ismiyya, fi'liyya and shartiyya, by the sadr, meaning the musnad, the musnad ilayh or the conditional tool; particles and fudlas before it do not count. A conditional noun that is mubtada' or maf'ul still makes the sentence shartiyya, because the conditional structure dominates the predicative one. Vocative sentences are fi'liyya (implied أنادي). The type may differ with the taqdir or the grammarian (فأينما تولوا فثم وجه الله؛ منذ يومان؛ the basmala, p. 25). Solving Tarkeeb labels ليس/كان clauses جملة فعلية (p. 90) and writes sentence labels as structure + خبرية/إنشائية, sometimes + a function word (ابتدائية، معطوفة، شرطية جزائية، تعليلية، استفهامية).\n",
+   "sources": [
+    "src/mughni",
+    "src/qabawa",
+    "src/solving_tarkeeb"
+   ]
+  },
+  {
+   "id": "facet/complexity",
+   "ar": "الكبرى والصغرى",
+   "en": "major/minor clause",
+   "source": "derived",
+   "values": [
+    {
+     "id": "kubra",
+     "ar": "كبرى",
+     "en": "major (nominal clause whose khabar is a clause)"
+    },
+    {
+     "id": "sughra",
+     "ar": "صغرى",
+     "en": "minor (clause serving as khabar)"
+    },
+    {
+     "id": "kubra_wa_sughra",
+     "ar": "كبرى وصغرى",
+     "en": "both at once (middle layer of a nested chain)"
+    },
+    {
+     "id": "none",
+     "ar": "لا كبرى ولا صغرى",
+     "en": "neither"
+    }
+   ],
+   "sub_values": [
+    {
+     "id": "dhat_wajhayn",
+     "ar": "ذات وجهين",
+     "en": "major clause: nominal head, verbal tail",
+     "verify": true
+    },
+    {
+     "id": "dhat_wajh",
+     "ar": "ذات وجه",
+     "en": "major clause: nominal head and tail",
+     "verify": true
+    }
+   ],
+   "derive": "kubra if a khabar slot is filled by cat/jumla; sughra if this clause fills a khabar slot",
+   "sources": [
+    "src/mughni",
+    "src/dorar"
+   ]
+  },
+  {
+   "id": "facet/modality",
+   "ar": "الخبر والإنشاء",
+   "en": "declarative vs performative",
+   "source": "user",
+   "values": [
+    {
+     "id": "khabariyya",
+     "ar": "خبرية",
+     "en": "declarative"
+    },
+    {
+     "id": "inshaiyya",
+     "ar": "إنشائية",
+     "en": "performative",
+     "children": [
+      {
+       "id": "talabiyya",
+       "ar": "طلبية",
+       "children": [
+        {
+         "id": "amr",
+         "ar": "أمر"
+        },
+        {
+         "id": "nahy",
+         "ar": "نهي"
+        },
+        {
+         "id": "istifham",
+         "ar": "استفهام"
+        },
+        {
+         "id": "tamanni",
+         "ar": "تمنٍّ"
+        },
+        {
+         "id": "nida",
+         "ar": "نداء"
+        },
+        {
+         "id": "ard_tahdid",
+         "ar": "عرض وتحضيض"
+        },
+        {
+         "id": "tarajji",
+         "ar": "ترجٍّ",
+         "note": "classified as talabi by some, non-talabi by others"
+        }
+       ]
+      },
+      {
+       "id": "ghayr_talabiyya",
+       "ar": "غير طلبية",
+       "children": [
+        {
+         "id": "taajjub",
+         "ar": "تعجب"
+        },
+        {
+         "id": "madh_dhamm",
+         "ar": "مدح وذم"
+        },
+        {
+         "id": "qasam",
+         "ar": "قسم"
+        },
+        {
+         "id": "uqud",
+         "ar": "صيغ العقود"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "verify": true
+  },
+  {
+   "id": "facet/polarity",
+   "ar": "الإثبات والنفي",
+   "source": "user",
+   "values": [
+    {
+     "id": "muthbata",
+     "ar": "مثبتة"
+    },
+    {
+     "id": "manfiyya",
+     "ar": "منفية"
+    }
+   ]
+  },
+  {
+   "id": "facet/kalam",
+   "ar": "الكلام والجملة",
+   "en": "complete utterance vs clause",
+   "source": "user",
+   "values": [
+    {
+     "id": "kalam_mufid",
+     "ar": "كلام مفيد",
+     "en": "complete",
+     "informative utterance": null
+    },
+    {
+     "id": "jumla_ghayr_mufida",
+     "ar": "جملة غير مفيدة",
+     "en": "clause that is not an independent utterance (e.g. protasis, sila)"
+    }
+   ],
+   "sources": [
+    "src/mughni"
+   ]
+  },
+  {
+   "id": "facet/mahall",
+   "ar": "المحل الإعرابي للجملة",
+   "en": "case position of a clause",
+   "source": "derived",
+   "values": [
+    {
+     "id": "rafa",
+     "ar": "في محل رفع"
+    },
+    {
+     "id": "nasb",
+     "ar": "في محل نصب"
+    },
+    {
+     "id": "jarr",
+     "ar": "في محل جر"
+    },
+    {
+     "id": "jazm",
+     "ar": "في محل جزم"
+    },
+    {
+     "id": "none",
+     "ar": "لا محل لها من الإعراب"
+    }
+   ],
+   "derive": "from the role edge that attaches the clause (see roles.yaml `case`), overridable per edge"
+  },
+  {
+   "id": "facet/clause_function",
+   "ar": "وظيفة الجملة",
+   "en": "function of the clause in its host",
+   "source": "derived",
+   "values": [
+    {
+     "id": "khabariyya",
+     "ar": "الواقعة خبرا",
+     "mahall": true
+    },
+    {
+     "id": "haliyya",
+     "ar": "الواقعة حالا",
+     "mahall": true
+    },
+    {
+     "id": "mafuliyya",
+     "ar": "الواقعة مفعولا به",
+     "mahall": true
+    },
+    {
+     "id": "mudaf_ilayha",
+     "ar": "المضاف إليها",
+     "mahall": true
+    },
+    {
+     "id": "jawab_shart_jazim",
+     "ar": "الواقعة جوابا لشرط جازم مقرونة بالفاء أو إذا",
+     "mahall": true
+    },
+    {
+     "id": "tabia_li_mufrad",
+     "ar": "التابعة لمفرد",
+     "mahall": true
+    },
+    {
+     "id": "tabia_li_jumla_dhat_mahall",
+     "ar": "التابعة لجملة لها محل",
+     "mahall": true
+    },
+    {
+     "id": "mubtadaiyya",
+     "ar": "الواقعة مبتدأ",
+     "mahall": true,
+     "authorities": [
+      "auth/qabawa"
+     ],
+     "note": "includes a clause quoted as a mubtada' (على الحكاية)"
+    },
+    {
+     "id": "failiyya",
+     "ar": "الواقعة فاعلا أو نائبا عن الفاعل",
+     "mahall": true,
+     "authorities": [
+      "auth/qabawa"
+     ]
+    },
+    {
+     "id": "mustathna",
+     "ar": "الواقعة مستثنى",
+     "mahall": true,
+     "authorities": [
+      "auth/qabawa"
+     ]
+    },
+    {
+     "id": "ibtidaiyya",
+     "ar": "الابتدائية (أو المستأنفة عند ابن هشام)",
+     "mahall": false
+    },
+    {
+     "id": "mutarida",
+     "ar": "المعترضة",
+     "mahall": false
+    },
+    {
+     "id": "tafsiriyya",
+     "ar": "التفسيرية",
+     "mahall": false
+    },
+    {
+     "id": "jawab_qasam",
+     "ar": "جواب القسم",
+     "mahall": false
+    },
+    {
+     "id": "jawab_shart_ghayr_jazim",
+     "ar": "الواقعة جوابا لشرط غير جازم أو جازم غير مقرونة بالفاء ولا بإذا",
+     "mahall": false
+    },
+    {
+     "id": "sila",
+     "ar": "صلة الموصول",
+     "mahall": false
+    },
+    {
+     "id": "tabia_li_ma_la_mahall",
+     "ar": "التابعة لما لا محل له",
+     "mahall": false
+    },
+    {
+     "id": "istinafiyya",
+     "ar": "الاستئنافية",
+     "mahall": false,
+     "authorities": [
+      "auth/qabawa"
+     ],
+     "note": "includes جواب النداء and جواب الاستفهام"
+    },
+    {
+     "id": "jumlat_shart_ghayr_zarfi",
+     "ar": "جملة الشرط غير الظرفي",
+     "mahall": false,
+     "authorities": [
+      "auth/qabawa"
+     ]
+    }
+   ],
+   "note": "Abu Hayyan counted twelve clause types without position; the list is open. Qabawa lists ten with a position and ten without (contents, ch. 2-3). His criterion (p. 34): a clause has a position when a single word could stand in its place and take its case.",
+   "derive": "lookup from the role of the clause's edge (see roles.yaml `clause_function`)",
+   "sources": [
+    "src/mughni",
+    "src/qabawa"
+   ]
+  }
+ ],
+ "qualifiers": [
+  {
+   "id": "qual/muqaddam",
+   "ar": "مقدم",
+   "en": "fronted",
+   "applies_to": [
+    "any"
+   ],
+   "derivable": "surface order vs construction canonical order"
+  },
+  {
+   "id": "qual/muakhkhar",
+   "ar": "مؤخر",
+   "en": "postponed",
+   "applies_to": [
+    "any"
+   ],
+   "derivable": "surface order vs construction canonical order"
+  },
+  {
+   "id": "qual/wujuban",
+   "ar": "وجوبا",
+   "en": "obligatorily",
+   "applies_to": [
+    "any"
+   ]
+  },
+  {
+   "id": "qual/jawazan",
+   "ar": "جوازا",
+   "en": "optionally",
+   "applies_to": [
+    "any"
+   ]
+  },
+  {
+   "id": "qual/awwal",
+   "ar": "أول",
+   "en": "first",
+   "applies_to": [
+    "role/maful_bih",
+    "role/khabar",
+    "role/naat"
+   ]
+  },
+  {
+   "id": "qual/thani",
+   "ar": "ثانٍ",
+   "en": "second",
+   "applies_to": [
+    "role/maful_bih",
+    "role/khabar",
+    "role/naat"
+   ]
+  },
+  {
+   "id": "qual/thalith",
+   "ar": "ثالث",
+   "en": "third",
+   "applies_to": [
+    "role/maful_bih",
+    "role/khabar",
+    "role/naat"
+   ]
+  },
+  {
+   "id": "qual/sadda_masadd_khabar",
+   "ar": "سد مسد الخبر",
+   "en": "stands in for the khabar",
+   "applies_to": [
+    "role/fail",
+    "role/naib_fail"
+   ]
+  },
+  {
+   "id": "qual/maqul_qawl",
+   "ar": "مقول القول",
+   "en": "quoted speech",
+   "applies_to": [
+    "role/maful_bih",
+    "role/naib_fail"
+   ]
+  },
+  {
+   "id": "qual/naib_an_maful_mutlaq",
+   "ar": "نائب عن المفعول المطلق",
+   "applies_to": [
+    "role/maful_mutlaq"
+   ]
+  },
+  {
+   "id": "qual/naib_an_zarf",
+   "ar": "نائب عن الظرف",
+   "applies_to": [
+    "role/maful_fih"
+   ]
+  },
+  {
+   "id": "qual/ala_al_lafz",
+   "ar": "على اللفظ",
+   "en": "on the surface form",
+   "applies_to": [
+    "role/matuf",
+    "role/naat",
+    "role/tawkid",
+    "role/badal"
+   ]
+  },
+  {
+   "id": "qual/ala_al_mahall",
+   "ar": "على المحل",
+   "en": "on the case position",
+   "applies_to": [
+    "role/matuf",
+    "role/naat",
+    "role/tawkid",
+    "role/badal"
+   ]
+  },
+  {
+   "id": "qual/ala_al_tawahhum",
+   "ar": "على التوهم",
+   "en": "on an imagined form",
+   "applies_to": [
+    "role/matuf"
+   ]
+  },
+  {
+   "id": "qual/badal_mutabiq",
+   "ar": "بدل مطابق (كل من كل)",
+   "applies_to": [
+    "role/badal"
+   ]
+  },
+  {
+   "id": "qual/badal_bad",
+   "ar": "بدل بعض من كل",
+   "applies_to": [
+    "role/badal"
+   ]
+  },
+  {
+   "id": "qual/badal_ishtimal",
+   "ar": "بدل اشتمال",
+   "applies_to": [
+    "role/badal"
+   ]
+  },
+  {
+   "id": "qual/badal_mubayin",
+   "ar": "بدل مباين (غلط/نسيان/إضراب)",
+   "applies_to": [
+    "role/badal"
+   ]
+  },
+  {
+   "id": "qual/tawkid_lafzi",
+   "ar": "توكيد لفظي",
+   "applies_to": [
+    "role/tawkid"
+   ]
+  },
+  {
+   "id": "qual/tawkid_manawi",
+   "ar": "توكيد معنوي",
+   "applies_to": [
+    "role/tawkid"
+   ]
+  },
+  {
+   "id": "qual/naat_haqiqi",
+   "ar": "نعت حقيقي",
+   "applies_to": [
+    "role/naat"
+   ]
+  },
+  {
+   "id": "qual/naat_sababi",
+   "ar": "نعت سببي",
+   "applies_to": [
+    "role/naat"
+   ]
+  },
+  {
+   "id": "qual/zarf_zaman",
+   "ar": "ظرف زمان",
+   "applies_to": [
+    "role/maful_fih"
+   ]
+  },
+  {
+   "id": "qual/zarf_makan",
+   "ar": "ظرف مكان",
+   "applies_to": [
+    "role/maful_fih"
+   ]
+  },
+  {
+   "id": "qual/hal_muakkida",
+   "ar": "حال مؤكدة",
+   "applies_to": [
+    "role/hal"
+   ]
+  },
+  {
+   "id": "qual/muakkid_lil_fiil",
+   "ar": "مؤكد لعامله",
+   "applies_to": [
+    "role/maful_mutlaq"
+   ]
+  },
+  {
+   "id": "qual/mubayyin_lil_naw",
+   "ar": "مبين للنوع",
+   "applies_to": [
+    "role/maful_mutlaq"
+   ]
+  },
+  {
+   "id": "qual/mubayyin_lil_adad",
+   "ar": "مبين للعدد",
+   "applies_to": [
+    "role/maful_mutlaq"
+   ]
+  },
+  {
+   "id": "qual/idafa_mahda",
+   "ar": "إضافة محضة (معنوية)",
+   "applies_to": [
+    "role/mudaf"
+   ]
+  },
+  {
+   "id": "qual/idafa_lafziyya",
+   "ar": "إضافة لفظية",
+   "applies_to": [
+    "role/mudaf"
+   ]
+  },
+  {
+   "id": "qual/istithna_muttasil",
+   "ar": "متصل",
+   "applies_to": [
+    "role/mustathna"
+   ]
+  },
+  {
+   "id": "qual/istithna_munqati",
+   "ar": "منقطع",
+   "applies_to": [
+    "role/mustathna"
+   ]
+  },
+  {
+   "id": "qual/harf_jarr_zaid",
+   "ar": "حرف جر زائد",
+   "applies_to": [
+    "role/harf_jarr"
+   ],
+   "effect": "majrur keeps its clause role; inflection jarr lafzan, case position per role"
+  },
+  {
+   "id": "qual/harf_jarr_shabih_bil_zaid",
+   "ar": "شبيه بالزائد",
+   "applies_to": [
+    "role/harf_jarr"
+   ],
+   "verify": true
+  },
+  {
+   "id": "qual/tamyiz_dhat",
+   "ar": "تمييز ذات (مفرد)",
+   "applies_to": [
+    "role/tamyiz"
+   ]
+  },
+  {
+   "id": "qual/tamyiz_nisba",
+   "ar": "تمييز نسبة (جملة)",
+   "applies_to": [
+    "role/tamyiz"
+   ]
+  },
+  {
+   "id": "qual/istinaf_bayani",
+   "ar": "استئناف بياني",
+   "en": "answer to an implied question",
+   "applies_to": [
+    "role/jumla_istinafiyya"
+   ]
+  },
+  {
+   "id": "qual/naib_an_fiil",
+   "ar": "نائب عن فعل محذوف",
+   "en": "particle standing in for an omitted verb",
+   "applies_to": [
+    "role/harf_nida",
+    "role/harf_tafsil"
+   ],
+   "note": "Qabawa ch. 4 (الحروف النائبة عن فعل محذوف); Solving Tarkeeb p. 113 (يا stands in place of أدعو). Also draw rel/dalil from the particle to the implicit verb.",
+   "origin": "T"
+  },
+  {
+   "id": "qual/qaim_maqam_shart",
+   "ar": "قائم مقام الشرط",
+   "en": "stands in for the condition",
+   "applies_to": [
+    "role/jumlat_shart"
+   ],
+   "note": "after أمّا (Solving Tarkeeb p. 9: a 'substitute شرط')",
+   "origin": "P"
+  },
+  {
+   "id": "qual/naib_an_amma",
+   "ar": "نائب عن أمّا",
+   "en": "stands in for أمّا",
+   "applies_to": [
+    "role/harf_tafsil",
+    "role/harf_istinaf"
+   ],
+   "note": "the و of وبعد (Solving Tarkeeb p. 9)",
+   "origin": "P"
+  }
+ ],
+ "predicates": [
+  {
+   "id": "pred/all",
+   "args": [
+    {
+     "of": "list"
+    }
+   ],
+   "doc": "all sub-conditions hold"
+  },
+  {
+   "id": "pred/any",
+   "args": [
+    {
+     "of": "list"
+    }
+   ],
+   "doc": "at least one holds"
+  },
+  {
+   "id": "pred/not",
+   "args": [
+    {
+     "of": "condition"
+    }
+   ],
+   "doc": "negation"
+  },
+  {
+   "id": "pred/filler_cat",
+   "args": [
+    "cat"
+   ],
+   "doc": "filler's external category is (a descendant of) cat"
+  },
+  {
+   "id": "pred/filler_cx",
+   "args": [
+    "cx"
+   ],
+   "doc": "filler is a composition of one of these constructions"
+  },
+  {
+   "id": "pred/filler_class",
+   "args": [
+    "class"
+   ],
+   "doc": "filler leaf (or head leaf) has one of these classes or a subclass"
+  },
+  {
+   "id": "pred/filler_head_class",
+   "args": [
+    "class"
+   ],
+   "doc": "the head leaf of the filler (following `head` chains) has one of these classes"
+  },
+  {
+   "id": "pred/filler_attr",
+   "args": [
+    "attr",
+    "value"
+   ],
+   "doc": "filler (or its head) carries the attribute value; unknown -> condition skipped, not failed"
+  },
+  {
+   "id": "pred/filler_lexgroup",
+   "args": [
+    "lexgroup"
+   ],
+   "doc": "filler leaf is tagged with one of these lexical groups"
+  },
+  {
+   "id": "pred/filler_facet",
+   "args": [
+    "facet",
+    "value"
+   ],
+   "doc": "filler composition has the facet value"
+  },
+  {
+   "id": "pred/filler_has_child_role",
+   "args": [
+    "role"
+   ],
+   "doc": "filler composition has a direct child with this role"
+  },
+  {
+   "id": "pred/filler_contains_relation",
+   "args": [
+    "rel",
+    "to"
+   ],
+   "doc": "a node inside the filler's subtree is the source of `rel` whose target matches selector `to`"
+  },
+  {
+   "id": "pred/sibling_attr",
+   "args": [
+    "role",
+    "attr",
+    "value"
+   ],
+   "doc": "the sibling with `role` carries the attribute value"
+  },
+  {
+   "id": "pred/sibling_class",
+   "args": [
+    "role",
+    "class"
+   ],
+   "doc": "the sibling with `role` has one of these classes"
+  },
+  {
+   "id": "pred/parent_cx",
+   "args": [
+    "cx"
+   ],
+   "doc": "the composition containing the filler is one of these"
+  },
+  {
+   "id": "pred/governor_attr",
+   "args": [
+    "attr",
+    "value"
+   ],
+   "doc": "the governor (computed or drawn) carries the attribute value"
+  },
+  {
+   "id": "pred/governor_lexgroup",
+   "args": [
+    "lexgroup"
+   ],
+   "doc": "the governor belongs to a lexical group"
+  },
+  {
+   "id": "pred/order",
+   "args": [
+    {
+     "relation": "before|after"
+    },
+    "role"
+   ],
+   "doc": "surface order of the filler relative to the sibling with `role`"
+  },
+  {
+   "id": "pred/count",
+   "args": [
+    "role",
+    "op",
+    "n"
+   ],
+   "doc": "number of children with `role` compared with n"
+  },
+  {
+   "id": "pred/school",
+   "args": [
+    "in"
+   ],
+   "doc": "the analysis's declared school/authority is in the list (applicability, not a check)"
+  }
+ ],
+ "projections": [
+  {
+   "id": "proj/irab_word",
+   "ar": "الإعراب كلمة كلمة",
+   "en": "word-by-word i'rab (Arab-world style)",
+   "unit": "leaf",
+   "order": "text order",
+   "rule": "a group's role is printed on its head word, found through each construction's `head` (spec Section 10.5); exocentric groups get a group sentence",
+   "template": "{word}: {class_label}، {role_label} {position_label}، وعلامة {state_label} {sign_label}",
+   "status": "draft"
+  },
+  {
+   "id": "proj/tarkib_narrative_en",
+   "en": "tarkib narrative in English (Solving Tarkeeb style)",
+   "unit": "composition",
+   "order": "post-order (children before parents), left to right; one paragraph per sentence",
+   "steps": {
+    "leaf": "{word} = {label_ar} ({label_en}).",
+    "verb_leaf": "{word} = {tense_voice_label} in the word form of {sigha}.",
+    "contained_pronoun": "The pronoun inside it, which is “{text}”, is the {role_label}.",
+    "join": "The {first_child_role} along with its {other_child_roles} join up to become the {edge_role} of the {parent_head_label}.",
+    "join_clause": "… join up to become a {construction_label} ({facets}), which in turn becomes the {edge_role}.",
+    "root": "… join up to become a {construction_label} ({facets})."
+   },
+   "particles": "Leaves whose role is in fam/huruf are listed with their label and left out of join sentences.",
+   "sources": [
+    "src/solving_tarkeeb"
+   ],
+   "note": "Wording from pp. 6-8, 20-21 and 37-38. Glosses in that translation are not always consistent (Connection is used for both معطوف and متعلق); the projection uses one gloss per role.",
+   "status": "draft"
+  },
+  {
+   "id": "proj/tarkib_narrative_ur",
+   "ar": "ترکیب (اردو)",
+   "status": "blocked",
+   "note": "Needs the Urdu original of Hall-e-Tarkeeb for its wording (gap G32)."
+  }
+ ]
+}

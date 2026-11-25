@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { type Measure, scene } from '../src/diagram/scene.ts';
+import { makeView } from '../src/model/view.ts';
+import { exampleNames, loadExample } from './examples.ts';
+
+const m: Measure = {
+  sentence: (t) => 12 * t.length,
+  typeChip: (t) => 7 * t.length,
+  roleChip: (t) => 8 * t.length,
+  label: (t) => 7 * t.length,
+};
+
+describe('diagram scene (spec §15)', () => {
+  it('ex01: words, then the iḍāfa, then the clause, bottom-up', () => {
+    const s = scene(loadExample('ex01'), m);
+    expect(s.tiles.map((t) => t.text)).toEqual(['قَرَأَ', 'الطَّالِبُ', 'كِتَابَ', 'النَّحْوِ']);
+    // right to left: each word is left of the one before it
+    for (let i = 1; i < s.tiles.length; i++)
+      expect((s.tiles[i]?.x ?? 0) < (s.tiles[i - 1]?.x ?? 0)).toBe(true);
+    expect(s.tiles.map((t) => t.roleLabel)).toEqual(['فعل', 'فاعل', 'مضاف', 'مضاف إليه']);
+    expect(s.tiles.map((t) => t.classLabel)).toEqual(['فعل ماض', 'اسم', 'اسم', 'اسم']);
+    const [idafa, clause] = s.brackets;
+    expect(idafa?.label.text).toBe('مركب إضافي');
+    expect(idafa?.role?.text).toBe('مفعول به');
+    expect(idafa?.position).toBe('nasb');
+    expect(clause?.label.text).toBe('جملة فعلية خبرية');
+    expect((clause?.row ?? 0) > (idafa?.row ?? 0)).toBe(true);
+    expect(clause?.drops.map((d) => d.nodeId).sort()).toEqual(['ex01:n1', 'ex01:n2', 'ex01:n5']);
+    // the mudaf shows its group's position (it is the head word)
+    expect(s.tiles[2]?.position).toBe('nasb');
+  });
+
+  it('draws a dashed piece over non-members of a discontinuous group (ex03, ex04)', () => {
+    for (const [name, id] of [
+      ['ex03', 'ex03:n40'],
+      ['ex04', 'ex04:n10'],
+    ] as const) {
+      const b = scene(loadExample(name), m).brackets.find((x) => x.nodeId === id);
+      expect(b?.discontinuous, name).toBe(true);
+      expect(
+        b?.pieces.some((p) => p.dashed),
+        name,
+      ).toBe(true);
+    }
+  });
+
+  it('draws relations only when asked, as arcs above the words', () => {
+    const doc = loadExample('ex02');
+    expect(scene(doc, m).arcs).toEqual([]);
+    const s = scene(doc, m, {}, { relations: 'all' });
+    expect(s.arcs.map((a) => a.type).sort()).toEqual(['rel/marji', 'rel/raabit']);
+    expect(s.top).toBeGreaterThan(0);
+  });
+
+  it('marks nodes reached through a choice', () => {
+    const s = scene(loadExample('ex02'), m);
+    expect(s.brackets.some((b) => b.choiceId === 'ex02:c13')).toBe(true);
+  });
+
+  for (const name of exampleNames) {
+    it(`${name}: every view lays out inside the host with parents below children`, () => {
+      const doc = loadExample(name);
+      for (const rd of [undefined, ...Object.values(doc.readings ?? {})]) {
+        const v = makeView(doc, rd ? { readingId: rd.id } : {});
+        const s = scene(doc, m, v, { relations: 'all' });
+        for (const t of s.tiles) {
+          expect(t.x).toBeGreaterThanOrEqual(0);
+          expect(t.x + t.width).toBeLessThanOrEqual(s.width);
+        }
+        const row = new Map(s.brackets.map((b) => [b.nodeId, b.row]));
+        for (const b of s.brackets) {
+          for (const d of b.drops) {
+            const r = row.get(d.nodeId);
+            if (r !== undefined)
+              expect(r, `${name} ${d.nodeId} under ${b.nodeId}`).toBeLessThan(b.row);
+          }
+        }
+        expect(s.height).toBeGreaterThan(s.contentBottom);
+      }
+    });
+  }
+});

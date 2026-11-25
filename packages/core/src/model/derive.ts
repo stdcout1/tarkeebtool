@@ -1,0 +1,122 @@
+/**
+ * Values derived from a view, never stored (spec §10.2): surface order, spans, discontinuity,
+ * text of a subtree, the case position of an edge, and كبرى/صغرى.
+ */
+import { type CaseSpec, constructionOf, roleOf } from '../registry/index.ts';
+import type { AnalysisDoc, CompositionNode, Id, Node, Position, Segment } from './doc.ts';
+import type { View, ViewChild } from './view.ts';
+
+/** Segments in surface order (by offset). */
+export function segmentsInOrder(doc: AnalysisDoc): Segment[] {
+  return Object.values(doc.segments).sort(
+    (a, b) => a.span.start - b.span.start || a.span.end - b.span.end,
+  );
+}
+
+/** The exact text of a segment. */
+export const segmentText = (doc: AnalysisDoc, s: Segment) =>
+  doc.source.text.slice(s.span.start, s.span.end);
+
+/** Leaves (and implicit nodes) under a node in this view, in child (canonical) order. */
+export function terminals(view: View, n: Node): Node[] {
+  if (n.kind === 'leaf' || n.kind === 'implicit') return [n];
+  if (n.kind !== 'composition') return [];
+  return view.children(n).flatMap((c) => terminals(view, c.node));
+}
+
+/** Surface indexes (in `segmentsInOrder`) of the leaves under a node. */
+export function leafPositions(view: View, n: Node): number[] {
+  const order = new Map(segmentsInOrder(view.doc).map((s, i) => [s.id, i]));
+  return terminals(view, n)
+    .flatMap((t) => (t.kind === 'leaf' ? [order.get(t.segmentId) ?? -1] : []))
+    .filter((i) => i >= 0);
+}
+
+/** A composition is discontinuous when its leaves leave a gap in surface order (spec §8). */
+export function isDiscontinuous(view: View, n: Node): boolean {
+  const pos = [...new Set(leafPositions(view, n))].sort((a, b) => a - b);
+  return pos.length > 0 && (pos.at(-1) as number) - (pos[0] as number) + 1 !== pos.length;
+}
+
+/** Display text of an implicit node: its taqdīr text, or ∅. */
+export const implicitText = (n: Node) => (n.kind === 'implicit' ? (n.text ?? '∅') : '');
+
+/**
+ * The surface of a subtree as the narrative prints it (tools/narrate.py `surface`): leaves of
+ * one written word are joined without a space; implicit nodes appear in parentheses.
+ */
+export function surfaceText(view: View, n: Node): string {
+  const doc = view.doc;
+  let out = '';
+  let last: number | null | undefined;
+  let first = true;
+  for (const t of terminals(view, n)) {
+    let w: string;
+    let wi: number | null;
+    if (t.kind === 'leaf') {
+      const s = doc.segments[t.segmentId] as Segment;
+      w = segmentText(doc, s);
+      wi = s.wordIndex;
+    } else {
+      w = `(${implicitText(t)})`;
+      wi = null;
+    }
+    out += wi !== null && !first && wi === last ? w : (out ? ' ' : '') + w;
+    last = wi;
+    first = false;
+  }
+  return out;
+}
+
+const CASES = new Set<Position>(['rafa', 'nasb', 'jarr', 'jazm', 'none']);
+
+/**
+ * Case position (المحل) of a node in its parent (spec §10.2): the edge override wins; else the
+ * role's case; a follower takes the position of what it follows (the group's head); a role whose
+ * case depends on its construction (`by_construction`) has none unless overridden. Undefined
+ * when the node has no parent or no role.
+ */
+export function positionOf(view: View, nodeId: Id, seen = new Set<Id>()): Position | undefined {
+  const p = view.parentOf.get(nodeId);
+  if (!p || seen.has(nodeId)) return undefined;
+  seen.add(nodeId);
+  if (p.child.edge.position) return p.child.edge.position;
+  const spec: CaseSpec | undefined = roleOf(p.child.role)?.case;
+  if (!spec) return undefined;
+  if (CASES.has(spec as Position)) return spec as Position;
+  if (spec === 'follows') return followedPosition(view, p.parent, nodeId, seen);
+  return undefined;
+}
+
+/**
+ * The followed position: the position of the follower group (whose head is what is followed),
+ * or, for a follower attached directly in a clause, nothing known.
+ */
+function followedPosition(
+  view: View,
+  group: CompositionNode,
+  _from: Id,
+  seen: Set<Id>,
+): Position | undefined {
+  const cx = constructionOf(group.construction);
+  if (cx?.kind === 'phrase' || cx?.kind === 'compound') return positionOf(view, group.id, seen);
+  return undefined;
+}
+
+/** The child holding a construction's head slot (spec §10.5), if any. */
+export function headChild(view: View, n: CompositionNode): ViewChild | undefined {
+  const head = constructionOf(n.construction)?.head;
+  return head ? view.children(n).find((c) => c.role === head) : undefined;
+}
+
+/** كبرى / صغرى (facet/complexity, derived): kubra if a khabar is a clause; sughra if it is one. */
+export function complexityOf(view: View, n: CompositionNode): string | undefined {
+  const isClause = (x: Node) =>
+    x.kind === 'composition' && constructionOf(x.construction)?.category === 'cat/jumla';
+  if (!isClause(n)) return undefined;
+  const khabars = new Set(['role/khabar', 'role/khabar_kana', 'role/khabar_inna']);
+  const kubra = view.children(n).some((c) => c.role && khabars.has(c.role) && isClause(c.node));
+  const role = view.parentOf.get(n.id)?.child.role;
+  const sughra = !!role && khabars.has(role);
+  return kubra && sughra ? 'kubra_wa_sughra' : kubra ? 'kubra' : sughra ? 'sughra' : 'none';
+}

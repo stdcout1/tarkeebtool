@@ -18,7 +18,8 @@
     "db:generate": "npm run generate -w @tarkeeb/db --",
     "db:migrate": "npm run migrate -w @tarkeeb/db",
     "db:seed": "npm run seed -w @tarkeeb/db",
-    "db:studio": "npm run studio -w @tarkeeb/db"
+    "db:studio": "npm run studio -w @tarkeeb/db",
+    "registry": "npm run registry -w @tarkeeb/core"
   },
   "engines": {
     "node": ">=24"

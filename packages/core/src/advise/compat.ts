@@ -1,0 +1,247 @@
+/**
+ * Role-to-structure compatibility (spec §7): a lookup over the registry, never analysis. It ranks
+ * menu options and raises advisories; it never filters or blocks. Unknown attributes skip a
+ * condition rather than failing it (predicates.yaml `unknown_is: skip`).
+ */
+
+import { headChild, terminals } from '../model/derive.ts';
+import type { Id, Node, Relation } from '../model/doc.ts';
+import type { View } from '../model/view.ts';
+import {
+  type Acceptance,
+  type Condition,
+  categoryOf,
+  classAncestry,
+  classOf,
+  constructionOf,
+  type Role,
+  registry,
+  roleOf,
+} from '../registry/index.ts';
+
+/** The filler's word class (a leaf or implicit node), following construction heads. */
+export function headClass(view: View, n: Node): string | undefined {
+  if (n.kind === 'leaf' || n.kind === 'implicit') return n.wordClass;
+  if (n.kind === 'composition') {
+    const h = headChild(view, n);
+    return h ? headClass(view, h.node) : undefined;
+  }
+  return undefined;
+}
+
+/** External categories a filler yields (with their ancestors): categories.yaml. */
+export function fillerCategories(view: View, n: Node): Set<string> {
+  const out = new Set<string>();
+  const add = (cat: string | undefined) => {
+    let c = cat ? categoryOf(cat) : undefined;
+    while (c && !out.has(c.id)) {
+      out.add(c.id);
+      c = c.parent ? categoryOf(c.parent) : undefined;
+    }
+  };
+  if (n.kind === 'leaf' || n.kind === 'implicit') {
+    for (const cls of classAncestry(n.wordClass)) {
+      const d = registry.classDefaults[cls];
+      if (d) {
+        for (const c of d) add(c);
+        break;
+      }
+    }
+  } else if (n.kind === 'composition') {
+    const cx = constructionOf(n.construction);
+    if (cx?.category === 'by_children') {
+      for (const c of view.children(n)) {
+        if (c.role === cx.head || !cx.head)
+          for (const x of fillerCategories(view, c.node)) out.add(x);
+      }
+    } else if (cx?.category) add(cx.category);
+  }
+  return out;
+}
+
+const asList = (x: unknown): string[] => (Array.isArray(x) ? x : x ? [String(x)] : []);
+
+/** Does an acceptance entry describe this filler (ignoring its conditions)? */
+export function acceptanceMatches(view: View, a: Acceptance, n: Node): boolean {
+  if (a.cx) return n.kind === 'composition' && n.construction === a.cx;
+  if (a.class) {
+    const anc = classAncestry(headClass(view, n));
+    return asList(a.class).some((c) => anc.includes(c));
+  }
+  if (a.cat) return fillerCategories(view, n).has(a.cat);
+  return false;
+}
+
+type Truth = boolean | 'skip';
+
+interface Ctx {
+  view: View;
+  filler: Node;
+  parentId: Id | undefined;
+}
+
+const subtree = (view: View, n: Node): Node[] => {
+  const out: Node[] = [n];
+  if (n.kind === 'composition')
+    for (const c of view.children(n)) out.push(...subtree(view, c.node));
+  return out;
+};
+
+function siblingWithRole(ctx: Ctx, role: string): Node | undefined {
+  const p = ctx.parentId ? ctx.view.doc.nodes[ctx.parentId] : undefined;
+  if (p?.kind !== 'composition') return undefined;
+  return ctx.view.children(p).find((c) => c.role === role && c.node.id !== ctx.filler.id)?.node;
+}
+
+function attrValue(view: View, n: Node, attr: string): string | string[] | undefined {
+  const own = n.attrs?.[attr];
+  if (own !== undefined) return own;
+  if (n.kind === 'composition') {
+    const h = headChild(view, n);
+    return h ? attrValue(view, h.node, attr) : undefined;
+  }
+  return undefined;
+}
+
+/** Resolves a selector (predicates.yaml `selectors`) to the nodes it names. */
+function select(ctx: Ctx, sel: string): Node[] {
+  if (sel.startsWith('sibling:')) {
+    const s = siblingWithRole(ctx, sel.slice('sibling:'.length));
+    return s ? [s] : [];
+  }
+  if (sel.startsWith('relation:')) {
+    const type = sel.slice('relation:'.length);
+    const ids = ctx.view.relations
+      .filter((r) => r.type === type && 'node' in r.from && r.from.node === ctx.filler.id)
+      .flatMap((r) => ('node' in r.to ? [r.to.node] : []));
+    return ids.flatMap((id) => (ctx.view.doc.nodes[id] ? [ctx.view.doc.nodes[id] as Node] : []));
+  }
+  if (sel === 'parent' && ctx.parentId) return [ctx.view.doc.nodes[ctx.parentId] as Node];
+  return [];
+}
+
+const fromNode = (r: Relation) => ('node' in r.from ? r.from.node : undefined);
+const toNode = (r: Relation) => ('node' in r.to ? r.to.node : undefined);
+
+export function evaluate(c: Condition, ctx: Ctx): Truth {
+  const { view, filler } = ctx;
+  const vals = (k: string) => asList(c[k]);
+  switch (c.pred) {
+    case 'pred/all': {
+      const rs = (c.of as Condition[]).map((x) => evaluate(x, ctx));
+      return rs.includes(false) ? false : rs.includes('skip') ? 'skip' : true;
+    }
+    case 'pred/any': {
+      const rs = (c.of as Condition[]).map((x) => evaluate(x, ctx));
+      return rs.includes(true) ? true : rs.includes('skip') ? 'skip' : false;
+    }
+    case 'pred/not': {
+      const r = evaluate(c.of as Condition, ctx);
+      return r === 'skip' ? 'skip' : !r;
+    }
+    case 'pred/filler_cat':
+      return vals('cat').some((x) => fillerCategories(view, filler).has(x));
+    case 'pred/filler_cx':
+      return filler.kind === 'composition' && vals('cx').includes(filler.construction ?? '');
+    case 'pred/filler_class':
+    case 'pred/filler_head_class': {
+      const cls = headClass(view, filler);
+      if (!cls) return 'skip';
+      const anc = classAncestry(cls);
+      return vals('class').some((x) => anc.includes(x));
+    }
+    case 'pred/filler_lexgroup': {
+      const cls = classAncestry(headClass(view, filler)).map((id) => classOf(id)?.lexgroup);
+      const known = cls.filter(Boolean);
+      if (!known.length) return 'skip';
+      return vals('lexgroup').some((x) => known.includes(x));
+    }
+    case 'pred/filler_attr': {
+      const v = attrValue(view, filler, String(c.attr));
+      if (v === undefined) return 'skip';
+      return asList(v).some((x) => vals('value').includes(x));
+    }
+    case 'pred/filler_facet': {
+      const v = filler.kind === 'composition' ? filler.facets?.[String(c.facet)] : undefined;
+      return v === undefined ? 'skip' : vals('value').includes(v);
+    }
+    case 'pred/filler_has_child_role':
+      return (
+        filler.kind === 'composition' &&
+        view.children(filler).some((k) => vals('role').includes(k.role ?? ''))
+      );
+    case 'pred/filler_contains_relation': {
+      const inside = new Set(subtree(view, filler).map((x) => x.id));
+      const targets = new Set(select(ctx, String(c.to)).map((x) => x.id));
+      if (!targets.size) return 'skip';
+      return view.relations.some((r) => {
+        const f = fromNode(r);
+        const t = toNode(r);
+        return (
+          r.type === c.rel && f !== undefined && inside.has(f) && t !== undefined && targets.has(t)
+        );
+      });
+    }
+    case 'pred/sibling_attr': {
+      const s = siblingWithRole(ctx, String(c.role));
+      const v = s ? attrValue(view, s, String(c.attr)) : undefined;
+      return v === undefined ? 'skip' : asList(v).some((x) => vals('value').includes(x));
+    }
+    case 'pred/sibling_class': {
+      const s = siblingWithRole(ctx, String(c.role));
+      const cls = s ? headClass(view, s) : undefined;
+      if (!cls) return 'skip';
+      const anc = classAncestry(cls);
+      return vals('class').some((x) => anc.includes(x));
+    }
+    case 'pred/parent_cx': {
+      const p = ctx.parentId ? view.doc.nodes[ctx.parentId] : undefined;
+      return p?.kind === 'composition' && vals('cx').includes(p.construction ?? '');
+    }
+    default:
+      // Predicates that need a governor or a declared school are not evaluated (skipped).
+      return 'skip';
+  }
+}
+
+export type Fit = 'fits' | 'notes' | 'school' | 'unlisted';
+
+export interface FitResult {
+  fit: Fit;
+  /** Conditions that failed, for the advisory text. */
+  failed: Condition[];
+  /** Schools the matching acceptance is limited to. */
+  schools?: string[];
+}
+
+/** How well a filler fits a role (spec §7: fits / fits with notes / school-specific / not listed). */
+export function roleFit(view: View, role: Role, filler: Node, parentId: Id | undefined): FitResult {
+  const accepts = role.accepts ?? [];
+  if (!accepts.length) return { fit: 'fits', failed: [] };
+  const matching = accepts.filter((a) => acceptanceMatches(view, a, filler));
+  if (!matching.length) return { fit: 'unlisted', failed: [] };
+  const ctx = { view, filler, parentId };
+  let best: FitResult | undefined;
+  for (const a of matching) {
+    const failed = [...(a.requires ?? []), ...(role.requires ?? [])].filter(
+      (c) => evaluate(c, ctx) === false,
+    );
+    const r: FitResult = a.schools?.length
+      ? { fit: failed.length ? 'notes' : 'school', failed, schools: a.schools }
+      : { fit: failed.length ? 'notes' : 'fits', failed };
+    if (!best || rank(r.fit) < rank(best.fit)) best = r;
+  }
+  return best as FitResult;
+}
+
+const rank = (f: Fit) => ({ fits: 0, school: 1, notes: 2, unlisted: 3 })[f];
+export const fitRank = rank;
+
+/** Roles the registry offers as slots of a construction (its parents list or its content model). */
+export function rolesOfferedBy(construction: string | null | undefined): Role[] {
+  if (!construction) return [];
+  return registry.roles.filter((r) => r.parents.includes(construction));
+}
+
+export { roleOf };
+export const nodeTerminals = terminals;

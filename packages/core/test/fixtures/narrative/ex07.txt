@@ -1,0 +1,13 @@
+“أَحْمَدُ” (implied) = فعل.
+The pronoun inside the verb, which is “أَنَا”, is the ذو الحال.
+حَامِدًا = حال (اسم فاعل).
+The ذو الحال along with its حال join up to become the فاعل («(أَنَا) حَامِدًا»).
+“هُ” (implied) = مفعول به.
+The فعل along with its فاعل and مفعول به join up to become the معطوف عليه («(أَحْمَدُ) (أَنَا) حَامِدًا (هُ)»).
+وَ = حرف عطف.
+“أُصَلِّي” (implied) = فعل.
+The pronoun inside the verb, which is “أَنَا”, is the ذو الحال.
+مُصَلِّيًا = حال (اسم فاعل).
+The ذو الحال along with its حال join up to become the فاعل («(أَنَا) مُصَلِّيًا»).
+The فعل along with its فاعل join up to become the معطوف («(أُصَلِّي) (أَنَا) مُصَلِّيًا»).
+The معطوف عليه along with its معطوف join up to become a جملة معطوفة.

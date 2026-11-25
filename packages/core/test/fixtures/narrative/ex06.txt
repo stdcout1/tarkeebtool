@@ -1,0 +1,11 @@
+“أَشْرَعُ” (implied) = فعل.
+The pronoun inside the verb, which is “أَنَا”, is the فاعل.
+بِ = حرف جر.
+سْمِ = مضاف (اسم).
+اللَّهِ = موصوف (علم).
+الرَّحْمَنِ = صفة (أول).
+الرَّحِيمِ = صفة (ثانٍ).
+The موصوف along with its صفة and صفة join up to become the مضاف إليه («اللَّهِ الرَّحْمَنِ الرَّحِيمِ»).
+The مضاف along with its مضاف إليه join up to become the مجرور («سْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ»).
+«بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ» = متعلق.
+The فعل along with its فاعل and متعلق join up to become a جملة فعلية إنشائية.
