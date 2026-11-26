@@ -271,7 +271,13 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
   (يّفهم) was kept as printed. Partly proofread (2026-11-25, branch `qisas-ocr`): 14 errors in 13
   sentences, found where OCR disagreed and checked against 400 DPI page images, were fixed
   (`data/ocr/qisas-1/gt-corrections.json`); the misprint يّدعُو (sentence 93) is kept as printed
-  too. Sentences where OCR agreed with the transcription were not re-checked.
+  too. Sentences where OCR agreed with the transcription were not re-checked. The dev database
+  was reseeded with the fixes; the one analysis on a changed sentence (sentence 4) was deleted
+  first, since its spans pointed into the old text.
+- **OCR is measured, not adopted** (`data/ocr/OCR.md`): Qari-OCR v0.3 beats Tesseract and the PDF
+  text layer on vowelled prose, but needs a GPU, a completeness check and a proofreading UI
+  before it can feed imports. Qari v0.2 was not run (no CPU path for its 4-bit base). The OCR
+  Python env (torch, transformers) stays outside devenv: a one-off, not a project dependency.
 - **A fresh sentence leaves punctuation out of its words** (segments are stand-off spans).
 - **Edit history persists** (§13.1): `analysis_ops` logs do/undo/redo with op and inverse;
   autosave sends new entries with the document; loading rebuilds both stacks.

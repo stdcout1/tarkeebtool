@@ -1,6 +1,6 @@
 # OCR of Qiṣaṣ story 1: is a VLM import pipeline worth it?
 
-Everything for this experiment lives in `data/ocr/`: this write-up, the scripts (`scripts/`) and
+Everything for this experiment (branch `qisas-ocr`, merged into `master`) lives in `data/ocr/`: this write-up, the scripts (`scripts/`) and
 every system's raw output, scores and adjudication (`qisas-1/`).
 
 ## Verdict
