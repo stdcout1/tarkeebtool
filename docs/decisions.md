@@ -268,7 +268,10 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
   user's request). It
   needs proofreading: harakat follow the page where legible; Qur'anic quotations were typed in
   plain vowelled orthography (not the printed Uthmani, without ayah numbers); a likely misprint
-  (يّفهم) was kept as printed.
+  (يّفهم) was kept as printed. Partly proofread (2026-11-25, branch `qisas-ocr`): 14 errors in 13
+  sentences, found where OCR disagreed and checked against 400 DPI page images, were fixed
+  (`data/ocr/qisas-1/gt-corrections.json`); the misprint يّدعُو (sentence 93) is kept as printed
+  too. Sentences where OCR agreed with the transcription were not re-checked.
 - **A fresh sentence leaves punctuation out of its words** (segments are stand-off spans).
 - **Edit history persists** (§13.1): `analysis_ops` logs do/undo/redo with op and inverse;
   autosave sends new entries with the document; loading rebuilds both stacks.
@@ -315,7 +318,7 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
 | G28 مَن الشرطية | Closed in the spec | — |
 | G29 school disputes as flags | As in the registry | Authority-level provenance |
 | G30 paywalled works | — | SPEC §20 items 3–9 |
-| G31 PDF import | No PDF extraction; import check; Qiṣaṣ transcribed by hand | Proofread the transcription; prefer publisher source files |
+| G31 PDF import | No PDF extraction; import check; Qiṣaṣ transcribed by hand, partly proofread; VLM OCR measured (`data/ocr/OCR.md`: Qari v0.3 89% of prose sentences letter-perfect, but CPU-slow and can silently drop text) | Finish proofreading; an OCR pipeline needs a GPU, a completeness check and a proofreading UI; prefer publisher source files |
 | G32 Urdu narrative | English only (as narrate.py) | Needs the Urdu Ḥall-e-Tarkīb |
 | G33 copyrighted examples | ex06–ex08 kept out of the seeded books; Qiṣaṣ committed in data/books at the user's request | Rights check before shipping any of them |
 

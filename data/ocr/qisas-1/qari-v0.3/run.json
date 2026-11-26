@@ -1,0 +1,121 @@
+{
+  "pages": {
+    "1": {
+      "seconds": 603.6,
+      "input_tokens": 3196,
+      "output_tokens": 44,
+      "tokens_per_second": 0.07,
+      "image_size": [1300, 1890]
+    },
+    "2": {
+      "seconds": 757.4,
+      "input_tokens": 3196,
+      "output_tokens": 476,
+      "tokens_per_second": 0.63,
+      "image_size": [1300, 1890]
+    },
+    "3": {
+      "seconds": 798.8,
+      "input_tokens": 3196,
+      "output_tokens": 505,
+      "tokens_per_second": 0.63,
+      "image_size": [1300, 1890]
+    },
+    "4": {
+      "seconds": 793.6,
+      "input_tokens": 3196,
+      "output_tokens": 556,
+      "tokens_per_second": 0.7,
+      "image_size": [1300, 1890]
+    },
+    "5": {
+      "seconds": 835.8,
+      "input_tokens": 3196,
+      "output_tokens": 666,
+      "tokens_per_second": 0.8,
+      "image_size": [1300, 1890]
+    },
+    "6": {
+      "seconds": 752.2,
+      "input_tokens": 3196,
+      "output_tokens": 675,
+      "tokens_per_second": 0.9,
+      "image_size": [1300, 1890]
+    },
+    "7": {
+      "seconds": 746.0,
+      "input_tokens": 3196,
+      "output_tokens": 649,
+      "tokens_per_second": 0.87,
+      "image_size": [1300, 1890]
+    },
+    "8": {
+      "seconds": 777.9,
+      "input_tokens": 3196,
+      "output_tokens": 768,
+      "tokens_per_second": 0.99,
+      "image_size": [1300, 1890]
+    },
+    "9": {
+      "seconds": 763.3,
+      "input_tokens": 3196,
+      "output_tokens": 710,
+      "tokens_per_second": 0.93,
+      "image_size": [1300, 1890]
+    },
+    "10": {
+      "seconds": 1087.5,
+      "input_tokens": 3196,
+      "output_tokens": 2000,
+      "tokens_per_second": 1.84,
+      "image_size": [1300, 1890]
+    },
+    "11": {
+      "seconds": 684.4,
+      "input_tokens": 3196,
+      "output_tokens": 422,
+      "tokens_per_second": 0.62,
+      "image_size": [1300, 1890]
+    },
+    "12": {
+      "seconds": 705.9,
+      "input_tokens": 3196,
+      "output_tokens": 498,
+      "tokens_per_second": 0.71,
+      "image_size": [1300, 1890]
+    },
+    "13": {
+      "seconds": 767.2,
+      "input_tokens": 3196,
+      "output_tokens": 719,
+      "tokens_per_second": 0.94,
+      "image_size": [1300, 1890]
+    },
+    "14": {
+      "seconds": 740.7,
+      "input_tokens": 3196,
+      "output_tokens": 606,
+      "tokens_per_second": 0.82,
+      "image_size": [1300, 1890]
+    },
+    "15": {
+      "seconds": 791.4,
+      "input_tokens": 3196,
+      "output_tokens": 545,
+      "tokens_per_second": 0.69,
+      "image_size": [1300, 1890]
+    }
+  },
+  "model": "NAMAA-Space/Qari-OCR-v0.3-VL-2B-Instruct",
+  "revision": null,
+  "device": "cpu",
+  "dtype": "bfloat16",
+  "torch": "2.15.0+cu132",
+  "transformers": "5.24.1",
+  "python": "3.12.13",
+  "threads": 12,
+  "max_new_tokens": 2000,
+  "prompt": "Below is the image of one page of a document, as well as some raw textual content that was previously extracted for it. Just return the plain text representation of this document as if you were reading it naturally. Do not hallucinate.",
+  "load_seconds": 459.3,
+  "peak_rss_mb": 9477
+}
