@@ -78,6 +78,9 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 - `apps/web` — Vite + React: `app/` shell, `editor/`, `render/` (SVG), `vocab/`, `ui/`,
   `styles/tokens.css` (the only place values live).
 - `data/books/` — seed book JSON (a sentence may name a spec example as its starting analysis).
+- `data/ocr/` — the OCR experiment on Qiṣaṣ story 1: `OCR.md` (results, verdict, how to rerun),
+  `scripts/` (Qari runner, scorer, import check) and `qisas-1/` (raw outputs, scores,
+  adjudication, transcription fixes). Its Python env is a throwaway outside devenv (see `OCR.md`).
 
 ## Which skill to load
 

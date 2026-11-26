@@ -1,0 +1,89 @@
+{
+  "about": "Transcription errors found while adjudicating OCR disagreements against 400 DPI page images (BENCHMARK.md). Applied to data/books/qisas-1-ibrahim.json on 2026-11-25; score.py skips a correction whose 'to' text is already in the book.",
+  "corrections": [
+    {
+      "position": 4,
+      "from": "كَثِيرة",
+      "to": "كَثيرة",
+      "note": "page has no kasra under ث"
+    },
+    {
+      "position": 4,
+      "from": "جِدًّا",
+      "to": "جِدّا",
+      "note": "page prints shadda only, no tanween"
+    },
+    {
+      "position": 5,
+      "from": "جدًّا",
+      "to": "جدّا",
+      "note": "page prints shadda only, no tanween"
+    },
+    {
+      "position": 8,
+      "from": "جدًّا",
+      "to": "جدّا",
+      "note": "page prints shadda only, no tanween"
+    },
+    {
+      "position": 9,
+      "from": "جدًّا",
+      "to": "جدّا",
+      "note": "page prints shadda only, no tanween"
+    },
+    {
+      "position": 14,
+      "from": "جدًّا",
+      "to": "جدّا",
+      "note": "page prints shadda only, no tanween"
+    },
+    {
+      "position": 18,
+      "from": "تتكَلّم",
+      "to": "تتكَلَّم",
+      "note": "page has fatha with the shadda"
+    },
+    {
+      "position": 71,
+      "from": "وهٰكذا",
+      "to": "وهٰكَذا",
+      "note": "page has fatha on ك"
+    },
+    {
+      "position": 93,
+      "from": "يدعُو",
+      "to": "يّدعُو",
+      "note": "page prints a shadda on ي (misprint, kept as printed like يّفهم)"
+    },
+    {
+      "position": 138,
+      "from": "إذًا",
+      "to": "إِذًا",
+      "note": "page has kasra under the alif"
+    },
+    {
+      "position": 150,
+      "from": "سِكِّينا",
+      "to": "سِكِّيْنا",
+      "note": "page has sukun on ي"
+    },
+    {
+      "position": 156,
+      "from": "جِبْرَئِيل",
+      "to": "جِبْرَئِيْل",
+      "note": "page has sukun on ي"
+    },
+    {
+      "position": 157,
+      "from": "بالذّبْح",
+      "to": "بالذَّبْح",
+      "note": "page has fatha with the shadda"
+    },
+    {
+      "position": 161,
+      "from": "يَبْنِي",
+      "to": "يبْنِي",
+      "note": "page has no fatha on ي"
+    }
+  ]
+}
