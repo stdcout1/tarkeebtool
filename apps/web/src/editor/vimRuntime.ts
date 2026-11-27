@@ -12,7 +12,7 @@ import {
 import { ADVANCE_PAUSE, DUR, prefersReducedMotion } from '../ui/motion.ts';
 import { canInspect } from './Inspector.tsx';
 import { hintChar, type KeyId, type KeyLike, matchKey } from './keymap.ts';
-import { announce, dispatch, useFlow } from './label/runtime.ts';
+import { announce, dispatch, flushAdvance, useFlow } from './label/runtime.ts';
 import { bankOf } from './NotesCard.tsx';
 import { hintStep, hintsFor, type Motion, move, type NavGraph, nextTodo } from './nav.ts';
 import { currentView, redo, undo, useDoc, useUi } from './store.ts';
@@ -684,10 +684,21 @@ export function onEditorKey(e: KeyboardEvent, ctx: KeyContext) {
   if ((def.id === 'enter' || def.id === 'toggle') && !ownsEnter(e.target)) return;
   e.preventDefault();
   if (e.repeat && !def.repeat) return;
-  // Anything but Esc stops a pending advance before it acts (Esc decides for itself).
+  // Type-ahead: 1 2 3 or Enter during the parts' advance are for the part that opens next, so
+  // the advance finishes at once and the key acts there (every animation is interruptible).
+  if (TYPE_AHEAD.has(def.id) && flushAdvance()) {
+    const pop = useFlow.getState().popover;
+    if (def.id !== 'enter' && pop?.phase === 'enter' && pop.step === 'type') {
+      dispatch({ type: 'PICK_TYPE', wordType: def.id as WordType });
+    }
+    return;
+  }
+  // Anything else but Esc stops a pending advance before it acts (Esc decides for itself).
   if (def.id !== 'escape') {
     cancelGroupAdvance();
     if (useFlow.getState().advancing) dispatch({ type: 'CANCEL_ADVANCE' });
   }
   runKey(def.id, ctx);
 }
+
+const TYPE_AHEAD = new Set<KeyId>(['ism', 'fiil', 'harf', 'enter']);

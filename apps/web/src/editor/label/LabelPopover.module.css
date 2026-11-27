@@ -355,3 +355,12 @@
   color: var(--text-muted);
   font-family: var(--font-ui);
 }
+
+/* The step leaving during Back/forward: over the new one (which waits --dur-fast), then gone. */
+.stepLeaving {
+  position: absolute;
+  top: var(--space-md);
+  inset-inline: var(--space-md);
+  background: var(--surface-paper);
+  pointer-events: none;
+}

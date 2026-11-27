@@ -4,6 +4,7 @@ import {
   type ReactNode,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -101,8 +102,9 @@ export function SearchMenu({
   const active = hl.query === query && hl.index < flat.length ? hl.index : firstEnabled;
   const optionId = (i: number) => `${base}-o${i}`;
 
-  useEffect(() => {
-    // Focus moves in at once (preventScroll: the popover is already placed under its node).
+  useLayoutEffect(() => {
+    // Focus moves in at once, before the menu is painted, so no key can slip past it
+    // (preventScroll: the popover is already placed under its node).
     // A null key means "not now" (the menu is leaving).
     if (focusKey === null) return;
     input.current?.focus({ preventScroll: true });

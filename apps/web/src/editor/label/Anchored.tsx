@@ -12,6 +12,7 @@ import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef 
 import { Button } from '../../ui/Button.tsx';
 import { keepTabInside } from '../../ui/focus.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { focusHome } from '../vimRuntime.ts';
 import styles from './LabelPopover.module.css';
 
 /**
@@ -58,6 +59,12 @@ export function Anchored({
   useLayoutEffect(() => {
     refs.setReference(document.querySelector<HTMLElement>(anchor));
   }, [anchor, refs]);
+
+  // Leaving with focus inside (Esc, a pick): focus goes back to the cursor now, not a frame later,
+  // so the next key is the editor's and never lands in the inert field.
+  useLayoutEffect(() => {
+    if (state === 'exit' && refs.floating.current?.contains(document.activeElement)) focusHome();
+  }, [state, refs]);
 
   // Close on a click outside the card (clicks on the diagram's own controls act first).
   const close = useRef(onClose);

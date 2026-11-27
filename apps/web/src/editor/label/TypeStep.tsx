@@ -1,5 +1,5 @@
 import type { Part, View, WordType } from '@tarkeeb/core';
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Icon } from '../../ui/Icon.tsx';
 import { Kbd } from '../../ui/Kbd.tsx';
 import { staggerIndex } from '../../ui/motion.ts';
@@ -33,7 +33,7 @@ export function TypeStep({ view, part, active }: { view: View; part: Part; activ
 
   // Focus moves to the first option when the step opens, and when it glides to another part.
   const focusOn = active ? part.id : null;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focusOn) buttons.current[0]?.focus({ preventScroll: true });
   }, [focusOn]);
 

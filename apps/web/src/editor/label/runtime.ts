@@ -76,6 +76,15 @@ export function dispatch(ev: FlowEvent) {
   for (const e of effects) run(e);
 }
 
+/** Type-ahead: a key meant for the next part arrived during the advance. Finish the advance now
+ * (the next popover opens at once), so the key can act on it. True if there was one. */
+export function flushAdvance(): boolean {
+  if (!useFlow.getState().advancing) return false;
+  window.clearTimeout(timer);
+  dispatch({ type: 'ADVANCE' });
+  return true;
+}
+
 /** A fresh sentence: no popover, no pending advance. */
 export function resetFlow() {
   window.clearTimeout(timer);
