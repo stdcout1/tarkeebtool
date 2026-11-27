@@ -90,16 +90,16 @@ Design canvas (private to the user; if you cannot open it, this section is the s
 | `/` | The Library: Continue, books, vocab bank, account menu (Book flow page of the canvas; *was a redirect to the first unfinished sentence, changed 2026-11-27*) |
 | `/books/:bookSlug/:position` | Editor for one sentence (`position` runs through the whole book) |
 | `/vocab/isms`, `/vocab/verbs`, `/vocab/particles` | Vocab bank, one tab each |
-| `/terms` | My terms |
+| `/terms` | My terms: the learner's own roles, constructions and word classes |
 | `/whats-new` | What's new: each deploy learners would notice, newest first (`whats-new/deploys.ts`); linked from the Library, with a dot until this browser has seen the newest (*added 2026-11-27*) |
 
 ### 3b. Editor
 
 **Top bar** (gold toolbar, one row):
 
-- **Left, analysis tools:** Select (V), Split (S), Connect (C), Hidden (H), Phrase (P), Erase (E), then Undo / Redo (Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z). The active tool is the one filled ink button.
-- **Centre, sentence navigation:** ‹ previous · *place* / "Sentence n of m ▾" · next ›. The place is the section or chapter ("Qisas 1.4", plus its English title when the book has one), and n of m counts within it. The title opens the **Contents panel** (Contents | Books tabs, chapters › sections › one square per sentence, Library and Vocab bank links; `docs/decisions.md`, "Library, contents and structured books"). When the sentence is complete, Next becomes the one filled button.
-- **Right, labelling tools** (act on the selected part): word-type segmented control اسم / فعل / حرف, Role ▾ menu, Notes, then a Vocab link.
+- **Left, analysis tools:** Select, Split, Group, Relate, Implicit, Erase, then Undo / Redo. Since labelling flow v2 (2026-11-27) they are **one-shot verbs** on the cursor or the selection, and their keys come from the one keymap table (`apps/web/src/editor/keymap.ts`): Select `Esc`, Split `s`, Group `v` … `g`, Relate `a`, Implicit `o`, Erase `x`, Undo `u` / Ctrl/Cmd+Z, Redo Ctrl+R / Shift+Ctrl/Cmd+Z (*was V S G R H E, changed with v2*). The active tool is the one filled ink button.
+- **Centre, sentence navigation:** ‹ previous · *place* / "Sentence n of m ▾" · next ›. The place is the section or chapter ("Qisas 1.4", plus its English title when the book has one), and n of m counts within it. The title opens the **Contents panel** (Contents | Books tabs, chapters › sections › one square per sentence, Library and Vocab bank links; `docs/decisions.md`, "Library, contents and structured books"). From the keyboard it opens on the chapter filter (when there is one) or the current sentence's square; the squares, the tabs and the book list are each one Tab stop moved with arrows or h j k l, Enter opens, Esc closes and focus goes back to the title (`docs/HANDOFF-labelling-flow.md` §3g). When the sentence is complete, Next becomes the one filled button and takes focus; `[` `]` go to the previous / next sentence.
+- **Right, labelling tools** (act on the selected part): word-type segmented control اسم / فعل / حرف, Role ▾ menu (search first; focus goes back to Role ▾ when it closes), Notes, Inspector, then a Vocab link.
 
 **Sentence card** (paper surface, centred, max 1056px). It grows downward, and each layer appears only once it has content:
 
@@ -114,18 +114,20 @@ Small uppercase row labels on the left (Words, Type, Role, Links, Phrases) name 
 
 **Popovers** (anchored under the word, caret pointing at it):
 
-- **Split:** the selected word laid out as one key per letter (a base letter plus its harakat; use `Intl.Segmenter` with `granularity: 'grapheme'`). Drag across keys, or Shift+←/→, to select a run; Enter makes it a part; repeat until every letter belongs to a part. "Undo cut" merges the last two parts. A preview shows the resulting parts. The only filled button is **Make part**.
-- **Role:** a "Suggested" row first, when a rule applies. Then roles grouped by case (مرفوع / منصوب / مجرور / تابع), with a search field for the full list. Enter takes the suggestion.
+- **Split:** the selected word laid out as one key per letter (a base letter plus its harakat; use `Intl.Segmenter` with `granularity: 'grapheme'`). Drag across keys, or Shift+←/→, to select a run; Enter makes it a part; repeat until every letter belongs to a part. "Undo cut" merges the last two parts. A preview shows the resulting parts. The only filled button is **Make part**. Tab stays inside it; Esc closes it and focus goes back to the cursor.
+- **Role:** *superseded by the label popover* (`docs/HANDOFF-labelling-flow.md` §3–§4): a search-first menu (the field has focus; ↑ ↓ move the highlight, Enter or 1–9 pick, Backspace steps back to the type, Esc closes).
 
-**Suggestions:** when a rule implies a link, draw it dashed with a "suggested · Enter" label. Enter accepts, Esc dismisses. v1 rule: a part labelled `ism_majrur` directly after a `harf_jarr` that has no dependent → suggest an edge `gen` to it.
+**Suggestions:** *superseded by the tarkīb spec*: the only suggestions are مقدم / مؤخر from word order, shown in the inspector, behind the Settings switch (off by default). (The v1 rule, a dashed "suggested · Enter" link from a `harf_jarr` to the next `ism_majrur`, is gone.)
 
-**Connect tool:** click the dependent, then the head. The relation defaults from the dependent's role (§5c).
+**Relate** (was the Connect tool): `a` on a node (or the toolbar's Relate) marks the source; move the cursor to the target and press Enter or `a` (or click it): the relation menu opens, the role's expected relation first.
 
-**Notes card:** opens **below** the sentence card for the selected part. Its fields follow the part's type (§5d). The one filled button is **Save to vocab bank**. Tiles of parts already in a bank show a small ink dot (top-left).
+**Notes card:** opens **below** the sentence card for the selected part (`m`, or the toolbar's Notes). Its fields follow the part's type (§5d). The one filled button is **Save to vocab bank**. Tiles of parts already in a bank show a small ink dot (top-left). In it (and in the inspector card), Esc leaves a field, then closes the card, and focus goes back to what opened it; no editor shortcut fires while focus is inside.
+
+**Keyboard and focus** (labelling flow v2, `docs/HANDOFF-labelling-flow.md` §3c and §3g): the diagram is one Tab stop and its focused node is the cursor; every key is in one table (`apps/web/src/editor/keymap.ts`), which also feeds `aria-keyshortcuts`, the `<Kbd>` hints, the `?` key sheet and the Info modal. Keys match the physical key (`e.code`), so an Arabic layout works. No single key fires while typing in a field, behind a modal, or inside a popover, menu or card (only Ctrl/⌘ undo and redo reach through). Every menu, popover and modal gives focus back to its opener when it closes.
 
 ### 3c. Vocab bank
 
-- **Top bar:** "Back to sentence n", centred title, search (word, root or English), Export.
+- **Top bar:** "Back to sentence n", centred title, search (word, root or English), Export. The search has focus when the page opens; `/` comes back to it from anywhere; Esc clears it, a second Esc leaves it for the list; ↓ goes to the first entry, ↑ ↓ (j k) move along the entries, Enter opens one; Esc in the entry's panel leaves a field, then closes it, and focus goes back to its row. My terms (`/terms`) follows the same rules.
 - **Tabs (pills):** أسماء Isms · أفعال Verbs · حروف Particles, each with a count badge.
 - **Isms and Verbs:** a table on the left, a detail panel on the right. The verb detail shows past / present / masdar as three large tiles, then form, root, English, and "Seen in" (links back to the sentence, with the word underlined).
 - **Particles:** a grid of cards (large particle, meaning, "Seen in n sentences"), plus a dashed "Add particle" card. The detail panel has just two fields: particle and meaning.

@@ -10,7 +10,9 @@ import {
 import { G } from '@tarkeeb/core';
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { Button } from '../../ui/Button.tsx';
+import { keepTabInside } from '../../ui/focus.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { focusHome } from '../vimRuntime.ts';
 import styles from './LabelPopover.module.css';
 
 /**
@@ -58,19 +60,29 @@ export function Anchored({
     refs.setReference(document.querySelector<HTMLElement>(anchor));
   }, [anchor, refs]);
 
+  // Leaving with focus inside (Esc, a pick): focus goes back to the cursor now, not a frame later,
+  // so the next key is the editor's and never lands in the inert field.
+  useLayoutEffect(() => {
+    if (state === 'exit' && refs.floating.current?.contains(document.activeElement)) focusHome();
+  }, [state, refs]);
+
   // Close on a click outside the card (clicks on the diagram's own controls act first).
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
+    if (state === 'exit') return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Element;
-      if (refs.floating.current?.contains(t) || t.closest('[data-group-label],[data-part-id]'))
+      if (
+        refs.floating.current?.contains(t) ||
+        t.closest('[data-group-label],[data-part-id],[data-nav]')
+      )
         return;
       close.current();
     };
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
-  }, [refs]);
+  }, [refs, state]);
 
   const above = placement.startsWith('top');
   const caretX = middlewareData.arrow?.x;
@@ -97,6 +109,7 @@ export function Anchored({
             e.stopPropagation();
             onClose();
           }
+          keepTabInside(e, refs.floating.current);
         }}
       >
         <svg

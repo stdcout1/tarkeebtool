@@ -45,29 +45,49 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
 
 ## Editor
 
-- **Top bar** (gold, one row at 1440px — it has ~5px to spare). Left: Select V, Split S,
-  Group G, Relate R, Implicit H, Erase E, Undo/Redo. Centre: ‹ prev · place / "Sentence n of
+- **Top bar** (gold, one row at 1440px — it has ~5px to spare). Left: Select (Esc), Split (s),
+  Group (v … g), Relate (a), Implicit (o), Erase (x), Undo/Redo — one-shot verbs: they act on the
+  cursor or the selection, or wait for one click, then spring back to Select. Centre: ‹ prev · place / "Sentence n of
   m ▾" · next ›, numbered within the section; the title (max `--nav-title-max`, measured to keep
   one row) opens the Contents panel (`library/ContentsPanel.tsx`: Contents | Books, chapters ›
-  sections › squares, Library and Vocab bank). ‹ › and squares fade the card out first
-  (`editor/goTo.ts`). Right: type segmented control اسم/فعل/حرف, Role ▾, Notes and
+  sections › squares, Library and Vocab bank; opens on the filter, else the current square; the
+  squares, the tabs and the book list are each one roving Tab stop: arrows / h j k l, Enter, Esc
+  back to the title). ‹ › and squares fade the card out first (`editor/goTo.ts`). Right: type
+  segmented control اسم/فعل/حرف, Role ▾ (focus comes back to it when its menu closes), Notes and
   Inspector (icon buttons), Vocab link.
 - **Sentence card**: paper, centred, max 1056px, grows downward; a layer appears only
   when it has content: Words → Class → Role → Groups → generated text (I'rab | Tarkib tabs).
   Uppercase caption row labels on the left. Header: "Sentence n", word/part count, reading
-  picker (when the analysis has readings), advisory count, Relations (n) toggle, status
-  (Not started / "4 of 6 parts labelled" + bar / Complete pill), Export (spec JSON).
+  picker (when the analysis has readings), advisory count, Relations (n) toggle, mode pill
+  (NORMAL · VISUAL (n) · RELATE … → ? · FILL · HINTS), status (Not started / "4 of 6 parts
+  labelled" + bar / Complete pill), Export (spec JSON). Under the diagram, the which-key hint line
+  (keys that apply now, from the keymap).
 - **The model is the tarkīb spec** (`docs/tarkib-spec`, `tarkeeb-domain` skill): parts are leaf
   and implicit nodes; roles sit on the edge to the parent group; groups are compositions with a
   construction; relations are arcs; choices + readings make views. The editor shows one view.
-- **Labelling flow** (`docs/HANDOFF-labelling-flow.md`): clicking a part with no role opens the
-  label popover (`editor/label/`) — type step (1 2 3, S splits) → role step (common roles by group,
-  a search field for the rest, Backspace = back) → the next unlabelled part opens by itself.
-  State is the pure reducer in `label/labelFlow.ts` (rules numbered as in the handoff §3b);
-  `label/runtime.ts` dispatches and runs effects. Positioned with Floating UI, portalled to body.
+- **The cursor** (labelling flow v2 · A · Vim, handoff §3): one diagram node (part, group label,
+  hole, relation label) has DOM focus; the diagram is one Tab stop (roving tabindex) and
+  `useUi.selected` is the cursor. Pure pieces: `editor/nav.ts` (node graph from the scene,
+  motions, next node needing work, hints), `editor/vim.ts` (visual picks, Esc order, mode pill,
+  `.` ops), `editor/keymap.ts` (every key once); `editor/vimRuntime.ts` runs keys, clicks and the
+  one-shot tools.
+- **Labelling flow** (`docs/HANDOFF-labelling-flow.md`): clicking (or Enter on) a part with no role
+  opens the label popover (`editor/label/`) — type step (1 2 3, S splits) → role step (search
+  first, Backspace in the empty field = back) → the next part that needs work opens by itself;
+  after a group's role, the next *other* group or hole — never the sentence's own group: with
+  nothing else left the cursor waits on the sentence's label ("Grouping done? Enter labels the
+  sentence…"). State is the pure reducer in
+  `label/labelFlow.ts` (rules as in the handoff §3b); `label/runtime.ts` dispatches and runs
+  effects. Positioned with Floating UI, portalled to body.
+- **Menus are search first** (`ui/SearchMenu.tsx`): role, construction, relation, preset and
+  implied-word menus focus their field on open; ↑↓ / Ctrl+J K N P move a highlight, Enter picks,
+  1–9 pick, Esc returns focus to the cursor (or to Role ▾ when opened from it). Search is core's
+  ranked `rankTerms` (fa'il, mafool, subject…). Popovers keep Tab inside (`ui/focus.ts`).
 - **Split popover**: one key per grapheme via `Intl.Segmenter({granularity:'grapheme'})`, drag or
   Shift+←/→, Enter = Make part; closing after a cut opens the type step on the word's first part.
-- **Group tool**: click parts/groups (gaps allowed), Enter → an untyped group, then its popover
+  It is a `ui/Popover` (as Settings and the account menu): focus moves in, Tab stays inside.
+- **Group**: `v` + motions (Space adds across gaps; Shift/Ctrl-click adds) then `g`, or the
+  toolbar's Group (with picks: at once; without: click parts, then Group them / Enter) → its popover
   (`label/GroupPopover.tsx`): construction ranked by `constructionsFor` (content-model fit) or
   untyped → the group's role (same `RoleStep` as parts). Clicking a bracket label reopens it.
 - **Presets**: with picks, "Preset…" (`label/PresetPopover.tsx`) applies a registry macro to them.
@@ -80,6 +100,9 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   group) and readings, advisories with "I mean this" overrides. Every list is from the registry.
 - **Notes card** opens below the sentence card; primary = Save to vocab bank. The part ↔ entry
   link is `vocab_occurrences` (leaf node id), returned with the analysis as `vocab`.
+- **Cards and panels** (inspector, notes, a vocab entry, the term form): `data-own-keys` (no
+  editor shortcut fires inside, only Ctrl/⌘ undo/redo); Esc leaves a field, then closes, and focus
+  goes back to the opener (`ui/focus.ts` `useOpener` / `giveBack` / `panelEscape`).
 - **Corner controls** (bottom-left, fixed): Library (link to `/`), Info (modal: steps, keys, colour key) and Settings
   (popover above the gear; Suggestions switch, off by default, kept in localStorage — it gates
   the spec's only suggestions: مقدم/مؤخر from word order, shown in the inspector; My terms; and,
@@ -107,8 +130,18 @@ opens the inspector. Text widths are measured in the browser (core stays DOM-fre
 - Every edit is a spec `Op` through `apply(op)` (refused, with a message, if it would break an
   integrity invariant). Build ops with the pure helpers in `packages/core/src/ops/edit.ts`
   (with a test), never by mutating state.
-- Keys: V S G R H E tools, Ctrl/Cmd+Z / Shift+Ctrl/Cmd+Z, Enter groups the picks, I inspector,
-  Esc cancels the Relate source → closes popovers → clears picks → deselects.
+- Keys (one table, `editor/keymap.ts`; letters/digits by `e.code`, so an Arabic layout works):
+  h l ← → neighbours (RTL: ← is the next word), w b reading order, j ↓ parent, k ↑ child, 0 $,
+  n N next/previous needing work, f hints, Enter = click, 1 2 3 type, r role, c construction,
+  s split, o implied word, a relate, v visual (Space, g), x erase, . repeat, u / Ctrl+R undo/redo
+  (Ctrl/Cmd+Z too), i inspector, m notes, - collapse, [ ] sentences, ? key sheet. Esc: the advance
+  only → the menu → hints/fill/relate/visual → a waiting tool → the selection. No single key fires
+  while typing, behind a modal, or inside a popover, menu or card. f hints only nodes on screen.
+- Keys outside the diagram (same table, section "Contents, vocab and terms", mode `list`;
+  `ui/roving.ts`): h l ← → / k j ↑ ↓ / Home End through squares, tabs and rows (each list one
+  roving Tab stop, `ui/Tabs` included), Enter opens, `/` to the search (vocab, My terms), Esc in a
+  search clears it then leaves it for the list, ↓ from a search to the first result. Handoff
+  §3g.
 - Previews (never save): `/preview/blank`, `/preview/split`, `/preview/examples/ex01…ex08`.
 - History: every do/undo/redo is a log entry (`useDoc.unsaved`); autosave sends `{doc, log}`;
   `loadDoc` restores the stacks from the API's `history`. Opening a sentence saves it as the

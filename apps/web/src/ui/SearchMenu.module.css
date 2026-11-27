@@ -1,0 +1,110 @@
+/* Search-first menu (labelling flow v2, shared contract). Option looks come from the caller. */
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--hit-target);
+  padding: 0 var(--space-sm);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-paper);
+  color: var(--text-muted);
+}
+
+.search:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-ink);
+  font: var(--text-small);
+}
+
+.search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Many options can match: the groups scroll, the field stays in view. */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-height: var(--size-role-menu);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Room for the highlight ring, which sits outside the option. */
+  padding: var(--space-xs);
+  margin: calc(-1 * var(--space-xs));
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.option {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* The highlight: the focus ring's look, on the option Enter would pick. */
+.option[aria-selected="true"] {
+  outline: var(--border-selected) solid var(--ink);
+  outline-offset: var(--space-2xs);
+}
+
+.option[aria-disabled="true"] {
+  --role-text: var(--text-disabled);
+  --role-edge: var(--border-subtle);
+  cursor: default;
+  color: var(--text-disabled);
+}
+
+/* 1–9: which digit picks the option. */
+.digit {
+  height: var(--size-kbd);
+  padding: 0 var(--space-xs);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.empty {
+  font: var(--text-small);
+  color: var(--text-muted);
+}

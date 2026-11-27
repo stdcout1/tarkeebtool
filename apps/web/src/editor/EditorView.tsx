@@ -1,12 +1,12 @@
 import {
-  eraseOp,
-  fillSlotOp,
+  type AnalysisDoc,
+  docStatus,
   G,
-  groupOp,
   type Id,
   moveOp,
   newId,
   partOf,
+  progress,
   type Scene,
   splitWordOps,
   surfaceText,
@@ -16,7 +16,7 @@ import {
   type WordType,
   writtenWords,
 } from '@tarkeeb/core';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 import shell from '../app/Shell.module.css';
 import { Diagram } from '../render/Diagram.tsx';
 import { exportDiagramSvg } from '../render/exportSvg.ts';
@@ -26,20 +26,38 @@ import { Collapse } from '../ui/Collapse.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
 import { DUR, useLinger, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { CornerControls } from './CornerControls.tsx';
+import { useGoTo } from './goTo.ts';
 import { ImplicitPopover } from './ImplicitPopover.tsx';
 import { canInspect, Inspector } from './Inspector.tsx';
+import { KeySheet } from './KeySheet.tsx';
+import { type CursorKind, whichKeys } from './keymap.ts';
 import { GroupPopover } from './label/GroupPopover.tsx';
 import { LabelPopover } from './label/LabelPopover.tsx';
+import { ALL_LABELLED, SENTENCE_NEXT } from './label/labelFlow.ts';
 import { PresetPopover } from './label/PresetPopover.tsx';
 import { RelationPopover } from './label/RelationPopover.tsx';
 import { usePrefetchRoleUsage } from './label/RoleStep.tsx';
-import { dispatch, useFlow } from './label/runtime.ts';
+import { announce, dispatch, useFlow } from './label/runtime.ts';
+import { ModePill } from './ModePill.tsx';
 import { bankOf, NotesCard } from './NotesCard.tsx';
+import { isTopGroup, nodeNeedsWork } from './nav.ts';
 import cardStyles from './SentenceCard.module.css';
 import { SentenceCard } from './SentenceCard.tsx';
 import { SplitPopover } from './SplitPopover.tsx';
 import { currentView, redo, undo, useDoc, useHistory, useUi, useView } from './store.ts';
-import { TOOLS, Toolbar } from './Toolbar.tsx';
+import { Toolbar } from './Toolbar.tsx';
+import { displayMode } from './vim.ts';
+import {
+  activate,
+  cursorFollowsFocus,
+  focusHome,
+  makeGroup,
+  menuOpenedFrom,
+  onEditorKey,
+  setNavGraph,
+  toolbarTool,
+  wantNext,
+} from './vimRuntime.ts';
 
 export interface EditorViewProps {
   /** Where the sentence is: the toolbar's two lines and the card's title ("Sentence 3"). */
@@ -51,9 +69,6 @@ export interface EditorViewProps {
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const isTyping = (t: EventTarget | null) =>
-  t instanceof HTMLElement &&
-  (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
 
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -62,19 +77,64 @@ function download(name: string, text: string, type: string) {
   URL.revokeObjectURL(url);
 }
 
-const isGroup = (v: View | null | undefined, id: Id) => v?.doc.nodes[id]?.kind === 'composition';
-
-/** Group tool: make a group of the picked nodes, then ask what it is (spec §13.2). */
-function makeGroup() {
-  const ui = useUi.getState();
-  const view = currentView();
-  if (!view || ui.picked.length === 0) return;
-  const op = groupOp(view, ui.picked, null, newId);
-  if (op?.op === 'group' && useDoc.getState().apply(op)) {
-    ui.clearPicked();
-    ui.select(op.nodeId);
-    ui.openPopover({ kind: 'groupLabel', id: op.nodeId, step: 'construction', query: '' });
+/** Does the cursor's key still name something in the document? */
+function keyExists(doc: AnalysisDoc, key: string): boolean {
+  if (key.startsWith('rel:')) return !!doc.relations[key.slice(4)];
+  if (key.startsWith('hole:')) {
+    const edge = key.slice(5);
+    return Object.values(doc.nodes).some(
+      (n) => n.kind === 'composition' && n.children.some((c) => c.id === edge && !c.childId),
+    );
   }
+  return !!doc.nodes[key];
+}
+
+/** What the inspector shows for the cursor: a hole's own group (the slot belongs to it). */
+function inspectable(doc: AnalysisDoc, key: Id | null): Id | null {
+  if (!key?.startsWith('hole:')) return key;
+  const edge = key.slice(5);
+  const group = Object.values(doc.nodes).find(
+    (n) => n.kind === 'composition' && n.children.some((c) => c.id === edge),
+  );
+  return group?.id ?? null;
+}
+
+function cursorKind(view: View, key: Id | null): CursorKind {
+  if (!key) return 'none';
+  if (key.startsWith('hole:')) return 'hole';
+  if (key.startsWith('rel:')) return 'arc';
+  const n = view.doc.nodes[key];
+  if (n?.kind === 'composition') {
+    return isTopGroup(view, key) && nodeNeedsWork(view, key) ? 'sentence' : 'group';
+  }
+  if (n?.kind === 'implicit') return 'implicit';
+  const p = partOf(view, key);
+  return p?.type && p.role ? 'labelledPart' : 'part';
+}
+
+/**
+ * Focus is never lost (labelling flow v2): whenever the editor's state changes and focus has
+ * fallen to <body> (a popover closed or went inert, undo removed a node, the advance ended),
+ * it goes back to the cursor, or to Next just after the sentence became complete.
+ */
+function useFocusKeeper() {
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const a = document.activeElement;
+        if (a && a !== document.body && a.isConnected && !a.closest('[inert]')) return;
+        if (document.querySelector('dialog[open]')) return;
+        focusHome();
+      });
+    };
+    const subs = [useUi.subscribe(check), useFlow.subscribe(check), useDoc.subscribe(check)];
+    return () => {
+      cancelAnimationFrame(raf);
+      for (const u of subs) u();
+    };
+  }, []);
 }
 
 /** The editor for one sentence: toolbar, sentence card, popovers, inspector and notes. */
@@ -93,57 +153,44 @@ export function EditorView(p: EditorViewProps) {
   const announcement = useFlow((s) => s.announcement);
 
   const selectedPart = view && ui.selected ? partOf(view, ui.selected) : undefined;
+  const status = doc ? docStatus(doc) : 'not_started';
 
-  // A selection can vanish (erase, undo, re-split): drop it.
+  // A cursor can vanish (erase, undo, re-split): drop it.
   useEffect(() => {
-    if (doc && ui.selected && !doc.nodes[ui.selected]) ui.select(null);
+    if (doc && ui.selected && !keyExists(doc, ui.selected)) ui.select(null);
   }, [doc, ui]);
 
-  // Keyboard: tools, undo/redo, Enter makes a group, I opens the inspector, Esc steps back.
+  // Keyboard: one handler, driven by the keymap table (keymap.ts, vimRuntime.ts).
+  const go = useGoTo();
+  const ctx = useRef({ goPrev: null as (() => void) | null, goNext: null as (() => void) | null });
+  ctx.current = {
+    goPrev: p.prevHref ? () => go(p.prevHref as string) : null,
+    goNext: p.nextHref ? () => go(p.nextHref as string) : null,
+  };
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const mod = e.metaKey || e.ctrlKey;
-      if (mod && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
-        if (isTyping(e.target)) return;
-        e.preventDefault();
-        if (e.shiftKey || e.key.toLowerCase() === 'y') redo();
-        else undo();
-        dispatch({ type: 'UNDO' });
-        return;
-      }
-      if (mod || e.altKey || isTyping(e.target)) return;
-      if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return;
-      const st = useUi.getState();
-      const flow = useFlow.getState();
-      const tool = TOOLS.find((t) => t.key === e.key.toLowerCase());
-      if (tool) {
-        st.setTool(tool.id);
-        dispatch({ type: 'TOOL', tool: tool.id });
-        const v = currentView();
-        const part = v && st.selected ? partOf(v, st.selected) : undefined;
-        if (tool.id === 'split' && part?.node.kind === 'leaf') {
-          dispatch({ type: 'OPEN_SPLIT', wordIndex: part.wordIndex });
-        }
-      } else if (e.key === 'Enter' && st.tool === 'group' && st.picked.length) {
-        e.preventDefault();
-        makeGroup();
-      } else if (e.key.toLowerCase() === 'i' && canInspect(currentView(), st.selected)) {
-        st.toggleInspector();
-      } else if (e.key === '-' && st.selected && isGroup(currentView(), st.selected)) {
-        st.toggleCollapsed(st.selected);
-      } else if (e.key === 'Escape') {
-        if (st.filling) st.setFilling(null);
-        else if (st.pending) st.setPending(null);
-        else if (flow.split) dispatch({ type: 'SPLIT_CLOSE' });
-        else if (st.popover) st.closePopover();
-        else if (flow.popover?.phase === 'enter') dispatch({ type: 'CLOSE' });
-        else if (st.picked.length) st.clearPicked();
-        else dispatch({ type: 'DESELECT' });
-      }
-    };
+    const onKey = (e: KeyboardEvent) => onEditorKey(e, ctx.current);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+  useFocusKeeper();
+
+  // Completion: Next becomes the filled button, focus moves to it and it is announced (§3d).
+  const lastStatus = useRef<{ docId: string; status: string } | null>(null);
+  useEffect(() => {
+    if (!doc) return;
+    const prev = lastStatus.current;
+    lastStatus.current = { docId: doc.id, status };
+    if (prev?.docId === doc.id && prev.status !== 'complete' && status === 'complete') {
+      announce('Sentence complete.');
+      wantNext();
+      requestAnimationFrame(() => {
+        if (!document.querySelector('[role="dialog"][data-state="enter"]')) focusHome();
+      });
+    }
+  }, [doc, status]);
+
+  const onNav = useCallback(setNavGraph, []);
+  useEffect(() => () => setNavGraph(null), []);
 
   usePrefetchRoleUsage();
   // The notes and inspector cards grow open under the sentence card (§5d).
@@ -153,70 +200,35 @@ export function EditorView(p: EditorViewProps) {
   const notes = usePresence(notesOpen, reduced ? 0 : DUR.fast + DUR.normal);
   const notesPart = useRef(selectedPart);
   if (notesOpen) notesPart.current = selectedPart;
-  const inspectorOpen = ui.inspectorOpen && canInspect(view, ui.selected);
+  const inspectId = doc ? inspectable(doc, ui.selected) : null;
+  const inspectorOpen = ui.inspectorOpen && canInspect(view, inspectId);
   const inspector = usePresence(inspectorOpen, reduced ? 0 : DUR.fast + DUR.normal);
-  const inspected = useRef(ui.selected);
-  if (inspectorOpen) inspected.current = ui.selected;
-  // Split and implicit popovers play their exit with their last props (§5d rows 1, 20).
-  const splitShown = useLinger(split, reduced ? 0 : DUR.fast);
-  const implicitShown = useLinger(
-    ui.popover?.kind === 'implicit' ? ui.popover.id : null,
-    reduced ? 0 : DUR.fast,
+  const inspected = useRef(inspectId);
+  if (inspectorOpen) inspected.current = inspectId;
+  // Every popover plays its exit with its last props (§5d rows 1, 20, 21, 33–35).
+  const exitMs = reduced ? 0 : DUR.fast;
+  const splitShown = useLinger(split, exitMs);
+  const implicitShown = useLinger(ui.popover?.kind === 'implicit' ? ui.popover.id : null, exitMs);
+  const groupShown = useLinger(ui.popover?.kind === 'groupLabel' ? ui.popover : null, exitMs);
+  const relationShown = useLinger(ui.popover?.kind === 'relation' ? ui.popover : null, exitMs);
+  const presetShown = useLinger(
+    ui.popover?.kind === 'preset' ? { picks: ui.picked } : null,
+    exitMs,
   );
+  const sheet = usePresence(ui.keySheet, reduced ? 0 : DUR.normal);
+  // The page is inert while a modal plays its exit: focus goes back once it is gone.
+  const sheetWasOpen = useRef(false);
+  useEffect(() => {
+    if (sheet.mounted) sheetWasOpen.current = true;
+    else if (sheetWasOpen.current) {
+      sheetWasOpen.current = false;
+      focusHome();
+    }
+  }, [sheet.mounted]);
 
   if (!doc || !view) return null;
 
-  const twoClick = (id: Id) => {
-    if (!ui.pending) {
-      ui.setPending(id);
-      return;
-    }
-    if (ui.pending !== id) ui.openPopover({ kind: 'relation', from: ui.pending, to: id });
-  };
-
-  const onNode = (id: Id, isGroup: boolean) => {
-    // A hole is waiting: this click fills it (any tool), then the tool carries on as before.
-    if (ui.filling) {
-      apply(fillSlotOp(ui.filling, id));
-      ui.setFilling(null);
-      return;
-    }
-    switch (ui.tool) {
-      case 'select':
-        ui.closePopover();
-        if (isGroup) {
-          if (flowPopover?.phase === 'enter') dispatch({ type: 'CLOSE' });
-          ui.select(id);
-          ui.openPopover({ kind: 'groupLabel', id, step: 'construction', query: '' });
-        } else dispatch({ type: 'CLICK_PART', id });
-        break;
-      case 'split': {
-        const part = partOf(view, id);
-        ui.select(id);
-        if (part?.node.kind === 'leaf') dispatch({ type: 'OPEN_SPLIT', wordIndex: part.wordIndex });
-        break;
-      }
-      case 'group':
-        ui.togglePick(id);
-        break;
-      case 'relate':
-        ui.select(id);
-        twoClick(id);
-        break;
-      case 'implicit':
-        if (!isGroup) ui.openPopover({ kind: 'implicit', id });
-        break;
-      case 'erase':
-        apply(eraseOp(view, id));
-        break;
-    }
-  };
-
   const onType = (t: WordType) => dispatch({ type: 'TOOLBAR_TYPE', wordType: t });
-  const onTool = (t: Parameters<typeof ui.setTool>[0]) => {
-    ui.setTool(t);
-    dispatch({ type: 'TOOL', tool: t });
-  };
   const doUndo = () => {
     undo();
     dispatch({ type: 'UNDO' });
@@ -258,16 +270,11 @@ export function EditorView(p: EditorViewProps) {
   };
 
   const splittingWord = split ? words.find((w) => w.wordIndex === split.wordIndex) : undefined;
-  const pendingName =
-    ui.pending && doc.nodes[ui.pending] ? surfaceText(view, view.resolve(ui.pending)) : null;
+  const nameOf = (id: Id | null) =>
+    id && doc.nodes[id] ? surfaceText(view, view.resolve(id)) : null;
   const pickedNames = ui.picked
     .filter((id) => doc.nodes[id])
     .map((id) => ({ id, name: surfaceText(view, view.resolve(id)) }));
-  const fresh = !Object.values(doc.nodes).some(
-    (n) =>
-      (n.kind === 'leaf' && n.wordClass) ||
-      (n.kind === 'composition' && n.children.some((c) => c.role)),
-  );
   const fillingRole = (() => {
     if (!ui.filling) return null;
     for (const n of Object.values(doc.nodes)) {
@@ -277,25 +284,28 @@ export function EditorView(p: EditorViewProps) {
     }
     return null;
   })();
-  const hint = fillingRole ? (
-    <span>
-      Click the part or group that fills{' '}
-      <span lang="ar" className={cardStyles.hintAr}>
-        {fillingRole}
-      </span>
-      . Esc cancels.
-    </span>
-  ) : (
-    toolHint(ui.tool, fresh && !ui.selected, pendingName, pickedNames, ui.refusal)
+  const mode = displayMode(ui);
+  const { parts, labelled } = progress(doc);
+  const hint = (
+    <HintLine
+      mode={mode}
+      cursor={cursorKind(view, ui.selected)}
+      tool={ui.tool}
+      picked={pickedNames}
+      pending={nameOf(ui.pending)}
+      fillingRole={fillingRole}
+      refusal={ui.refusal}
+      allLabelled={parts > 0 && labelled === parts && status !== 'complete'}
+    />
   );
-  const pop = ui.popover;
-  const groupOpen = pop?.kind === 'groupLabel' ? pop.id : null;
+  const groupOpen = ui.popover?.kind === 'groupLabel' ? ui.popover.id : null;
 
   return (
     <>
       <Toolbar
         tool={ui.tool}
-        onTool={onTool}
+        relating={!!ui.pending}
+        onTool={toolbarTool}
         canUndo={canUndo}
         canRedo={canRedo}
         onUndo={doUndo}
@@ -304,23 +314,22 @@ export function EditorView(p: EditorViewProps) {
         book={p.book}
         prevHref={p.prevHref}
         nextHref={p.nextHref}
-        complete={false}
+        complete={status === 'complete'}
         selectedType={selectedPart ? (selectedPart.type ?? undefined) : null}
         onType={onType}
         roleOpen={flowPopover?.phase === 'enter' && flowPopover.step === 'role'}
-        onRole={() =>
-          selectedPart &&
-          dispatch(
-            flowPopover?.phase === 'enter' && flowPopover.step === 'role'
-              ? { type: 'CLOSE' }
-              : { type: 'OPEN_ROLE', id: selectedPart.id },
-          )
-        }
+        onRole={() => {
+          if (!selectedPart) return;
+          const closing = flowPopover?.phase === 'enter' && flowPopover.step === 'role';
+          // Opened from the toolbar: Esc (or a pick) gives focus back to Role ▾.
+          if (!closing) menuOpenedFrom(document.activeElement);
+          dispatch(closing ? { type: 'CLOSE' } : { type: 'OPEN_ROLE', id: selectedPart.id });
+        }}
         notesOpen={notesOpen}
         notesEnabled={!!selectedPart && !!bank}
         onNotes={() => ui.toggleNotes()}
         inspectorOpen={inspectorOpen}
-        inspectorEnabled={canInspect(view, ui.selected)}
+        inspectorEnabled={canInspect(view, inspectId)}
         onInspector={() => ui.toggleInspector()}
       />
       <main className={`${shell.workspace} m-fade`}>
@@ -336,6 +345,14 @@ export function EditorView(p: EditorViewProps) {
           onRelations={ui.toggleAllRelations}
           generated={ui.generated}
           onGenerated={ui.setGenerated}
+          mode={
+            <ModePill
+              mode={mode}
+              count={ui.picked.length}
+              source={nameOf(ui.pending)}
+              slot={fillingRole}
+            />
+          }
           onExport={async (kind) => {
             const name = `sentence-${p.book?.position ?? 1}`;
             if (kind === 'json')
@@ -378,22 +395,18 @@ export function EditorView(p: EditorViewProps) {
             picked={ui.picked}
             pending={ui.pending}
             inBank={new Set(Object.keys(vocab))}
-            onPart={(id) => onNode(id, false)}
+            onNode={activate}
+            onNavFocus={cursorFollowsFocus}
+            onNav={onNav}
+            hints={ui.hints}
+            hintTyped={ui.hintTyped}
             onRoleChip={(id) => {
               ui.closePopover();
               dispatch({ type: 'CLICK_ROLE_CHIP', id });
             }}
-            onGroup={(id) => onNode(id, true)}
             onGroupRole={(id) => {
               ui.select(id);
               ui.openPopover({ kind: 'groupLabel', id, step: 'role', query: '' });
-            }}
-            onArc={(rid) => {
-              if (ui.tool === 'erase') apply({ op: 'relation.remove', relationId: rid });
-            }}
-            onHole={(edgeId) => {
-              if (ui.tool === 'erase') apply({ op: 'slot.remove', edgeId });
-              else ui.setFilling(ui.filling === edgeId ? null : edgeId);
             }}
             filling={ui.filling}
             onChoice={(choiceId) => {
@@ -406,6 +419,7 @@ export function EditorView(p: EditorViewProps) {
             onBackground={() => {
               ui.setPending(null);
               ui.closePopover();
+              useUi.setState({ mode: 'normal', picked: [], hints: null });
               dispatch({ type: 'DESELECT' });
             }}
             overlay={overlay}
@@ -427,17 +441,27 @@ export function EditorView(p: EditorViewProps) {
         )}
       </main>
       <LabelPopover view={view} />
-      {pop?.kind === 'groupLabel' && (
+      {groupShown.value && doc.nodes[groupShown.value.id] && (
         <GroupPopover
-          key={`${pop.id}:${pop.step}`}
+          key={groupShown.value.id}
           view={view}
-          id={pop.id}
-          step={pop.step}
-          query={pop.query}
+          id={groupShown.value.id}
+          step={groupShown.value.step}
+          query={groupShown.value.query}
+          state={groupShown.state}
         />
       )}
-      {pop?.kind === 'relation' && <RelationPopover view={view} from={pop.from} to={pop.to} />}
-      {pop?.kind === 'preset' && <PresetPopover view={view} picks={ui.picked} />}
+      {relationShown.value && (
+        <RelationPopover
+          view={view}
+          from={relationShown.value.from}
+          to={relationShown.value.to}
+          state={relationShown.state}
+        />
+      )}
+      {presetShown.value && (
+        <PresetPopover view={view} picks={presetShown.value.picks} state={presetShown.state} />
+      )}
       {implicitShown.value && doc.nodes[implicitShown.value] && (
         <ImplicitPopover
           key={implicitShown.value}
@@ -445,6 +469,9 @@ export function EditorView(p: EditorViewProps) {
           id={implicitShown.value}
           state={implicitShown.state}
         />
+      )}
+      {sheet.mounted && (
+        <KeySheet state={sheet.state} onClose={() => ui.setVim({ keySheet: false })} />
       )}
       <div aria-live="polite" className="visually-hidden">
         <span key={announcement.n}>{announcement.text}</span>
@@ -454,86 +481,123 @@ export function EditorView(p: EditorViewProps) {
   );
 }
 
-function toolHint(
-  tool: string,
-  fresh: boolean,
-  pending: string | null,
-  picked: { id: Id; name: string }[],
-  refusal: string | null,
-): ReactNode {
+/**
+ * The hint line under the card, which-key style: the keys that apply right now, from the keymap
+ * table. Waiting states (a hole to fill, a relate source, picks to group) say what comes next.
+ */
+function HintLine({
+  mode,
+  cursor,
+  tool,
+  picked,
+  pending,
+  fillingRole,
+  refusal,
+  allLabelled,
+}: {
+  mode: ReturnType<typeof displayMode>;
+  cursor: CursorKind;
+  tool: string;
+  picked: { id: Id; name: string }[];
+  pending: string | null;
+  fillingRole: string | null;
+  refusal: string | null;
+  allLabelled: boolean;
+}) {
   const ar = (t: string) => (
     <span lang="ar" className={cardStyles.hintAr}>
       {t}
     </span>
   );
-  const refused = refusal ? (
-    <span role="alert">
-      That edit would break the analysis's data ({refusal.replace(/^[a-z.]+: /, '')}), so it was not
-      made.
-    </span>
-  ) : null;
+  const keys = (
+    <>
+      {whichKeys(mode, cursor).map((k) => (
+        <span key={k.label}>
+          {k.keys.map((x) => (
+            <Kbd key={x}>{x}</Kbd>
+          ))}
+          {k.label}
+        </span>
+      ))}
+    </>
+  );
+  if (refusal) {
+    return (
+      <span role="alert">
+        That edit would break the analysis's data ({refusal.replace(/^[a-z.]+: /, '')}), so it was
+        not made.
+      </span>
+    );
+  }
+  if (fillingRole) {
+    return (
+      <>
+        <span>Move to the part or group that fills {ar(fillingRole)}, or click it.</span>
+        {keys}
+      </>
+    );
+  }
+  if (pending) {
+    return (
+      <>
+        <span>Relate {ar(pending)} to… move to the target (or click it).</span>
+        {keys}
+      </>
+    );
+  }
+  if (picked.length) {
+    return (
+      <>
+        <span>
+          Selected{' '}
+          {picked.map((n, i) => (
+            <span key={n.id}>
+              {i > 0 && ' · '}
+              {ar(n.name)}
+            </span>
+          ))}
+        </span>
+        <Button variant="primary" onClick={() => makeGroup()}>
+          Group them
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => useUi.getState().openPopover({ kind: 'preset' })}
+        >
+          Preset…
+        </Button>
+        {keys}
+      </>
+    );
+  }
   switch (tool) {
     case 'split':
-      return <span>Click a word to cut it into parts.</span>;
+      return <span>Split: click a word to cut it into parts. Esc cancels.</span>;
     case 'group':
-      return picked.length ? (
-        <>
-          <span>
-            Picked{' '}
-            {picked.map((n, i) => (
-              <span key={n.id}>
-                {i > 0 && ' · '}
-                {ar(n.name)}
-              </span>
-            ))}
-            . Pick more (gaps are fine), then
-          </span>
-          <Button variant="primary" onClick={makeGroup}>
-            Group them
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => useUi.getState().openPopover({ kind: 'preset' })}
-          >
-            Preset…
-          </Button>
-          <span>
-            <Kbd>Enter</Kbd>
-          </span>
-        </>
-      ) : (
+      return (
         <span>
-          Group: click the parts or groups that belong together, in any order, then Enter.
+          Group: click the parts or groups that belong together, in any order (gaps are fine). Or
+          from the keys: <Kbd>v</Kbd> select, then <Kbd>g</Kbd>.
         </span>
       );
     case 'relate':
-      return pending ? (
-        <span>Now click what {ar(pending)} relates to. Esc cancels.</span>
-      ) : (
-        <span>Relate: click a part or group, then the one it relates to (رابط، صاحب الحال…).</span>
-      );
+      return <span>Relate: click a part or group, then the one it relates to. Esc cancels.</span>;
     case 'implicit':
-      return <span>Click a word to add an implied word after it.</span>;
+      return <span>Click a word to add an implied word after it. Esc cancels.</span>;
     case 'erase':
       return (
         <span>
-          Click a part (clears its labels), an implied word, a group's label (ungroups it) or a
-          relation. Undo brings it back.
+          Erase: click a part (clears its labels), an implied word, a group's label (ungroups it), a
+          slot or a relation. Undo brings it back.
         </span>
       );
-    default:
-      return (
-        refused ??
-        (fresh ? (
-          <>
-            <span>
-              Select a word to begin. Each layer of the analysis appears underneath as you add it.
-            </span>
-            <span>
-              <Kbd>S</Kbd>splits a word into parts
-            </span>
-          </>
-        ) : null)
-      );
   }
+  const sentence = mode === 'normal' && cursor === 'sentence';
+  return (
+    <>
+      {sentence && <span>{SENTENCE_NEXT}</span>}
+      {allLabelled && mode === 'normal' && !sentence && <span>{ALL_LABELLED}</span>}
+      {keys}
+    </>
+  );
 }

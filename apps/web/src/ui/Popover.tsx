@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
+import { keepTabInside } from './focus.ts';
 import styles from './Popover.module.css';
 
 export interface PopoverProps {
@@ -22,7 +23,11 @@ export interface PopoverProps {
   children: ReactNode;
 }
 
-/** Anchored panel with a caret; closes on Escape or an outside click. */
+/**
+ * Anchored panel with a caret; closes on Escape or an outside click. Focus moves into it when it
+ * opens (unless its content already took it) and Tab stays inside; the owner hands focus back to
+ * its opener when it closes. With focus inside, no editor shortcut fires (role="dialog").
+ */
 export function Popover({
   onClose,
   top,
@@ -57,6 +62,16 @@ export function Popover({
     };
   }, [onClose, closeOnOutside]);
 
+  // After the content's own effects (the split popover focuses its letter keys itself).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || el.contains(document.activeElement)) return;
+    const first = el.querySelector<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex="0"]',
+    );
+    (first ?? el).focus({ preventScroll: true });
+  }, []);
+
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !onBottom) return;
@@ -83,6 +98,8 @@ export function Popover({
       ref={ref}
       role="dialog"
       aria-label={label}
+      tabIndex={-1}
+      onKeyDown={(e) => keepTabInside(e, ref.current)}
       data-motion={above ? 'pop-up' : 'pop'}
       data-state={state}
       inert={state === 'exit'}

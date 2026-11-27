@@ -39,7 +39,7 @@ test('create an account, sign out and sign back in; a new learner starts with no
   await expect(p.getByText('Not started')).toBeVisible();
   await tile(p, 'المَسْجِدِ').click();
   await p.getByRole('dialog').getByRole('button', { name: 'اسم noun', exact: true }).click();
-  await p.getByRole('dialog').getByRole('button', { name: 'مجرور', exact: true }).click();
+  await p.getByRole('dialog').getByRole('option', { name: 'مجرور', exact: true }).click();
   await p.keyboard.press('Escape');
   await p.getByRole('button', { name: 'Settings' }).click();
   const settings = p.getByRole('dialog', { name: 'Settings' });

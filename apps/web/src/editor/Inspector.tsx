@@ -34,15 +34,17 @@ import {
   type Value,
   type View,
 } from '@tarkeeb/core';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { api } from '../app/api.ts';
 import { useSettings } from '../app/settings.ts';
 import { Button } from '../ui/Button.tsx';
+import { giveBack, panelEscape, useOpener } from '../ui/focus.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { Switch } from '../ui/Switch.tsx';
 import styles from './Inspector.module.css';
 import { dispatch } from './label/runtime.ts';
 import { useDoc, useUi } from './store.ts';
+import { focusHome } from './vimRuntime.ts';
 
 /** Leaf attributes offered as choices (closed value lists from the registry). */
 const LEAF_ATTRS = [
@@ -78,11 +80,25 @@ function flatValues(values: Value[] | undefined, depth = 0): { v: Value; depth: 
  */
 export function Inspector({ view, id }: { view: View; id: Id }) {
   const node = view.doc.nodes[id];
-  const close = () => useUi.getState().toggleInspector(false);
+  // Esc or × closes it and focus goes back to what opened it (the toolbar button, or the cursor
+  // for `i`). With focus inside, the editor's single keys don't fire (data-own-keys).
+  const opener = useOpener();
+  const root = useRef<HTMLElement>(null);
+  const close = () => {
+    useUi.getState().toggleInspector(false);
+    giveBack(opener, focusHome);
+  };
   if (!node || node.kind === 'choice') return null;
   const text = surfaceText(view, node);
   return (
-    <section aria-label={`Inspector for ${text}`} className={styles.card}>
+    <section
+      ref={root}
+      aria-label={`Inspector for ${text}`}
+      className={styles.card}
+      tabIndex={-1}
+      data-own-keys=""
+      onKeyDown={(e) => panelEscape(e, root.current, close)}
+    >
       <div className={styles.header}>
         <div className={styles.titleBlock}>
           <span className={styles.caption}>

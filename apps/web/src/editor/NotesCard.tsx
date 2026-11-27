@@ -8,13 +8,15 @@ import {
   type ParticleEntry,
   type VerbEntry,
 } from '@tarkeeb/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, BANK_SLUG } from '../app/api.ts';
 import { Button } from '../ui/Button.tsx';
 import { Chip } from '../ui/Chip.tsx';
+import { giveBack, panelEscape, useOpener } from '../ui/focus.ts';
 import { cleanEntry, IsmForm, ParticleForm, VerbForm } from '../vocab/forms.tsx';
 import styles from './NotesCard.module.css';
-import { useDoc } from './store.ts';
+import { useDoc, useUi } from './store.ts';
+import { focusHome } from './vimRuntime.ts';
 
 const BANK_NAME: Record<Bank, string> = { ism: 'Isms', fil: 'Verbs', harf: 'Particles' };
 type Draft = IsmEntry | VerbEntry | ParticleEntry;
@@ -76,8 +78,24 @@ export function NotesCard({ part, bank }: { part: Part; bank: Bank }) {
     setSaved(false);
   };
 
+  // Esc leaves a field, then closes the card; focus goes back to what opened it (the toolbar's
+  // Notes, or the cursor for `m`). With focus inside, the editor's single keys don't fire.
+  const opener = useOpener();
+  const root = useRef<HTMLElement>(null);
+  const close = () => {
+    useUi.getState().toggleNotes(false);
+    giveBack(opener, focusHome);
+  };
+
   return (
-    <section aria-label={`Notes for ${segment.text}`} className={styles.card}>
+    <section
+      ref={root}
+      aria-label={`Notes for ${segment.text}`}
+      className={styles.card}
+      tabIndex={-1}
+      data-own-keys=""
+      onKeyDown={(e) => panelEscape(e, root.current, close)}
+    >
       <div className={styles.header}>
         <div className={styles.titleBlock}>
           <span className={styles.caption}>Notes</span>

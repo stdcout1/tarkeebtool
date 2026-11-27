@@ -1,5 +1,6 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { rovingKey } from './roving.ts';
 import styles from './Tabs.module.css';
 
 export interface TabItem {
@@ -20,7 +21,8 @@ type Box = { x: number; y: number; w: number };
 const lastPill = new Map<string, Box>();
 
 /** Pill tabs with one paper pill that moves to the chosen tab. Route tabs pass `href`; in-page
- * tabs pass `onChange`. */
+ * tabs pass `onChange`. The list is one Tab stop (roving tabindex): ← → (h l), Home and End move
+ * focus along it, Enter or Space picks. */
 export function Tabs({
   items,
   value,
@@ -36,6 +38,11 @@ export function Tabs({
 }) {
   const list = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<(Box & { moving: boolean }) | null>(null);
+  // The tab holding the Tab stop: the chosen one, or the one arrowed to since it was chosen.
+  const [arrowed, setArrowed] = useState<{ id: string; from: string } | null>(null);
+  const focusId = arrowed?.from === value ? arrowed.id : null;
+  const setFocusId = (id: string | null) => setArrowed(id ? { id, from: value } : null);
+  const stop = items.some((t) => t.id === focusId) ? focusId : value;
 
   useLayoutEffect(() => {
     const root = list.current;
@@ -65,6 +72,14 @@ export function Tabs({
       role="tablist"
       aria-label={label}
       className={[styles.tabs, className].filter(Boolean).join(' ')}
+      onKeyDown={(e) => {
+        const tabs = [...(list.current?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])];
+        const to = rovingKey(e, tabs, { horizontal: true });
+        if (to) setFocusId(to.dataset.tab ?? null);
+      }}
+      onBlur={(e) => {
+        if (!list.current?.contains(e.relatedTarget as Node | null)) setFocusId(null);
+      }}
     >
       {pill && (
         <span
@@ -89,6 +104,7 @@ export function Tabs({
           role: 'tab',
           'data-tab': t.id,
           'aria-selected': t.id === value,
+          tabIndex: t.id === stop ? 0 : -1,
           className: `${styles.tab} m-state m-press`,
         } as const;
         return t.href ? (

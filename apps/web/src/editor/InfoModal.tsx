@@ -3,7 +3,7 @@ import { Kbd } from '../ui/Kbd.tsx';
 import { Modal } from '../ui/Modal.tsx';
 import { CASE_GROUPS } from './caseGroups.ts';
 import styles from './InfoModal.module.css';
-import { TOOLS } from './Toolbar.tsx';
+import { KeyList } from './KeyList.tsx';
 
 const ar = (t: string) => (
   <bdi lang="ar" className={styles.ar}>
@@ -19,16 +19,19 @@ const STEPS: [string, ReactNode][] = [
   [
     'Label',
     <>
-      Click a dashed word, pick its type ({ar('اسم')}, {ar('فعل')} or {ar('حرف')}), then its role.
-      The next word opens by itself.
+      Click a dashed word (or move the cursor to it and press <Kbd>Enter</Kbd>), pick its type (
+      {ar('اسم')}, {ar('فعل')} or {ar('حرف')}: <Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd>), then type or
+      pick its role. The next word opens by itself.
     </>,
   ],
   [
     'Group',
     <>
-      Pick the parts or groups that belong together, gaps allowed, and say what they form (
+      <Kbd>v</Kbd> and move to select the parts or groups that belong together (<Kbd>Space</Kbd>{' '}
+      adds one across a gap, or Shift-click), then <Kbd>g</Kbd>; say what they form (
       {ar('مركب إضافي')}, {ar('جار ومجرور')}, {ar('جملة فعلية')}…) and their role. Groups build up
-      from the words, bottom-up.
+      from the words, bottom-up. When nothing else needs a label the cursor waits on the sentence’s
+      own label: <Kbd>Enter</Kbd> labels it.
     </>,
   ],
   [
@@ -43,18 +46,6 @@ const STEPS: [string, ReactNode][] = [
     'Class, attributes, position, relations, other analyses and the registry’s notes. Notes are advice; they never block.',
   ],
   ['Read', 'The i’rab and the tarkīb are written from the diagram as you go.'],
-];
-
-const KEYS: [string[], string][] = [
-  ...TOOLS.map((t): [string[], string] => [[t.key.toUpperCase()], t.label]),
-  [['1', '2', '3'], 'Pick a type: noun, verb, particle'],
-  [['Backspace'], 'Back to the types'],
-  [['Ctrl', 'Z'], 'Undo'],
-  [['Ctrl', 'Shift', 'Z'], 'Redo'],
-  [['Enter'], 'Group the picked parts (Group tool)'],
-  [['I'], 'Open the inspector'],
-  [['-'], 'Collapse or expand the selected group'],
-  [['Esc'], 'Cancel, close, then deselect'],
 ];
 
 /** How the editor works: the steps, the keys and the colour key. */
@@ -81,18 +72,11 @@ export function InfoModal({ onClose, state }: { onClose: () => void; state?: 'en
         <h3 id="info-keys" className={styles.caption}>
           Keys
         </h3>
-        <dl className={styles.keys}>
-          {KEYS.map(([keys, what]) => (
-            <div key={what} className={styles.keyRow}>
-              <dt>
-                {keys.map((k) => (
-                  <Kbd key={k}>{k}</Kbd>
-                ))}
-              </dt>
-              <dd>{what}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className={styles.note}>
+          A cursor sits on one node of the diagram; it moves like vim. Press <Kbd>?</Kbd> any time
+          for this list.
+        </p>
+        <KeyList compact />
       </section>
 
       <section aria-labelledby="info-colours">

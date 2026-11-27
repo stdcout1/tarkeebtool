@@ -86,110 +86,203 @@ Why it works (design-skills rationale):
 
 ---
 
-## 3. Interaction spec
+## 3. Interaction spec — v2 · A · Vim ("cursor + verbs", 2026-11-27)
+
+> **This section was rewritten for labelling flow v2, variant A · Vim**, the flow the user chose
+> on 2026-11-27 over B · Guided and C · Palette (the record, with the benchmark and the three
+> flows compared: `docs/labelling-flow-v2.md`). You decide **on the word** (anchored popovers),
+> **you** pick what's next, and you learn a vim-style set of verbs. Decisions and why:
+> `docs/decisions.md` "Labelling flow v2 — A · Vim". Every key is in one table,
+> `apps/web/src/editor/keymap.ts`; this section never lists a key the table doesn't. The same
+> rules hold on every screen (§3g).
 
 ### 3a. Terms
 
-- **Part**: a segment (`Segment` in `docs/HANDOFF.md` §5b), including a hidden word's segment.
-- **Unlabelled**: the part has no `role`. (It may already have a `type`.)
-- **Reading order**: `analysis.words.flatMap(w => w.segments)` in array order. On screen that is right to left.
+- **Part**: a leaf or implicit node (one tile). **Group**: a composition, drawn as a bracket with
+  its construction label. **Hole**: an empty slot edge (dashed chip beside a group label).
+- **Needs work**: a part without a class or a role; a group without a construction, or without a
+  role when it has a parent; a hole (always).
+- **Reading order** (`nav.ts`): parts right to left, then group labels bottom row first (each
+  followed by its holes), then relation labels.
+- **The cursor**: the one node that has DOM focus. The diagram is one Tab stop (roving tabindex:
+  the cursor's node has `tabindex="0"`, every other node `-1`; role chips, fold buttons and the
+  alternatives marker are never Tab stops). `useUi.selected` *is* the cursor: a node id,
+  `hole:<edge>` or `rel:<relation>`. A key pressed on a focused node with no selection (after Esc
+  cleared it) takes that node back as the cursor.
 
-### 3b. State machine
+### 3b. State machines
 
-UI state lives in `apps/web/src/editor/label/labelFlow.ts`:
-
-```ts
-type Step = 'type' | 'role';
-type Phase = 'enter' | 'exit';
-interface LabelFlowState {
-  selectedId: Id | null;                    // the ring
-  popover: null | {
-    partId: Id;
-    step: Step;
-    dir: 'none' | 'fwd' | 'back';           // which step animation to play
-    phase: Phase;                           // drives data-state for usePresence
-    showAllRoles: boolean;
-  };
-  split: null | { wordId: Id; phase: Phase };
-  advanceTimer: number | null;              // pending auto-advance, cancellable
-}
-```
-
-Write the transitions as a pure function `reduce(state, event, analysis) → { state, effects }`, where effects are commits to the analysis store, timers to start or cancel, focus moves and announcements. Test it table-driven from this table:
+**Label popover** (`label/labelFlow.ts`, a pure reducer; table-driven tests in
+`labelFlow.test.ts`). The rules of v1 hold, with these changes:
 
 | # | From | Event | Guard | Action | To |
 |---|---|---|---|---|---|
-| 1 | Idle, Selected | `CLICK_PART(p)` | `!p.type && !p.role` | select p; open popover `step: 'type'`, `dir: 'none'` | Type step |
-| 2 | Idle, Selected | `CLICK_PART(p)` | `p.type && !p.role` | select p; open popover `step: 'role'` | Role step |
-| 3 | Idle, Selected | `CLICK_PART(p)` | `p.role` | select p | Selected |
-| 4 | any | `CLICK_ROLE_CHIP(p)` | `p.type` | select p; open popover `step: 'role'` | Role step |
-| 5 | Type step | `PICK_TYPE(t)` | — | commit `setType(p, t)` (clears `role` if the type changed); `step: 'role'`, `dir: 'fwd'` | Role step |
-| 6 | Role step | `BACK` | — | `step: 'type'`, `dir: 'back'`; no data change | Type step |
-| 7 | Role step | `PICK_ROLE(r)` | `r.types` includes `p.type` | commit `setRole(p, r)`; `phase: 'exit'`; start advance timer (§3d) | Advancing |
-| 8 | Advancing | timer fires | `next !== null` | select next; open popover for next (rule 1 or 2) | Type or Role step |
-| 9 | Advancing | timer fires | `next === null` | close; keep p selected; announce (§3d) | Selected (all labelled) |
-| 10 | Type, Role step | `ESC`, close button, click outside the card | — | `phase: 'exit'`; selection kept; focus → p's tile | Selected |
-| 11 | Type, Role step | `CLICK_PART(q)`, q ≠ p | `!q.role` | popover **glides** to q; step by rule 1/2; `dir: 'none'` | Type or Role step |
-| 12 | Type, Role step | `CLICK_PART(q)` | `q.role` | `phase: 'exit'`; select q | Selected |
-| 13 | Type step | `SPLIT` (S key or button) | p's word has ≥ 2 graphemes | label popover exits; split popover enters for p's word | Split |
-| 14 | Split | parts made (all letters assigned) | — | commit split; open type step on the **first new part** | Type step |
-| 15 | Split | `ESC` | — | close split | Selected |
-| 16 | Advancing | any `CLICK_PART`, `ESC`, tool change, undo | — | **cancel the timer**, then handle the event as if Selected | per event |
-| 17 | any | toolbar tool other than Select | — | close popover (`exit`) | that tool's state |
-| 18 | any | `UNDO`, `REDO` | — | close popover **instantly** (no exit animation); select the affected part | Selected |
+| 1 | Idle, Selected | `CLICK_PART(p)` / Enter | `!p.type && !p.role` | select p; open `step: 'type'` | Type step |
+| 2 | Idle, Selected | `CLICK_PART(p)` / Enter | `p.type && !p.role` | select p; open `step: 'role'` | Role step |
+| 3 | Idle, Selected | `CLICK_PART(p)` / Enter | `p.role` | select p | Selected |
+| 4 | any | `CLICK_ROLE_CHIP(p)`, `OPEN_ROLE` (r) | — | open `step: 'role'` (type step if p has no type) | Role / Type step |
+| 5 | Type step | `PICK_TYPE(t)` (1 2 3, click) | — | commit `setType`; `step: 'role'`, `dir: 'fwd'` | Role step |
+| 5b | Selected | `TOOLBAR_TYPE(t, open)` (1 2 3 on the cursor) | — | commit `setType`; open `step: 'role'` (even if the type is unchanged) | Role step |
+| 6 | Role step | `BACK` (Back, Backspace in the empty field) | — | `step: 'type'`, `dir: 'back'` | Type step |
+| 7 | Role step | `PICK_ROLE(r)` (Enter, 1–9, click) | — | commit `setRole`; `phase: 'exit'`; start the advance | Advancing |
+| 8 | Advancing | timer (180 ms) | next part needs work | select it; open its popover | Type / Role step |
+| 9 | Advancing | timer | none left | close; keep p; announce "All parts labelled — v to select a group, then g." | Selected |
+| 10 | Type, Role step | Esc, Close, click outside | — | `phase: 'exit'`; focus → the cursor (synchronously) | Selected |
+| 11 | Type, Role step | `CLICK_PART(q)` | `!q.role` | glide to q | Type / Role step |
+| 12 | Type, Role step | `CLICK_PART(q)` | `q.role` | close; select q | Selected |
+| 13–15 | | split | | as v1 (S on the type step; closing after a cut opens the first new part) | |
+| 16 | Advancing | click, tool, undo, any key but those below | — | cancel the advance first, then handle the event | per event |
+| 16b | Advancing | Esc (`CANCEL_ADVANCE`) | — | **only** cancel the advance; the part stays selected and focused | Selected |
+| 16c | Advancing | 1 2 3, Enter (type-ahead) | — | finish the advance now (rule 8), then the key acts on the part that opened (1 2 3 = `PICK_TYPE`) | Type / Role step |
+| 17 | any | a toolbar tool waits for a click | — | close the popover | the tool |
+| 18 | any | undo, redo | — | close at once; keep the selection if it still exists | Selected |
 
-Every animation is interruptible: an event during a running animation applies at once and the next animation starts from wherever the last one was (CSS transitions retarget; keyframes restart).
+**Cursor modes** (`vim.ts`, pure; `vimRuntime.ts` carries them out). The mode pill in the card
+header shows which one is on.
+
+| Mode | Pill | Entered by | Motions | Enter / verbs | Left by |
+|---|---|---|---|---|---|
+| Normal | `NORMAL` | default | move the cursor | Enter = what a click does; verbs act on the cursor | — |
+| Visual | `VISUAL (n)` | `v` (range from the cursor), `Space`, Shift+←/→, Shift/Ctrl/⌘-click | extend the range (contiguous, reading order, same family: parts or groups) | `Space` toggles one node (gaps are fine); `g` or Enter groups → construction menu → role menu | Esc, `v`, grouping |
+| Relate | `RELATE ذَهَبْ → ?` | `a` on a node, or the toolbar's Relate | move the cursor to the target | Enter or `a` opens the relation menu (source → cursor) | Esc, a relation picked |
+| Fill | `FILL مجرور` | Enter or a click on a hole | move to the filler | Enter or a click fills the slot | Esc, filled |
+| Hints | `HINTS` | `f` | — | letters typed pick the node with that hint (home row first: a s d f g h j k l ; then q w e r …, two letters when there are more nodes). Only nodes whose hint would be on screen get one (a wide diagram scrolls sideways), so the shortest letters go to what you see | Esc, a pick, a miss; returns to the mode it came from |
+
+**Esc** steps back one thing at a time: a pending advance (only that) → the open menu → hints,
+fill, relate or visual → a waiting tool → the selection. Pure function `escAction`, tested.
+
+**One-shot tools.** The toolbar's Group, Relate, Implicit, Erase (and Split) act once on the cursor
+or the selection, then the toolbar shows Select again: Group with picks groups at once; with none
+it waits for clicks (the hint line offers Group them / Preset… / Enter); Relate marks the cursor as
+the source; Implicit opens the implied-word menu on the cursor's part; Erase erases the cursor's
+node. With no cursor they wait for one click, then spring back.
 
 ### 3c. Keyboard
 
-When a popover opens, focus moves to its first option (type step: اسم; role step: the first chip, or the Suggested chip when Suggestions is on).
+Every key: `apps/web/src/editor/keymap.ts` (one table: id, keys, label, when, modes). It feeds the
+global handler, `aria-keyshortcuts`, the `<Kbd>` hints, the Info modal's key list, the `?` key
+sheet and the which-key hint line. Summary:
 
-| Where | Key | Does |
-|---|---|---|
-| Type step | `1` `2` `3` | Pick اسم, فعل, حرف (shown as small key chips on the buttons) |
-| Type step | `←` `→` | Move focus between the three (← goes to the next one in reading order, which is visually to the left) |
-| Type step | `S` | Split into parts (rule 13) |
-| Role step | `←` `→` `↑` `↓` | Move focus through the chips (roving tabindex, row-major, right to left) |
-| Role step | `Backspace` | Back to the type step |
-| Both | `Enter` / `Space` | Pick the focused option |
-| Both | `Esc` | Close; focus returns to the part's tile |
-| Both | `Tab` / `Shift+Tab` | Move through the popover's controls (non-modal; no focus trap) |
-| Sentence | `Enter` / `Space` on a focused tile | Same as clicking it (tiles are `<button>`s) |
-| Sentence | `Enter` with no popover open | Accept the dashed suggested link (Suggestions on only); unchanged from `docs/HANDOFF.md` |
+| Keys | Does |
+|---|---|
+| `h` `l` / `←` `→` | Neighbour on screen (RTL: `←` / `h` is the next word in reading order) |
+| `w` `b` | Next / previous in reading order |
+| `j` / `↓` · `k` / `↑` | Down to the parent bracket · up to the child you came from, else the head child, else the first |
+| `0` `$` · `n` `N` | First / last part · next / previous node that needs work |
+| `f` + letters | Jump hints |
+| `Enter` | What a click does on the cursor (part: type → role; group: construction → role; hole: fill) |
+| `1` `2` `3` · `r` · `c` | Type اسم / فعل / حرف then the role menu · role menu · construction menu |
+| `s` · `o` · `a` · `v` `Space` `g` · `x` · `.` | Split · implied word · relate · visual, toggle, group · erase · repeat the last labelling, then move on |
+| `u` / Ctrl+Z · Ctrl+R / Ctrl+Shift+Z | Undo · redo |
+| `i` · `m` · `-` · `[` `]` · `?` · `Esc` | Inspector · notes · collapse · previous / next sentence · key sheet · step back |
 
-The existing tool keys (V S C H P E, Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z) are unchanged. While a popover is open, `S` means Split and the popover handles `Enter` first.
+Rules: letters and digits match `e.code` (KeyH, Digit1, Numpad1), symbols their character or
+usual key, so an Arabic layout works. No single key fires while typing in a field or while a
+modal is open (`dialog[open]`, `[aria-modal="true"]`). Verbs ignore key repeat; motions repeat.
+Inside a popover, a menu (`role="menu"`) or a card (the inspector and notes, `data-own-keys`) its
+own keys win (1 2 3, S, Esc); only Ctrl/⌘ undo and redo reach through. Enter and Space are the
+diagram's only when focus is in it (a focused button or link keeps its own).
 
-### 3d. Next part, completion, status
+**Menus are search first** (`ui/SearchMenu.tsx`, shared by role, construction, relation, preset
+and implied-word menus): the field has focus from the first paint; ↑ ↓, Ctrl+J/K, Ctrl+N/P move a
+highlight (`aria-activedescendant`; options `role="option"` in `role="group"`s), ← → too with an
+empty field (RTL); Enter picks the highlight, which starts on the top result and returns there
+whenever the query changes; 1–9 pick the first nine options (small key hints) and are never
+typed; Backspace in the empty field steps back (role → type, a group's role → its construction);
+Esc closes and focus returns to the cursor, or to the control the menu was opened from (Role ▾
+in the toolbar). Popovers keep Tab inside themselves (`ui/focus.ts` `keepTabInside`, non-modal):
+the label, group, relation, preset and implied-word menus, and `ui/Popover` (the split popover,
+Settings, the account menu), which also moves focus in when it opens. The type step has no field:
+1 2 3, ← → and S as before. Search is the core's ranked search (`rankTerms`): فاعل, fa'il, faa'il,
+fail and subject all find فاعل first.
 
-```ts
-// packages/core/src/graph/next.ts — pure, framework-free
-export function nextUnlabelled(a: Analysis, afterId: Id): Id | null {
-  const parts = a.words.flatMap(w => w.segments);
-  const start = parts.findIndex(s => s.id === afterId);
-  for (let k = 1; k <= parts.length; k++) {
-    const s = parts[(start + k) % parts.length];
-    if (!s.role) return s.id;
-  }
-  return null;
-}
-```
+### 3d. Next step, completion, status
 
-- The advance happens after **every** role pick, including a changed role on an already-labelled part. (**ASK** if the user would rather stay on the edited part; default is to advance.)
-- `next === null`: no popover. If the sentence is also fully linked (`status === 'complete'`), Next sentence becomes the one filled button and focus moves to it, announcing "Sentence complete". Otherwise announce "All parts labelled. Next: connect them (C)" and keep the last part selected.
-- The card header status reads "n of N parts labelled" with a 64×4 px bar, then a Complete pill once complete. "Saved" with a check icon appears after the autosave of each commit.
+- **After a part's role** the next part that needs work (reading order, wrapping) opens 180 ms
+  later (exit 100 + pause 80), its menu fully in by 380 ms. Grouping never starts by itself: after
+  the last part the live region and the hint line say "All parts labelled — v to select a group,
+  then g".
+- **After a group's role** (or a root's construction) the next *other* group or hole that needs
+  work opens the same way (`nav.nextTodo(…, 'inner')`), but **never the sentence's own group**
+  (the one under the text root, `nav.isTopGroup`): grouping may still be under way, and the app
+  can't know it is finished without analysing. With nothing else left, the cursor moves to the
+  sentence's label without opening anything (`nav.sentenceTodo`), and the hint line and the live
+  region say "Grouping done? Enter labels the sentence. More to group? Go to a word, then v." The
+  which-key line on that label reads Enter "label the sentence", k "into it", f "jump to a word".
+- **`.`** repeats the last labelling (type and role, or construction and role) on the cursor —
+  each its own undo step — then moves the cursor (no menu) to the next node of that kind that
+  needs work, so `.` can be pressed again.
+- **Completion** (from any edit, not only the advance): when the status turns Complete, Next
+  becomes the toolbar's one filled button, focus moves to it and "Sentence complete." is
+  announced.
+- **Focus is never lost.** Leaving popovers hand focus to the cursor in the same render; a focus
+  keeper puts it back on the cursor whenever an edit, undo or redo leaves it on `<body>`; modals
+  return it to their opener once their exit has played.
+- The header's status and Saved are unchanged (§3d of v1).
 
 ### 3e. Screen reader
 
-- Tile: `<button aria-haspopup="dialog" aria-expanded={open}>`; its accessible name is the part text plus its labels ("ذَهَبْ, فعل, فعل ماضٍ").
-- Popover: `role="dialog" aria-modal="false"`, `aria-label="Choose the type of ذَهَبْ"` or `"Choose the role of ذَهَبْ"`.
-- Type buttons: `aria-keyshortcuts="1"` (2, 3). Role chips sit in `role="group"` with `aria-label` = the group name ("مرفوع, nominative").
-- One polite live region in the editor. On a role pick, announce: "ذَهَبْ: فعل ماضٍ. Next: تُ, choose its type."
+- The diagram host is `role="group"` named "Diagram. Arrow keys or h j k l move; Enter labels;
+  ? lists the keys."; each node's accessible name is its text plus its labels.
+- The mode pill is `role="status"` (a mode change is announced). One polite live region carries
+  the flow's announcements ("ذَهَبْ: فعل. Next: تُ, choose its type.", "All parts labelled — …",
+  "Grouping done? Enter labels the sentence. …", "Sentence complete.").
+- Menus: `role="dialog" aria-modal="false"`, a combobox field with `aria-activedescendant`, a
+  listbox of options; an option's name says "current" when it is the node's value.
+- Toolbar tools, Undo/Redo, Notes, Inspector and ‹ › carry `aria-keyshortcuts` from the keymap.
 
 ### 3f. Suggestions (setting on)
 
-- The role step starts with a **Suggested** row (label "SUGGESTED" in caps, then the chip), focused, so `Enter` takes it.
-- Dashed suggested links behave as in `docs/HANDOFF.md` §3b.
-- Setting stored in `localStorage` under `tarkeeb.suggestions`, default `false`.
+Unchanged from v1 (the Settings switch, `tarkeeb.suggestions`; the inspector's مقدم/مؤخر).
+
+### 3g. Outside the diagram: the same rules on every screen
+
+The keymap's last section, "Contents, vocab and terms" (mode `list`), carries the flow's rules to
+the rest of the app; `ui/roving.ts` applies it (`rovingKey`, `gridStep`, `useSlashToSearch`,
+`searchFieldKey`) and `ui/focus.ts` gives focus back (`useOpener`, `giveBack`, `panelEscape`). The
+`?` sheet and the Info modal list it with the editor's keys.
+
+| Keys | Does |
+|---|---|
+| `h` `l` / `←` `→` | Previous / next square or tab (the particles grid is right to left) |
+| `k` `j` / `↑` `↓` | The square or row above / below; `↓` from a search goes to its first result; `↑` from the first result goes back to the search |
+| `Home` `End` | First / last square, tab or row |
+| `Enter` | Open the focused sentence, book, tab or entry |
+| `/` | Go to the search (vocab bank, My terms), from anywhere on the page |
+| `Esc` | In a search: clear it, then leave it for the list. In a field: leave it. In a panel, card or menu: close it, and focus goes back to what opened it |
+
+Never while typing in a field (there only ↑ ↓ move, and only out of a search), never behind a
+modal, never with Ctrl, ⌘ or Alt. Letters match `e.code`, so an Arabic layout works.
+
+- **Contents panel** (`library/ContentsPanel.tsx`): on open, the chapter filter has focus when
+  there is one (search first), else the current sentence's square. The squares, the tabs
+  (Contents ↔ Books) and the book list are each **one Tab stop** with a roving tabindex (the
+  square you last focused keeps it). ← → step through the shown squares in sentence order; ↑ ↓
+  go to the square above or below in the same block, and past a block's edge to the chapter or
+  section row before or after it; rows step up and down in reading order (an open row's contents
+  follow it). This is structural, not measured across blocks, so it holds while a row is still
+  opening. ↓ from the filter goes to the first chapter. Enter opens (a square goes there; a row
+  opens or closes; a book shows its contents with focus on its square). Tab stays inside; Esc
+  closes it from anywhere in it and focus goes back to the toolbar's title.
+- **Tabs** (`ui/Tabs.tsx`: Contents/Books, I'rab/Tarkib, the vocab banks): one Tab stop on the
+  chosen tab; ← → (h l), Home, End move focus along them; Enter or Space picks (manual
+  activation, so arrowing never switches the view on its own).
+- **Library**: the header links, Continue, every book card and the vocab tiles are links in page
+  order, each with the global `:focus-visible` ring; Enter opens. (No search or filter there.)
+- **Vocab bank and My terms**: the search has focus on open (My terms: the English field when a
+  role menu's "Add as my term" sent the Arabic name); `/` comes back to it; Esc clears it, a
+  second Esc leaves it for the list (the open entry's row, else the first); ↓ goes to the first
+  result; ↑ ↓ (j k) move along the entries (h j k l in the particles grid), and up from the first
+  goes back to the search. My terms' search is the core's ranked search (Arabic, English or id).
+- **Panels and cards** (the inspector, notes, a vocab entry, the term form): Esc in a field leaves
+  the field (focus goes to the panel, and the field commits as on blur); Esc again (or ×) closes
+  it, and focus goes back to what opened it: the toolbar button, or the cursor for `i` / `m`; a
+  vocab entry's row, or Add; a term's Edit button. A new vocab entry and Edit on a term put focus
+  in the form's first field.
+- **Menus**: Settings and the account menu (`ui/Popover`) take focus when they open, keep Tab
+  inside, and Esc gives focus back to their button. Export ▾ focuses its first item; ↑ ↓ move;
+  Esc or Tab close it and focus goes back to Export. The Info modal and the key sheet (native
+  `<dialog>`, `aria-modal`) give focus back to their opener after their exit.
 
 ---
 
@@ -382,17 +475,23 @@ export function useReducedMotion(): boolean {
 }
 
 /** Keeps an element mounted through its exit animation. Interruptible:
- *  reopening during the exit cancels the unmount and goes back to "enter". */
+ *  reopening during the exit cancels the unmount and goes back to "enter".
+ *  (v2) The state follows `open` in the same render, not one effect later: a reopened popover is
+ *  never inert while its new content mounts, and a closed one goes inert at once. */
 export function usePresence(open: boolean, exitMs: number) {
   const [mounted, setMounted] = useState(open);
   const [state, setState] = useState<'enter' | 'exit'>('enter');
   useEffect(() => {
     if (open) { setMounted(true); setState('enter'); return; }
+    if (exitMs <= 0) { setMounted(false); return; }
     setState('exit');
     const t = window.setTimeout(() => setMounted(false), exitMs);
     return () => window.clearTimeout(t);
   }, [open, exitMs]);
-  return { mounted, state };
+  return {
+    mounted: mounted || open,
+    state: open ? 'enter' : mounted ? 'exit' : state,
+  };
 }
 // usage: const reduced = useReducedMotion();
 //        const p = usePresence(open, reduced ? 0 : DUR.fast);
@@ -413,7 +512,9 @@ ui.advanceTimer = window.setTimeout(() => {
 }, exitMs + pauseMs);                            // 180ms, or 0 with reduced motion
 ```
 
-Step change inside the popover: render the outgoing step with `data-step-dir={dir} data-state="exit"` for `DUR.fast`, then the incoming step with `data-state="enter"` (key the step element by `step` so it remounts). The popover container itself does **not** replay `pop-in` on a step change or a glide.
+Step change inside the popover (v2): the incoming step mounts **at once** (keyed by `step`) with `data-step-dir={dir} data-state="enter"` and `animation-delay: var(--dur-fast)`, so its field has focus and keys typed mid-animation reach it; the outgoing step is drawn over it, absolutely positioned, `inert` and `aria-hidden`, with `data-state="exit"` for `DUR.fast`, then removed. The popover container itself does **not** replay `pop-in` on a step change or a glide.
+
+Groups' auto-advance (v2, `vimRuntime.groupLabelled`): the same exit + pause (180 ms, 0 with reduced motion) after a group's role, then the next *other* group or hole that needs work opens (`nav.nextTodo(…, 'inner')`, never the sentence's own group); with none left the cursor moves to the sentence's label (`nav.sentenceTodo`) and nothing opens.
 
 ### 5d. Every animation
 
@@ -453,6 +554,16 @@ Property changes are written *from → to*. "enter / exit / standard / spring" a
 | 30 | Bank row | Add / remove / undo | add: height 0→row height, opacity 0→1 · 200 · enter | opacity →0 · 100 · exit, then height → 0 · 200 · standard | |
 | 31 | Buttons | Press | `:active` scale 0.97 · 50 · standard | back · 50 | `.m-press` on every button |
 | 32 | Button colours | Hover, tool or segment selected, enabled | background, colour, border · 100 · standard | same | `.m-state`. Toolbar tools, type switch, chips, Next |
+| 33 | Group popover (v2) | A group made (`g`), Enter/click on a label, the groups' advance | as row 1 | as row 1 (`useLinger`, inert while leaving) | Construction → role swaps content in place (no step slide) |
+| 34 | Relation popover (v2) | Enter or `a` in relate mode, the second Relate click | as row 1 | as row 1 | |
+| 35 | Preset popover (v2) | Preset… | as row 1 | as row 1 | |
+| 36 | Menu options (v2) | A search menu opens | rise · 200 · enter · stagger 30 per group (cap 4) | with the popover | Results of a query appear at once (no stagger per keystroke) |
+| 37 | Menu highlight (v2) | ↑ ↓, Ctrl+J/K/N/P, a new query, pointer move | outline 2.5px ink at once (0 ms) | at once | A key selection must feel instant; the option's own colours keep `.m-state` |
+| 38 | Type → role step (v2) | Pick a type | roles: step-in-fwd · 200 · enter · **delay 100** (`--dur-fast`); mounted at 0 | types: step-out-fwd · 100 · exit, drawn over the roles, inert | Back mirrors it. Replaces row 3's "starting at 100 ms" mount |
+| 39 | Cursor ring (v2) | Any motion, click, Tab | as row 6 on tiles; group labels, holes and relation labels: border-colour and glow · 100 · standard | reverse · 100 | The cursor is focus: the focus ring (global `:focus-visible`) shows with it |
+| 40 | Jump hints (v2) | `f` | fade · 200 · enter (`.m-fade`), all at once | removed at once on a pick, a miss or Esc | Ink keycaps at each node's top-start corner, only where that corner is on screen; the Arabic under them never moves |
+| 41 | Mode pill (v2) | Mode change | background, colour, border · 100 · standard (`.m-state`) | same | NORMAL is quiet (paper); other modes ink |
+| 42 | Key sheet (v2) | `?` | as row 25 | as row 25 | Focus returns to the cursor after its exit |
 
 ### 5e. Choreography timelines
 
@@ -464,14 +575,14 @@ Property changes are written *from → to*. "enter / exit / standard / spring" a
 | 0 / 30 / 60 | Type options rise (200 each) |
 | 260 | Settled |
 
-**B. Pick a type**
+**B. Pick a type** (v2: the role step mounts at 0, its field focused; it slides in at 100)
 
 | t (ms) | What happens |
 |---|---|
-| 0 | `setType` committed. Tile border → none-edge, dashed → solid (200). Type chip rises (200). If this is the sentence's first type: card grows 40 px (300) and the popover glides down with its anchor (300). Types slide out (100, exit) |
-| 100 | Roles slide in (200, enter); width and height change (200, standard); chips stagger 30 ms per group (cap 120) |
-| 300 | First chips readable; focus on the first chip |
-| 420 | Last staggered chip settled |
+| 0 | `setType` committed. Tile border → none-edge, dashed → solid (200). Type chip rises (200). If this is the sentence's first type: card grows 40 px (300) and the popover glides down with its anchor (300). Role step mounts (invisible, entrance delayed by `--dur-fast`); **focus → its search field**. Types slide out over it (100, exit, inert) |
+| 100 | Roles slide in (200, enter); width changes (200, standard); options stagger 30 ms per group (cap 120) |
+| 300 | First options readable |
+| 420 | Last staggered option settled |
 
 **C. Pick a role → the next part opens** (the core of the flow)
 
@@ -485,7 +596,7 @@ Property changes are written *from → to*. "enter / exit / standard / spring" a
 
 If there is no next part: at 100 ms nothing else opens. If the sentence is complete, Next sentence turns primary (200) and the Complete pill fades in (200), focus → Next.
 
-**D. Esc / close / click outside**: pop-out (100, exit) at 0; focus → the tile at 0; the selection ring stays.
+**D. Esc / close / click outside**: pop-out (100, exit) at 0; focus → the cursor at 0 (in the same render, before the next key); the selection ring stays.
 
 **E. Click another unlabelled part while the popover is open**: ring moves (100); popover glides to the new anchor (300, standard), switching content at 0 with no step animation; width animates if the step changes (200). If an advance timer was pending, it is cancelled first.
 
@@ -498,6 +609,30 @@ If there is no next part: at 100 ms nothing else opens. If the sentence is compl
 | 300–500 | Links layer fades in (200, enter) |
 
 The whole sequence is 500 ms, the skills' upper limit for a sequence. Links are never visible in a stretched or detached in-between state.
+
+**G. Type-ahead: 1 2 3 (or Enter) during the advance (v2)**
+
+| t (ms) | What happens |
+|---|---|
+| 0 | Role picked (timeline C at 0) |
+| 0–180 | The learner presses `1`: the advance finishes **now** (C's 180 ms step happens at once): ring to the next part (100), its popover pops in (200, enter) on the type step, and `PICK_TYPE` runs at once: the role step mounts with its field focused (timeline B at 0) |
+| +100 | Roles slide in (200) |
+| +300 | Role menu readable, under 400 ms from the key |
+
+**H. A group's role → the next group or slot opens (v2)**
+
+| t (ms) | What happens |
+|---|---|
+| 0 | `role.set` committed. Group popover pop-out (100, exit, inert); focus → the group's label at once. Role chip appears under the label; i'rab line rises (200) |
+| 100 | Popover unmounted |
+| 180 | (100 + 80) The next group or hole that needs work: ring moves (100); its construction (or role) menu pops in (200, enter), field focused; a hole enters fill mode (pill FILL) |
+| 380 | Next menu fully in |
+
+The sentence's own group is never the next one: it opens only from Enter or a click. If no other group or hole is left, at 180 the ring moves to the sentence's label (100), focus with it, nothing opens, and the hint line and live region say "Grouping done? Enter labels the sentence. …". If the sentence is complete, timeline C's completion runs instead (Next turns primary, focus → Next, "Sentence complete.").
+
+**I. Esc during an advance (v2)**: at 0 the timer is cancelled; nothing else changes (the popover was already leaving, the ring stays, focus stays on the part). A second Esc deselects.
+
+**J. Jump (v2)**: `f` at 0: hints fade in on the nodes whose hint would be on screen (200, enter), pill → HINTS (100). A letter that names one node: hints removed at once, ring moves to it (100), focus with it. Esc: hints removed at once.
 
 ### 5f. Reduced motion
 

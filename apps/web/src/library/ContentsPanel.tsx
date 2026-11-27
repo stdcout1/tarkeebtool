@@ -12,7 +12,10 @@ import {
 } from '@tarkeeb/core';
 import {
   type CSSProperties,
+  createContext,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -21,9 +24,12 @@ import {
 import { Link } from 'react-router';
 import type { BookSummary } from '../app/api.ts';
 import { useGoTo } from '../editor/goTo.ts';
+import { listMotion } from '../editor/keymap.ts';
 import { Button, buttonClass } from '../ui/Button.tsx';
+import { keepTabInside } from '../ui/focus.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { DUR, staggerIndex, useReducedMotion } from '../ui/motion.ts';
+import { gridStep, rovingKey } from '../ui/roving.ts';
 import { Tabs } from '../ui/Tabs.tsx';
 import {
   contentsOf,
@@ -41,6 +47,18 @@ import { ProgressBar } from './ProgressBar.tsx';
 
 /** A book with more chapters than this gets a filter field (Juz ʿAmma's 37 surahs, say). */
 const FILTER_OVER = 12;
+
+/** The square holding the panel's one Tab stop for squares (roving tabindex), by position. */
+const SquareStop = createContext<{ stop: number | null; onFocus: (p: number) => void }>({
+  stop: null,
+  onFocus: () => {},
+});
+
+/** Shown: not inside a closed row (closed rows hide their contents, but keep them in the DOM). */
+const shownIn = (root: HTMLElement, selector: string) =>
+  [...root.querySelectorAll<HTMLElement>(selector)].filter(
+    (el) => !el.parentElement?.closest('[data-acc]:not([data-open])'),
+  );
 
 type Tab = 'contents' | 'books';
 const STATUS_WORD: Record<AnalysisStatus, string> = {
@@ -63,6 +81,11 @@ export interface ContentsPanelProps {
  * The Contents panel (Book flow, frames A–E): under the book title in the toolbar. Contents lists
  * the book's chapters › sections (or runs of 20) › one square per sentence; Books switches book.
  * Picking a square goes there; Library and Vocab bank sit at the bottom.
+ *
+ * Keys (labelling flow v2, keymap section "Contents, vocab and terms"): the chapter filter has
+ * focus when there is one, else the current sentence's square. The squares, the tabs and the book
+ * list are each one Tab stop with a roving tabindex; ← → ↑ ↓ and h j k l move through them (and
+ * up and down through the rows between), Enter opens, Esc closes and focus goes back to the title.
  */
 export function ContentsPanel({ anchor, slug, position, state, onClose }: ContentsPanelProps) {
   const books = useBooks();
@@ -117,8 +140,12 @@ export function ContentsPanel({ anchor, slug, position, state, onClose }: Conten
       document.removeEventListener('keydown', onKey, true);
     };
   }, [anchor]);
+  // Focus starts in the panel; once the contents are there, ContentsTab moves it to the filter
+  // (search first) or to the current sentence's square.
   useEffect(() => {
-    panelRef.current?.focus({ preventScroll: true });
+    if (!panelRef.current?.contains(document.activeElement)) {
+      panelRef.current?.focus({ preventScroll: true });
+    }
   }, []);
 
   const switchTo = (next: Tab, dir: 'fwd' | 'back', then?: () => void) => {
@@ -159,6 +186,7 @@ export function ContentsPanel({ anchor, slug, position, state, onClose }: Conten
         data-state={state}
         inert={state === 'exit'}
         className={styles.panel}
+        onKeyDown={(e) => keepTabInside(e, panelRef.current)}
         style={
           {
             ...floatingStyles,
@@ -264,6 +292,10 @@ function ContentsTab({
   const at = locate(contents, start);
   const w = where(book, start, book.sentenceCount);
   const [filter, setFilter] = useState('');
+  const listRef = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLInputElement>(null);
+  // The square last focused keeps the squares' Tab stop; it starts where you are.
+  const [active, setActive] = useState<number>(start);
   // Rows opened or closed by hand; the rest follow "open where you are".
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const auto = new Set<string>();
@@ -284,16 +316,20 @@ function ContentsTab({
   );
   const started = book.position !== null || book.doneCount > 0;
 
-  const squares = (span: { from: number; to: number }, open: boolean) => (
-    <Squares
-      span={span}
-      statuses={statuses}
-      here={here}
-      noun={names.sentence.one}
-      open={open}
-      onGo={onGo}
-    />
-  );
+  const openSpans: { from: number; to: number }[] = [];
+  const squares = (span: { from: number; to: number }, open: boolean) => {
+    if (open) openSpans.push(span);
+    return (
+      <Squares
+        span={span}
+        statuses={statuses}
+        here={here}
+        noun={names.sentence.one}
+        open={open}
+        onGo={onGo}
+      />
+    );
+  };
 
   /** A span's sections or runs (rows that open onto squares), or its squares. */
   const body = (
@@ -329,8 +365,97 @@ function ContentsTab({
     });
   };
 
+  const list = (
+    // biome-ignore lint/a11y/noStaticElementInteractions: arrows and h j k l through rows and squares.
+    <div ref={listRef} className={styles.list} onKeyDown={(e) => listKey(e)}>
+      {contents.chapters.length === 0 ? (
+        <div className={styles.flat}>{body({ from: 1, to: contents.total }, '', true)}</div>
+      ) : (
+        chapters.map((c) => {
+          const key = `c:${c.key}`;
+          const open = isOpen(key);
+          const t = tally(statuses, c.from, c.to);
+          const inside = here !== null && here >= c.from && here <= c.to;
+          return (
+            <Row
+              key={key}
+              level="chapter"
+              num={c.num ?? c.key}
+              ar={c.titleAr}
+              en={c.title}
+              meta={`${t.done}/${t.total}`}
+              current={inside}
+              here={inside && !other}
+              open={open}
+              onToggle={() => toggle(key)}
+            >
+              {body(c, c.key, open)}
+            </Row>
+          );
+        })
+      )}
+      {showFilter && q && chapters.length === 0 && (
+        <p className={styles.note}>
+          No {names.chapter.one} matches “{filter}”.
+        </p>
+      )}
+    </div>
+  );
+  // The squares' Tab stop: the active square if it is shown, else the first shown one.
+  const shown = (p: number) => openSpans.some((sp) => p >= sp.from && p <= sp.to);
+  const stop = shown(active) ? active : (openSpans[0]?.from ?? null);
+
+  // On open (and after picking a book): the filter if there is one, else the stop square — unless
+  // focus is already somewhere in the panel (a tab, say).
+  useEffect(() => {
+    const a = document.activeElement;
+    const panel = listRef.current?.closest<HTMLElement>('[role="dialog"]');
+    if (a && a !== document.body && a !== panel && panel?.contains(a)) return;
+    if (filterRef.current) filterRef.current.focus({ preventScroll: true });
+    else listRef.current?.querySelector<HTMLElement>('[data-square][tabindex="0"]')?.focus();
+  }, []);
+
+  /**
+   * ← → (h l) step through the shown squares in sentence order; ↑ ↓ (k j) go to the square above
+   * or below in the same block, and past a block's edge to the row before or after it. Rows step
+   * up and down in reading order (a row's open contents follow it). Structural, not measured
+   * across blocks, so it holds while a row is still opening.
+   */
+  function listKey(e: ReactKeyboardEvent<HTMLDivElement>) {
+    const root = listRef.current;
+    const t = e.target as HTMLElement;
+    if (!root || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!t.matches('[data-row], [data-square]')) return;
+    const m = listMotion(e);
+    if (!m) return;
+    const order = shownIn(root, '[data-row], [data-squares][data-open] [data-square]');
+    const squares = order.filter((el) => el.hasAttribute('data-square'));
+    const at = (i: number) => order[i] ?? null;
+    let to: HTMLElement | null = null;
+    if (m === 'first' || m === 'last') to = gridStep(squares.length ? squares : order, t, m);
+    else if (!t.hasAttribute('data-square')) {
+      if (m === 'up' || m === 'down') to = at(order.indexOf(t) + (m === 'down' ? 1 : -1));
+    } else if (m === 'left' || m === 'right') to = gridStep(squares, t, m);
+    else {
+      const block = [
+        ...(t.closest('[data-squares]')?.querySelectorAll<HTMLElement>('[data-square]') ?? []),
+      ];
+      to = gridStep(block, t, m);
+      if (!to && block.length) {
+        to =
+          m === 'down'
+            ? at(order.indexOf(block.at(-1) as HTMLElement) + 1)
+            : at(order.indexOf(block[0] as HTMLElement) - 1);
+      }
+    }
+    if (!to) return;
+    e.preventDefault();
+    to.focus();
+    to.scrollIntoView?.({ block: 'nearest' });
+  }
+
   return (
-    <>
+    <SquareStop.Provider value={{ stop, onFocus: setActive }}>
       <div className={styles.bookHead}>
         <div className={styles.bookTop}>
           <span className={styles.titles}>
@@ -360,49 +485,27 @@ function ContentsTab({
             <Icon name="search" />
             <span className="visually-hidden">Filter {names.chapter.many}</span>
             <input
+              ref={filterRef}
               type="search"
               value={filter}
               placeholder={`Filter ${names.chapter.many} (Arabic, English or number)`}
               onChange={(e) => setFilter(e.target.value)}
+              onKeyDown={(e) => {
+                // ↓: to the first chapter that matches.
+                if (e.key !== 'ArrowDown' || !listRef.current) return;
+                const first = gridStep(shownIn(listRef.current, '[data-row]'), null, 'first');
+                if (first) {
+                  e.preventDefault();
+                  first.focus();
+                }
+              }}
             />
           </label>
         )}
       </div>
-      <div className={styles.list}>
-        {contents.chapters.length === 0 ? (
-          <div className={styles.flat}>{body({ from: 1, to: contents.total }, '', true)}</div>
-        ) : (
-          chapters.map((c) => {
-            const key = `c:${c.key}`;
-            const open = isOpen(key);
-            const t = tally(statuses, c.from, c.to);
-            const inside = here !== null && here >= c.from && here <= c.to;
-            return (
-              <Row
-                key={key}
-                level="chapter"
-                num={c.num ?? c.key}
-                ar={c.titleAr}
-                en={c.title}
-                meta={`${t.done}/${t.total}`}
-                current={inside}
-                here={inside && !other}
-                open={open}
-                onToggle={() => toggle(key)}
-              >
-                {body(c, c.key, open)}
-              </Row>
-            );
-          })
-        )}
-        {showFilter && q && chapters.length === 0 && (
-          <p className={styles.note}>
-            No {names.chapter.one} matches “{filter}”.
-          </p>
-        )}
-      </div>
+      {list}
       <Legend />
-    </>
+    </SquareStop.Provider>
   );
 }
 
@@ -437,6 +540,7 @@ function Row({
       <button
         type="button"
         className={`${styles.row} ${styles[level]} m-state`}
+        data-row=""
         data-current={current || undefined}
         aria-expanded={open}
         onClick={onToggle}
@@ -462,7 +566,7 @@ function Row({
           style={{ transform: `rotate(${open ? 90 : 0}deg)` }}
         />
       </button>
-      <div className={styles.acc} data-open={open || undefined}>
+      <div className={styles.acc} data-acc="" data-open={open || undefined}>
         <div>
           <div className={styles.accIn}>{children}</div>
         </div>
@@ -486,6 +590,7 @@ function Squares({
   open: boolean;
   onGo: (position: number) => void;
 }) {
+  const { stop, onFocus } = useContext(SquareStop);
   const items: ReactNode[] = [];
   for (let p = span.from; p <= span.to; p++) {
     const n = p - span.from + 1;
@@ -500,7 +605,9 @@ function Squares({
         aria-current={isHere ? 'location' : undefined}
         aria-label={`${capitalise(noun)} ${n}, ${STATUS_WORD[status]}${isHere ? ', where you are' : ''}`}
         style={staggerIndex(n - 1)}
-        tabIndex={open ? 0 : -1}
+        data-square=""
+        tabIndex={open && p === stop ? 0 : -1}
+        onFocus={() => onFocus(p)}
         onClick={() => onGo(p)}
       >
         {n}
@@ -508,7 +615,12 @@ function Squares({
     );
   }
   return (
-    <div className={styles.squares} data-stagger={open ? '' : undefined}>
+    <div
+      className={styles.squares}
+      data-squares=""
+      data-open={open || undefined}
+      data-stagger={open ? '' : undefined}
+    >
       {items}
     </div>
   );
@@ -547,8 +659,22 @@ function BooksTab({
   reading: string;
   onPick: (slug: string) => void;
 }) {
+  // One Tab stop for the list (roving): the book you are reading, or the one arrowed to.
+  const [stop, setStop] = useState(
+    books.some((b) => b.slug === reading) ? reading : books[0]?.slug,
+  );
+  const root = useRef<HTMLDivElement>(null);
   return (
-    <div className={styles.books}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: ↑ ↓ (j k) move along the book buttons.
+    <div
+      ref={root}
+      className={styles.books}
+      onKeyDown={(e) => {
+        const rows = [...(root.current?.querySelectorAll<HTMLElement>('[data-book]') ?? [])];
+        const to = rovingKey(e, rows, { vertical: true });
+        if (to) setStop(to.dataset.book);
+      }}
+    >
       <p className={styles.hint}>Pick a book to see its contents.</p>
       {books.map((b) => (
         <button
@@ -556,6 +682,9 @@ function BooksTab({
           type="button"
           className={`${styles.bookRow} m-state`}
           data-current={b.slug === reading || undefined}
+          data-book={b.slug}
+          tabIndex={b.slug === stop ? 0 : -1}
+          onFocus={() => setStop(b.slug)}
           onClick={() => onPick(b.slug)}
         >
           <span aria-hidden="true" className={styles.coverSm}>

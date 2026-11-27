@@ -12,6 +12,7 @@ import {
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import type { Tool } from './Toolbar.tsx';
+import { type LastEdit, NO_VISUAL, type Visual } from './vim.ts';
 
 /** "In a vocab bank" marks for the sentence: leaf node id → bank and entry (from the API). */
 export type VocabMarks = Record<Id, { bank: 'ism' | 'fil' | 'harf'; entryId: string }>;
@@ -191,10 +192,29 @@ export type SaveState =
   | { state: 'saved' }
   | { state: 'error'; error: string };
 
+/** The cursor flow's own state (A · Vim): modes, visual selection, jump hints, `.` memory. */
+export interface VimSlice {
+  /** Relate and fill are not here: they follow `pending` and `filling` (see vim.ts displayMode). */
+  mode: 'normal' | 'visual' | 'hints';
+  visual: Visual;
+  /** Jump hints on screen (`f`): node key → letters; what has been typed; the mode to go back to. */
+  hints: ReadonlyMap<string, string> | null;
+  hintTyped: string;
+  hintReturn: 'normal' | 'visual';
+  /** Per group, the child the cursor last came down from (↑ / k goes back to it). */
+  cameFrom: Record<string, string>;
+  /** The last labelling edit, for `.`. */
+  lastEdit: LastEdit | null;
+  /** The `?` key sheet. */
+  keySheet: boolean;
+}
+
 /** Editor UI state (not part of undo history). */
-interface UiState {
+interface UiState extends VimSlice {
+  /** A tool waiting for a click (one-shot: it springs back to Select after acting). */
   tool: Tool;
-  /** Selected node: a part (leaf or implicit) or a group. */
+  /** The cursor: a part (leaf or implicit), a group, a hole (`hole:<edge>`) or a relation label
+   * (`rel:<relation>`). It is also DOM focus in the diagram (roving tabindex). */
   selected: Id | null;
   /** Group tool: the nodes picked so far (any parts or groups, adjacent or not). */
   picked: Id[];
@@ -214,6 +234,9 @@ interface UiState {
   /** Why the last edit was refused (an integrity invariant), if it was. */
   refusal: string | null;
   setTool: (t: Tool) => void;
+  /** A one-shot tool has acted: back to Select, keeping whatever it opened. */
+  endTool: () => void;
+  setVim: (patch: Partial<VimSlice>) => void;
   select: (id: Id | null) => void;
   togglePick: (id: Id) => void;
   clearPicked: () => void;
@@ -232,7 +255,19 @@ interface UiState {
   reset: () => void;
 }
 
+const initialVim: VimSlice = {
+  mode: 'normal',
+  visual: NO_VISUAL,
+  hints: null,
+  hintTyped: '',
+  hintReturn: 'normal',
+  cameFrom: {},
+  lastEdit: null,
+  keySheet: false,
+};
+
 const initialUi = {
+  ...initialVim,
   tool: 'select' as Tool,
   selected: null,
   picked: [] as Id[],
@@ -250,7 +285,19 @@ const initialUi = {
 
 export const useUi = create<UiState>()((set) => ({
   ...initialUi,
-  setTool: (tool) => set({ tool, pending: null, filling: null, popover: null, picked: [] }),
+  setTool: (tool) =>
+    set({
+      tool,
+      pending: null,
+      filling: null,
+      popover: null,
+      picked: [],
+      mode: 'normal',
+      visual: NO_VISUAL,
+      hints: null,
+    }),
+  endTool: () => set({ tool: 'select' }),
+  setVim: (patch) => set(patch),
   select: (selected) => set((s) => ({ selected, notesOpen: selected ? s.notesOpen : false })),
   togglePick: (id) =>
     set((s) => ({
@@ -275,5 +322,12 @@ export const useUi = create<UiState>()((set) => ({
     }),
   setSave: (save) => set({ save }),
   setRefusal: (refusal) => set({ refusal }),
-  reset: () => set({ ...initialUi, relations: new Set(), collapsed: new Set() }),
+  reset: () =>
+    set((s) => ({
+      ...initialUi,
+      relations: new Set(),
+      collapsed: new Set(),
+      // `.` remembers across sentences, like vim's.
+      lastEdit: s.lastEdit,
+    })),
 }));

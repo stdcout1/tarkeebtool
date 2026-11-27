@@ -10,10 +10,10 @@ import {
   surfaceText,
   type View,
 } from '@tarkeeb/core';
-import { useEffect, useMemo, useRef } from 'react';
-import { Icon } from '../../ui/Icon.tsx';
-import { staggerIndex } from '../../ui/motion.ts';
+import { useMemo } from 'react';
+import { type SearchGroup, SearchMenu } from '../../ui/SearchMenu.tsx';
 import { useDoc, useUi } from '../store.ts';
+import { groupLabelled } from '../vimRuntime.ts';
 import { Anchored } from './Anchored.tsx';
 import styles from './LabelPopover.module.css';
 import { RoleStep } from './RoleStep.tsx';
@@ -29,18 +29,21 @@ const KIND_NAMES: Record<string, { ar: string; en: string }> = {
 /**
  * A group's popover (spec §13.2 "Group bottom-up" and "Give a group a role"): what it is (a
  * construction from the registry, ranked by how its content model fits the children's roles, or
- * an untyped group), then its role in its parent.
+ * an untyped group), then its role in its parent. Both steps are search first. After the role,
+ * the next group or slot that needs work opens by itself (A · Vim).
  */
 export function GroupPopover({
   view,
   id,
   step,
   query,
+  state = 'enter',
 }: {
   view: View;
   id: Id;
   step: 'construction' | 'role';
   query: string;
+  state?: 'enter' | 'exit';
 }) {
   const node = view.doc.nodes[id];
   const apply = useDoc((s) => s.apply);
@@ -51,6 +54,7 @@ export function GroupPopover({
   const close = () => ui.closePopover();
   const set = (patch: Partial<{ step: 'construction' | 'role'; query: string }>) =>
     ui.openPopover({ kind: 'groupLabel', id, step, query, ...patch });
+  const active = state === 'enter';
 
   return (
     <Anchored
@@ -71,33 +75,41 @@ export function GroupPopover({
       title={text}
       onClose={close}
       onBack={step === 'role' ? () => set({ step: 'construction', query: '' }) : undefined}
+      state={state}
     >
       {step === 'construction' ? (
         <ConstructionStep
+          key="construction"
           view={view}
           node={node}
           query={query}
+          active={active}
           onQuery={(q) => set({ query: q })}
           onPick={(cx) => {
             if (cx !== node.construction)
               apply({ op: 'construction.set', nodeId: id, construction: cx });
             // The sentence under the text root, or a root, may still take a role (ابتدائية…).
-            set(parent ? { step: 'role', query: '' } : { query: '' });
-            if (!parent) close();
+            if (parent) set({ step: 'role', query: '' });
+            else {
+              close();
+              groupLabelled(id);
+            }
           }}
         />
       ) : (
         <RoleStep
+          key="role"
           view={view}
           filler={node}
           parentId={parent?.parent.id}
           current={parent?.child.role}
           query={query}
-          active
+          active={active}
           actions={{
             pick: (roleId) => {
               apply(setRoleOp(view, id, roleId));
               close();
+              groupLabelled(id);
             },
             back: () => set({ step: 'construction', query: '' }),
             query: (q) => set({ query: q }),
@@ -112,27 +124,26 @@ function ConstructionStep({
   view,
   node,
   query,
+  active,
   onQuery,
   onPick,
 }: {
   view: View;
   node: CompositionNode;
   query: string;
+  active: boolean;
   onQuery: (q: string) => void;
   onPick: (cx: string | null) => void;
 }) {
-  const root = useRef<HTMLDivElement>(null);
   const kids = view.children(node);
   const ranked = useMemo(() => constructionsFor(kids), [kids]);
   const shown = useMemo(() => {
     if (query.trim()) {
-      const hits = new Set(
-        searchTerms(
-          ranked.map((r) => r.cx),
-          query,
-        ).map((c) => c.id),
-      );
-      return ranked.filter((r) => hits.has(r.cx.id));
+      // Best match first (the shared search), the content-model fit breaking ties.
+      return searchTerms(
+        ranked.map((r) => r.cx),
+        query,
+      ).map((cx) => ranked.find((r) => r.cx.id === cx.id) as (typeof ranked)[number]);
     }
     // With roles: the constructions whose content model takes every child's role. Without
     // (building top-down), nothing to rank by: every construction, in registry order.
@@ -144,71 +155,74 @@ function ConstructionStep({
           .map((cx) => ranked.find((r) => r.cx.id === cx.id) as (typeof ranked)[number]);
   }, [ranked, query, kids]);
 
-  useEffect(() => {
-    root.current?.querySelector<HTMLElement>('[data-cx]')?.focus({ preventScroll: true });
-  }, []);
-
-  const byKind = new Map<string, typeof shown>();
-  for (const r of shown) byKind.set(r.cx.kind, [...(byKind.get(r.cx.kind) ?? []), r]);
+  // Search results stay one ranked list; the fitting set is grouped by kind.
+  const groups: SearchGroup[] = [];
+  const option = (r: (typeof shown)[number]) => ({
+    id: r.cx.id,
+    label: labelOf(r.cx),
+    name: labelOf(r.cx),
+    lang: 'ar',
+    title: [r.cx.en, r.missing ? `${r.missing} required part(s) still missing` : '']
+      .filter(Boolean)
+      .join(' · '),
+    current: node.construction === r.cx.id,
+    className: `${styles.chip} ${styles.chipNeutral}`,
+    data: { 'data-cx': '' },
+  });
+  if (query.trim()) {
+    groups.push({ id: 'matches', name: 'Matches', options: shown.map(option) });
+  } else {
+    for (const r of shown) {
+      let g = groups.find((x) => x.id === r.cx.kind);
+      if (!g) {
+        const names = KIND_NAMES[r.cx.kind];
+        g = {
+          id: r.cx.kind,
+          name: names?.en ?? r.cx.kind,
+          head: (
+            <>
+              <span lang="ar" className={styles.groupAr}>
+                {names?.ar ?? r.cx.kind}
+              </span>
+              <span className={styles.groupEn}>{names?.en ?? r.cx.kind}</span>
+            </>
+          ),
+          options: [],
+        };
+        groups.push(g);
+      }
+      g.options.push(option(r));
+    }
+  }
+  // "Untyped group" is always on offer (spec §13.2), last.
+  groups.push({
+    id: 'untyped',
+    name: 'Untyped group',
+    options: [
+      {
+        id: 'untyped',
+        label: 'Untyped group',
+        name: 'Untyped group',
+        current: node.construction === null,
+        className: styles.textButton,
+      },
+    ],
+  });
 
   return (
-    <div ref={root} className={styles.roleStep}>
-      <div className={styles.groups}>
-        {[...byKind.entries()].map(([kind, list]) => (
-          <fieldset key={kind} aria-label={KIND_NAMES[kind]?.en ?? kind} className={styles.group}>
-            <div className={styles.groupHead}>
-              <span lang="ar" className={styles.groupAr}>
-                {KIND_NAMES[kind]?.ar ?? kind}
-              </span>
-              <span className={styles.groupEn}>{KIND_NAMES[kind]?.en ?? kind}</span>
-            </div>
-            <div dir="rtl" className={styles.chips} data-stagger="">
-              {list.map((r, i) => (
-                <button
-                  key={r.cx.id}
-                  type="button"
-                  lang="ar"
-                  data-cx=""
-                  title={[r.cx.en, r.missing ? `${r.missing} required part(s) still missing` : '']
-                    .filter(Boolean)
-                    .join(' · ')}
-                  aria-pressed={node.construction === r.cx.id}
-                  className={`${styles.chip} ${styles.chipNeutral} m-state m-press`}
-                  style={staggerIndex(i)}
-                  onClick={() => onPick(r.cx.id)}
-                >
-                  {labelOf(r.cx)}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        ))}
-        {shown.length === 0 && (
-          <p className={styles.empty}>
-            {query ? `No construction matches “${query}”.` : 'Search to see every construction.'}
-          </p>
-        )}
-      </div>
-      <div className={styles.footer}>
-        <button
-          type="button"
-          className={`${styles.textButton} m-state m-press`}
-          aria-pressed={node.construction === null}
-          onClick={() => onPick(null)}
-        >
-          Untyped group
-        </button>
-      </div>
-      <label className={styles.search}>
-        <Icon name="search" size={16} />
-        <span className="visually-hidden">Search all constructions</span>
-        <input
-          type="search"
-          placeholder="Search all constructions"
-          value={query}
-          onChange={(e) => onQuery(e.target.value)}
-        />
-      </label>
-    </div>
+    <SearchMenu
+      groups={groups}
+      query={query}
+      onQuery={onQuery}
+      onPick={(cx) => onPick(cx === 'untyped' ? null : cx)}
+      label="Search all constructions"
+      placeholder="Search constructions: جملة فعلية, jar majrur or clause"
+      focusKey={active ? node.id : null}
+      empty={
+        <p className={styles.empty}>
+          {query ? `No construction matches “${query}”.` : 'Search to see every construction.'}
+        </p>
+      }
+    />
   );
 }

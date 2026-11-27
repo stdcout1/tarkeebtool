@@ -12,11 +12,14 @@ import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { api, type BankSlug, type EntryTypes, type SeenIn, type VocabRecord } from '../app/api.ts';
 import { backTarget } from '../app/lastSentence.ts';
 import shell from '../app/Shell.module.css';
+import { ariaKeys } from '../editor/keymap.ts';
 import { usePlaceOf } from '../library/books.ts';
 import { Appear, AppearProvider } from '../render/appear.tsx';
 import { Button, buttonClass } from '../ui/Button.tsx';
+import { giveBack, panelEscape, useOpener } from '../ui/focus.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { DUR, ROW_EXIT, useExitList, usePresence, useReducedMotion } from '../ui/motion.ts';
+import { rovingKey, searchFieldKey, useSlashToSearch } from '../ui/roving.ts';
 import { Tabs } from '../ui/Tabs.tsx';
 import { Toast } from '../ui/Toast.tsx';
 import { cleanEntry, IsmForm, ParticleForm, VerbForm } from './forms.tsx';
@@ -87,6 +90,14 @@ export function VocabPage() {
 function Bank({ bank }: { bank: BankSlug }) {
   const meta = BANKS.find((b) => b.id === bank) as (typeof BANKS)[number];
   const [query, setQuery] = useState('');
+  // Search first: the bank's search has focus when the page opens (each bank remounts); `/` comes
+  // back to it from anywhere on the page.
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    searchRef.current?.focus({ preventScroll: true });
+  }, []);
+  useSlashToSearch(searchRef);
+  const listRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const list = useQuery({ queryKey: ['vocab', bank], queryFn: () => api.vocab(bank) });
   const counts = useQuery({ queryKey: ['vocab', 'counts'], queryFn: api.vocabCounts });
@@ -115,12 +126,38 @@ function Bank({ bank }: { bank: BankSlug }) {
   const shown = shownList.map((s) => s.item);
   const exiting = new Set(shownList.filter((s) => s.exiting).map((s) => s.key));
 
-  // Open the first entry by default, as in the frames.
+  // Open the first entry by default, as in the frames, until the learner closes one (Esc or ×):
+  // then the panel stays closed, or closing the first entry would open it again at once.
+  const closedByLearner = useRef(false);
   useEffect(() => {
-    if (selected === null && visible[0]) setSelected(visible[0].id);
+    if (!closedByLearner.current && selected === null && visible[0]) setSelected(visible[0].id);
   }, [visible, selected]);
 
   const current = selected === NEW ? null : (visible.find((r) => r.id === selected) ?? null);
+
+  // The list's entries, in order (the word buttons, or the particle cards).
+  const entries = () => [
+    ...(listRef.current?.querySelectorAll<HTMLElement>('[data-entry]:not([aria-hidden])') ?? []),
+  ];
+  const toList = (where: 'first' | 'current') => {
+    const all = entries();
+    const to =
+      (where === 'current' && all.find((el) => el.dataset.entry === selected)) || all[0] || null;
+    to?.focus();
+    return !!to;
+  };
+  // ↑ ↓ (j k) through the entries; h l too in the particles grid (right to left). Up from the
+  // first row goes back to the search.
+  const onListKey = (e: React.KeyboardEvent) => {
+    const all = entries();
+    if (!(e.target as HTMLElement).hasAttribute('data-entry')) return;
+    const particles = bank === 'particles';
+    if (rovingKey(e, all, { rtl: particles, vertical: !particles })) return;
+    if ((e.key === 'ArrowUp' || e.code === 'KeyK') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      searchRef.current?.focus();
+    }
+  };
 
   return (
     <>
@@ -138,10 +175,13 @@ function Bank({ bank }: { bank: BankSlug }) {
             <Icon name="search" />
             <span className="visually-hidden">Search the vocab bank</span>
             <input
+              ref={searchRef}
               type="search"
               placeholder="Word, root or English"
+              aria-keyshortcuts={ariaKeys('search')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => searchFieldKey(e, query, () => setQuery(''), toList)}
             />
           </label>
           <Button
@@ -174,7 +214,8 @@ function Bank({ bank }: { bank: BankSlug }) {
           ) : (
             // New rows rise in; the rows already there on load don't (§5d row 30).
             <AppearProvider ready={!list.isPending}>
-              <div className={styles.layout}>
+              {/* biome-ignore lint/a11y/noStaticElementInteractions: ↑ ↓ (j k) move along the entries. */}
+              <div ref={listRef} className={styles.layout} onKeyDown={onListKey}>
                 {bank === 'particles' ? (
                   <ParticleGrid
                     rows={shown as VocabRecord<'particles'>[]}
@@ -199,11 +240,21 @@ function Bank({ bank }: { bank: BankSlug }) {
                     key={current?.id ?? NEW}
                     bank={bank}
                     record={current}
-                    onClose={() => setSelected(null)}
+                    onClose={() => {
+                      closedByLearner.current = true;
+                      setSelected(null);
+                    }}
+                    onGone={() => {
+                      // The entry's own row, else the search.
+                      const row = entries().find((el) => el.dataset.entry === current?.id);
+                      (row ?? searchRef.current)?.focus();
+                    }}
                     onSaved={(id) => setSelected(id)}
                     onRemove={(id, title) => {
                       removal.remove(id, title);
                       setSelected(null);
+                      // Its row is gone: focus goes to the search (Undo waits in the message).
+                      searchRef.current?.focus();
                     }}
                   />
                 )}
@@ -315,6 +366,7 @@ function EntryTable(p: {
                     <button
                       type="button"
                       className={styles.cellWord}
+                      data-entry={r.id}
                       onClick={() => p.onSelect(r.id)}
                     >
                       {headword(p.bank, e)}
@@ -405,6 +457,7 @@ function ParticleGrid(p: {
             key={r.id}
             {...(p.exiting.has(r.id) ? { 'data-exit': '', 'aria-hidden': true, tabIndex: -1 } : {})}
             type="button"
+            data-entry={r.id}
             aria-pressed={r.id === p.selected}
             className={`${styles.particleCard} m-state m-press`}
             onClick={() => p.onSelect(r.id)}
@@ -442,15 +495,31 @@ function DetailPanel({
   bank,
   record,
   onClose,
+  onGone,
   onSaved,
   onRemove,
 }: {
   bank: BankSlug;
   record: VocabRecord<BankSlug> | null;
   onClose: () => void;
+  /** Where focus goes when it closes: the page puts it on the entry's row, or the search. */
+  onGone: () => void;
   onSaved: (id: string) => void;
   onRemove: (id: string, title: string) => void;
 }) {
+  // Esc leaves a field, then closes the entry; × too. Focus goes back to what opened it: the
+  // entry's row (it may have opened by itself, as the first entry does), or Add for a new one; a
+  // new entry starts in its first field.
+  const opener = useOpener();
+  const root = useRef<HTMLElement>(null);
+  const close = () => {
+    onClose();
+    if (record) onGone();
+    else giveBack(opener, onGone);
+  };
+  useEffect(() => {
+    if (!record) root.current?.querySelector<HTMLElement>('input, select, textarea')?.focus();
+  }, [record]);
   const meta = BANKS.find((b) => b.id === bank) as (typeof BANKS)[number];
   const qc = useQueryClient();
   const [draft, setDraft] = useState<EntryTypes[BankSlug]>(record?.entry ?? blank[bank]);
@@ -489,7 +558,13 @@ function DetailPanel({
   }
 
   return (
-    <section aria-label={`Entry: ${title}`} className={styles.panel}>
+    <section
+      ref={root}
+      aria-label={`Entry: ${title}`}
+      className={styles.panel}
+      tabIndex={-1}
+      onKeyDown={(e) => panelEscape(e, root.current, close)}
+    >
       <div className={styles.panelHead}>
         <div className={styles.panelTitleBlock}>
           <span className={styles.kind}>
@@ -507,7 +582,7 @@ function DetailPanel({
           iconOnly
           aria-label="Close entry"
           icon={<Icon name="close" />}
-          onClick={onClose}
+          onClick={close}
         />
       </div>
 

@@ -1,0 +1,725 @@
+/**
+ * Every editor shortcut, once (labelling flow v2 · A · Vim). This table feeds the global key
+ * handler, the `<Kbd>` hints, `aria-keyshortcuts`, the Info modal's key list, the `?` key sheet
+ * and the which-key hint line under the card. Pure: unit-tested in keymap.test.ts.
+ *
+ * Letters and digits match the physical key (`e.code`: KeyH, Digit1, Numpad1), so shortcuts work
+ * with an Arabic layout active; symbols match their character, or their usual physical key.
+ */
+
+/** Normal: the cursor moves, verbs act. Visual: motions extend a selection. Relate: a source is
+ * marked, the cursor looks for the target. Fill: a hole waits for what fills it. Hints: letter
+ * hints are up for a jump. List: outside the diagram (the Contents panel, tabs, the vocab and
+ * terms lists), where the same keys move through squares, tabs and rows. */
+export type Mode = 'normal' | 'visual' | 'relate' | 'fill' | 'hints' | 'list';
+
+export type KeyId =
+  | 'left'
+  | 'right'
+  | 'next'
+  | 'prev'
+  | 'down'
+  | 'up'
+  | 'first'
+  | 'last'
+  | 'nextTodo'
+  | 'prevTodo'
+  | 'jump'
+  | 'extendLeft'
+  | 'extendRight'
+  | 'enter'
+  | 'ism'
+  | 'fiil'
+  | 'harf'
+  | 'role'
+  | 'construction'
+  | 'repeat'
+  | 'split'
+  | 'implied'
+  | 'relate'
+  | 'visual'
+  | 'toggle'
+  | 'group'
+  | 'erase'
+  | 'collapse'
+  | 'undo'
+  | 'redo'
+  | 'inspector'
+  | 'notes'
+  | 'prevSentence'
+  | 'nextSentence'
+  | 'keys'
+  | 'escape'
+  | 'listLeft'
+  | 'listRight'
+  | 'listUp'
+  | 'listDown'
+  | 'listFirst'
+  | 'listLast'
+  | 'listOpen'
+  | 'search'
+  | 'listEscape';
+
+/** One way to press a shortcut. `code`: physical keys (Shift must match `shift`). `key`: the
+ * character or named key (Shift must match `shift`, unless `anyShift`). `mod`: Ctrl or ⌘. */
+export interface Chord {
+  code?: readonly string[];
+  key?: string;
+  shift?: boolean;
+  anyShift?: boolean;
+  mod?: boolean;
+}
+
+export type Section = 'Move' | 'Label' | 'Build' | 'Edit' | 'View' | 'Contents, vocab and terms';
+
+export interface KeyDef {
+  id: KeyId;
+  /** As shown on `<Kbd>`s, one entry per alternative ("h", "←"). */
+  keys: readonly string[];
+  chords: readonly Chord[];
+  /** What it does, for the key sheet and the Info modal. */
+  label: string;
+  /** When it applies, in words. */
+  when: string;
+  section: Section;
+  modes: readonly Mode[];
+  /** Fires again while held (motions only; verbs ignore key repeat). */
+  repeat?: boolean;
+}
+
+const MOVING: Mode[] = ['normal', 'visual', 'relate', 'fill'];
+const letter = (c: string, extra: Partial<Chord> = {}): Chord => ({
+  code: [`Key${c.toUpperCase()}`],
+  ...extra,
+});
+const digit = (d: string): Chord => ({ code: [`Digit${d}`, `Numpad${d}`] });
+
+export const KEYMAP: readonly KeyDef[] = [
+  // ---- Move
+  {
+    id: 'left',
+    keys: ['h', '←'],
+    chords: [letter('h'), { key: 'ArrowLeft' }],
+    label: 'Move to the neighbour on the left (in Arabic, the next word)',
+    when: 'Anywhere in the diagram',
+    section: 'Move',
+    modes: MOVING,
+    repeat: true,
+  },
+  {
+    id: 'right',
+    keys: ['l', '→'],
+    chords: [letter('l'), { key: 'ArrowRight' }],
+    label: 'Move to the neighbour on the right (the previous word)',
+    when: 'Anywhere in the diagram',
+    section: 'Move',
+    modes: MOVING,
+    repeat: true,
+  },
+  {
+    id: 'next',
+    keys: ['w'],
+    chords: [letter('w')],
+    label: 'Next node in reading order',
+    when: 'Parts, then groups bottom-up',
+    section: 'Move',
+    modes: MOVING,
+    repeat: true,
+  },
+  {
+    id: 'prev',
+    keys: ['b'],
+    chords: [letter('b')],
+    label: 'Previous node in reading order',
+    when: 'Parts, then groups bottom-up',
+    section: 'Move',
+    modes: MOVING,
+    repeat: true,
+  },
+  {
+    id: 'down',
+    keys: ['j', '↓'],
+    chords: [letter('j'), { key: 'ArrowDown' }],
+    label: 'Down to the parent bracket',
+    when: 'Brackets hang below their members',
+    section: 'Move',
+    modes: MOVING,
+    repeat: true,
+  },
+  {
+    id: 'up',
+    keys: ['k', '↑'],
+    chords: [letter('k'), { key: 'ArrowUp' }],
+    label: 'Up to the child you came from, else the head, else the first child',
+    when: 'On a group',
+    section: 'Move',
+    modes: MOVING,
+    repeat: true,
+  },
+  {
+    id: 'first',
+    keys: ['0'],
+    chords: [digit('0')],
+    label: 'First part',
+    when: 'Anywhere',
+    section: 'Move',
+    modes: MOVING,
+  },
+  {
+    id: 'last',
+    keys: ['$'],
+    chords: [
+      { key: '$', anyShift: true },
+      { code: ['Digit4'], shift: true },
+    ],
+    label: 'Last part',
+    when: 'Anywhere',
+    section: 'Move',
+    modes: MOVING,
+  },
+  {
+    id: 'nextTodo',
+    keys: ['n'],
+    chords: [letter('n')],
+    label: 'Next node that still needs a label',
+    when: 'A part without class or role, a group without construction or role, an empty slot',
+    section: 'Move',
+    modes: MOVING,
+    repeat: true,
+  },
+  {
+    id: 'prevTodo',
+    keys: ['N'],
+    chords: [letter('n', { shift: true })],
+    label: 'Previous node that still needs a label',
+    when: 'As n, backwards',
+    section: 'Move',
+    modes: MOVING,
+    repeat: true,
+  },
+  {
+    id: 'jump',
+    keys: ['f'],
+    chords: [letter('f')],
+    label: 'Jump: type the letters shown on a node',
+    when: 'Esc cancels',
+    section: 'Move',
+    modes: MOVING,
+  },
+  {
+    id: 'extendLeft',
+    keys: ['Shift+←'],
+    chords: [{ key: 'ArrowLeft', shift: true }],
+    label: 'Extend the selection to the left',
+    when: 'Starts visual mode',
+    section: 'Move',
+    modes: ['normal', 'visual'],
+    repeat: true,
+  },
+  {
+    id: 'extendRight',
+    keys: ['Shift+→'],
+    chords: [{ key: 'ArrowRight', shift: true }],
+    label: 'Extend the selection to the right',
+    when: 'Starts visual mode',
+    section: 'Move',
+    modes: ['normal', 'visual'],
+    repeat: true,
+  },
+  // ---- Label
+  {
+    id: 'enter',
+    keys: ['Enter'],
+    chords: [{ key: 'Enter' }],
+    label: 'What a click does: label a part, a group’s construction, fill a slot',
+    when: 'Visual: group the selection. Relate: relate to this node',
+    section: 'Label',
+    modes: MOVING,
+  },
+  {
+    id: 'ism',
+    keys: ['1'],
+    chords: [digit('1')],
+    label: 'Make it اسم, then pick its role',
+    when: 'On a part',
+    section: 'Label',
+    modes: ['normal'],
+  },
+  {
+    id: 'fiil',
+    keys: ['2'],
+    chords: [digit('2')],
+    label: 'Make it فعل, then pick its role',
+    when: 'On a part',
+    section: 'Label',
+    modes: ['normal'],
+  },
+  {
+    id: 'harf',
+    keys: ['3'],
+    chords: [digit('3')],
+    label: 'Make it حرف, then pick its role',
+    when: 'On a part',
+    section: 'Label',
+    modes: ['normal'],
+  },
+  {
+    id: 'role',
+    keys: ['r'],
+    chords: [letter('r')],
+    label: 'Role menu',
+    when: 'On a part or a group',
+    section: 'Label',
+    modes: ['normal'],
+  },
+  {
+    id: 'construction',
+    keys: ['c'],
+    chords: [letter('c')],
+    label: 'Construction menu',
+    when: 'On a group',
+    section: 'Label',
+    modes: ['normal'],
+  },
+  {
+    id: 'repeat',
+    keys: ['.'],
+    chords: [{ key: '.' }, { code: ['Period', 'NumpadDecimal'] }],
+    label: 'Repeat the last labelling (type and role, or construction and role) here',
+    when: 'Then moves on to the next node that needs it',
+    section: 'Label',
+    modes: ['normal'],
+  },
+  // ---- Build
+  {
+    id: 'split',
+    keys: ['s'],
+    chords: [letter('s')],
+    label: 'Split the word into parts',
+    when: 'On a part',
+    section: 'Build',
+    modes: ['normal'],
+  },
+  {
+    id: 'implied',
+    keys: ['o'],
+    chords: [letter('o')],
+    label: 'Add an implied word after it',
+    when: 'On a part',
+    section: 'Build',
+    modes: ['normal'],
+  },
+  {
+    id: 'relate',
+    keys: ['a'],
+    chords: [letter('a')],
+    label: 'Relate: mark the source, move to the target, then Enter or a',
+    when: 'On a part or a group',
+    section: 'Build',
+    modes: ['normal', 'relate'],
+  },
+  {
+    id: 'visual',
+    keys: ['v'],
+    chords: [letter('v')],
+    label: 'Visual mode: motions extend the selection',
+    when: 'v again or Esc leaves',
+    section: 'Build',
+    modes: ['normal', 'visual'],
+  },
+  {
+    id: 'toggle',
+    keys: ['Space'],
+    chords: [{ key: ' ' }, { code: ['Space'] }],
+    label: 'Add or remove this node (gaps are fine)',
+    when: 'Starts visual mode',
+    section: 'Build',
+    modes: ['normal', 'visual'],
+  },
+  {
+    id: 'group',
+    keys: ['g'],
+    chords: [letter('g')],
+    label: 'Group the selection, then pick its construction and role',
+    when: 'In visual mode',
+    section: 'Build',
+    modes: ['visual'],
+  },
+  {
+    id: 'erase',
+    keys: ['x'],
+    chords: [letter('x')],
+    label:
+      'Erase: clear a part’s labels, remove an implied word, ungroup, remove a slot or relation',
+    when: 'Undo brings it back',
+    section: 'Build',
+    modes: ['normal'],
+  },
+  {
+    id: 'collapse',
+    keys: ['-'],
+    chords: [{ key: '-' }, { code: ['Minus', 'NumpadSubtract'] }],
+    label: 'Collapse or expand the group',
+    when: 'On a group',
+    section: 'Build',
+    modes: ['normal'],
+  },
+  // ---- Edit
+  {
+    id: 'undo',
+    keys: ['u', 'Ctrl+Z'],
+    chords: [letter('u'), { code: ['KeyZ'], mod: true }],
+    label: 'Undo',
+    when: 'Anywhere outside a field',
+    section: 'Edit',
+    modes: MOVING,
+  },
+  {
+    id: 'redo',
+    keys: ['Ctrl+R', 'Ctrl+Shift+Z'],
+    chords: [
+      { code: ['KeyR'], mod: true },
+      { code: ['KeyZ'], mod: true, shift: true },
+      { code: ['KeyY'], mod: true },
+    ],
+    label: 'Redo',
+    when: 'Anywhere outside a field',
+    section: 'Edit',
+    modes: MOVING,
+  },
+  // ---- View
+  {
+    id: 'inspector',
+    keys: ['i'],
+    chords: [letter('i')],
+    label: 'Inspector',
+    when: 'On a part or a group',
+    section: 'View',
+    modes: ['normal'],
+  },
+  {
+    id: 'notes',
+    keys: ['m'],
+    chords: [letter('m')],
+    label: 'Notes for the vocab banks',
+    when: 'On a part with a type',
+    section: 'View',
+    modes: ['normal'],
+  },
+  {
+    id: 'prevSentence',
+    keys: ['['],
+    chords: [{ key: '[' }, { code: ['BracketLeft'] }],
+    label: 'Previous sentence',
+    when: 'In a book',
+    section: 'View',
+    modes: ['normal'],
+  },
+  {
+    id: 'nextSentence',
+    keys: [']'],
+    chords: [{ key: ']' }, { code: ['BracketRight'] }],
+    label: 'Next sentence',
+    when: 'In a book',
+    section: 'View',
+    modes: ['normal'],
+  },
+  {
+    id: 'keys',
+    keys: ['?'],
+    chords: [
+      { key: '?', anyShift: true },
+      { code: ['Slash'], shift: true },
+    ],
+    label: 'This key sheet',
+    when: 'Anywhere',
+    section: 'View',
+    modes: ['normal'],
+  },
+  {
+    id: 'escape',
+    keys: ['Esc'],
+    chords: [{ key: 'Escape' }],
+    label: 'Close the menu → leave visual, relate, fill or hints → clear the selection',
+    when: 'During the auto-advance it only cancels the advance',
+    section: 'View',
+    modes: ['normal', 'visual', 'relate', 'fill', 'hints'],
+  },
+  // ---- Lists: the same keys outside the diagram (never while typing in a field)
+  {
+    id: 'listLeft',
+    keys: ['h', '←'],
+    chords: [letter('h'), { key: 'ArrowLeft' }],
+    label: 'Previous square or tab',
+    when: 'Contents panel squares, tabs, the particles grid',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+    repeat: true,
+  },
+  {
+    id: 'listRight',
+    keys: ['l', '→'],
+    chords: [letter('l'), { key: 'ArrowRight' }],
+    label: 'Next square or tab',
+    when: 'Contents panel squares, tabs, the particles grid',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+    repeat: true,
+  },
+  {
+    id: 'listUp',
+    keys: ['k', '↑'],
+    chords: [letter('k'), { key: 'ArrowUp' }],
+    label: 'The square or row above (from the first result: back to the search)',
+    when: 'Squares, books, vocab entries, terms',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+    repeat: true,
+  },
+  {
+    id: 'listDown',
+    keys: ['j', '↓'],
+    chords: [letter('j'), { key: 'ArrowDown' }],
+    label: 'The square or row below; ↓ from a search goes into its results',
+    when: 'Squares, books, vocab entries, terms',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+    repeat: true,
+  },
+  {
+    id: 'listFirst',
+    keys: ['Home'],
+    chords: [{ key: 'Home' }],
+    label: 'First square, tab or row',
+    when: 'In a list',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
+  {
+    id: 'listLast',
+    keys: ['End'],
+    chords: [{ key: 'End' }],
+    label: 'Last square, tab or row',
+    when: 'In a list',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
+  {
+    id: 'listOpen',
+    keys: ['Enter'],
+    chords: [{ key: 'Enter' }],
+    label: 'Open the focused sentence, book, tab or entry',
+    when: 'In a list',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
+  {
+    id: 'search',
+    keys: ['/'],
+    chords: [{ key: '/' }, { code: ['Slash'] }],
+    label: 'Go to the search',
+    when: 'Vocab bank and My terms, from anywhere on the page',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
+  {
+    id: 'listEscape',
+    keys: ['Esc'],
+    chords: [{ key: 'Escape' }],
+    label:
+      'In a search: clear it, then leave it for the list. In a field: leave it. In a panel, card or menu: close it; focus goes back to what opened it',
+    when: 'Everywhere outside the diagram',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
+];
+
+export const SECTIONS: readonly Section[] = [
+  'Move',
+  'Label',
+  'Build',
+  'Edit',
+  'View',
+  'Contents, vocab and terms',
+];
+
+const BY_ID = new Map(KEYMAP.map((k) => [k.id, k]));
+export const keyDef = (id: KeyId) => BY_ID.get(id) as KeyDef;
+
+/** The parts of a KeyboardEvent the matcher reads. */
+export interface KeyLike {
+  key: string;
+  code: string;
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  altKey: boolean;
+}
+
+export function chordMatches(c: Chord, e: KeyLike): boolean {
+  if (e.altKey) return false;
+  if (!!c.mod !== (e.ctrlKey || e.metaKey)) return false;
+  const shift = c.shift ?? false;
+  if (c.code?.includes(e.code) && shift === e.shiftKey) return true;
+  if (c.key !== undefined && e.key === c.key && (c.anyShift || shift === e.shiftKey)) return true;
+  return false;
+}
+
+/** The shortcut this key press means in this mode, if any. */
+export function matchKey(e: KeyLike, mode: Mode): KeyDef | undefined {
+  return KEYMAP.find((k) => k.modes.includes(mode) && k.chords.some((c) => chordMatches(c, e)));
+}
+
+const ARIA: Record<string, string> = {
+  '←': 'ArrowLeft',
+  '→': 'ArrowRight',
+  '↑': 'ArrowUp',
+  '↓': 'ArrowDown',
+  Esc: 'Escape',
+  Ctrl: 'Control',
+};
+
+/** `aria-keyshortcuts` for a shortcut: "H ArrowLeft", "Control+Z". */
+export function ariaKeys(id: KeyId): string {
+  return keyDef(id)
+    .keys.map((k) =>
+      k
+        .split('+')
+        .map((p) => ARIA[p] ?? (p.length === 1 ? p.toUpperCase() : p))
+        .join('+'),
+    )
+    .join(' ');
+}
+
+/** Where a list key moves (squares, tabs, rows), or null when it isn't one. */
+export type ListMotion = 'left' | 'right' | 'up' | 'down' | 'first' | 'last';
+const LIST_MOTIONS: Partial<Record<KeyId, ListMotion>> = {
+  listLeft: 'left',
+  listRight: 'right',
+  listUp: 'up',
+  listDown: 'down',
+  listFirst: 'first',
+  listLast: 'last',
+};
+/** `inField`: in a text field letters type and ← → Home End move the caret, so only ↑ ↓ move. */
+export function listMotion(e: KeyLike, inField = false): ListMotion | null {
+  if (inField && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return null;
+  const def = matchKey(e, 'list');
+  return def ? (LIST_MOTIONS[def.id] ?? null) : null;
+}
+
+/** Hint letters for a jump, as physical keys (the letter on a QWERTY key). */
+export function hintChar(e: KeyLike): string | null {
+  if (e.altKey || e.ctrlKey || e.metaKey) return null;
+  if (/^Key[A-Z]$/.test(e.code)) return e.code.slice(3).toLowerCase();
+  if (e.code === 'Semicolon') return ';';
+  return null;
+}
+
+/** What the cursor is on, for the which-key line. `sentence`: the sentence's own group, still
+ * needing its construction or role. */
+export type CursorKind =
+  | 'none'
+  | 'part'
+  | 'labelledPart'
+  | 'implicit'
+  | 'group'
+  | 'sentence'
+  | 'hole'
+  | 'arc';
+
+export interface WhichKey {
+  keys: readonly string[];
+  label: string;
+}
+
+const w = (id: KeyId, label: string, keys?: readonly string[]): WhichKey => ({
+  keys: keys ?? keyDef(id).keys.slice(0, 1),
+  label,
+});
+
+/** The keys that apply right now, which-key style, for the hint line under the card. */
+export function whichKeys(mode: Mode, cursor: CursorKind): WhichKey[] {
+  switch (mode) {
+    case 'hints':
+      return [
+        { keys: ['a', 's', 'd'], label: 'type the letters on a node' },
+        w('escape', 'cancel'),
+      ];
+    case 'visual':
+      return [
+        { keys: ['h', 'l', 'w', 'b'], label: 'extend' },
+        w('toggle', 'add or remove'),
+        w('group', 'group them'),
+        w('escape', 'leave'),
+      ];
+    case 'relate':
+      return [
+        { keys: ['h', 'l', 'j', 'k', 'f'], label: 'move to the target' },
+        w('enter', 'relate to it'),
+        w('escape', 'cancel'),
+      ];
+    case 'fill':
+      return [
+        { keys: ['h', 'l', 'j', 'k', 'f'], label: 'move to what fills it' },
+        w('enter', 'fill the slot'),
+        w('escape', 'cancel'),
+      ];
+    case 'normal':
+      break;
+  }
+  const keys = w('keys', 'keys');
+  switch (cursor) {
+    case 'none':
+      return [w('nextTodo', 'next to label'), w('jump', 'jump'), w('first', 'first word'), keys];
+    case 'part':
+      return [
+        w('enter', 'label'),
+        w('role', 'role'),
+        w('split', 'split'),
+        w('implied', 'implied word'),
+        w('relate', 'relate'),
+        w('visual', 'select'),
+        keys,
+      ];
+    case 'labelledPart':
+      return [
+        { keys: ['1', '2', '3'], label: 'type' },
+        w('role', 'role'),
+        w('nextTodo', 'next to label'),
+        w('visual', 'select'),
+        w('relate', 'relate'),
+        w('erase', 'clear'),
+        keys,
+      ];
+    case 'implicit':
+      return [
+        w('enter', 'label'),
+        w('role', 'role'),
+        w('erase', 'remove'),
+        w('visual', 'select'),
+        keys,
+      ];
+    case 'group':
+      return [
+        w('enter', 'construction'),
+        w('role', 'role'),
+        w('up', 'into it'),
+        w('visual', 'select'),
+        w('collapse', 'collapse'),
+        w('erase', 'ungroup'),
+        keys,
+      ];
+    case 'sentence':
+      return [
+        w('enter', 'label the sentence'),
+        w('up', 'into it'),
+        w('jump', 'jump to a word'),
+        keys,
+      ];
+    case 'hole':
+      return [w('enter', 'fill it'), w('erase', 'remove the slot'), keys];
+    case 'arc':
+      return [w('erase', 'remove the relation'), w('nextTodo', 'next to label'), keys];
+  }
+}

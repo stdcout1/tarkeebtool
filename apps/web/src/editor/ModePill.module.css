@@ -1,0 +1,37 @@
+/* The mode pill (A · Vim). Normal is quiet; the other modes are inked so they can't be missed. */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--size-chip-sm);
+  padding: 0 var(--space-sm);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-chip);
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  font: var(--text-caption);
+  white-space: nowrap;
+}
+
+.pill:not([data-mode="normal"]) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--text-on-ink);
+}
+
+.name {
+  font-weight: 700;
+  letter-spacing: var(--caption-tracking);
+}
+
+.extra {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.ar {
+  font: var(--ar-label);
+  font-weight: 700;
+}

@@ -288,3 +288,41 @@ button.arcLabel {
     transparent var(--space-sm)
   );
 }
+
+/* ---------- the cursor (labelling flow v2 · A · Vim) ---------- */
+
+/* On a hole or a relation label the cursor draws the selection ring, as on tiles and labels. */
+.hole[data-cursor],
+.arcLabel[data-cursor] {
+  border-color: var(--selected-ring);
+  color: var(--text-ink);
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}
+
+/* Jump hints (f): small ink keycaps over each node's corner; never over the letters' centre. */
+.hints {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.hint {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-kbd);
+  padding: 0 var(--space-xs);
+  margin-top: calc(-1 * var(--space-sm));
+  margin-inline-start: calc(-1 * var(--space-xs));
+  border-radius: var(--space-xs);
+  background: var(--ink);
+  color: var(--text-on-ink);
+  font: var(--text-caption);
+  font-weight: 700;
+  box-shadow: var(--shadow-pop);
+}
+
+.hintTyped {
+  color: var(--gold-300);
+}

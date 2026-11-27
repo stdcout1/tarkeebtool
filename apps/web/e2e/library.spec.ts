@@ -66,7 +66,7 @@ test('Library → Qiṣaṣ → contents → another book → Library → vocab 
   // Work on a sentence shows on its square: started, and where you are.
   await tile(p, 'إبراهيم').click();
   await p.getByRole('dialog').getByRole('button', { name: 'اسم noun', exact: true }).click();
-  await p.getByRole('dialog').getByRole('button', { name: 'مجرور', exact: true }).click();
+  await p.getByRole('dialog').getByRole('option', { name: 'مجرور', exact: true }).click();
   await p.keyboard.press('Escape');
   await expect(p.getByText('Saved', { exact: true })).toBeVisible();
   await contentsButton(p).click();

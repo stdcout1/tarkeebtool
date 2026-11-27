@@ -14,7 +14,7 @@ const TYPE = { اسم: 'اسم noun', فعل: 'فعل verb', حرف: 'حرف par
 async function label(p: Page, word: string, type: keyof typeof TYPE, role: string) {
   await tile(p, word).click();
   await p.getByRole('dialog').getByRole('button', { name: TYPE[type], exact: true }).click();
-  await p.getByRole('dialog').getByRole('button', { name: role, exact: true }).click();
+  await p.getByRole('dialog').getByRole('option', { name: role, exact: true }).click();
   await p.keyboard.press('Escape');
 }
 

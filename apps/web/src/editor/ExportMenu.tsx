@@ -13,7 +13,9 @@ const ITEMS: { id: ExportKind; label: string; hint: string }[] = [
   { id: 'json', label: 'Analysis', hint: 'spec JSON' },
 ];
 
-/** Export ▾ in the card header: diagram, generated text (file or clipboard), analysis JSON. */
+/** Export ▾ in the card header: diagram, generated text (file or clipboard), analysis JSON. Focus
+ * goes to the first item when it opens; ↑ ↓ move; Esc or Tab close it and focus goes back to the
+ * button; with focus inside, no editor shortcut fires (role="menu"). */
 export function ExportMenu({ onExport }: { onExport: (kind: ExportKind) => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -55,6 +57,13 @@ export function ExportMenu({ onExport }: { onExport: (kind: ExportKind) => Promi
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           e.stopPropagation();
+          e.preventDefault();
+          setOpen(false);
+          button.current?.focus();
+        }
+        // A menu is left with Tab: it closes and focus goes back to its button.
+        if (e.key === 'Tab' && open && e.target !== button.current) {
+          e.preventDefault();
           setOpen(false);
           button.current?.focus();
         }

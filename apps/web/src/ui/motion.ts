@@ -45,7 +45,14 @@ export function usePresence(open: boolean, exitMs: number) {
     const t = window.setTimeout(() => setMounted(false), exitMs);
     return () => window.clearTimeout(t);
   }, [open, exitMs]);
-  return { mounted, state };
+  // State follows `open` in this very render, not one effect later: reopened during its exit, an
+  // element must not stay inert while its new content mounts (focus moving in would be refused),
+  // keys typed right after opening must reach it, and a closed one must go inert at once.
+  // Closed but still mounted is, by definition, leaving: "exit" (inert) in the same render too.
+  return {
+    mounted: mounted || open,
+    state: open ? ('enter' as const) : mounted ? ('exit' as const) : state,
+  };
 }
 
 /** usePresence for a value: while `value` is set it is shown ("enter"); once it goes away the last

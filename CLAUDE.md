@@ -6,7 +6,8 @@ coloured by case and writes the i'rab. It never parses automatically, only sugge
 **The grammar model is the tarkīb spec: `docs/tarkib-spec/` (`SPEC.md`, `registry/*.yaml`,
 `schema/model.ts`, `examples/`, `tools/`), with its handoff in `docs/tarkib-spec/HANDOFF.md`.** It wins
 over everything below where they disagree. UI and look: `docs/HANDOFF.md`; the labelling flow and
-motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.md`.
+motion system: `docs/HANDOFF-labelling-flow.md` (how its v2, the cursor flow, was chosen:
+`docs/labelling-flow-v2.md`). Decision log: `docs/decisions.md`.
 
 ## Commands (run inside the devenv shell / direnv)
 

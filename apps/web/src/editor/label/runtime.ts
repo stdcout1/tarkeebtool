@@ -46,20 +46,26 @@ const run = (e: Effect) => {
       window.clearTimeout(timer);
       return;
     case 'focusTile':
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>(`[data-part-id="${CSS.escape(e.id)}"]`)?.focus(),
-      );
-      return;
-    case 'focusNext':
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>('[data-next-sentence]')?.focus(),
-      );
+      // Only if focus is lost or still in the closing popover: never over a key that already
+      // moved the cursor (w pressed in the same frame as Esc), nor the menu's opener (Role ▾).
+      requestAnimationFrame(() => {
+        const a = document.activeElement;
+        const lost = !a || a === document.body || !a.isConnected || !!a.closest('[inert]');
+        if (lost || a.closest('[role="dialog"]')) {
+          document.querySelector<HTMLElement>(`[data-nav="${CSS.escape(e.id)}"]`)?.focus();
+        }
+      });
       return;
     case 'announce':
-      useFlow.setState((s) => ({ announcement: { text: e.text, n: s.announcement.n + 1 } }));
+      announce(e.text);
       return;
   }
 };
+
+/** Says something in the editor's polite live region. */
+export function announce(text: string) {
+  useFlow.setState((s) => ({ announcement: { text, n: s.announcement.n + 1 } }));
+}
 
 export function dispatch(ev: FlowEvent) {
   const view = currentView();
@@ -74,6 +80,15 @@ export function dispatch(ev: FlowEvent) {
   useFlow.setState({ popover: state.popover, split: state.split, advancing: state.advancing });
   if (state.selectedId !== ui.selected) ui.select(state.selectedId);
   for (const e of effects) run(e);
+}
+
+/** Type-ahead: a key meant for the next part arrived during the advance. Finish the advance now
+ * (the next popover opens at once), so the key can act on it. True if there was one. */
+export function flushAdvance(): boolean {
+  if (!useFlow.getState().advancing) return false;
+  window.clearTimeout(timer);
+  dispatch({ type: 'ADVANCE' });
+  return true;
 }
 
 /** A fresh sentence: no popover, no pending advance. */

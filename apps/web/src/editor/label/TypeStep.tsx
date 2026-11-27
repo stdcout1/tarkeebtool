@@ -1,5 +1,5 @@
 import type { Part, View, WordType } from '@tarkeeb/core';
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Icon } from '../../ui/Icon.tsx';
 import { Kbd } from '../../ui/Kbd.tsx';
 import { staggerIndex } from '../../ui/motion.ts';
@@ -11,6 +11,10 @@ const TYPES: { id: WordType; ar: string; en: string; key: string }[] = [
   { id: 'fiil', ar: 'فعل', en: 'verb', key: '2' },
   { id: 'harf', ar: 'حرف', en: 'particle', key: '3' },
 ];
+
+/** Keys by physical key (e.code), so they work with an Arabic layout too. */
+const typeOfKey = (code: string) =>
+  TYPES.find((t) => code === `Digit${t.key}` || code === `Numpad${t.key}`);
 
 const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
 
@@ -29,7 +33,7 @@ export function TypeStep({ view, part, active }: { view: View; part: Part; activ
 
   // Focus moves to the first option when the step opens, and when it glides to another part.
   const focusOn = active ? part.id : null;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focusOn) buttons.current[0]?.focus({ preventScroll: true });
   }, [focusOn]);
 
@@ -41,13 +45,13 @@ export function TypeStep({ view, part, active }: { view: View; part: Part; activ
       className={styles.typeStep}
       onKeyDown={(e) => {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
-        const t = TYPES.find((x) => x.key === e.key);
+        const t = typeOfKey(e.code);
         if (t) {
           e.preventDefault();
           pick(t.id);
           return;
         }
-        if (e.key.toLowerCase() === 's' && canSplit) {
+        if (e.code === 'KeyS' && canSplit) {
           e.preventDefault();
           dispatch({ type: 'SPLIT' });
           return;
