@@ -215,7 +215,7 @@ export function ContentsPanel({ anchor, slug, position, state, onClose }: Conten
           ) : viewed ? (
             <ContentsTab
               book={viewed}
-              here={viewed.slug === slug ? position : openAt(viewed)}
+              here={viewed.slug === slug ? position : viewed.position}
               other={viewed.slug !== slug}
               onGo={(p) => goTo(viewed.slug, p)}
             />
@@ -249,8 +249,8 @@ function ContentsTab({
   onGo,
 }: {
   book: BookSummary;
-  /** Where the learner is in this book. */
-  here: number;
+  /** Where the learner is in this book; null for a book they have not opened. */
+  here: number | null;
   /** Viewing a book other than the one in the editor (from the Books tab). */
   other: boolean;
   onGo: (position: number) => void;
@@ -259,8 +259,10 @@ function ContentsTab({
   const statuses = progress.data?.statuses;
   const contents = contentsOf(book);
   const { names } = contents;
-  const at = locate(contents, here);
-  const w = where(book, here, book.sentenceCount);
+  // A book not opened yet starts (and its contents open) at sentence 1, with no "where you are".
+  const start = here ?? openAt(book);
+  const at = locate(contents, start);
+  const w = where(book, start, book.sentenceCount);
   const [filter, setFilter] = useState('');
   // Rows opened or closed by hand; the rest follow "open where you are".
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
@@ -303,9 +305,10 @@ function ContentsTab({
     if (b.kind === 'squares') return squares(b, open);
     return b.groups.map((g) => {
       const key = `s:${chapterKey}:${g.key}`;
-      const inside = here >= g.from && here <= g.to;
-      // The section, or run of 20, holding where you are starts open.
-      const sOpen = toggled[key] ?? (auto.has(key) || (b.kind === 'runs' && inside));
+      const inside = here !== null && here >= g.from && here <= g.to;
+      // The section, or run of 20, holding where you are (or start) starts open.
+      const sOpen =
+        toggled[key] ?? (auto.has(key) || (b.kind === 'runs' && start >= g.from && start <= g.to));
       const t = tally(statuses, g.from, g.to);
       return (
         <Row
@@ -344,7 +347,7 @@ function ContentsTab({
           </span>
         </div>
         {other && (
-          <Button variant="primary" className={styles.continue} onClick={() => onGo(here)}>
+          <Button variant="primary" className={styles.continue} onClick={() => onGo(start)}>
             <span className={styles.ellipsis}>
               {started ? 'Continue at ' : 'Start at '}
               {w.label} · {w.title}
@@ -373,7 +376,7 @@ function ContentsTab({
             const key = `c:${c.key}`;
             const open = isOpen(key);
             const t = tally(statuses, c.from, c.to);
-            const inside = here >= c.from && here <= c.to;
+            const inside = here !== null && here >= c.from && here <= c.to;
             return (
               <Row
                 key={key}
@@ -478,7 +481,7 @@ function Squares({
 }: {
   span: { from: number; to: number };
   statuses: AnalysisStatus[] | undefined;
-  here: number;
+  here: number | null;
   noun: string;
   open: boolean;
   onGo: (position: number) => void;

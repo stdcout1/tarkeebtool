@@ -82,6 +82,9 @@ test('Library → Qiṣaṣ → contents → another book → Library → vocab 
   await panel(p)
     .getByRole('button', { name: /Spec examples/ })
     .click();
+  // Never opened: no "where you are" in it yet.
+  await expect(panel(p).getByRole('button', { name: /^Sentence 1, done$/ })).toBeVisible();
+  await expect(panel(p).locator('[aria-current]')).toHaveCount(0);
   await panel(p)
     .getByRole('button', { name: /at Spec examples ex01/ })
     .click();
