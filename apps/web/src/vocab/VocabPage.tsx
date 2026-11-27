@@ -87,6 +87,11 @@ export function VocabPage() {
 function Bank({ bank }: { bank: BankSlug }) {
   const meta = BANKS.find((b) => b.id === bank) as (typeof BANKS)[number];
   const [query, setQuery] = useState('');
+  // Search first: the bank's search has focus when the page opens (each bank remounts).
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    searchRef.current?.focus({ preventScroll: true });
+  }, []);
   const [selected, setSelected] = useState<string | null>(null);
   const list = useQuery({ queryKey: ['vocab', bank], queryFn: () => api.vocab(bank) });
   const counts = useQuery({ queryKey: ['vocab', 'counts'], queryFn: api.vocabCounts });
@@ -138,6 +143,7 @@ function Bank({ bank }: { bank: BankSlug }) {
             <Icon name="search" />
             <span className="visually-hidden">Search the vocab bank</span>
             <input
+              ref={searchRef}
               type="search"
               placeholder="Word, root or English"
               value={query}

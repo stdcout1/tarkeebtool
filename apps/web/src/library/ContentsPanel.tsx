@@ -117,8 +117,10 @@ export function ContentsPanel({ anchor, slug, position, state, onClose }: Conten
       document.removeEventListener('keydown', onKey, true);
     };
   }, [anchor]);
+  // Search first (labelling flow v2): a long book's chapter filter takes focus; else the panel.
   useEffect(() => {
-    panelRef.current?.focus({ preventScroll: true });
+    const filter = panelRef.current?.querySelector<HTMLInputElement>('input[type="search"]');
+    (filter ?? panelRef.current)?.focus({ preventScroll: true });
   }, []);
 
   const switchTo = (next: Tab, dir: 'fwd' | 'back', then?: () => void) => {
