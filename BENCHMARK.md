@@ -105,8 +105,8 @@ bench` (core hot paths on the eight spec examples) ran green; search is not on i
 
 ## Environment
 
-- Commit: see `git log` on `lf-vim` (numbers taken on the final commit of this branch; the counts
-  are exact, not timings, so they don't depend on load).
+- Commit: `894567d` (counts taken there, full e2e suite 53/53 green; the counts are exact, not
+  timings, so they don't depend on load).
 - Node v24.22.2; Chromium from devenv's Playwright (`@playwright/test` pinned to nixpkgs');
   viewport 1440 × 1320.
 - Machine: Linux 6.18, load average ≈ 2 during the runs (other worktrees' agents active).
