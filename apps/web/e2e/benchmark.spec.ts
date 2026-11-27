@@ -19,6 +19,12 @@ const open = (p: Page, name: RegExp) =>
 const status = (p: Page) => p.getByText('Complete', { exact: true });
 const groupLabel = (p: Page, label: RegExp) => host(p).getByRole('button', { name: label });
 
+/** A screenshot once the motion has settled (waiting is not an input). */
+async function shot(p: Page, name: string) {
+  await p.waitForTimeout(400);
+  await p.screenshot({ path: `test-results/${name}.png` });
+}
+
 function report(name: string, count: number, unit: string) {
   console.log(`BENCHMARK ${name}: ${count} ${unit}`);
   test.info().annotations.push({ type: `benchmark: ${name}`, description: `${count} ${unit}` });
@@ -70,7 +76,7 @@ test('keyboard only: the practice sentence to Complete', async ({ page: p }) => 
   await expect(p.getByRole('dialog', { name: 'Split ذَهَبْتُ into parts' })).toBeVisible();
   await press('Enter', 'Escape');
   await expect(typeStep('ذَهَبْ')).toBeVisible();
-  await p.screenshot({ path: 'test-results/lf-first-question.png' });
+  await shot(p, 'lf-first-question');
 
   // Type by digit, role by search (the top result is the one), Enter; the next part opens.
   await press('2');
@@ -81,7 +87,7 @@ test('keyboard only: the practice sentence to Complete', async ({ page: p }) => 
   await expect(role('تُ').getByRole('combobox')).toBeFocused();
   await type('fa');
   await expect(role('تُ').getByRole('option').first()).toHaveAccessibleName(/^فاعل/);
-  await p.screenshot({ path: 'test-results/lf-search.png' });
+  await shot(p, 'lf-search');
   await press('Enter');
   await expect(typeStep('مِنَ')).toBeVisible();
   await press('3');
@@ -114,7 +120,7 @@ test('keyboard only: the practice sentence to Complete', async ({ page: p }) => 
   await expect(tile(p, 'إِلَى')).toBeFocused();
   await press('v', 'h');
   await expect(p.getByRole('status').filter({ hasText: 'VISUAL' })).toContainText('(2)');
-  await p.screenshot({ path: 'test-results/lf-grouping.png' });
+  await shot(p, 'lf-grouping');
   await press('g');
   const cx = open(p, /^Choose the construction of the group/);
   await expect(cx.getByRole('option').first()).toHaveAccessibleName('جار ومجرور');
@@ -129,6 +135,7 @@ test('keyboard only: the practice sentence to Complete', async ({ page: p }) => 
   // Group مِنَ + البَيْتِ: f shows a letter on every node; d is مِنَ.
   await press('f');
   await expect(host(p).locator('[data-hint="d"]')).toBeVisible();
+  await shot(p, 'lf-hints');
   await press('d');
   await expect(tile(p, 'مِنَ')).toBeFocused();
   await press('v', 'h', 'g');
@@ -148,7 +155,7 @@ test('keyboard only: the practice sentence to Complete', async ({ page: p }) => 
 
   await assertBuilt(p);
   await expect(p.locator('[aria-live="polite"]').last()).toContainText('Sentence complete.');
-  await p.screenshot({ path: 'test-results/lf-complete.png' });
+  await shot(p, 'lf-complete');
   report('keyboard only', keys, 'keys');
 });
 

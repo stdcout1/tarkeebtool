@@ -82,7 +82,7 @@ export function SplitPopover({
   const selectedText = letters.slice(from, to + 1).join('');
 
   useEffect(() => {
-    root.current?.focus();
+    root.current?.focus({ preventScroll: true });
     const up = () => {
       dragging.current = false;
     };
@@ -178,7 +178,7 @@ export function SplitPopover({
                     dragging.current = true;
                     setAnchor(i);
                     setFocus(i);
-                    root.current?.focus();
+                    root.current?.focus({ preventScroll: true });
                   }}
                   onPointerEnter={() => dragging.current && setFocus(i)}
                 >

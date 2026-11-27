@@ -51,6 +51,15 @@ describe('registry search', () => {
     expect(searchTerms([a, b], 'same')).toEqual([a, b]);
   });
 
+  it('English glosses match within words, never across a space', () => {
+    // "subject of a verb" must not match "fa" (o-f a).
+    const fa = rankTerms(registry.roles, 'fa').map((h) => h.term.id);
+    expect(fa[0]).toBe('role/fail');
+    expect(fa).not.toContain('role/mubtada');
+    expect(roles('preposition')).toContain('role/harf_jarr');
+    expect(roles('reposit')).toContain('role/harf_jarr');
+  });
+
   it('finds nothing for nonsense, and keeps the §12.4 Arabic folding', () => {
     expect(roles('zzqx')).toEqual([]);
     expect(searchKey('إِلَى')).toBe('الي');

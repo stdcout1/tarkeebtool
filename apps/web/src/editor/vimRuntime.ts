@@ -49,7 +49,8 @@ const nodeEl = (key: string) =>
 export function focusNode(key: string | null | undefined): boolean {
   const el = key ? nodeEl(key) : null;
   if (!el) return false;
-  el.focus();
+  el.focus({ preventScroll: true });
+  el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   return true;
 }
 

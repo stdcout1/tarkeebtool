@@ -198,7 +198,8 @@ export function SearchMenu({
               <div
                 dir={dir}
                 className={layout === 'chips' ? styles.chips : styles.list}
-                data-stagger=""
+                // Options rise in when the menu opens; results of a query appear at once.
+                data-stagger={query ? undefined : ''}
               >
                 {g.options.map((o, k) => {
                   const index = i++;

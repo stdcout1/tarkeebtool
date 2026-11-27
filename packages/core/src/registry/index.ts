@@ -299,37 +299,41 @@ function latinFold(s: string): string {
 /** Separators dropped when matching ids and transliterations (fa'il, faʿil, mudaf_ilayh). */
 const SEPARATORS = /['’‘ʿʾ`_\-/]/g;
 
-/** A label as search sees it: its words (folded), and the words joined with no spaces. */
+/** A label as search sees it: its words (folded), the words joined with no spaces, and with
+ * single spaces. `prose`: an English gloss, whose substring matches never span a space (else "fa"
+ * would match "subject of a"). */
 interface Key {
   words: string[];
   tight: string;
+  spaced: string;
+  prose: boolean;
 }
 
-function keyOf(s: string): Key {
+function keyOf(s: string, prose = false): Key {
   const folded = latinFold(searchKey(s));
   const words = folded
     .replace(SEPARATORS, ' ')
     .split(/[\s,;:()]+/)
     .filter(Boolean);
-  return { words, tight: words.join('') };
+  return { words, tight: words.join(''), spaced: words.join(' '), prose };
 }
 
 /** One English gloss per alternative: "agent / subject of a verb" is two glosses. */
 const glosses = (en: string | undefined) => (en ? en.split(/\s+\/\s+|;\s*/) : []);
 
 /** Every label of a term: its id's slug, Arabic, alternative Arabic labels and English glosses. */
-const labelsOf = (t: TermBase) => [
-  t.id.slice(t.id.indexOf('/') + 1),
-  t.ar,
-  ...(t.alt ?? []).map((a) => a.ar),
-  ...glosses(t.en),
+const keysFor = (t: TermBase): Key[] => [
+  keyOf(t.id.slice(t.id.indexOf('/') + 1)),
+  keyOf(t.ar),
+  ...(t.alt ?? []).map((a) => keyOf(a.ar)),
+  ...glosses(t.en).map((g) => keyOf(g, true)),
 ];
 
 const keyCache = new WeakMap<TermBase, Key[]>();
 const keysOf = (t: TermBase) => {
   let k = keyCache.get(t);
   if (!k) {
-    k = labelsOf(t).map(keyOf);
+    k = keysFor(t);
     keyCache.set(t, k);
   }
   return k;
@@ -340,13 +344,13 @@ export type SearchTier = 'exact' | 'prefix' | 'word' | 'substring';
 const TIERS: SearchTier[] = ['exact', 'prefix', 'word', 'substring'];
 
 /** How one label matches the query: tier index (0 best) or -1. */
-function tierOf(k: Key, q: string): number {
-  if (k.tight === q) return 0;
-  if (k.tight.startsWith(q)) return 1;
+function tierOf(k: Key, q: Key): number {
+  if (k.tight === q.tight) return 0;
+  if (k.tight.startsWith(q.tight)) return 1;
   for (let i = 1; i < k.words.length; i++) {
-    if (k.words.slice(i).join('').startsWith(q)) return 2;
+    if (k.words.slice(i).join('').startsWith(q.tight)) return 2;
   }
-  return k.tight.includes(q) ? 3 : -1;
+  return (k.prose ? k.spaced.includes(q.spaced) : k.tight.includes(q.tight)) ? 3 : -1;
 }
 
 export interface SearchHit<T> {
@@ -363,8 +367,8 @@ export interface SearchHit<T> {
  * then the learner's use), which a stable sort keeps.
  */
 export function rankTerms<T extends TermBase>(terms: readonly T[], query: string): SearchHit<T>[] {
-  const q = keyOf(query).tight;
-  if (!q) return terms.map((term) => ({ term, tier: 'exact' as const }));
+  const q = keyOf(query);
+  if (!q.tight) return terms.map((term) => ({ term, tier: 'exact' as const }));
   const hits: { term: T; tier: number; len: number; i: number }[] = [];
   terms.forEach((term, i) => {
     let best = -1;

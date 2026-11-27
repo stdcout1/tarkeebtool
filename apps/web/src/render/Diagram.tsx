@@ -190,7 +190,15 @@ function DiagramBody({
   });
 
   return (
-    <div ref={scroller} className={styles.scroller}>
+    <div
+      ref={scroller}
+      className={styles.scroller}
+      // The host always grows to fit (popovers included), so the scroller never needs a vertical
+      // offset; one left by focus during a height transition would hide the words.
+      onScroll={(e) => {
+        if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0;
+      }}
+    >
       {/* biome-ignore lint/a11y/useSemanticElements: a drawing surface whose nodes are one Tab stop, not a form group. */}
       <div
         ref={hostRef}
