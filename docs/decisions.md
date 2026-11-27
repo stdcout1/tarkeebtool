@@ -679,6 +679,13 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
   role are `tarkeeb`, reached over the socket, so production holds no secret.
 - **`API_HOST`** (optional): the server binds the API to 127.0.0.1 behind nginx. Unset, it binds
   every interface, as in dev.
+- **CI tests before every deploy** (`test` job: lint, typecheck, `npm test`; user, 2026-11-27).
+  - Node and Postgres come from this flake's nixpkgs (on cache.nixos.org), not a Docker service,
+    so CI matches devenv.
+  - The API tests use a throwaway `tarkeebtool_test` on the runner (trust auth, TCP only).
+    Running devenv itself in CI would also build the shell's tools (claude-code, workmux) for
+    nothing.
+  - e2e stays local: CI would need Playwright's browsers.
 
 ## Major versions at init (2026-11-20)
 

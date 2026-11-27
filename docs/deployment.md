@@ -7,6 +7,10 @@ repo takes this one as a flake input, the same way qmovie is deployed.
 ## How a push becomes a deploy
 
 1. A push to `master` here runs `.github/workflows/deploy.yml`:
+   - The `test` job runs `npm ci`, `npm run lint`, `npm run typecheck` and `npm test`. It uses
+     Node 24 and Postgres 17 from this flake's nixpkgs (the same as devenv), plus a throwaway
+     `tarkeebtool_test` database on the runner for the API tests. The e2e suite is not run in CI.
+     The deploy starts only if this job passes.
    - `nix build .#tarkeeb` builds the package (`nix/package.nix`). This step fails, before the
      server is touched, on a stale `npmDepsHash`, a type error in the web app or a broken Vite
      build.
