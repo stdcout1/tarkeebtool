@@ -579,6 +579,69 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
   database where a learner has work on one of them. The old chapter is
   in git history (`4b1d591`); the scratch book is gone.
 
+## Labelling flow v2 — A · Vim (2026-11-27)
+
+Branch `lf-vim`: one of three competing labelling flows ("cursor + verbs"). What changed from
+"Labelling flow and motion" above and from `docs/HANDOFF-labelling-flow.md` before v2, with why:
+
+- **A cursor is DOM focus.** One node of the diagram (part, group label, hole, relation label) has
+  focus; the whole diagram is one Tab stop (roving tabindex) and `useUi.selected` is the cursor.
+  Why: every tile, chip and label was its own Tab stop (labels before tiles), so the keyboard
+  could barely reach anything.
+- **Vim motions and verbs** from one table (`apps/web/src/editor/keymap.ts`): h/l/←/→ neighbours
+  on screen (RTL: ← is the next word), w/b reading order, j/↓ parent bracket, k/↑ back to the
+  child you came from else the head, 0/$, n/N next node needing work, f + letters jump hints,
+  1 2 3 type, r role, c construction, s split, o implied word, a relate, v visual (Space toggles,
+  g groups), x erase, . repeat, u / Ctrl+R undo/redo, i inspector, m notes, - collapse, [ ] sentences,
+  ? key sheet. Why: you drive; mnemonic keys learned once beat a pointer round trip per step.
+- **Tool keys moved:** Select V → Esc (v is now visual mode), Implicit H → o, Relate R → a, Erase
+  E → x, Group G → v … g; Split stays s. Why: h is a motion; v, r and e mean visual, role and
+  (nothing) in vim.
+- **One-shot tools replace sticky modes.** Group, Relate, Implicit and Erase act once on the cursor
+  or the selection and spring back to Select; with nothing to act on they wait for one click.
+  Group with picks groups at once. Why: forgetting a sticky mode was the commonest slip (a click
+  meant to select erased).
+- **Shift/Ctrl/⌘-click adds a node to the selection** (no tool needed); the hint line then offers
+  Group them and Preset…. Why: grouping needed the pointer and a tool.
+- **Search first** (replaces §3c's "focus moves to its first option"): every menu with a search
+  field focuses it on open — role, construction, relation, preset, implicit, the Contents filter
+  and the vocab search. ↑↓ / Ctrl+J K / Ctrl+N P move a highlight (`aria-activedescendant`),
+  Enter picks, 1–9 pick, Backspace in the empty field steps back. Shared primitive
+  `ui/SearchMenu.tsx`. Why: typing a role was Tab → type → Shift+Tab → Enter.
+- **Role chips are listbox options** (`role="option"`), not buttons; search results are one ranked
+  list ("matches") rather than family groups. Why: the best match must be the one Enter picks.
+- **Ranked transliteration search** (`rankTerms`/`searchTerms` in core): ids and
+  transliterations fold ' ’ ʿ ʾ ` _ - and spaces, oo→u, ee→i, aa→a and doubled letters; tiers
+  exact > prefix > word-prefix > substring; within a tier the tighter (shorter) label first, then
+  the caller's order. English glosses split on " / " and never match across a space. Why: fa'il,
+  mafool and jarr found nothing; "subject" must put فاعل before the four "subject of …" roles.
+- **Shortcuts match `e.code`** for letters and digits (symbols by character or their key), so they
+  work with an Arabic layout. Why: س ≠ s.
+- **No single key fires behind a modal** (`dialog[open]`, `[aria-modal="true"]`; Modal sets
+  `aria-modal`). Why: keys leaked behind the Info modal.
+- **Focus is never lost:** leaving popovers hand focus to the cursor synchronously, a focus keeper
+  returns it after undo or a removed node, modals return it to their opener after their exit, and
+  completion moves it to Next. Why: focus fell to `<body>` after most closes.
+- **Esc order:** pending advance (only that) → open menu → hints/fill/relate/visual → a waiting
+  tool → the selection. Why: Esc during the advance used to deselect.
+- **Auto-advance in two phases:** after a part's role, the next part needing work opens (as
+  before); after a group's role, the next group or hole needing work opens. After the last part
+  nothing opens; the hint line and live region say "All parts labelled — v to select a group,
+  then g". Why: the spec's "you pick what's next" for grouping, the app's rhythm for labels.
+- **Type-ahead:** 1 2 3 and Enter during the 180 ms advance finish it and act on the part that
+  opens. Why: keys typed mid-animation must apply at once, never to the part just labelled.
+- **Interruptible presence:** `usePresence` reports enter/exit in the same render; the type → role
+  step mounts the new step at once (its entrance waits `--dur-fast` in CSS, the old step overlays
+  inert). Why: keys pressed mid-animation hit the outgoing step or an inert popover.
+- **`Toolbar complete` is wired** to `docStatus === 'complete'`: Next becomes the one filled
+  button; on completion focus moves to it and "Sentence complete." is announced (from any edit,
+  not only the advance).
+- **Group, relation and preset popovers play exits** (`useLinger`, `data-motion="pop"`).
+- **The diagram's scroller never keeps a vertical offset.** Why: a popover focusing itself while
+  the host grew scrolled the words out of view.
+- **The inspector shows a hole's group** when the cursor is on a hole.
+- **`.` remembers across sentences** (`useUi.reset` keeps `lastEdit`), like vim's.
+
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
 | Gap | Where the app stands | To do later |

@@ -21,7 +21,7 @@ export function ModePill({
   slot?: string | null;
 }) {
   return (
-    <span role="status" className={styles.pill} data-mode={mode}>
+    <span role="status" className={`${styles.pill} m-state`} data-mode={mode}>
       <span className={styles.name}>{mode.toUpperCase()}</span>
       {mode === 'visual' && <span className={styles.extra}>({count})</span>}
       {mode === 'relate' && (

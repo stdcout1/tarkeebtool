@@ -320,8 +320,6 @@ button.arcLabel {
   color: var(--text-on-ink);
   font: var(--text-caption);
   font-weight: 700;
-  letter-spacing: var(--caption-tracking);
-  text-transform: uppercase;
   box-shadow: var(--shadow-pop);
 }
 
