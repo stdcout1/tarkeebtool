@@ -15,7 +15,9 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 - `npm run build` · `npm test` · `npm run lint` (`lint:fix` to apply)
 - `npm run db:generate` → review SQL → `npm run db:migrate` · `db:seed` · `db:studio`
 - Books: `npm run books:check [-- <path>]` (no database) · `npm run db:import -- <path>` (one
-  book) · `npm run book-schema` (regenerate `docs/book-format/*.schema.json`)
+  book) · `npm run book-schema` (regenerate `docs/book-format/*.schema.json`) ·
+  `npm run books:ai -- <pdf> data/books/<slug>/<NN-name>.json [--scratch]` (AI pipeline: PDF →
+  chapter → database; needs `OR_API_KEY` in `.env`; `docs/book-format.md`)
 - Single workspace: `npm run test -w @tarkeeb/core`
 - `npm run bench` — the canonical benchmark (core hot paths on the eight spec examples)
 - `npm run graph` — SVG graphs of the grammar registry into `docs/grammar-graph/` (`--embed-fonts`,
@@ -91,7 +93,10 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
   the importer refuses to move learners' work. A sentence may name a spec example as its
   starting analysis.
 - `data/sources/` — original transcriptions, kept and not seeded (Qiṣaṣ story 1:
-  `qisas-1/transcription.json`, the OCR ground truth, and `CONVERSION.md`).
+  `qisas-1/transcription.json`, AI-made and unverified (the OCR scorer's reference, not a
+  ground truth), and `CONVERSION.md`).
+- `data/ai/` — the AI pipeline's working files per chapter (`review.md` first; Qiṣaṣ story 1:
+  `qisas/01-ibrahim/`, with `RESULTS.md`) and `scripts/agreement.py`.
 - `data/ocr/` — the OCR experiment on Qiṣaṣ story 1: `OCR.md` (results, verdict, how to rerun),
   `scripts/` (Qari runner, scorer, import check) and `qisas-1/` (raw outputs, scores,
   adjudication, transcription fixes). Its Python env is a throwaway outside devenv (see `OCR.md`).

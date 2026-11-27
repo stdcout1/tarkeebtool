@@ -1,0 +1,281 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 4,
+  "printedPage": "٦",
+  "a": {
+    "printedPage": "٦",
+    "lines": [
+      {
+        "text": "وكان إبراهيم ينصَح لقومه وكان النّاس يغضبون ولا يفهمون.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم أنا أكسِر الأصنام إذا ذهب النّاس وحِينَئِذٍ يفهم النّاس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "إبراهيم يكسِر الأصنام",
+        "role": "heading",
+        "number": "4",
+        "citations": []
+      },
+      {
+        "text": "وجاء يوم عِيْد ففرح النّاس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وخرج النّاس للعيد وخرج الأطْفال.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وخرج والد إبراهيم وقال لإبراهيم: إلّا تخرُج معنا؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: أنا سقيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وذهَب النّاس وبقِي إبراهيم في البيت.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وجاء إبراهيم إلى الأصنام وقال للأصنام: إلّا تتكلمون؟ إلّا تسمعون؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "هذا طعام وشراب! إلّا تأكلون؟ إلّا تشربون؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسكَتتِ الأصنام لأنّها حجارة لا تنطق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: ﴿مَا لَكُمْ لَا تَنْطِقُونَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسكتت الأصنام وما نطَقت.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "حينئذ غضب إبراهيم وأخذ الفأس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "٦",
+    "lines": [
+      {
+        "text": "وكان إبراهيم ينصَح لقومه وكان النّاس يغضبون ولا يفهمون.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم أنا أكسِر الأصنام إذا ذهب النّاس وحِينَئِذٍ يفهم النّاس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "إبراهيم يكسِر الأصنام",
+        "role": "heading",
+        "number": "4",
+        "citations": []
+      },
+      {
+        "text": "وجاء يوم عِيْد ففرح النّاس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وخرج النّاس للعيد وخرج الأطْفال.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وخرج والد إبراهيم وقال لإبراهيم: إلّا تخرُج معنا؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: أنا سقيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وذهَب النّاس وبقِي إبراهيم في البيت.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وجاء إبراهيم إلى الأصنام وقال للأصنام: إلّا تتكلمون؟ إلّا تسمعون؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "هذا طعام وشراب! إلّا تأكلون؟ إلّا تشربون؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسكَتتِ الأصنام لأنّها حجارة لا تنطق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: ﴿مَا لَكُمْ لَا تَنْطِقُونَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسكتت الأصنام وما نطَقت.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "حينئذ غضب إبراهيم وأخذ الفأس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [],
+  "lines": [
+    {
+      "text": "وكان إبراهيم ينصَح لقومه وكان النّاس يغضبون ولا يفهمون.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال إبراهيم أنا أكسِر الأصنام إذا ذهب النّاس وحِينَئِذٍ يفهم النّاس.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "إبراهيم يكسِر الأصنام",
+      "role": "heading",
+      "number": "4",
+      "citations": []
+    },
+    {
+      "text": "وجاء يوم عِيْد ففرح النّاس.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وخرج النّاس للعيد وخرج الأطْفال.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وخرج والد إبراهيم وقال لإبراهيم: إلّا تخرُج معنا؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال إبراهيم: أنا سقيم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وذهَب النّاس وبقِي إبراهيم في البيت.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وجاء إبراهيم إلى الأصنام وقال للأصنام: إلّا تتكلمون؟ إلّا تسمعون؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "هذا طعام وشراب! إلّا تأكلون؟ إلّا تشربون؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وسكَتتِ الأصنام لأنّها حجارة لا تنطق.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال إبراهيم: ﴿مَا لَكُمْ لَا تَنْطِقُونَ﴾",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وسكتت الأصنام وما نطَقت.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "حينئذ غضب إبراهيم وأخذ الفأس.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 5206,
+    "completionTokens": 883,
+    "reasoningTokens": 0,
+    "cost": 0.019242
+  }
+}

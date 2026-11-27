@@ -1,12 +1,13 @@
 # Qiṣaṣ story 1: from the transcription to the structured book
 
-- **Original** (kept unchanged): `transcription.json` here. It is 184 lines typed by hand from the
-  page images of `research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf`, one logical line each,
+- **Original** (kept unchanged): `transcription.json` here. It is 184 lines transcribed from the
+  page images by an AI assistant, not typed by a person (correction, user, 2026-11-27: this
+  said "typed by hand"), of `research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf`, one logical line each,
   with chapter, page and verse in a free-text `reference`. It was moved from
-  `data/books/qisas-1-ibrahim.json` on 2026-11-27 and is still the OCR scorer's ground truth
-  (`data/ocr/OCR.md`). It is no longer seeded.
+  `data/books/qisas-1-ibrahim.json` on 2026-11-27 and is still the OCR scorer's reference
+  (`data/ocr/OCR.md`), though nobody has verified it: it is not a ground truth. It is no longer seeded.
 - **Structured** (seeded): `data/books/qisas/book.json` and `data/books/qisas/01-ibrahim.json`,
-  in the book format of `docs/book-format.md`. The conversion was done by hand on 2026-11-27.
+  in the book format of `docs/book-format.md`. The conversion was done by an AI assistant on 2026-11-27.
   A throwaway script laid out the scaffold and checked that every split rejoins to its line.
 
 ## What changed, and what didn't
@@ -67,5 +68,6 @@ Line in the transcription → position in the book: text.
 ## Redoing it
 
 The structured files are now the source of the book. Edit them, not the transcription; run
-`npm run books:check` before seeding. A later pipeline (OCR → structure) should write the same
-format, one story per chapter file. See `docs/book-format.md`.
+`npm run books:check` before seeding. The AI pipeline (`npm run books:ai`, `docs/book-format.md`)
+writes the same format, one story per chapter file; its reading of this story is in
+`data/ai/qisas/01-ibrahim/`. See `docs/book-format.md`.

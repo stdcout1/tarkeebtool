@@ -1,0 +1,281 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 9,
+  "printedPage": "١١",
+  "a": {
+    "printedPage": "١١",
+    "lines": [
+      {
+        "text": "وَيَسْقِينِ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ وَالَّذِي يُمِيتُنِي ثُمَّ يُحْيِينِ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الشعراء ٧٨–٨١"]
+      },
+      {
+        "text": "وإنّ الأصْنام لا تخلُق ولا تهْدِي، وإنّها لا تُطعِم أَحَدا ولا تسقِي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وإذا مرِض أحد فهي لا تشفِي، وإنّها لا تُمِيت أحدا ولا تُحْيِي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "أمام الملِك",
+        "role": "heading",
+        "number": "10",
+        "citations": []
+      },
+      {
+        "text": "كان في المدينة ملِك كبير جدّا، وظالم جدّا. وكان النّاس يسجدون للملك.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسمع الملك أنّ إبراهيم يسجد لله ولا يسجد لأحد. فغضب الملك وطلَب إبراهيم وجاء إبراهيم وكان إبراهيم لا يخاف أحدا إلّا الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال الملك: من ربّك يا إبراهيم؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: ربّي الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال الملِك: من الله يا إبراهيم؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: ﴿الَّذِي يُحْيِي وَيُمِيتُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["البقرة ٢٥٨"]
+      },
+      {
+        "text": "قال الملك: ﴿قَالَ أَنَا أُحْيِي وَأُمِيتُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["البقرة ٢٥٨"]
+      },
+      {
+        "text": "ودعا الملِك رجلا وقتَله ودعا رجلا آخر وترَكه.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "١١",
+    "lines": [
+      {
+        "text": "وَيَسْقِينِ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ وَالَّذِي يُمِيتُنِي ثُمَّ يُحْيِينِ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الشعراء ٧٨–٨١"]
+      },
+      {
+        "text": "وإنّ الأصْنام لا تخلُق ولا تهْدِي، وإنّها لا تُطعِم أَحَدا ولا تسقِي. وإذا مرِض أحد فهي لا تشفِي، وإنّها لا تُمِيت أحدا ولا تُحْيِي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "أمام الملِك",
+        "role": "heading",
+        "number": "10",
+        "citations": []
+      },
+      {
+        "text": "كان في المدينة ملِك كبير جدّا، وظالم جدّا. وكان النّاس يسجدون للملك.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسمع الملك أنّ إبراهيم يسجد لله ولا يسجد لأحد. فغضب الملك وطلَب إبراهيم وجاء إبراهيم وكان إبراهيم لا يخاف أحدا إلّا الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال الملك: من ربّك يا إبراهيم؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: ربّي الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال الملِك: من الله يا إبراهيم؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: ﴿الَّذِي يُحْيِي وَيُمِيتُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["البقرة ٢٥٨"]
+      },
+      {
+        "text": "قال الملك: ﴿قَالَ أَنَا أُحْيِي وَأُمِيتُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["البقرة ٢٥٨"]
+      },
+      {
+        "text": "ودعا الملِك رجلا وقتَله ودعا رجلا آخر وترَكه.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [
+    {
+      "id": "d1",
+      "after": "وَيَسْقِينِ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ وَالَّذِي يُمِيتُنِي ثُمَّ يُحْيِينِ﴾",
+      "a": {
+        "text": "وإنّ الأصْنام لا تخلُق ولا تهْدِي، وإنّها لا تُطعِم أَحَدا ولا تسقِي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "b": {
+        "text": "وإنّ الأصْنام لا تخلُق ولا تهْدِي، وإنّها لا تُطعِم أَحَدا ولا تسقِي. وإذا مرِض أحد فهي لا تشفِي، وإنّها لا تُمِيت أحدا ولا تُحْيِي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "verdict": {
+        "id": "d1",
+        "choice": "a",
+        "line": null,
+        "confidence": "high",
+        "reason": "The first line ends with a full stop short of the left margin, so it is its own paragraph rather than wrapping onto the next line."
+      }
+    },
+    {
+      "id": "d2",
+      "after": "وَيَسْقِينِ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ وَالَّذِي يُمِيتُنِي ثُمَّ يُحْيِينِ﴾",
+      "a": {
+        "text": "وإذا مرِض أحد فهي لا تشفِي، وإنّها لا تُمِيت أحدا ولا تُحْيِي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "b": null,
+      "verdict": {
+        "id": "d2",
+        "choice": "a",
+        "line": null,
+        "confidence": "high",
+        "reason": "This second line is printed as a separate paragraph on its own line rather than merged into the previous paragraph."
+      }
+    }
+  ],
+  "lines": [
+    {
+      "text": "وَيَسْقِينِ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ وَالَّذِي يُمِيتُنِي ثُمَّ يُحْيِينِ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الشعراء ٧٨–٨١"]
+    },
+    {
+      "text": "وإنّ الأصْنام لا تخلُق ولا تهْدِي، وإنّها لا تُطعِم أَحَدا ولا تسقِي.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وإذا مرِض أحد فهي لا تشفِي، وإنّها لا تُمِيت أحدا ولا تُحْيِي.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "أمام الملِك",
+      "role": "heading",
+      "number": "10",
+      "citations": []
+    },
+    {
+      "text": "كان في المدينة ملِك كبير جدّا، وظالم جدّا. وكان النّاس يسجدون للملك.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وسمع الملك أنّ إبراهيم يسجد لله ولا يسجد لأحد. فغضب الملك وطلَب إبراهيم وجاء إبراهيم وكان إبراهيم لا يخاف أحدا إلّا الله.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال الملك: من ربّك يا إبراهيم؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال إبراهيم: ربّي الله.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال الملِك: من الله يا إبراهيم؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال إبراهيم: ﴿الَّذِي يُحْيِي وَيُمِيتُ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["البقرة ٢٥٨"]
+    },
+    {
+      "text": "قال الملك: ﴿قَالَ أَنَا أُحْيِي وَأُمِيتُ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["البقرة ٢٥٨"]
+    },
+    {
+      "text": "ودعا الملِك رجلا وقتَله ودعا رجلا آخر وترَكه.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 8763,
+    "completionTokens": 2395,
+    "reasoningTokens": 1303,
+    "cost": 0.041476
+  }
+}

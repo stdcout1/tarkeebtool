@@ -1,0 +1,299 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 2,
+  "printedPage": "٤",
+  "a": {
+    "printedPage": "٤",
+    "lines": [
+      {
+        "text": "بائِع الأَصْنام",
+        "role": "heading",
+        "number": "1",
+        "citations": []
+      },
+      {
+        "text": "قَبْل أيّام كَثيرة كثيرة جِدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "كان في قَرْيَة رَجُل مَشْهور مشهور جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان اسْم هذا الرّجل آزَر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان آزر يَبيع الأصْنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان في هذه القرية بَيت كبير جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان في هذا البيت أصنام أصنام كثيرة جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان النّاس يسجُدون لهذه الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان آزر يسجد لهذه الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان آزر يعبُد هذه الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وَلَدُ آزَر",
+        "role": "heading",
+        "number": "2",
+        "citations": []
+      },
+      {
+        "text": "وكان آزر له وَلَد رشيد رشيد جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان اسم هذا الولد إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يَرَى النّاس يسجدون للأصنام ويرى النّاس يعبدون الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يعرِف أنّ الأصنام حِجارة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "٤",
+    "lines": [
+      {
+        "text": "بائِع الأَصْنام",
+        "role": "heading",
+        "number": "1",
+        "citations": []
+      },
+      {
+        "text": "قَبْل أيّام كَثيرة كثيرة جِدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "كان في قَرْيَة رَجُل مَشْهور مشهور جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان اسْم هذا الرّجل آزَر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان آزر يَبيع الأصْنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان في هذه القرية بَيت كبير جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان في هذا البيت أصنام أصنام كثيرة جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان النّاس يسجُدون لهذه الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان آزر يسجد لهذه الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان آزر يعبُد هذه الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وَلَدُ آزَر",
+        "role": "heading",
+        "number": "2",
+        "citations": []
+      },
+      {
+        "text": "وكان آزر له وَلَد رشيد رشيد جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان اسم هذا الولد إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يَرَى النّاس يسجدون للأصنام ويرى النّاس يعبدون الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يعرِف أنّ الأصنام حِجارة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [],
+  "lines": [
+    {
+      "text": "بائِع الأَصْنام",
+      "role": "heading",
+      "number": "1",
+      "citations": []
+    },
+    {
+      "text": "قَبْل أيّام كَثيرة كثيرة جِدّا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "كان في قَرْيَة رَجُل مَشْهور مشهور جدّا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان اسْم هذا الرّجل آزَر.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان آزر يَبيع الأصْنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان في هذه القرية بَيت كبير جدّا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان في هذا البيت أصنام أصنام كثيرة جدّا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان النّاس يسجُدون لهذه الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان آزر يسجد لهذه الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان آزر يعبُد هذه الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وَلَدُ آزَر",
+      "role": "heading",
+      "number": "2",
+      "citations": []
+    },
+    {
+      "text": "وكان آزر له وَلَد رشيد رشيد جدّا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان اسم هذا الولد إبراهيم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان إبراهيم يَرَى النّاس يسجدون للأصنام ويرى النّاس يعبدون الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان إبراهيم يعرِف أنّ الأصنام حِجارة.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 5206,
+    "completionTokens": 846,
+    "reasoningTokens": 0,
+    "cost": 0.018872
+  }
+}

@@ -277,20 +277,23 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
   forms (except ﴾﴿), private-use glyphs, vowel marks with no letter, known PDF damage and
   non-NFC text; the seed fails on any of them.
 - **Qiṣaṣ story 1 is the sample text** (`/` opens it; *since 2026-11-27 the Library, and the
-  book is `data/books/qisas/`, structured: see "Library, contents and structured books"*). It was transcribed by hand from the page
-  images, never from the PDF text layer; one sentence per logical line, titles and subtitles
+  book is `data/books/qisas/`, structured: see "Library, contents and structured books"*). It was transcribed from the page
+  images, never from the PDF text layer, *by an AI assistant, not by a person (correction, user,
+  2026-11-27: this said "by hand"; see "AI book pipeline")*; one sentence per logical line, titles and subtitles
   included; chapter number, page and verse go in `reference`. The transcription is committed in
   `data/books/qisas-1-ibrahim.json` (moved there from the gitignored `research/books/` at the
   user's request). It
   needs proofreading: harakat follow the page where legible; Qur'anic quotations were typed in
   plain vowelled orthography (not the printed Uthmani, without ayah numbers); a likely misprint
-  (يّفهم) was kept as printed. Partly proofread (2026-11-25, branch `qisas-ocr`): 14 errors in 13
-  sentences, found where OCR disagreed and checked against 400 DPI page images, were fixed
+  (يّفهم) was kept as printed. Partly checked (2026-11-25, branch `qisas-ocr`; *by an AI assistant,
+  not a person*): 14 errors in 13 sentences, found where OCR disagreed and checked against 400 DPI
+  page images, were fixed
   (`data/ocr/qisas-1/gt-corrections.json`); the misprint يّدعُو (sentence 93) is kept as printed
   too. Sentences where OCR agreed with the transcription were not re-checked. The dev database
   was reseeded with the fixes; the one analysis on a changed sentence (sentence 4) was deleted
   first, since its spans pointed into the old text.
-- **OCR is measured, not adopted** (`data/ocr/OCR.md`): Qari-OCR v0.3 beats Tesseract and the PDF
+- **OCR is measured, not adopted** *(superseded 2026-11-27 for imports: see "AI book
+  pipeline")* (`data/ocr/OCR.md`): Qari-OCR v0.3 beats Tesseract and the PDF
   text layer on vowelled prose, but needs a GPU, a completeness check and a proofreading UI
   before it can feed imports. Qari v0.2 was not run (no CPU path for its 4-bit base). The OCR
   Python env (torch, transformers) stays outside devenv: a one-off, not a project dependency.
@@ -483,7 +486,7 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
     position ranges).
   - Old flat files still import.
   - New commands: `books:check`, `db:import`, `book-schema`.
-- **Qiṣaṣ is now structured by hand, and has a new slug** (`qisas`, was `qisas-1-ibrahim`). It
+- **Qiṣaṣ is now structured (by an AI assistant: see "AI book pipeline"), and has a new slug** (`qisas`, was `qisas-1-ibrahim`). It
   is the book قصص النبيين › Story 1 › a title page and the story's 16 parts, from its own
   headings.
   - One sentence per entry: 18 multi-sentence lines are split, giving 207 sentences. Text is
@@ -491,7 +494,8 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
   - The new slug is needed because the split moves every later position, and analyses point at
     positions.
   - The original transcription is kept byte for byte in
-    `data/sources/qisas-1/transcription.json` (the OCR ground truth) and is no longer seeded.
+    `data/sources/qisas-1/transcription.json` (the OCR scorer's reference; AI-made and
+    unverified, so not a ground truth) and is no longer seeded.
     The seed removes the old book where no one has work in it.
   - Every split, and the rules, are in `data/sources/qisas-1/CONVERSION.md`.
   - The author, Nadwī, is from the design and is not checked against an edition.
@@ -533,6 +537,42 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
     its anchor, and `accountMenu` 256 wide.
   - New icons: library, account, sign out, forward.
 
+## AI book pipeline (user, 2026-11-27)
+
+- **There is no source of truth for Qiṣaṣ** (user). The "hand" transcription, its 14
+  "corrections" and its structuring were all made by an AI assistant, not by a person; the
+  records that said "by hand" are corrected (above, `data/books/qisas/book.json`,
+  `data/sources/qisas-1/CONVERSION.md`, `data/ocr/OCR.md`). Comparing readings measures
+  agreement, not accuracy.
+- **AI transcription is adopted for imports** (was: "OCR is measured, not adopted"):
+  `npm run books:ai -- <pdf> data/books/<slug>/<NN-name>.json`, in `packages/db/src/book-ai/`
+  (`docs/book-format.md`, "Making a chapter with the AI pipeline"). Why: with no verified text to
+  start from, the pipeline must make its own confidence signal, and it does so without a GPU.
+  - The model is Gemini 4 Argon (`google/gemini-4-argon`) through OpenRouter; the key is
+    `OR_API_KEY` in the gitignored `.env` (loaded by direnv). Plain `fetch`, no SDK.
+  - **Page images only** (poppler's `pdftoppm`), never the PDF: on OpenRouter's native PDF path
+    the model may also read the text layer, and this PDF's is damaged. The text layer is used
+    only to count letters.
+  - **Two independent readings per page** (200 DPI and 300 DPI, other seed); a third call
+    decides every line they disagree on. Every disagreement, with its verdict, goes into the
+    chapter's `review.md` for a person.
+  - **Checks** (from OCR.md's lessons): repeated-token loops, line counts of the two readings,
+    letters within 10% of the text layer's (alef/hamza family and tatweel left out), page
+    numbers in order, `checkImportText`. A failed check or a low-confidence verdict blocks the
+    import unless `--force`.
+  - **The model structures, a program checks**: the sentences joined with single spaces must be
+    the paragraphs joined the same way, so the structuring can only split. Pages, origins and
+    Qurʾān references are worked out by the program.
+  - The prompt tells the model not to vowel from its own knowledge (it wrote `جدًّا` where the
+    page prints `جدّا`, in both readings) and to write the font's `الله` ligature plainly.
+  - Working files are committed under `data/ai/<slug>/<chapter>/`; page images never are.
+- **`poppler-utils` is in devenv** (asked and approved): `pdftoppm`, `pdfinfo`, `pdftotext`.
+  `packages/db` gains `vitest` (same version as the other workspaces) for the pipeline's tests.
+- **Qiṣaṣ story 1 ran side by side**, as the scratch book `qisas-ai` (`--scratch`; under
+  `data/ai/`, not seeded; imported into this branch's worktree database only). Nothing in
+  `data/books/qisas/` was replaced: whether to is the user's call, after `review.md`. Results:
+  `data/ai/qisas/01-ibrahim/RESULTS.md`.
+
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
 | Gap | Where the app stands | To do later |
@@ -567,7 +607,7 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
 | G28 مَن الشرطية | Closed in the spec | — |
 | G29 school disputes as flags | As in the registry | Authority-level provenance |
 | G30 paywalled works | — | SPEC §20 items 3–9 |
-| G31 PDF import | No PDF extraction; import check; Qiṣaṣ transcribed by hand, partly proofread; VLM OCR measured (`data/ocr/OCR.md`: Qari v0.3 89% of prose sentences letter-perfect, but CPU-slow and can silently drop text) | Finish proofreading; an OCR pipeline needs a GPU, a completeness check and a proofreading UI; prefer publisher source files |
+| G31 PDF import | AI pipeline `npm run books:ai`: page images only, two Gemini readings per page plus adjudication, completeness checks, a split-only structure check, a review list, then the import check; Qiṣaṣ story 1 run side by side (`data/ai/qisas/01-ibrahim/RESULTS.md`). No text in the repo is verified by a person | A person works through each chapter's `review.md` before its text replaces curated text; a proofreading UI with the page image beside the text; prefer publisher source files |
 | G32 Urdu narrative | English only (as narrate.py) | Needs the Urdu Ḥall-e-Tarkīb |
 | G33 copyrighted examples | ex06–ex08 kept out of the seeded books; Qiṣaṣ committed in data/books at the user's request | Rights check before shipping any of them |
 

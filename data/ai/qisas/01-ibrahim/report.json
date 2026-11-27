@@ -1,0 +1,344 @@
+{
+  "pdf": "Qisas Story 1 Sayyiduna Ibrahim (AS).pdf",
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "output": "data/ai/qisas/01-ibrahim/book/01-ibrahim.json",
+  "pages": [
+    {
+      "pdfPage": 1,
+      "printedPage": "3",
+      "linesA": 2,
+      "linesB": 2,
+      "lines": 2,
+      "disagreements": 0,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 21,
+        "layer": 21,
+        "ratio": 1
+      },
+      "usage": {
+        "promptTokens": 5206,
+        "completionTokens": 130,
+        "reasoningTokens": 0,
+        "cost": 0.011712
+      }
+    },
+    {
+      "pdfPage": 2,
+      "printedPage": "4",
+      "linesA": 15,
+      "linesB": 15,
+      "lines": 15,
+      "disagreements": 0,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 273,
+        "layer": 273,
+        "ratio": 1
+      },
+      "usage": {
+        "promptTokens": 5206,
+        "completionTokens": 846,
+        "reasoningTokens": 0,
+        "cost": 0.018872
+      }
+    },
+    {
+      "pdfPage": 3,
+      "printedPage": "5",
+      "linesA": 16,
+      "linesB": 16,
+      "lines": 16,
+      "disagreements": 1,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 332,
+        "layer": 332,
+        "ratio": 1
+      },
+      "usage": {
+        "promptTokens": 8528,
+        "completionTokens": 1451,
+        "reasoningTokens": 423,
+        "cost": 0.031566
+      }
+    },
+    {
+      "pdfPage": 4,
+      "printedPage": "6",
+      "linesA": 14,
+      "linesB": 14,
+      "lines": 14,
+      "disagreements": 0,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 311,
+        "layer": 311,
+        "ratio": 1
+      },
+      "usage": {
+        "promptTokens": 5206,
+        "completionTokens": 883,
+        "reasoningTokens": 0,
+        "cost": 0.019242
+      }
+    },
+    {
+      "pdfPage": 5,
+      "printedPage": "7",
+      "linesA": 14,
+      "linesB": 14,
+      "lines": 14,
+      "disagreements": 0,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 349,
+        "layer": 369,
+        "ratio": 0.94579945799458
+      },
+      "usage": {
+        "promptTokens": 5206,
+        "completionTokens": 1141,
+        "reasoningTokens": 0,
+        "cost": 0.021822
+      }
+    },
+    {
+      "pdfPage": 6,
+      "printedPage": "8",
+      "linesA": 12,
+      "linesB": 12,
+      "lines": 12,
+      "disagreements": 1,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 350,
+        "layer": 358,
+        "ratio": 0.9776536312849162
+      },
+      "usage": {
+        "promptTokens": 8554,
+        "completionTokens": 1468,
+        "reasoningTokens": 401,
+        "cost": 0.031788
+      }
+    },
+    {
+      "pdfPage": 7,
+      "printedPage": "9",
+      "linesA": 15,
+      "linesB": 15,
+      "lines": 15,
+      "disagreements": 0,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 344,
+        "layer": 349,
+        "ratio": 0.9856733524355301
+      },
+      "usage": {
+        "promptTokens": 5206,
+        "completionTokens": 1044,
+        "reasoningTokens": 0,
+        "cost": 0.020852
+      }
+    },
+    {
+      "pdfPage": 8,
+      "printedPage": "10",
+      "linesA": 13,
+      "linesB": 13,
+      "lines": 13,
+      "disagreements": 1,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 383,
+        "layer": 393,
+        "ratio": 0.9745547073791349
+      },
+      "usage": {
+        "promptTokens": 8547,
+        "completionTokens": 1388,
+        "reasoningTokens": 284,
+        "cost": 0.030974
+      }
+    },
+    {
+      "pdfPage": 9,
+      "printedPage": "11",
+      "linesA": 12,
+      "linesB": 11,
+      "lines": 12,
+      "disagreements": 2,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 331,
+        "layer": 343,
+        "ratio": 0.9650145772594753
+      },
+      "usage": {
+        "promptTokens": 8763,
+        "completionTokens": 2395,
+        "reasoningTokens": 1303,
+        "cost": 0.041476
+      }
+    },
+    {
+      "pdfPage": 10,
+      "printedPage": "12",
+      "linesA": 14,
+      "linesB": 14,
+      "lines": 14,
+      "disagreements": 1,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 380,
+        "layer": 400,
+        "ratio": 0.95
+      },
+      "usage": {
+        "promptTokens": 8561,
+        "completionTokens": 1948,
+        "reasoningTokens": 717,
+        "cost": 0.036601999999999996
+      }
+    },
+    {
+      "pdfPage": 11,
+      "printedPage": "13",
+      "linesA": 13,
+      "linesB": 14,
+      "lines": 13,
+      "disagreements": 2,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 326,
+        "layer": 326,
+        "ratio": 1
+      },
+      "usage": {
+        "promptTokens": 8669,
+        "completionTokens": 2095,
+        "reasoningTokens": 1117,
+        "cost": 0.038288
+      }
+    },
+    {
+      "pdfPage": 12,
+      "printedPage": "14",
+      "linesA": 9,
+      "linesB": 9,
+      "lines": 9,
+      "disagreements": 2,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 356,
+        "layer": 356,
+        "ratio": 1
+      },
+      "usage": {
+        "promptTokens": 8714,
+        "completionTokens": 1738,
+        "reasoningTokens": 850,
+        "cost": 0.034808
+      }
+    },
+    {
+      "pdfPage": 13,
+      "printedPage": "15",
+      "linesA": 10,
+      "linesB": 10,
+      "lines": 10,
+      "disagreements": 2,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 403,
+        "layer": 410,
+        "ratio": 0.9829268292682927
+      },
+      "usage": {
+        "promptTokens": 8708,
+        "completionTokens": 5088,
+        "reasoningTokens": 4006,
+        "cost": 0.068296
+      }
+    },
+    {
+      "pdfPage": 14,
+      "printedPage": "16",
+      "linesA": 13,
+      "linesB": 13,
+      "lines": 13,
+      "disagreements": 0,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 402,
+        "layer": 410,
+        "ratio": 0.9804878048780488
+      },
+      "usage": {
+        "promptTokens": 5206,
+        "completionTokens": 957,
+        "reasoningTokens": 0,
+        "cost": 0.019982
+      }
+    },
+    {
+      "pdfPage": 15,
+      "printedPage": "17",
+      "linesA": 14,
+      "linesB": 14,
+      "lines": 14,
+      "disagreements": 0,
+      "lowConfidence": 0,
+      "letters": {
+        "reading": 352,
+        "layer": 352,
+        "ratio": 1
+      },
+      "usage": {
+        "promptTokens": 5206,
+        "completionTokens": 933,
+        "reasoningTokens": 0,
+        "cost": 0.019742
+      }
+    }
+  ],
+  "structure": {
+    "attempts": 1,
+    "sections": 17,
+    "sentences": 208,
+    "doubts": 7
+  },
+  "flags": [
+    {
+      "page": 9,
+      "level": "warning",
+      "code": "line-count",
+      "message": "the readings have 12 and 11 lines (a line skipped or merged in one; see its disagreements)"
+    },
+    {
+      "page": 11,
+      "level": "warning",
+      "code": "line-count",
+      "message": "the readings have 13 and 14 lines (a line skipped or merged in one; see its disagreements)"
+    }
+  ],
+  "diff": {
+    "against": "data/books/qisas/01-ibrahim.json",
+    "same": 197,
+    "removed": 10,
+    "added": 11
+  },
+  "usage": {
+    "promptTokens": 116277,
+    "completionTokens": 33889,
+    "reasoningTokens": 9101,
+    "cost": 0.571444
+  }
+}

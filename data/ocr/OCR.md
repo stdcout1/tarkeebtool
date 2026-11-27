@@ -3,6 +3,12 @@
 Everything for this experiment (branch `qisas-ocr`, merged into `master`) lives in `data/ocr/`: this write-up, the scripts (`scripts/`) and
 every system's raw output, scores and adjudication (`qisas-1/`).
 
+> **Correction (user, 2026-11-27).** The "hand transcription" used as the ground truth below was
+> itself made by an AI assistant from the page images, not typed by a person, and the 14
+> "ground-truth errors" were found and fixed the same way. So every score here measures
+> agreement with another machine reading, not accuracy. The AI book pipeline that followed
+> (`npm run books:ai`, results in `data/ai/qisas/01-ibrahim/`) is measured the same way.
+
 ## Verdict
 
 **Yes, as OCR plus a human proofread, but only with a GPU and with guards against silent text
@@ -97,7 +103,7 @@ Other quirks of the output:
 
 ### Ground-truth errors found
 
-The hand transcription had 14 errors in 13 sentences:
+The transcription (AI-made; see the correction at the top) had 14 errors in 13 sentences:
 
 - `جدًّا` for the printed `جدّا` (5×).
 - Missing or extra harakat: `تتكَلَّم`, `وهٰكَذا`, `إِذًا`, `سِكِّيْنا`, `جِبْرَئِيْل`, `بالذَّبْح`,
@@ -134,7 +140,7 @@ nothing about GPU speed, which was not measured. A 2B model should run a page in
   Word-generated and sparsely vowelled, with Qurʾānic quotations in Uthmani script inside ornate
   brackets. Printed page = PDF page + 2.
 - **Ground truth:** `data/sources/qisas-1/transcription.json` (until 2026-11-27
-  `data/books/qisas-1-ibrahim.json`), 184 lines typed by hand from the page images (165 prose,
+  `data/books/qisas-1-ibrahim.json`), 184 lines transcribed from the page images by an AI assistant (165 prose,
   19 with a Qurʾānic quotation). The seeded book is now its structured form,
   `data/books/qisas/` (`data/sources/qisas-1/CONVERSION.md`); OCR is still scored per line
   against the transcription.

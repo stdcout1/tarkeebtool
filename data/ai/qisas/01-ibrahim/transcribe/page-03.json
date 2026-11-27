@@ -1,0 +1,341 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 3,
+  "printedPage": "٥",
+  "a": {
+    "printedPage": "٥",
+    "lines": [
+      {
+        "text": "وكان يعرف أنّ الأصنام لا تتكَلَّم ولا تسمَع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان يعرف أنّ الأصنام لا تضُرّ ولا تنفَع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان يرى أنّ الذّباب يجلِس على الأصنام فلا تدفَع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان يرى الفَأْر يأكُل طَعام الأصنام فلا تمنَع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يَقُول في نَفْسه: لماذا يسجد النّاس للأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يسأل نفسه: لِماذا يسأل النّاس الأصنَام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "نَصيحَة إبراهيم",
+        "role": "heading",
+        "number": "3",
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يقول لِوالده:",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "يا أبي لماذا تعبُد هذه الأصنام؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ويا أبي لماذا تسجد لهذه الأصنام؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ويا أبي لماذا تسأَل هذه الأصنام؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "إنّ هذه الأصنام لا تتكلم ولا تسمع!",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وإنّ هذه الأصنام لا تضر ولا تنفع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولأَيِّ شَيْء تضَع لها الطّعام والشّراب.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وإنّ هذه الأصنام يا أبي لا تأكُل ولا تشرَب.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان آزر يغضَب ولا يفهَم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "٥",
+    "lines": [
+      {
+        "text": "وكان يعرف أنّ الأصنام لا تتكَلَّم ولا تسمَع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان يعرف أنّ الأصنام لا تضُرّ ولا تنفَع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان يرى أنّ الذّباب يجلِس على الأصنام فلا تدفَع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان يرى الفَأْر يأكُل طَعام الأصنام فلا تمنَع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يَقُول في نَفْسه: لماذا يسجد النّاس للأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يسأل نفسه: لِماذا يسأل النّاس الأصنَام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "نَصيحَة إبراهيم",
+        "role": "heading",
+        "number": "3",
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يقول لِوالده:",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "يا أبي لماذا تعبُد هذه الأصنام؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ويا أبي لماذا تسجد لهذه الأصنام؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ويا أبي لماذا تسأَل هذه الأصنام؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "إنّ هذه الأصنام لا تتكلم ولا تسمع!",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وإنّ هذه الأصنام لا تضر ولا تنفع.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولأيِّ شَيْء تضَع لها الطّعام والشّراب.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وإنّ هذه الأصنام يا أبي لا تأكُل ولا تشرَب.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان آزر يغضَب ولا يفهَم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [
+    {
+      "id": "d1",
+      "after": "وإنّ هذه الأصنام لا تضر ولا تنفع.",
+      "a": {
+        "text": "ولأَيِّ شَيْء تضَع لها الطّعام والشّراب.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "b": {
+        "text": "ولأيِّ شَيْء تضَع لها الطّعام والشّراب.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "verdict": {
+        "id": "d1",
+        "choice": "a",
+        "line": null,
+        "confidence": "high",
+        "reason": "Reading A includes the fatha printed above the hamza in ولأَيِّ, which reading B omits."
+      }
+    }
+  ],
+  "lines": [
+    {
+      "text": "وكان يعرف أنّ الأصنام لا تتكَلَّم ولا تسمَع.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان يعرف أنّ الأصنام لا تضُرّ ولا تنفَع.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان يرى أنّ الذّباب يجلِس على الأصنام فلا تدفَع.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان يرى الفَأْر يأكُل طَعام الأصنام فلا تمنَع.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان إبراهيم يَقُول في نَفْسه: لماذا يسجد النّاس للأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان إبراهيم يسأل نفسه: لِماذا يسأل النّاس الأصنَام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "نَصيحَة إبراهيم",
+      "role": "heading",
+      "number": "3",
+      "citations": []
+    },
+    {
+      "text": "وكان إبراهيم يقول لِوالده:",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "يا أبي لماذا تعبُد هذه الأصنام؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ويا أبي لماذا تسجد لهذه الأصنام؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ويا أبي لماذا تسأَل هذه الأصنام؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "إنّ هذه الأصنام لا تتكلم ولا تسمع!",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وإنّ هذه الأصنام لا تضر ولا تنفع.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ولأَيِّ شَيْء تضَع لها الطّعام والشّراب.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وإنّ هذه الأصنام يا أبي لا تأكُل ولا تشرَب.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان آزر يغضَب ولا يفهَم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 8528,
+    "completionTokens": 1451,
+    "reasoningTokens": 423,
+    "cost": 0.031566
+  }
+}

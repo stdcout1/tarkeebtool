@@ -1,0 +1,305 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 10,
+  "printedPage": "١٢",
+  "a": {
+    "printedPage": "١٢",
+    "lines": [
+      {
+        "text": "وقال: أنا أُحيي وأُميت، قتَلتُ رجلا وتركتُ رجلا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان الملِك بليدا جدّا، وكَذلك كُلّ مُشْرِك.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأراد إبراهيم أن يّفهم الملك ويفهم قومه، فقال إبراهيم للملك:",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿فَإِنَّ اللَّهَ يَأْتِي بِالشَّمْسِ مِنَ الْمَشْرِقِ فَأْتِ بِهَا مِنَ الْمَغْرِبِ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["البقرة ٢٥٨"]
+      },
+      {
+        "text": "فتحيّر الملك وسكت. وخجِل الملك وما وجَد جوابا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "دعوة الوالد",
+        "role": "heading",
+        "number": "11",
+        "citations": []
+      },
+      {
+        "text": "وأراد إبراهيم أن يدعو والده أيضا، فقال له: ﴿يَا أَبَتِ لِمَ تَعْبُدُ مَا لَا يَسْمَعُ وَلَا يُبْصِرُ وَلَا يُغْنِي عَنْكَ شَيْئًا﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["مريم ٤٢"]
+      },
+      {
+        "text": "ولِمَ تعبُد ما لا ينفع ولا يضر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿يَا أَبَتِ لَا تَعْبُدِ الشَّيْطَانَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["مريم ٤٤"]
+      },
+      {
+        "text": "يا أبتِ! اعبُدِ الرّحمن.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وغضِب والد إبراهيم وقال أنا أضرِبك، فاترُكني ولا تقُل شيئا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم حليما، فقال لوالده: ﴿سَلَامٌ عَلَيْكَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["مريم ٤٧"]
+      },
+      {
+        "text": "وقال له: أنا أذهَب من هُنا وأدعو ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وتأسّف إبراهيم جدّا وأراد أن يذهب إلى بلد آخر ويعبُد ربّه ويدعو النّاس إلى الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "١٢",
+    "lines": [
+      {
+        "text": "وقال: أنا أُحيي وأُميت، قتَلتُ رجلا وتركتُ رجلا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان الملِك بليدا جدّا، وكَذلك كُلّ مُشْرِك.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأراد إبراهيم أن يّفهم الملك ويفهم قومه، فقال إبراهيم للملك:",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿فَإِنَّ اللَّهَ يَأْتِي بِالشَّمْسِ مِنَ الْمَشْرِقِ فَأْتِ بِهَا مِنَ الْمَغْرِبِ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["البقرة ٢٥٨"]
+      },
+      {
+        "text": "فتحيّر الملك وسكت. وخجِل الملك وما وجَد جوابا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "دعوة الوالد",
+        "role": "heading",
+        "number": "11",
+        "citations": []
+      },
+      {
+        "text": "وأراد إبراهيم أن يدعو والده أيضا، فقال له: ﴿يَا أَبَتِ لِمَ تَعْبُدُ مَا لَا يَسْمَعُ وَلَا يُبْصِرُ وَلَا يُغْنِي عَنْكَ شَيْئًا﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["مريم ٤٢"]
+      },
+      {
+        "text": "ولِمَ تعبُد ما لا ينفع ولا يضر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿يَا أَبَتِ لَا تَعْبُدِ الشَّيْطَانَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["مريم ٤٤"]
+      },
+      {
+        "text": "يا أبتِ! اعبُدِ الرّحمن.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وغضِب والد إبراهيم وقال أنا أضرِبك، فاترُكني ولا تقُل شيئا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم حليما، فقال لوالده: ﴿سَلَامٌ عَلَيْكَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["مريم ٤٧"]
+      },
+      {
+        "text": "وقال له: أنا أذهَب من هُنا وأدعو ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وتأسّف إبراهيم جدًّا وأراد أن يذهب إلى بلد آخر ويعبُد ربّه ويدعو النّاس إلى الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [
+    {
+      "id": "d1",
+      "after": "وقال له: أنا أذهَب من هُنا وأدعو ربّي.",
+      "a": {
+        "text": "وتأسّف إبراهيم جدّا وأراد أن يذهب إلى بلد آخر ويعبُد ربّه ويدعو النّاس إلى الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "b": {
+        "text": "وتأسّف إبراهيم جدًّا وأراد أن يذهب إلى بلد آخر ويعبُد ربّه ويدعو النّاس إلى الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "verdict": {
+        "id": "d1",
+        "choice": "b",
+        "line": null,
+        "confidence": "high",
+        "reason": "The page clearly prints both a shadda and a fathatan on جدًّا in this line."
+      }
+    }
+  ],
+  "lines": [
+    {
+      "text": "وقال: أنا أُحيي وأُميت، قتَلتُ رجلا وتركتُ رجلا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان الملِك بليدا جدّا، وكَذلك كُلّ مُشْرِك.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وأراد إبراهيم أن يّفهم الملك ويفهم قومه، فقال إبراهيم للملك:",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "﴿فَإِنَّ اللَّهَ يَأْتِي بِالشَّمْسِ مِنَ الْمَشْرِقِ فَأْتِ بِهَا مِنَ الْمَغْرِبِ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["البقرة ٢٥٨"]
+    },
+    {
+      "text": "فتحيّر الملك وسكت. وخجِل الملك وما وجَد جوابا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "دعوة الوالد",
+      "role": "heading",
+      "number": "11",
+      "citations": []
+    },
+    {
+      "text": "وأراد إبراهيم أن يدعو والده أيضا، فقال له: ﴿يَا أَبَتِ لِمَ تَعْبُدُ مَا لَا يَسْمَعُ وَلَا يُبْصِرُ وَلَا يُغْنِي عَنْكَ شَيْئًا﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["مريم ٤٢"]
+    },
+    {
+      "text": "ولِمَ تعبُد ما لا ينفع ولا يضر.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "﴿يَا أَبَتِ لَا تَعْبُدِ الشَّيْطَانَ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["مريم ٤٤"]
+    },
+    {
+      "text": "يا أبتِ! اعبُدِ الرّحمن.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وغضِب والد إبراهيم وقال أنا أضرِبك، فاترُكني ولا تقُل شيئا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان إبراهيم حليما، فقال لوالده: ﴿سَلَامٌ عَلَيْكَ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["مريم ٤٧"]
+    },
+    {
+      "text": "وقال له: أنا أذهَب من هُنا وأدعو ربّي.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وتأسّف إبراهيم جدًّا وأراد أن يذهب إلى بلد آخر ويعبُد ربّه ويدعو النّاس إلى الله.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 8561,
+    "completionTokens": 1948,
+    "reasoningTokens": 717,
+    "cost": 0.036601999999999996
+  }
+}

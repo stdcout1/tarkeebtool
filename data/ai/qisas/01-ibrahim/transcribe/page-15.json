@@ -1,0 +1,281 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 15,
+  "printedPage": "١٧",
+  "a": {
+    "printedPage": "١٧",
+    "lines": [
+      {
+        "text": "صلّى الله على إبراهيم وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وصلّى الله على إسماعيل وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وصلّى الله على محمد وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "بيت المقدس",
+        "role": "heading",
+        "number": "16",
+        "citations": []
+      },
+      {
+        "text": "وكان لإبراهيم زَوج أُخْرَى اسمها سَارَة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان لإبراهيم ولد آخر من سارة، اسمه إسحاق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسكن إبراهيم في الشّام وسكن إسحاق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وبنى إسحاق بيتا لله في الشّام كما بنى أبوه وأخوه بيتا لله في مكة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وهذا المسجد الّذي بناه إسحاق في الشّام هو بيت المقدس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وهو المسجد الأَقْصَى الّذي بارَك الله حَوْله وبارك الله في أولاد إسحاق كما بارك في أولاد إسماعيل.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان فيهم أَنْبِيَاء ومُلُوك.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان لإسحاق ولد اسمه يعقوب وكان نبيّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان يعقوب له اثنا عَشَرَ ولدا، منهم يوسف بن يعقوب. ويوسف له قِصَّة عجيبة في القرآن.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وإليك هذه القصّة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "١٧",
+    "lines": [
+      {
+        "text": "صلّى الله على إبراهيم وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وصلّى الله على إسماعيل وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وصلّى الله على محمد وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "بيت المقدس",
+        "role": "heading",
+        "number": "16",
+        "citations": []
+      },
+      {
+        "text": "وكان لإبراهيم زَوج أُخْرَى اسمها سَارَة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان لإبراهيم ولد آخر من سارة، اسمه إسحاق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسكن إبراهيم في الشّام وسكن إسحاق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وبنى إسحاق بيتا لله في الشّام كما بنى أبوه وأخوه بيتا لله في مكة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وهذا المسجد الّذي بناه إسحاق في الشّام هو بيت المقدس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وهو المسجد الأَقْصَى الّذي بارَك الله حَوْله وبارك الله في أولاد إسحاق كما بارك في أولاد إسماعيل.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان فيهم أَنْبِيَاء ومُلُوك.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان لإسحاق ولد اسمه يعقوب وكان نبيّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان يعقوب له اثنا عَشَرَ ولدا، منهم يوسف بن يعقوب. ويوسف له قِصَّة عجيبة في القرآن.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وإليك هذه القصّة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [],
+  "lines": [
+    {
+      "text": "صلّى الله على إبراهيم وسلّم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وصلّى الله على إسماعيل وسلّم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وصلّى الله على محمد وسلّم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "بيت المقدس",
+      "role": "heading",
+      "number": "16",
+      "citations": []
+    },
+    {
+      "text": "وكان لإبراهيم زَوج أُخْرَى اسمها سَارَة.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان لإبراهيم ولد آخر من سارة، اسمه إسحاق.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وسكن إبراهيم في الشّام وسكن إسحاق.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وبنى إسحاق بيتا لله في الشّام كما بنى أبوه وأخوه بيتا لله في مكة.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وهذا المسجد الّذي بناه إسحاق في الشّام هو بيت المقدس.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وهو المسجد الأَقْصَى الّذي بارَك الله حَوْله وبارك الله في أولاد إسحاق كما بارك في أولاد إسماعيل.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان فيهم أَنْبِيَاء ومُلُوك.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان لإسحاق ولد اسمه يعقوب وكان نبيّا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان يعقوب له اثنا عَشَرَ ولدا، منهم يوسف بن يعقوب. ويوسف له قِصَّة عجيبة في القرآن.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وإليك هذه القصّة.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 5206,
+    "completionTokens": 933,
+    "reasoningTokens": 0,
+    "cost": 0.019742
+  }
+}

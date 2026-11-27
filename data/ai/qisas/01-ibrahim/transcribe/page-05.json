@@ -1,0 +1,281 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 5,
+  "printedPage": "٧",
+  "a": {
+    "printedPage": "٧",
+    "lines": [
+      {
+        "text": "وضرب إبراهيم الأصنام وكسر الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وترك إبراهيم الصّنم الأكبر وعلّق الفأس في عُنُقه.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "من فعل هذا؟",
+        "role": "heading",
+        "number": "5",
+        "citations": []
+      },
+      {
+        "text": "ورجَع النّاس ودخلوا في بيت الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأراد النّاس أن يسجدوا للأصنام لأنّه يوم عيد.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولكن تعجّب النّاس ودُهِشوا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وتأسّف النّاس وغضبوا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿قَالُوا مَنْ فَعَلَ هَٰذَا بِآلِهَتِنَا﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٥٩"]
+      },
+      {
+        "text": "﴿قَالُوا سَمِعْنَا فَتًى يَذْكُرُهُمْ يُقَالُ لَهُ إِبْرَاهِيمُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٠"]
+      },
+      {
+        "text": "﴿قَالُوا أَأَنْتَ فَعَلْتَ هَٰذَا بِآلِهَتِنَا يَا إِبْرَاهِيمُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٢"]
+      },
+      {
+        "text": "﴿قَالَ بَلْ فَعَلَهُ كَبِيرُهُمْ هَٰذَا فَاسْأَلُوهُمْ إِنْ كَانُوا يَنْطِقُونَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٣"]
+      },
+      {
+        "text": "وكان النّاس يعرِفون أنّ الأصنام حِجارة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانوا يعرفون أنّ الحجارة لا تسمع ولا تنطِق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانوا يعرفون أن الصّنم الأَكْبَرَ أيضًا حَجَر وأنّ الصّنم الأكبر لا يقدِر أن يمشِي ويتحرّك وأنّ الصّنم الأكبر لا يقدِر أن يكسِر الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "٧",
+    "lines": [
+      {
+        "text": "وضرب إبراهيم الأصنام وكسر الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وترك إبراهيم الصّنم الأكبر وعلّق الفأس في عُنُقه.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "من فعل هذا؟",
+        "role": "heading",
+        "number": "5",
+        "citations": []
+      },
+      {
+        "text": "ورجَع النّاس ودخلوا في بيت الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأراد النّاس أن يسجدوا للأصنام لأنّه يوم عيد.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولكن تعجّب النّاس ودُهِشوا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وتأسّف النّاس وغضبوا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿قَالُوا مَنْ فَعَلَ هَٰذَا بِآلِهَتِنَا﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٥٩"]
+      },
+      {
+        "text": "﴿قَالُوا سَمِعْنَا فَتًى يَذْكُرُهُمْ يُقَالُ لَهُ إِبْرَاهِيمُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٠"]
+      },
+      {
+        "text": "﴿قَالُوا أَأَنْتَ فَعَلْتَ هَٰذَا بِآلِهَتِنَا يَا إِبْرَاهِيمُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٢"]
+      },
+      {
+        "text": "﴿قَالَ بَلْ فَعَلَهُ كَبِيرُهُمْ هَٰذَا فَاسْأَلُوهُمْ إِنْ كَانُوا يَنْطِقُونَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٣"]
+      },
+      {
+        "text": "وكان النّاس يعرِفون أنّ الأصنام حِجارة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانوا يعرفون أنّ الحجارة لا تسمع ولا تنطِق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانوا يعرفون أن الصّنم الأَكْبَرَ أيضًا حَجَر وأنّ الصّنم الأكبر لا يقدِر أن يمشِي ويتحرّك وأنّ الصّنم الأكبر لا يقدِر أن يكسِر الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [],
+  "lines": [
+    {
+      "text": "وضرب إبراهيم الأصنام وكسر الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وترك إبراهيم الصّنم الأكبر وعلّق الفأس في عُنُقه.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "من فعل هذا؟",
+      "role": "heading",
+      "number": "5",
+      "citations": []
+    },
+    {
+      "text": "ورجَع النّاس ودخلوا في بيت الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وأراد النّاس أن يسجدوا للأصنام لأنّه يوم عيد.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ولكن تعجّب النّاس ودُهِشوا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وتأسّف النّاس وغضبوا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "﴿قَالُوا مَنْ فَعَلَ هَٰذَا بِآلِهَتِنَا﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الأنبياء ٥٩"]
+    },
+    {
+      "text": "﴿قَالُوا سَمِعْنَا فَتًى يَذْكُرُهُمْ يُقَالُ لَهُ إِبْرَاهِيمُ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الأنبياء ٦٠"]
+    },
+    {
+      "text": "﴿قَالُوا أَأَنْتَ فَعَلْتَ هَٰذَا بِآلِهَتِنَا يَا إِبْرَاهِيمُ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الأنبياء ٦٢"]
+    },
+    {
+      "text": "﴿قَالَ بَلْ فَعَلَهُ كَبِيرُهُمْ هَٰذَا فَاسْأَلُوهُمْ إِنْ كَانُوا يَنْطِقُونَ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الأنبياء ٦٣"]
+    },
+    {
+      "text": "وكان النّاس يعرِفون أنّ الأصنام حِجارة.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكانوا يعرفون أنّ الحجارة لا تسمع ولا تنطِق.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكانوا يعرفون أن الصّنم الأَكْبَرَ أيضًا حَجَر وأنّ الصّنم الأكبر لا يقدِر أن يمشِي ويتحرّك وأنّ الصّنم الأكبر لا يقدِر أن يكسِر الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 5206,
+    "completionTokens": 1141,
+    "reasoningTokens": 0,
+    "cost": 0.021822
+  }
+}

@@ -8,3 +8,15 @@ export function databaseUrl(): string {
   }
   return url;
 }
+
+/** The OpenRouter key for the AI book pipeline (npm run books:ai), from the gitignored .env. */
+export function openRouterKey(): string {
+  const key = process.env.OR_API_KEY;
+  if (!key) {
+    throw new Error(
+      'OR_API_KEY is not set. Put it in the gitignored .env (direnv loads it through .envrc), ' +
+        'or export it in your shell.',
+    );
+  }
+  return key;
+}

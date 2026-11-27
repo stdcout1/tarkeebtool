@@ -1,0 +1,287 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 8,
+  "printedPage": "١٠",
+  "a": {
+    "printedPage": "١٠",
+    "lines": [
+      {
+        "text": "شيء.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ربّي الله",
+        "role": "heading",
+        "number": "8",
+        "citations": []
+      },
+      {
+        "text": "وعرف إبراهيم أن الله ربّه لأنّ الله حيّ لا يموت، وأن الله باق لا يغيب، وأن الله قويّ لا يغلبه شيء.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وعرَف إبراهيم أنّ الله ربّ الكوكب، وأنّ الله رب القمر، وأنّ الله رب الشمس، وأنّ الله ربّ العالمين.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وهدى الله إبراهيم وجعله نبيّا وخَليلا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأمر الله إبراهيم أن يّدعُو قَومه ويمنعهم من عبادة الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "دعوة إبراهيم",
+        "role": "heading",
+        "number": "9",
+        "citations": []
+      },
+      {
+        "text": "ودعا إبراهيم قومه إلى الله ومنَعهم من عبادة الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم لقومه: ما تعبدون؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿قَالُوا نَعْبُدُ أَصْنَامًا﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الشعراء ٧١"]
+      },
+      {
+        "text": "قال إبراهيم: ﴿هَلْ يَسْمَعُونَكُمْ إِذْ تَدْعُونَ أَوْ يَنْفَعُونَكُمْ أَوْ يَضُرُّونَ قَالُوا بَلْ وَجَدْنَا آبَاءَنَا كَذَٰلِكَ يَفْعَلُونَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الشعراء ٧٢–٧٤"]
+      },
+      {
+        "text": "قال إبراهيم: فأنا لا أعبد هذه الأصنام، بل أنا عدوّ لهذه الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "أنا أعبد رب العالمين ﴿الَّذِي خَلَقَنِي فَهُوَ يَهْدِينِ وَالَّذِي هُوَ يُطْعِمُنِي",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "١٠",
+    "lines": [
+      {
+        "text": "شيء.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ربّي الله",
+        "role": "heading",
+        "number": "8",
+        "citations": []
+      },
+      {
+        "text": "وعرف إبراهيم أن الله ربّه لأنّ الله حيّ لا يموت، وأن الله باق لا يغيب، وأن الله قويّ لا يغلبه شيء.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وعرَف إبراهيم أنّ الله ربّ الكوكب، وأنّ الله رب القمر، وأنّ الله رب الشمس، وأنّ الله ربّ العالمين.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وهدى الله إبراهيم وجعله نبيّا وخَلِيلا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأمر الله إبراهيم أن يّدعُو قَومه ويمنعهم من عبادة الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "دعوة إبراهيم",
+        "role": "heading",
+        "number": "9",
+        "citations": []
+      },
+      {
+        "text": "ودعا إبراهيم قومه إلى الله ومنَعهم من عبادة الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم لقومه: ما تعبدون؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿قَالُوا نَعْبُدُ أَصْنَامًا﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الشعراء ٧١"]
+      },
+      {
+        "text": "قال إبراهيم: ﴿هَلْ يَسْمَعُونَكُمْ إِذْ تَدْعُونَ أَوْ يَنْفَعُونَكُمْ أَوْ يَضُرُّونَ قَالُوا بَلْ وَجَدْنَا آبَاءَنَا كَذَٰلِكَ يَفْعَلُونَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الشعراء ٧٢–٧٤"]
+      },
+      {
+        "text": "قال إبراهيم: فأنا لا أعبد هذه الأصنام، بل أنا عدوّ لهذه الأصنام.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "أنا أعبد رب العالمين ﴿الَّذِي خَلَقَنِي فَهُوَ يَهْدِينِ وَالَّذِي هُوَ يُطْعِمُنِي",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [
+    {
+      "id": "d1",
+      "after": "وعرَف إبراهيم أنّ الله ربّ الكوكب، وأنّ الله رب القمر، وأنّ الله رب الشمس، وأنّ الله ربّ العالمين.",
+      "a": {
+        "text": "وهدى الله إبراهيم وجعله نبيّا وخَليلا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "b": {
+        "text": "وهدى الله إبراهيم وجعله نبيّا وخَلِيلا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "verdict": {
+        "id": "d1",
+        "choice": "b",
+        "line": null,
+        "confidence": "high",
+        "reason": "The page prints both a fatha on the khāʾ and a kasra under the lām in وخَلِيلا."
+      }
+    }
+  ],
+  "lines": [
+    {
+      "text": "شيء.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ربّي الله",
+      "role": "heading",
+      "number": "8",
+      "citations": []
+    },
+    {
+      "text": "وعرف إبراهيم أن الله ربّه لأنّ الله حيّ لا يموت، وأن الله باق لا يغيب، وأن الله قويّ لا يغلبه شيء.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وعرَف إبراهيم أنّ الله ربّ الكوكب، وأنّ الله رب القمر، وأنّ الله رب الشمس، وأنّ الله ربّ العالمين.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وهدى الله إبراهيم وجعله نبيّا وخَلِيلا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وأمر الله إبراهيم أن يّدعُو قَومه ويمنعهم من عبادة الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "دعوة إبراهيم",
+      "role": "heading",
+      "number": "9",
+      "citations": []
+    },
+    {
+      "text": "ودعا إبراهيم قومه إلى الله ومنَعهم من عبادة الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال إبراهيم لقومه: ما تعبدون؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "﴿قَالُوا نَعْبُدُ أَصْنَامًا﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الشعراء ٧١"]
+    },
+    {
+      "text": "قال إبراهيم: ﴿هَلْ يَسْمَعُونَكُمْ إِذْ تَدْعُونَ أَوْ يَنْفَعُونَكُمْ أَوْ يَضُرُّونَ قَالُوا بَلْ وَجَدْنَا آبَاءَنَا كَذَٰلِكَ يَفْعَلُونَ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الشعراء ٧٢–٧٤"]
+    },
+    {
+      "text": "قال إبراهيم: فأنا لا أعبد هذه الأصنام، بل أنا عدوّ لهذه الأصنام.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "أنا أعبد رب العالمين ﴿الَّذِي خَلَقَنِي فَهُوَ يَهْدِينِ وَالَّذِي هُوَ يُطْعِمُنِي",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 8547,
+    "completionTokens": 1388,
+    "reasoningTokens": 284,
+    "cost": 0.030974
+  }
+}

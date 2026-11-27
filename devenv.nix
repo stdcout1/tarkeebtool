@@ -43,6 +43,9 @@ in
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
     pkgs.tmux
 
+    # PDF pages as images for the AI book pipeline (npm run books:ai): pdftoppm, pdfinfo, pdftotext
+    pkgs.poppler-utils
+
     # native addon toolchain (node-gyp) for any deps without prebuilt binaries
     pkgs.python3
     pkgs.gcc

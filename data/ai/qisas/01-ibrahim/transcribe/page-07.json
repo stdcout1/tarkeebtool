@@ -1,0 +1,299 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 7,
+  "printedPage": "٩",
+  "a": {
+    "printedPage": "٩",
+    "lines": [
+      {
+        "text": "وتحيّروا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "من ربّي",
+        "role": "heading",
+        "number": "7",
+        "citations": []
+      },
+      {
+        "text": "وذاتَ ليلة رأى كَوْكَبا فقال: هذا ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولمّا غاب الكوكب قال إبراهيم: لا! هذا ليس بربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ورأى إبراهيم القَمَر فقال: هذا ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولمّا غاب القمر قال إبراهيم: لا! هذا ليس ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وطلعت الشَّمْس فقال إبراهيم: ﴿هَٰذَا رَبِّي هَٰذَا أَكْبَرُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنعام ٧٨"]
+      },
+      {
+        "text": "ولمّا غابت الشَّمْس في اللَّيْل قال إبراهيم: لا! هذا ليس ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "إنّ الله حيّ لا يموت. إنّ الله باق لا يغِيب. إنّ الله قويّ لا يغلِبه شيء.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "والكوكب ضَعِيف يغلِبه الصّبْح.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "والقمر ضعيف تغلبه الشّمس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "والشّمس ضعيفة يغلبها اللّيل ويغلِبها الغَيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولا ينصُرني الكَوْكَب لأنّه ضعيف.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولا تنصرني الشّمس لأنّها ضعيفة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وينصرني الله لأنّ الله حيّ لا يمُوت وباقٍ لا يغيب وقويّ لا يغلبه",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "٩",
+    "lines": [
+      {
+        "text": "وتحيّروا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "من ربّي",
+        "role": "heading",
+        "number": "7",
+        "citations": []
+      },
+      {
+        "text": "وذاتَ ليلة رأى كَوْكَبا فقال: هذا ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولمّا غاب الكوكب قال إبراهيم: لا! هذا ليس بربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ورأى إبراهيم القَمَر فقال: هذا ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولمّا غاب القمر قال إبراهيم: لا! هذا ليس ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وطلعت الشَّمْس فقال إبراهيم: ﴿هَٰذَا رَبِّي هَٰذَا أَكْبَرُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنعام ٧٨"]
+      },
+      {
+        "text": "ولمّا غابت الشَّمْس في اللَّيْل قال إبراهيم: لا! هذا ليس ربّي.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "إنّ الله حيّ لا يموت. إنّ الله باق لا يغِيب. إنّ الله قويّ لا يغلِبه شيء.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "والكوكب ضَعِيف يغلِبه الصّبْح.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "والقمر ضعيف تغلبه الشّمس.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "والشّمس ضعيفة يغلبها اللّيل ويغلِبها الغَيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولا ينصُرني الكَوْكَب لأنّه ضعيف.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولا تنصرني الشّمس لأنّها ضعيفة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وينصرني الله لأنّ الله حيّ لا يمُوت وباقٍ لا يغيب وقويّ لا يغلبه",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [],
+  "lines": [
+    {
+      "text": "وتحيّروا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "من ربّي",
+      "role": "heading",
+      "number": "7",
+      "citations": []
+    },
+    {
+      "text": "وذاتَ ليلة رأى كَوْكَبا فقال: هذا ربّي.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ولمّا غاب الكوكب قال إبراهيم: لا! هذا ليس بربّي.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ورأى إبراهيم القَمَر فقال: هذا ربّي.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ولمّا غاب القمر قال إبراهيم: لا! هذا ليس ربّي.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وطلعت الشَّمْس فقال إبراهيم: ﴿هَٰذَا رَبِّي هَٰذَا أَكْبَرُ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الأنعام ٧٨"]
+    },
+    {
+      "text": "ولمّا غابت الشَّمْس في اللَّيْل قال إبراهيم: لا! هذا ليس ربّي.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "إنّ الله حيّ لا يموت. إنّ الله باق لا يغِيب. إنّ الله قويّ لا يغلِبه شيء.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "والكوكب ضَعِيف يغلِبه الصّبْح.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "والقمر ضعيف تغلبه الشّمس.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "والشّمس ضعيفة يغلبها اللّيل ويغلِبها الغَيم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ولا ينصُرني الكَوْكَب لأنّه ضعيف.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ولا تنصرني الشّمس لأنّها ضعيفة.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وينصرني الله لأنّ الله حيّ لا يمُوت وباقٍ لا يغيب وقويّ لا يغلبه",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 5206,
+    "completionTokens": 1044,
+    "reasoningTokens": 0,
+    "cost": 0.020852
+  }
+}

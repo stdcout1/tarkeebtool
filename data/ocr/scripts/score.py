@@ -1,4 +1,4 @@
-"""Score OCR output for Qiṣaṣ story 1 against the hand transcription (data/books).
+"""Score OCR output for Qiṣaṣ story 1 against the transcription (data/sources; AI-made, unverified).
 
 Usage: python score.py [--corrections GT_CORRECTIONS_JSON] BOOK_JSON OUT_JSON SYSTEM_DIR [...]
 Each SYSTEM_DIR holds page-NN.txt (PDF page numbers; printed page = PDF page + PAGE_OFFSET).

@@ -1,0 +1,65 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 1,
+  "printedPage": "٣",
+  "a": {
+    "printedPage": "٣",
+    "lines": [
+      {
+        "text": "من كسر الأصنام",
+        "role": "title",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قصّة سيّدنا إبراهيم",
+        "role": "title",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "٣",
+    "lines": [
+      {
+        "text": "من كسر الأصنام",
+        "role": "title",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قصّة سيّدنا إبراهيم",
+        "role": "title",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [],
+  "lines": [
+    {
+      "text": "من كسر الأصنام",
+      "role": "title",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قصّة سيّدنا إبراهيم",
+      "role": "title",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 5206,
+    "completionTokens": 130,
+    "reasoningTokens": 0,
+    "cost": 0.011712
+  }
+}

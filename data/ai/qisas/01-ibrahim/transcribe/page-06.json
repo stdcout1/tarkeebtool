@@ -1,0 +1,269 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 6,
+  "printedPage": "٨",
+  "a": {
+    "printedPage": "٨",
+    "lines": [
+      {
+        "text": "فقالوا لإبراهيم: أنت تعلم أنّ الأصنام لا تنطق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: فكيف تعبُدون الأصنام وإنّها لا تضُرّ ولا تنفَع؟ وكيف تسألون الأصنام وإنّها لا تنطِق ولا تسمع؟ إلّا تفهمون شيئًا؟ أفلا تعقلون؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسكت النّاس وخجِلوا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "نار باردة",
+        "role": "heading",
+        "number": "6",
+        "citations": []
+      },
+      {
+        "text": "اجتمع النّاس وقالوا: ماذا نفعَل؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "إنّ إبراهيم كسر الأصنام وأَهان الآلِهَة!",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسأل النّاس: ما عِقاب إبراهيم؟ ما جَزاء إبراهيم؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "كان الجواب ﴿قَالُوا حَرِّقُوهُ وَانْصُرُوا آلِهَتَكُمْ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٨"]
+      },
+      {
+        "text": "وهٰكَذا كان: أَوقَدوا نارا وأَلْقَوا فيها إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولكنّ الله نصَر إبراهيم وقال للنّار: ﴿يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَىٰ إِبْرَاهِيمَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٩"]
+      },
+      {
+        "text": "وهكذا كان، كانتِ النّار بَرْدا وسَلاما على إبراهيم ورأى النّاس أنّ النّار لا تضر إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ورأى النّاس أنّ إبراهيم مَسْرُور وأنّ إبراهيم سالِم ودُهِش النّاس",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "٨",
+    "lines": [
+      {
+        "text": "فقالوا لإبراهيم: أنت تعلم أنّ الأصنام لا تنطق.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: فكيف تعبُدون الأصنام وإنّها لا تضُرّ ولا تنفَع؟ وكيف تسألون الأصنام وإنّها لا تنطِق ولا تسمع؟ إلّا تفهمون شيئًا؟ أفلا تعقلون؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسكت النّاس وخجِلوا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "نار باردة",
+        "role": "heading",
+        "number": "6",
+        "citations": []
+      },
+      {
+        "text": "اجتمع النّاس وقالوا: ماذا نفعَل؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "إنّ إبراهيم كسر الأصنام وأَهان الآلِهَة!",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وسأل النّاس: ما عِقاب إبراهيم؟ ما جَزاء إبراهيم؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "كان الجواب ﴿قَالُوا حَرِّقُوهُ وَانْصُرُوا آلِهَتَكُمْ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٨"]
+      },
+      {
+        "text": "وهكَذا كان: أَوقَدوا نارا وأَلْقَوا فيها إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولكنّ الله نصَر إبراهيم وقال للنّار: ﴿يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَىٰ إِبْرَاهِيمَ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["الأنبياء ٦٩"]
+      },
+      {
+        "text": "وهكذا كان، كانتِ النّار بَرْدا وسَلاما على إبراهيم ورأى النّاس أنّ النّار لا تضر إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ورأى النّاس أنّ إبراهيم مَسْرُور وأنّ إبراهيم سالِم ودُهِش النّاس",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [
+    {
+      "id": "d1",
+      "after": "كان الجواب ﴿قَالُوا حَرِّقُوهُ وَانْصُرُوا آلِهَتَكُمْ﴾",
+      "a": {
+        "text": "وهٰكَذا كان: أَوقَدوا نارا وأَلْقَوا فيها إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "b": {
+        "text": "وهكَذا كان: أَوقَدوا نارا وأَلْقَوا فيها إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "verdict": {
+        "id": "d1",
+        "choice": "a",
+        "line": null,
+        "confidence": "high",
+        "reason": "The page prints a dagger alif over the هـ in وهٰكَذا, which reading A includes and reading B omits."
+      }
+    }
+  ],
+  "lines": [
+    {
+      "text": "فقالوا لإبراهيم: أنت تعلم أنّ الأصنام لا تنطق.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال إبراهيم: فكيف تعبُدون الأصنام وإنّها لا تضُرّ ولا تنفَع؟ وكيف تسألون الأصنام وإنّها لا تنطِق ولا تسمع؟ إلّا تفهمون شيئًا؟ أفلا تعقلون؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وسكت النّاس وخجِلوا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "نار باردة",
+      "role": "heading",
+      "number": "6",
+      "citations": []
+    },
+    {
+      "text": "اجتمع النّاس وقالوا: ماذا نفعَل؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "إنّ إبراهيم كسر الأصنام وأَهان الآلِهَة!",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وسأل النّاس: ما عِقاب إبراهيم؟ ما جَزاء إبراهيم؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "كان الجواب ﴿قَالُوا حَرِّقُوهُ وَانْصُرُوا آلِهَتَكُمْ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الأنبياء ٦٨"]
+    },
+    {
+      "text": "وهٰكَذا كان: أَوقَدوا نارا وأَلْقَوا فيها إبراهيم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ولكنّ الله نصَر إبراهيم وقال للنّار: ﴿يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَىٰ إِبْرَاهِيمَ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["الأنبياء ٦٩"]
+    },
+    {
+      "text": "وهكذا كان، كانتِ النّار بَرْدا وسَلاما على إبراهيم ورأى النّاس أنّ النّار لا تضر إبراهيم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ورأى النّاس أنّ إبراهيم مَسْرُور وأنّ إبراهيم سالِم ودُهِش النّاس",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 8554,
+    "completionTokens": 1468,
+    "reasoningTokens": 401,
+    "cost": 0.031788
+  }
+}

@@ -1,8 +1,8 @@
 # The book format (`tarkeeb-book/1`)
 
 This is how a book gets into Tarkeeb. The seed imports every book in `data/books/`. An import
-pipeline (OCR → structure, or a publisher's source file) should write this format and nothing
-else. The format is defined by the Zod schemas in `packages/core/src/books/format.ts`. The JSON
+pipeline (the AI pipeline below, or a publisher's source file) should write this format and
+nothing else. The format is defined by the Zod schemas in `packages/core/src/books/format.ts`. The JSON
 Schemas beside this file, `book-format/book.schema.json` and `book-format/chapter.schema.json`,
 are generated from them (`npm run book-schema`; a test fails if they drift).
 
@@ -135,6 +135,64 @@ Therefore:
 - A book no file names any more is removed by the seed if no one has work in it; otherwise it
   stays, and the seed says so.
 
+## Making a chapter with the AI pipeline
+
+`npm run books:ai` turns a PDF the maintainer supplies into one chapter file, checks it, and
+imports the book. It is for the maintainer, not learners. It needs `OR_API_KEY` (OpenRouter) in
+the gitignored `.env`, and poppler from the devenv shell.
+
+```sh
+npm run books:ai -- <pdf> data/books/<slug>/<NN-name>.json [options]
+npm run books:ai -- "research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf" data/books/qisas/01-ibrahim.json --scratch
+```
+
+The second argument is the file to write: a chapter file in a book folder. Its folder names the
+book (its `book.json` gives the names and the chapters already there). If the chapter is new,
+it is appended to `book.json`. If there is no `book.json`, one is made from the title page.
+
+| option | |
+|---|---|
+| `--scratch` | Leave `data/books/` alone. Write a scratch book `<slug>-ai` (the target's `book.json` holding only this chapter) under `data/ai/` and import that, to compare with the book as it is. |
+| `--no-import` | Stop after writing and checking the files. |
+| `--force` | Import even though a check failed or a verdict was unsure. |
+| `--pages 5,7-9` | Read these PDF pages again; the others come from the cache. |
+| `--fresh` | Read every page again and structure again. |
+| `--model <id>` | Another OpenRouter model (default `google/gemini-4-argon`). |
+| `--concurrency <n>` | Pages read at once (default 2; new OpenRouter accounts get 20 requests a minute). |
+
+What it does:
+
+1. **Renders each page** to images (`pdftoppm`). The model never sees the PDF itself, so it
+   can't take text from the text layer.
+2. **Reads each page twice**, independently: one paragraph per entry, exactly as printed, only
+   the harakat the page prints, the heading number and any Qurʾān citation kept apart, Qurʾān
+   verses in plain vowelled spelling. A third call looks at the page again for every line the
+   two readings disagree on, and decides.
+3. **Checks each page**: no repeated-token loop, the two readings' line counts, the letter count
+   against the text layer's (within 10%), page numbers, and `checkImportText`.
+4. **Structures the chapter.** The model splits the paragraphs into sections and sentences by
+   the rules above (one sentence per entry, headings kept as `kind: "heading"` sentences, no
+   English titles). A program checks that the sentences, joined with single spaces, are the
+   paragraphs joined the same way, so the model can only split, never edit. `page`, `origin`
+   (`"gemini-4-argon p.4 l.3 (1/2)"`) and `quote` are worked out by the program.
+5. **Writes** the chapter (and `book.json`), checks the book as the importer reads it, and
+   **imports** it, unless a check failed (see `--force`). The importer still refuses to move
+   learners' work.
+
+Everything else goes into `data/ai/<slug>/<NN-name>/`, kept so a person can review it and a rerun
+costs nothing:
+
+- **`review.md`** is what a person checks against the page, first. It lists every disagreement
+  between the two readings with the verdict, the failed checks, the sentence splits worth a
+  glance, and, if the target file exists, how the new text differs from it.
+- `report.json` has the counts, checks and cost per page.
+- `transcribe/page-NN.json` holds both readings, the disagreements and the final lines.
+  `text/page-NN.txt` has the final lines only.
+- `structure.json` is the model's structure.
+
+Text both readings agree on is likelier to be right, but nobody has proven it right. Nothing the
+pipeline writes is proofread.
+
 ## Commands
 
 - `npm run books:check` checks every book in `data/books` without a database and prints each
@@ -144,6 +202,7 @@ Therefore:
   prunes as above.
 - `npm run db:import -- <path>` imports one book file or folder into `DATABASE_URL`.
 - `npm run book-schema` regenerates the JSON Schemas after a change to `format.ts`.
+- `npm run books:ai -- <pdf> <chapter file>` makes a chapter from a PDF (above).
 
 The old flat shape (`{ slug, title, sentences: [{ position, text, reference, analysis }] }`)
 is still read, so old files keep importing. Write new books in this format.

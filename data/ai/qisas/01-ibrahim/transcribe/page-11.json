@@ -1,0 +1,311 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 11,
+  "printedPage": "١٣",
+  "a": {
+    "printedPage": "١٣",
+    "lines": [
+      {
+        "text": "إلى مكة",
+        "role": "heading",
+        "number": "12",
+        "citations": []
+      },
+      {
+        "text": "وغضب قوم إبراهيم وغضب الملك وغضب والد إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأراد إبراهيم أن يُسافِر إلى بلد آخر ويعبد فيه الله ويدعو النّاس إلى الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وخرج إبراهيم من بلده وودّع والده.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وقصد إبراهيم مكّة ومعه زَوْجه هاجَر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانت مكّة ليس فيها عَشَب ولا شَجَر،",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانت مكّة ليس فيها بِئْر ولا نَهْر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانت مكّة ليس فيها حَيَوَان ولا بَشَر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ووصَل إبراهيم إلى مكّة ونزل فيه.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وترك إبراهيم زوجه هاجر وولده إسماعيل.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولمّا أراد إبراهيم أن يذهب قالت زوجه هاجر: إلى أين يا سيّدي؟ أتترُكني هنا؟ أتتركني وليس هنا ماء ولا طعام؟ هل أمَرك الله بهذا؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: نَعَم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قالت هاجر: إِذًا لا يُضَيِّعُنا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "١٣",
+    "lines": [
+      {
+        "text": "إلى مكة",
+        "role": "heading",
+        "number": "12",
+        "citations": []
+      },
+      {
+        "text": "وغضب قوم إبراهيم وغضب الملك وغضب والد إبراهيم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأراد إبراهيم أن يُسافِر إلى بلد آخر ويعبد فيه الله ويدعو النّاس إلى الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وخرج إبراهيم من بلده وودّع والده.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وقصد إبراهيم مكّة ومعه زَوْجه هاجَر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانت مكّة ليس فيها عَشَب ولا شَجَر،",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانت مكّة ليس فيها بِئْر ولا نَهْر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانت مكّة ليس فيها حَيَوَان ولا بَشَر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ووصَل إبراهيم إلى مكّة ونزل فيه.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وترك إبراهيم زوجه هاجر وولده إسماعيل.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولمّا أراد إبراهيم أن يذهب قالت زوجه هاجر: إلى أين يا سيّدي؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "أتترُكني هنا؟ أتتركني وليس هنا ماء ولا طعام؟ هل أمَرك الله بهذا؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قال إبراهيم: نَعَم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "قالت هاجر: إِذًا لا يُضَيِّعُنا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [
+    {
+      "id": "d1",
+      "after": "وترك إبراهيم زوجه هاجر وولده إسماعيل.",
+      "a": null,
+      "b": {
+        "text": "ولمّا أراد إبراهيم أن يذهب قالت زوجه هاجر: إلى أين يا سيّدي؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "verdict": {
+        "id": "d1",
+        "choice": "neither",
+        "line": null,
+        "confidence": "high",
+        "reason": "This printed line runs to the full width of the text block and wraps onto the next line as a single paragraph, as captured in d2 by reading A."
+      }
+    },
+    {
+      "id": "d2",
+      "after": "وترك إبراهيم زوجه هاجر وولده إسماعيل.",
+      "a": {
+        "text": "ولمّا أراد إبراهيم أن يذهب قالت زوجه هاجر: إلى أين يا سيّدي؟ أتترُكني هنا؟ أتتركني وليس هنا ماء ولا طعام؟ هل أمَرك الله بهذا؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "b": {
+        "text": "أتترُكني هنا؟ أتتركني وليس هنا ماء ولا طعام؟ هل أمَرك الله بهذا؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "verdict": {
+        "id": "d2",
+        "choice": "a",
+        "line": null,
+        "confidence": "high",
+        "reason": "Reading A correctly joins the two wrapped printed lines of Hagar's speech into a single paragraph."
+      }
+    }
+  ],
+  "lines": [
+    {
+      "text": "إلى مكة",
+      "role": "heading",
+      "number": "12",
+      "citations": []
+    },
+    {
+      "text": "وغضب قوم إبراهيم وغضب الملك وغضب والد إبراهيم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وأراد إبراهيم أن يُسافِر إلى بلد آخر ويعبد فيه الله ويدعو النّاس إلى الله.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وخرج إبراهيم من بلده وودّع والده.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وقصد إبراهيم مكّة ومعه زَوْجه هاجَر.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكانت مكّة ليس فيها عَشَب ولا شَجَر،",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكانت مكّة ليس فيها بِئْر ولا نَهْر.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكانت مكّة ليس فيها حَيَوَان ولا بَشَر.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ووصَل إبراهيم إلى مكّة ونزل فيه.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وترك إبراهيم زوجه هاجر وولده إسماعيل.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ولمّا أراد إبراهيم أن يذهب قالت زوجه هاجر: إلى أين يا سيّدي؟ أتترُكني هنا؟ أتتركني وليس هنا ماء ولا طعام؟ هل أمَرك الله بهذا؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قال إبراهيم: نَعَم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "قالت هاجر: إِذًا لا يُضَيِّعُنا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 8669,
+    "completionTokens": 2095,
+    "reasoningTokens": 1117,
+    "cost": 0.038288
+  }
+}

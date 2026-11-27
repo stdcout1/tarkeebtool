@@ -1,0 +1,238 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 12,
+  "printedPage": "١٤",
+  "a": {
+    "printedPage": "١٤",
+    "lines": [
+      {
+        "text": "بئر زمزم",
+        "role": "heading",
+        "number": "13",
+        "citations": []
+      },
+      {
+        "text": "وعطِش إسماعيل مرّة وأرادت أُمّه أن تسقِيه ماء، ولكن أين الماء ومكّة ليس فيها بِئْر، ومكّة ليس فيها نَهْر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانت هاجَر تطلب الماء وتجرِي من الصّفا إلى المروة ومن المروة إلى الصّفا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ونصر الله هاجر ونصر إسماعيل فخلق لهما ماء وخرج الماء من الأرض وشرب إسماعيل وشربت هاجر وبقِي الماء، فكان بئر زمزم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "فبارك الله في زمزم وهذه هي البئر التّي يشرَب منها النّاس في الحجّ ويأتون بماءِ زمزمَ إلى بَلَدهم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "هل شربت ماء زمزم؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "رؤيا إبراهيم",
+        "role": "heading",
+        "number": "14",
+        "citations": []
+      },
+      {
+        "text": "وعاد إبراهيم إلى مكّة بعد مُدَّة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولقي إسماعيل ولقي هاجر وفرِح إبراهيم بولده إسماعيل. وكان إسماعيل ولدا صغيرا، يجري ويلعَب ويخرُج مع والده. وكان إبراهيم يُحِبّ إسماعيل جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "١٤",
+    "lines": [
+      {
+        "text": "بئر زمزم",
+        "role": "heading",
+        "number": "13",
+        "citations": []
+      },
+      {
+        "text": "وعطِش إسماعيل مرّة وأرادت أُمّه أن تسقِيه ماء، ولكن أين الماء ومكّة ليس فيها بِئْر، ومكّة ليس فيها نَهْر.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكانت هاجَر تطلب الماء وتجرِي من الصّفا إلى المروة ومن المروة إلى الصّفا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ونصر الله هاجر ونصر إسماعيل فخلق لهما ماء وخرج الماء من الأرض وشرب إسماعيل وشربت هاجر وبقي الماء، فكان بئر زمزم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "فبارك الله في زمزم وهذه هي البئر التّي يشرَب منها النّاس في الحجّ ويأتون بماءِ زمزمَ إلى بَلَدهم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "هل شربت ماء زمزم؟",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "رؤيا إبراهيم",
+        "role": "heading",
+        "number": "14",
+        "citations": []
+      },
+      {
+        "text": "وعاد إبراهيم إلى مكّة بعد مُدّة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ولقي إسماعيل ولقي هاجر وفرِح إبراهيم بولده إسماعيل. وكان إسماعيل ولدا صغيرا، يجري ويلعَب ويخرُج مع والده. وكان إبراهيم يُحِبّ إسماعيل جدّا.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [
+    {
+      "id": "d1",
+      "after": "وكانت هاجَر تطلب الماء وتجرِي من الصّفا إلى المروة ومن المروة إلى الصّفا.",
+      "a": {
+        "text": "ونصر الله هاجر ونصر إسماعيل فخلق لهما ماء وخرج الماء من الأرض وشرب إسماعيل وشربت هاجر وبقِي الماء، فكان بئر زمزم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "b": {
+        "text": "ونصر الله هاجر ونصر إسماعيل فخلق لهما ماء وخرج الماء من الأرض وشرب إسماعيل وشربت هاجر وبقي الماء، فكان بئر زمزم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "verdict": {
+        "id": "d1",
+        "choice": "b",
+        "line": null,
+        "confidence": "high",
+        "reason": "The word وبقي is printed without a kasra under the qāf."
+      }
+    },
+    {
+      "id": "d2",
+      "after": "رؤيا إبراهيم",
+      "a": {
+        "text": "وعاد إبراهيم إلى مكّة بعد مُدَّة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "b": {
+        "text": "وعاد إبراهيم إلى مكّة بعد مُدّة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      "verdict": {
+        "id": "d2",
+        "choice": "a",
+        "line": null,
+        "confidence": "high",
+        "reason": "The word مُدَّة is clearly printed with both a shadda and a fatha over the dāl."
+      }
+    }
+  ],
+  "lines": [
+    {
+      "text": "بئر زمزم",
+      "role": "heading",
+      "number": "13",
+      "citations": []
+    },
+    {
+      "text": "وعطِش إسماعيل مرّة وأرادت أُمّه أن تسقِيه ماء، ولكن أين الماء ومكّة ليس فيها بِئْر، ومكّة ليس فيها نَهْر.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكانت هاجَر تطلب الماء وتجرِي من الصّفا إلى المروة ومن المروة إلى الصّفا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ونصر الله هاجر ونصر إسماعيل فخلق لهما ماء وخرج الماء من الأرض وشرب إسماعيل وشربت هاجر وبقي الماء، فكان بئر زمزم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "فبارك الله في زمزم وهذه هي البئر التّي يشرَب منها النّاس في الحجّ ويأتون بماءِ زمزمَ إلى بَلَدهم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "هل شربت ماء زمزم؟",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "رؤيا إبراهيم",
+      "role": "heading",
+      "number": "14",
+      "citations": []
+    },
+    {
+      "text": "وعاد إبراهيم إلى مكّة بعد مُدَّة.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ولقي إسماعيل ولقي هاجر وفرِح إبراهيم بولده إسماعيل. وكان إسماعيل ولدا صغيرا، يجري ويلعَب ويخرُج مع والده. وكان إبراهيم يُحِبّ إسماعيل جدّا.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 8714,
+    "completionTokens": 1738,
+    "reasoningTokens": 850,
+    "cost": 0.034808
+  }
+}

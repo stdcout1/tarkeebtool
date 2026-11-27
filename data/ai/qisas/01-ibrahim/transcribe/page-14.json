@@ -1,0 +1,263 @@
+{
+  "model": "google/gemini-4-argon",
+  "prompts": {
+    "transcribe": "280d7b720ae9",
+    "adjudicate": "f4310c198675",
+    "structure": "fbd2fba2aaa7"
+  },
+  "pdfPage": 14,
+  "printedPage": "١٦",
+  "a": {
+    "printedPage": "١٦",
+    "lines": [
+      {
+        "text": "صلّى الله على إبراهيم الخليل وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وصلّى الله على ابنه إسماعيل وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "الكعبة",
+        "role": "heading",
+        "number": "15",
+        "citations": []
+      },
+      {
+        "text": "وذهب إبراهيم وعاد بعد ذلك وأراد أن يبْنِي بيتا لله. وكانت البُيُوت كثيرة، وما كان بيت لله يعبدون فيه الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأراد إسماعيل أن يبني بيتا لله مع والده.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ونقَل إبراهيم وإسماعيل الحجارة من الجِبال.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يبني الكعبة بِيَدِه، وكان إسماعيل يبني الكعبة بيده.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يذكُر الله ويدعو.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إسماعيل يذكر الله ويدعو.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["البقرة ١٢٧"]
+      },
+      {
+        "text": "وتقبّل الله من إبراهيم وإسماعيل وبارك في الكعبة. نحن نتوجّه إلى الكَعْبَة في كلّ صلاة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ويُسَافِر المسلمون إلى الكعبة في أيّام الحجّ ويطوفون بالكعبة ويُصَلُّون عِنْدها.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "بارك الله في الكعبة وتقبّل من إبراهيم وإسماعيل.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "b": {
+    "printedPage": "١٦",
+    "lines": [
+      {
+        "text": "صلّى الله على إبراهيم الخليل وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وصلّى الله على ابنه إسماعيل وسلّم.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "الكعبة",
+        "role": "heading",
+        "number": "15",
+        "citations": []
+      },
+      {
+        "text": "وذهب إبراهيم وعاد بعد ذلك وأراد أن يبْنِي بيتا لله. وكانت البُيُوت كثيرة، وما كان بيت لله يعبدون فيه الله.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وأراد إسماعيل أن يبني بيتا لله مع والده.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ونقَل إبراهيم وإسماعيل الحجارة من الجِبال.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يبني الكعبة بِيَدِه، وكان إسماعيل يبني الكعبة بيده.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إبراهيم يذكُر الله ويدعو.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "وكان إسماعيل يذكر الله ويدعو.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "﴿رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ﴾",
+        "role": "body",
+        "number": null,
+        "citations": ["البقرة ١٢٧"]
+      },
+      {
+        "text": "وتقبّل الله من إبراهيم وإسماعيل وبارك في الكعبة. نحن نتوجّه إلى الكَعْبَة في كلّ صلاة.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "ويُسَافِر المسلمون إلى الكعبة في أيّام الحجّ ويطوفون بالكعبة ويُصَلُّون عِنْدها.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      },
+      {
+        "text": "بارك الله في الكعبة وتقبّل من إبراهيم وإسماعيل.",
+        "role": "body",
+        "number": null,
+        "citations": []
+      }
+    ]
+  },
+  "disputes": [],
+  "lines": [
+    {
+      "text": "صلّى الله على إبراهيم الخليل وسلّم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وصلّى الله على ابنه إسماعيل وسلّم.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "الكعبة",
+      "role": "heading",
+      "number": "15",
+      "citations": []
+    },
+    {
+      "text": "وذهب إبراهيم وعاد بعد ذلك وأراد أن يبْنِي بيتا لله. وكانت البُيُوت كثيرة، وما كان بيت لله يعبدون فيه الله.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وأراد إسماعيل أن يبني بيتا لله مع والده.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ونقَل إبراهيم وإسماعيل الحجارة من الجِبال.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان إبراهيم يبني الكعبة بِيَدِه، وكان إسماعيل يبني الكعبة بيده.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان إبراهيم يذكُر الله ويدعو.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "وكان إسماعيل يذكر الله ويدعو.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "﴿رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ﴾",
+      "role": "body",
+      "number": null,
+      "citations": ["البقرة ١٢٧"]
+    },
+    {
+      "text": "وتقبّل الله من إبراهيم وإسماعيل وبارك في الكعبة. نحن نتوجّه إلى الكَعْبَة في كلّ صلاة.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "ويُسَافِر المسلمون إلى الكعبة في أيّام الحجّ ويطوفون بالكعبة ويُصَلُّون عِنْدها.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    },
+    {
+      "text": "بارك الله في الكعبة وتقبّل من إبراهيم وإسماعيل.",
+      "role": "body",
+      "number": null,
+      "citations": []
+    }
+  ],
+  "usage": {
+    "promptTokens": 5206,
+    "completionTokens": 957,
+    "reasoningTokens": 0,
+    "cost": 0.019982
+  }
+}
