@@ -33,6 +33,8 @@ research
 
 # workmux worktrees (see .workmux.yaml)
 .worktrees/
+# a local clone of github:stdcout1/server, the NixOS server flake (docs/deployment.md); own repo
+/server
 # personal Claude notes (worktrees import the shared memory here)
 CLAUDE.local.md
 .claude/settings.local.json

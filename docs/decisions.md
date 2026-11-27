@@ -651,6 +651,34 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
   layer then reads as a column, right to left.
 - The script runs under **tsx** (now a devDependency of core). Plain node can't import
   `registry/index.ts`, because its JSON import has no import attribute.
+- **Published** at https://tarkeeb.nasirk.ca/graph/ (user, 2026-11-27): every Nix build draws
+  them with `--embed-fonts` (visitors don't have Amiri) and nginx serves them as static files,
+  opening on `overview.svg`. They stay uncommitted.
+
+## Deployment (user, 2026-11-27)
+
+`docs/deployment.md` has the whole flow.
+- **Deploys go through the server flake** (`github:stdcout1/server`, deploy-rs), like qmovie.
+  The server already runs Postgres, nginx with ACME and CI there; a second hosting setup would
+  duplicate all of it.
+- **This repo's workflow only bumps the server's `tarkeeb` input.** The server's own workflow
+  does the deploy. qmovie's workflow deploys too, so it deploys twice and can race.
+- **The package is built with this flake's nixpkgs** (`nodejs_24`), not the server's, which is
+  pinned to 2025-05. Production then runs the same Node as devenv.
+- **The API runs through tsx in production, as `npm start` does**; `tsx` moved to
+  `dependencies` of api and db so the pruned package keeps it. Nothing compiles to JS, and plain
+  node can't load core (JSON imports without attributes). A bundling step would break the seed's
+  paths relative to the source tree.
+- **Production migrates with drizzle-orm's migrator** (`packages/db/src/migrate.ts`). It uses
+  the same `drizzle.__drizzle_migrations` journal as `drizzle-kit migrate`, so dev keeps
+  `npm run db:migrate` and the package ships without drizzle-kit.
+- **Migrate, then seed, on every start** of the API unit. The seed is idempotent, so new books
+  land with the deploy. If it refuses to move learners' work, the start fails and deploy-rs
+  rolls back.
+- **The server runs PostgreSQL 16** (already there for qmovie; dev runs 17). Its database and
+  role are `tarkeeb`, reached over the socket, so production holds no secret.
+- **`API_HOST`** (optional): the server binds the API to 127.0.0.1 behind nginx. Unset, it binds
+  every interface, as in dev.
 
 ## Major versions at init (2026-11-20)
 

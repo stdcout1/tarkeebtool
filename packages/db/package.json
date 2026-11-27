@@ -11,6 +11,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "generate": "drizzle-kit generate",
     "migrate": "drizzle-kit migrate",
+    "migrate:deploy": "tsx src/migrate.ts",
     "seed": "tsx src/seed.ts",
     "import": "tsx src/import.ts",
     "check-books": "tsx src/check-books.ts",
@@ -23,12 +24,12 @@
     "@tarkeeb/core": "^0.0.0",
     "drizzle-orm": "^0.45.4",
     "postgres": "^4.1.1",
+    "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "drizzle-kit": "^0.31.11",
-    "tsx": "^4.23.15",
     "vitest": "^5.1.1"
   }
 }

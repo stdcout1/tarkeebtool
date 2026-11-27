@@ -1,0 +1,65 @@
+# Deploys tarkeeb (docs/deployment.md). Builds the Nix package, then points the server flake
+# (github:stdcout1/server) at this commit by updating its `tarkeeb` input in flake.lock and
+# pushing that to the server's master. The push starts the server repo's own workflow, which
+# builds the whole NixOS system and deploys it with deploy-rs. Same flow as qmovie, except the
+# deploy itself happens only there, once.
+#
+# Secrets: DEPLOY_PAT (contents: write on stdcout1/server); CACHIX_AUTH_TOKEN (optional: push
+# the build to the nasirserver cache so the server's workflow doesn't build it again).
+name: deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: nasirserver
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      # Fails here, before the server is touched, on a stale npmDepsHash, a type error in the web
+      # app or a broken Vite build.
+      - name: Build the package
+        run: nix build .#tarkeeb -L
+
+      - uses: actions/checkout@v4
+        with:
+          repository: stdcout1/server
+          token: ${{ secrets.DEPLOY_PAT }}
+          path: server
+
+      # Retried because qmovie's workflow pushes to the same branch.
+      - name: Update the server's tarkeeb input and push
+        working-directory: server
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin master
+            git reset --hard origin/master
+            nix flake update tarkeeb
+            if git diff --quiet flake.lock; then
+              echo "The server already points at this commit."
+              exit 0
+            fi
+            git commit -am "Update input tarkeeb to ${GITHUB_SHA::7}"
+            if git push origin HEAD:master; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt), retrying."
+            sleep $((attempt * 5))
+          done
+          exit 1

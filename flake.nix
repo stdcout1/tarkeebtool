@@ -25,10 +25,17 @@
       forEachSystem = nixpkgs.lib.genAttrs (import systems);
     in
     {
-      packages = forEachSystem (system: {
-        devenv-up = self.devShells.${system}.default.config.procfileScript;
-        devenv-test = self.devShells.${system}.default.config.test;
-      });
+      packages = forEachSystem (system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        rec {
+          # The production build the server deploys (docs/deployment.md). Same Node as devenv.
+          tarkeeb = pkgs.callPackage ./nix/package.nix { nodejs = pkgs.nodejs_24; };
+          default = tarkeeb;
+          devenv-up = self.devShells.${system}.default.config.procfileScript;
+          devenv-test = self.devShells.${system}.default.config.test;
+        });
 
       devShells = forEachSystem (system:
         let

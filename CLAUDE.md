@@ -21,7 +21,11 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 - Single workspace: `npm run test -w @tarkeeb/core`
 - `npm run bench` — the canonical benchmark (core hot paths on the eight spec examples)
 - `npm run graph` — SVG graphs of the grammar registry into `docs/grammar-graph/` (`--embed-fonts`,
-  `--only grammar|overview|constructions`, `--out <dir>`)
+  `--only grammar|overview|constructions`, `--out <dir>`); published at
+  https://tarkeeb.nasirk.ca/graph/ by every deploy
+- `nix build .#tarkeeb` — the production package (`nix/package.nix`); a push to `master`
+  deploys it to https://tarkeeb.nasirk.ca through the server flake (`docs/deployment.md`). After
+  changing `package-lock.json`, refresh `npmDepsHash` (command in `nix/package.nix`)
 - `workmux add <branch>` — a parallel worktree + tmux window (see "Parallel worktrees")
 - E2E: `npm run e2e -w @tarkeeb/web` — starts its own API (:8788) and web (:5174) on the test
   database (`TEST_DATABASE_URL`, `tarkeebtool_test`; migrated, seeded and emptied first), so it
@@ -97,6 +101,9 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
   ground truth), and `CONVERSION.md`).
 - `data/ai/` — the AI pipeline's working files per chapter (`review.md` first; Qiṣaṣ story 1:
   `qisas/01-ibrahim/`, with `RESULTS.md`) and `scripts/agreement.py`.
+- `nix/package.nix`, `.github/workflows/deploy.yml` — the production build and the deploy
+  workflow; the server side is `apps/tarkeeb.nix` in `github:stdcout1/server` (a local clone may
+  sit in the gitignored `server/`). How it all fits: `docs/deployment.md`.
 - `data/ocr/` — the OCR experiment on Qiṣaṣ story 1: `OCR.md` (results, verdict, how to rerun),
   `scripts/` (Qari runner, scorer, import check) and `qisas-1/` (raw outputs, scores,
   adjudication, transcription fixes). Its Python env is a throwaway outside devenv (see `OCR.md`).
