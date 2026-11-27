@@ -2,7 +2,7 @@
  * Values derived from a view, never stored (spec §10.2): surface order, spans, discontinuity,
  * text of a subtree, the case position of an edge, and كبرى/صغرى.
  */
-import { type CaseSpec, constructionOf, roleOf } from '../registry/index.ts';
+import { type CaseSpec, constructionOf, facetOf, findValue, roleOf } from '../registry/index.ts';
 import type { AnalysisDoc, CompositionNode, Id, Node, Position, Segment } from './doc.ts';
 import type { View, ViewChild } from './view.ts';
 
@@ -114,6 +114,54 @@ function followedPosition(
 export function headChild(view: View, n: CompositionNode): ViewChild | undefined {
   const head = constructionOf(n.construction)?.head;
   return head ? view.children(n).find((c) => c.role === head) : undefined;
+}
+
+/** Is the node a clause, looking through groups that take their category from their head? */
+function yieldsClause(view: View, n: Node): boolean {
+  if (n.kind !== 'composition') return false;
+  const cx = constructionOf(n.construction);
+  if (cx?.category === 'cat/jumla') return true;
+  if (cx?.category !== 'by_children') return false;
+  const h = headChild(view, n);
+  return !!h && yieldsClause(view, h.node);
+}
+
+/**
+ * وظيفة الجملة (facet/clause_function, derived; spec §3): what a clause is in its host, from the
+ * role of its edge. Most roles fix the value. A follower (`follows`) is التابعة لمفرد when what it
+ * follows is not a clause, else لجملة لها محل or لما لا محل له by what it follows. جواب الشرط
+ * depends on the edge's position, so it is unknown until that is set. The followed clause itself
+ * (the head of a coordination, badal or tawkid group) has the function of its group. Undefined
+ * for anything that is not a clause.
+ */
+export function clauseFunctionOf(view: View, nodeId: Id, seen = new Set<Id>()): string | undefined {
+  const p = view.parentOf.get(nodeId);
+  if (!p || seen.has(nodeId) || !yieldsClause(view, p.child.node)) return undefined;
+  seen.add(nodeId);
+  const group = p.parent;
+  const head = headChild(view, group);
+  const spec = roleOf(p.child.role)?.clause_function;
+  if (!spec) {
+    const byChildren = constructionOf(group.construction)?.category === 'by_children';
+    return byChildren && head?.node.id === nodeId
+      ? clauseFunctionOf(view, group.id, seen)
+      : undefined;
+  }
+  if (typeof spec === 'object') {
+    const pos = positionOf(view, nodeId);
+    return pos ? spec.by_position[pos] : undefined;
+  }
+  if (spec !== 'follows') return spec;
+  if (!head || head.node.id === nodeId) return undefined;
+  if (!yieldsClause(view, head.node)) return 'tabia_li_mufrad';
+  const groupFn = clauseFunctionOf(view, group.id, seen);
+  const known = groupFn
+    ? findValue(facetOf('facet/clause_function')?.values, groupFn)?.mahall
+    : undefined;
+  const pos = positionOf(view, group.id);
+  const mahall = known ?? (pos ? pos !== 'none' : undefined);
+  if (mahall === undefined) return undefined;
+  return mahall ? 'tabia_li_jumla_dhat_mahall' : 'tabia_li_ma_la_mahall';
 }
 
 /** كبرى / صغرى (facet/complexity, derived): kubra if a khabar is a clause; sughra if it is one. */

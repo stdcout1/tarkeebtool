@@ -59,9 +59,9 @@ test('split, label, group, relate and imply, then read the tarkīb', async ({ pa
   await expect(p.getByText('6 of 6 parts labelled')).toBeVisible();
 
   // Two جار ومجرور groups, each the متعلق of the clause; then the clause itself.
-  await group(p, ['مِنَ', 'البَيْتِ'], 'جار ومجرور', 'متعلق');
-  await group(p, ['المَسْجِدِ', 'إِلَى'], 'جار ومجرور', 'متعلق');
-  await expect(groupLabel(p, /^Group جار ومجرور, متعلق/)).toHaveCount(2);
+  await group(p, ['مِنَ', 'البَيْتِ'], 'جار ومجرور', 'متعلِّق');
+  await group(p, ['المَسْجِدِ', 'إِلَى'], 'جار ومجرور', 'متعلِّق');
+  await expect(groupLabel(p, /^Group جار ومجرور, متعلِّق/)).toHaveCount(2);
   await groupLabel(p, /^Group التركيب؟/).click();
   await p.getByRole('dialog').getByRole('button', { name: 'جملة فعلية', exact: true }).click();
   await p.getByRole('dialog').getByRole('button', { name: 'جملة ابتدائية', exact: true }).click();
@@ -71,7 +71,7 @@ test('split, label, group, relate and imply, then read the tarkīb', async ({ pa
   await p.getByRole('tab', { name: /Tarkib/ }).click();
   const tarkib = p.getByRole('list', { name: 'Tarkib, bottom-up' }).locator('li');
   await expect(tarkib.last()).toHaveText(
-    'The فعل along with its فاعل and متعلق and متعلق join up to become a جملة فعلية خبرية.',
+    'The فعل along with its فاعل and متعلِّق and متعلِّق join up to become a جملة فعلية خبرية.',
   );
   await p.getByRole('tab', { name: /I'rab/ }).click();
 
@@ -100,7 +100,7 @@ test('split, label, group, relate and imply, then read the tarkīb', async ({ pa
 
   // Erase a group's label: it is ungrouped; Undo restores it.
   await p.keyboard.press('e');
-  await groupLabel(p, /^Group جار ومجرور, متعلق/)
+  await groupLabel(p, /^Group جار ومجرور, متعلِّق/)
     .first()
     .click();
   await expect(groupLabel(p, /^Group جار ومجرور/)).toHaveCount(1);

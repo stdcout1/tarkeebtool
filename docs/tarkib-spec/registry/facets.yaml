@@ -15,8 +15,8 @@ facets:
     criteria_note: >
       Criteria differ. Ibn Hisham classifies by the sadr (musnad or musnad ilayh),
       ignoring preceding particles: كان زيد قائما and ظننته قائما are fi'liyya;
-      هيهات العقيق is ismiyya. Another lexicon entry counts أقائم الزيدان and
-      هيهات الأمر as fi'liyya. Kufans read زيد قام as fi'liyya (fa'il fronted).
+      هيهات العقيق is ismiyya. Al-Tahanawi (Kashshaf, entry الجملة) reports that some count
+      أقائم الزيدان and هيهات العقيق as fi'liyya. Kufans read زيد قام as fi'liyya (fa'il fronted).
       Qabawa (pp. 21-23): three types, ismiyya, fi'liyya and shartiyya, by the sadr, meaning
       the musnad, the musnad ilayh or the conditional tool; particles and fudlas before it do
       not count. A conditional noun that is mubtada' or maf'ul still makes the sentence
@@ -26,7 +26,7 @@ facets:
       Solving Tarkeeb labels ليس/كان clauses جملة فعلية (p. 90) and writes sentence labels as
       structure + خبرية/إنشائية, sometimes + a function word (ابتدائية، معطوفة، شرطية جزائية،
       تعليلية، استفهامية).
-    sources: [src/mughni, src/qabawa, src/solving_tarkeeb]
+    sources: [src/mughni, src/qabawa, src/solving_tarkeeb, src/kashshaf]
 
   - id: facet/complexity
     ar: الكبرى والصغرى
@@ -127,5 +127,5 @@ facets:
       - {id: istinafiyya, ar: الاستئنافية, mahall: false, authorities: [auth/qabawa], note: "includes جواب النداء and جواب الاستفهام"}
       - {id: jumlat_shart_ghayr_zarfi, ar: جملة الشرط غير الظرفي, mahall: false, authorities: [auth/qabawa]}
     note: "Abu Hayyan counted twelve clause types without position; the list is open. Qabawa lists ten with a position and ten without (contents, ch. 2-3). His criterion (p. 34): a clause has a position when a single word could stand in its place and take its case."
-    derive: "lookup from the role of the clause's edge (see roles.yaml `clause_function`)"
+    derive: "from the role of the clause's edge (roles.yaml `clause_function`): a fixed value, or for followers the kind and position of what they follow, or for جواب الشرط the edge's position"
     sources: [src/mughni, src/qabawa]

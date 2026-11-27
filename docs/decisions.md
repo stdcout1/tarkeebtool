@@ -706,6 +706,35 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
 - **Kinds are words (Added / Improved / Fixed) on neutral chips**: case colours mean grammar.
 - **`--measure-prose: 720px`** (tokens.css): the page's column of running English text.
 
+## Tarkīb spec audit fixes (user, 2026-11-27)
+
+An audit of `docs/tarkib-spec` against *Solving Tarkeeb*, Qabāwa and the course reader; the user
+asked for the findings to be fixed. The registry stays 0.2.0 (still a draft; one ID renamed,
+see `harf_rada` below).
+
+- **مصدر مؤول is its own category**, no longer a child of `cat/ism`: it was accepted as حال,
+  تمييز, نعت, مضاف and منادى. Roles that take it now list it (added: خبر, خبر كان/إن/كاد, مفعول
+  لأجله, مفعول فيه, مستثنى, بدل, معطوف, المخصوص).
+- **Pronoun restrictions are conditions on the مفرد entry**: no attached pronoun as مبتدأ, خبر or
+  منادى; no independent pronoun as اسم إنّ, مجرور or مضاف إليه; no pronoun as نعت, منعوت, حال,
+  تمييز or عطف بيان; no demonstrative as مضاف.
+- **Clause functions can be derived, not only looked up** (`clauseFunctionOf` in core): a
+  follower takes its value from what it follows, جواب الشرط from its edge's position. Every value
+  of `facet/clause_function` now has a role that yields it (a test checks this).
+- **أنّ has one role**: `harf_nasikh` inside its clause; the clause fills the صلة of the مصدر
+  المؤول, whose particle slot is optional for this case only (gap G35).
+- **رابط الجواب is offered in every clause** (it was missing exactly where it is obligatory, before
+  a nominal jawāb).
+- **Labels**: `role/mutaalliq` is written متعلِّق (the narrative goldens and one e2e test follow).
+  `class/harf_nasib` lost its QAC tag (QAC's ACC is إنّ and its sisters).
+- **Three classes added**: حرف تعليل, تاء التأنيث الساكنة, نون الوقاية (76 → 79).
+- **`harf_radd` → `harf_rada`** (role and class; user, 2026-11-27): the slug said الردّ for
+  الردع. The registry is still a draft, so the IDs were renamed outright rather than deprecated;
+  migration 0009 rewrites stored analyses, starting analyses, op logs and custom classes.
+- **Kept as is**: the duplicate ways to record quoted speech and explanation (Arab iʿrāb vs tarkīb; gap G36).
+- **The registry build now rejects duplicate YAML keys**; two had silently dropped a note
+  (`role/munada`) and a source (`cx/jumla_kana`).
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·

@@ -15,10 +15,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, '../../../docs/tarkib-spec/registry');
 const out = join(here, '../src/registry/registry.json');
 
-// uniqueKeys: false — constructions.yaml repeats `sources` once (cx/jumla_kana); like PyYAML,
-// the last value wins.
+// Strict parsing: a repeated key in one entry is an error (PyYAML would silently keep the last
+// value, which once dropped a note and a source).
 const load = (name: string) =>
-  parse(readFileSync(join(src, name), 'utf8'), { uniqueKeys: false }) as Record<string, unknown>;
+  parse(readFileSync(join(src, name), 'utf8')) as Record<string, unknown>;
 
 export function compile(): string {
   const meta = load('meta.yaml');

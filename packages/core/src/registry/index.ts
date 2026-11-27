@@ -29,6 +29,12 @@ export interface TermBase {
 
 export type CaseSpec = 'rafa' | 'nasb' | 'jarr' | 'jazm' | 'none' | 'follows' | 'by_construction';
 
+/**
+ * facet/clause_function of a clause filling the role: a fixed value; `follows` (a follower:
+ * decided by what it follows); or a value per case position of the edge (جواب الشرط).
+ */
+export type ClauseFunctionSpec = string | { by_position: Partial<Record<string, string>> };
+
 export interface Condition {
   pred: TermId;
   [arg: string]: unknown;
@@ -52,7 +58,7 @@ export interface Role extends TermBase {
   accepts?: Acceptance[];
   requires?: Condition[];
   implicit?: string[];
-  clause_function?: string | null;
+  clause_function?: ClauseFunctionSpec | null;
   expects_relation?: TermId;
   governor?: Record<string, string>;
   qac?: string | null;

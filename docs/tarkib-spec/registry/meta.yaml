@@ -66,6 +66,10 @@ sources:
     author: auth/ibn_hisham
     use: sentence typology; clauses with and without case position; ta'alluq; i'rab of clauses
     urls: [https://shamela.ws/book/5352/24, https://faculty.ksu.edu.sa/sites/default/files/ljml_lzrfy_0.doc]
+  - id: src/kashshaf
+    title: كشاف اصطلاحات الفنون والعلوم (التهانوي)
+    use: "entry الجملة: the report that some count أقائم الزيدان and هيهات العقيق as fi'liyya"
+    urls: [https://arabiclexicon.hawramani.com/%d8%a7%d9%84%d9%92%d8%ac%d9%8f%d9%85%d9%92%d9%84%d9%8e%d8%a9/]
   - id: src/qatr
     title: قطر الندى وبل الصدى (matn)
     author: auth/ibn_hisham

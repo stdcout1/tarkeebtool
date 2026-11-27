@@ -12,7 +12,7 @@ Everything here is plain YAML / JSON / TypeScript so people and coding agents ca
 | `registry/roles.yaml` | 112 roles (edge labels) with accepted fillers, conditions, case, QAC tag mapping |
 | `registry/constructions.yaml` | 38 constructions with content models, heads, facet defaults; 8 presets (macros) |
 | `registry/categories.yaml` | External categories used for role-to-structure compatibility (مفرد / جملة / شبه جملة ...) |
-| `registry/word_classes.yaml` | 76 word classes (ism / fiʿl / ḥarf subclasses) with QAC tags; 9 lexical groups |
+| `registry/word_classes.yaml` | 79 word classes (ism / fiʿl / ḥarf subclasses) with QAC tags; 9 lexical groups |
 | `registry/attributes.yaml` | 27 attributes: inflection state vs position vs sign, morphology, implicit kinds, tarkib verb form |
 | `registry/relations.yaml` | 13 non-structural relation types + abstract governors (الابتداء ...) |
 | `registry/facets.yaml` | 7 independent sentence/clause classification facets |

@@ -7,9 +7,9 @@ categories:
     en: nominal (single word or nominal phrase)
     note: "'Mufrad' in i'rab contrasts with jumla and shibh jumla; a multi-word idafa is still mufrad."
   - id: cat/masdar_muawwal
-    parent: cat/ism
     ar: مصدر مؤول
     en: interpreted verbal noun (particle + clause read as a noun)
+    note: "Not a child of cat/ism: it fills only the roles that list it (mubtada', khabar, fa'il, maf'ul bih, majrur ...), never hal, tamyiz, na't, mudaf or munada."
   - id: cat/mahki
     parent: cat/ism
     ar: محكي

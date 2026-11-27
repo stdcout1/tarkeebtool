@@ -26,6 +26,33 @@ export interface Deploy {
 
 export const DEPLOYS: readonly Deploy[] = [
   {
+    id: '2026-11-27-3',
+    date: '2026-11-27',
+    title: 'Grammar checks',
+    changes: [
+      {
+        kind: 'fixed',
+        text: 'The hints about what can fill a role follow the grammar books more closely. A مصدر مؤول is no longer offered as a حال, تمييز, نعت or مضاف, and a pronoun is no longer accepted as a نعت or حال.',
+      },
+      {
+        kind: 'fixed',
+        text: 'The فاء of a جواب الشرط (رابط الجواب) can be labelled in any kind of clause, and عسى زيدٌ أن يقوم is accepted with its أن-clause as خبر.',
+      },
+      {
+        kind: 'improved',
+        text: 'A clause that follows another (معطوف، بدل، توكيد) now shows the right function: following a single word, a clause with a position, or a clause without one.',
+      },
+      {
+        kind: 'added',
+        text: 'Three new word types: حرف تعليل, تاء التأنيث الساكنة and نون الوقاية.',
+      },
+      {
+        kind: 'improved',
+        text: 'The role of an attached prepositional phrase is now written متعلِّق.',
+      },
+    ],
+  },
+  {
     id: '2026-11-27-2',
     date: '2026-11-27',
     title: 'What’s new',

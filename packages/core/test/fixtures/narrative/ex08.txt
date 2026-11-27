@@ -4,8 +4,8 @@
 ابْنِ = مضاف (اسم).
 هِ = مضاف إليه (ضمير متصل).
 The مضاف along with its مضاف إليه join up to become the مجرور («ابْنِهِ»).
-«لِابْنِهِ» = متعلق.
-The فعل along with its فاعل and متعلق join up to become the قول («قَالَ لُقْمَانُ لِابْنِهِ»).
+«لِابْنِهِ» = متعلِّق.
+The فعل along with its فاعل and متعلِّق join up to become the قول («قَالَ لُقْمَانُ لِابْنِهِ»).
 “أَدْعُو” (implied) = فعل.
 The pronoun inside the verb, which is “أَنَا”, is the فاعل.
 يَا = حرف نداء (نائب عن فعل محذوف).
@@ -25,8 +25,8 @@ The pronoun inside the verb, which is “أَنْتَ”, is the فاعل.
 The مضاف along with its مضاف إليه join up to become the مفعول به («طِيبَ الْكَلَامِ»).
 فِي = حرف جر.
 هَا = مجرور (ضمير متصل).
-«فِيهَا» = متعلق.
-The فعل along with its فاعل and مفعول به and متعلق join up to become the مفسَّر («ازْرَعْ (أَنْتَ) طِيبَ الْكَلَامِ فِيهَا»).
+«فِيهَا» = متعلِّق.
+The فعل along with its فاعل and مفعول به and متعلِّق join up to become the مفسَّر («ازْرَعْ (أَنْتَ) طِيبَ الْكَلَامِ فِيهَا»).
 فَ = حرف تفسير.
 إِنْ = أداة شرط (حرف شرط).
 لَمْ = حرف جزم.

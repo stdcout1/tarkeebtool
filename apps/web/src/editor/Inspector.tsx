@@ -5,6 +5,7 @@ import {
   advisories,
   attributeOf,
   classAncestry,
+  clauseFunctionOf,
   complexityOf,
   constructionLabel,
   constructionOf,
@@ -274,7 +275,7 @@ function GroupFields({ view, node }: { view: View; node: Extract<Node, { kind: '
   const ui = useUi.getState();
   const complexity = complexityOf(view, node);
   const position = positionOf(view, node.id);
-  const fn = roleOf(view.parentOf.get(node.id)?.child.role)?.clause_function;
+  const fn = clauseFunctionOf(view, node.id);
   const derived: [string, string | undefined][] = [
     ['facet/complexity', complexity],
     [

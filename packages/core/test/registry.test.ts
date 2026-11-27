@@ -26,7 +26,7 @@ describe('grammar registry', () => {
         registry.qualifiers,
         registry.predicates,
       ].map((x) => x.length),
-    ).toEqual([112, 38, 8, 76, 13, 27, 7, 40, 20]);
+    ).toEqual([112, 38, 8, 79, 13, 27, 7, 40, 20]);
   });
 
   it('every content model parses, uses known roles, and has its head as a slot', () => {
@@ -36,6 +36,41 @@ describe('grammar registry', () => {
       const slots = cmRoles(cm as never);
       for (const s of slots) expect(termKinds.get(`role/${s}`), `${cx.id} → ${s}`).toBe('role');
       if (cx.head) expect(slots.has(slugOf(cx.head)), `${cx.id} head`).toBe(true);
+    }
+  });
+
+  it('every clause function is a facet value, and every facet value has a role that yields it', () => {
+    const values = new Set(
+      registry.facets.find((f) => f.id === 'facet/clause_function')?.values?.map((v) => v.id),
+    );
+    const yielded = new Set<string>();
+    for (const r of registry.roles) {
+      const cf = r.clause_function;
+      if (!cf) continue;
+      const own =
+        typeof cf === 'object'
+          ? (Object.values(cf.by_position) as string[])
+          : cf === 'follows'
+            ? ['tabia_li_mufrad', 'tabia_li_jumla_dhat_mahall', 'tabia_li_ma_la_mahall']
+            : [cf];
+      for (const v of own) {
+        expect(values.has(v), `${r.id} → ${v}`).toBe(true);
+        yielded.add(v);
+      }
+    }
+    expect([...values].filter((v) => !yielded.has(v))).toEqual([]);
+  });
+
+  it('every slot of a content model is offered by its role (parents)', () => {
+    for (const cx of registry.constructions) {
+      for (const s of cmRoles(contentModel(cx.content) as never)) {
+        const parents = registry.roles.find((r) => r.id === `role/${s}`)?.parents ?? [];
+        const ok =
+          parents.includes(cx.id) ||
+          parents.includes('any') ||
+          (cx.kind === 'clause' && parents.includes('any_clause'));
+        expect(ok, `${cx.id} offers ${s}`).toBe(true);
+      }
     }
   });
 

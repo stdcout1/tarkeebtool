@@ -7,7 +7,7 @@ classes:
   - {id: class/ism, ar: اسم, en: noun / nominal, qac: N}
   - {id: class/alam, parent: class/ism, ar: علم, en: proper noun, qac: PN}
   - {id: class/ism_jins, parent: class/ism, ar: اسم جنس, en: common noun}
-  - {id: class/sifa, parent: class/ism, ar: صفة, en: adjective (descriptive), qac: ADJ}
+  - {id: class/sifa, parent: class/ism, ar: صفة, alt: [{ar: وصف}], en: adjective (descriptive), qac: ADJ, note: "The word class. The same word names the role role/naat for the Basrans and in tarkib; a صفة by class can fill other roles (khabar, hal)."}
   - {id: class/damir, parent: class/ism, ar: ضمير, en: pronoun, qac: PRON}
   - {id: class/damir_munfasil, parent: class/damir, ar: ضمير منفصل, en: independent pronoun}
   - {id: class/damir_muttasil, parent: class/damir, ar: ضمير متصل, en: attached pronoun}
@@ -48,7 +48,7 @@ classes:
   - {id: class/harf_jarr, parent: class/harf, ar: حرف جر, en: preposition, qac: P}
   - {id: class/harf_atf, parent: class/harf, ar: حرف عطف, en: coordinating conjunction, qac: CONJ}
   - {id: class/harf_nida, parent: class/harf, ar: حرف نداء, en: vocative particle, qac: VOC}
-  - {id: class/harf_nasib, parent: class/harf, ar: حرف نصب, en: subjunctive/accusative particle, qac: ACC}
+  - {id: class/harf_nasib, parent: class/harf, ar: حرف نصب, en: subjunctive particle (أن، لن، كي، إذن), note: "No QAC tag of its own: QAC tags لن NEG and أن SUB, and keeps ACC (حرف نصب) for إنّ and its sisters (class/harf_nasikh)."}
   - {id: class/harf_jazim, parent: class/harf, ar: حرف جزم, en: jussive particle}
   - {id: class/harf_nasikh, parent: class/harf, ar: حرف ناسخ (مشبه بالفعل), en: inna-type particle, qac: ACC, lexgroup: lex/inna}
   - {id: class/harf_masdari, parent: class/harf, ar: حرف مصدري, en: subordinating particle, qac: SUB}
@@ -69,7 +69,7 @@ classes:
   - {id: class/harf_tanbih, parent: class/harf, ar: حرف تنبيه, en: attention particle}
   - {id: class/harf_istidrak, parent: class/harf, ar: حرف استدراك, en: amendment particle, qac: AMD}
   - {id: class/harf_idrab, parent: class/harf, ar: حرف إضراب, en: retraction particle, qac: RET}
-  - {id: class/harf_radd, parent: class/harf, ar: حرف ردع, en: aversion particle, qac: AVR}
+  - {id: class/harf_rada, parent: class/harf, ar: حرف ردع, en: aversion particle, qac: AVR}
   - {id: class/harf_tahdid, parent: class/harf, ar: حرف تحضيض وعرض, en: exhortation particle, qac: EXH}
   - {id: class/harf_ibtida, parent: class/harf, ar: حرف ابتداء (لام الابتداء، حتى الابتدائية), en: inceptive particle, qac: INC}
   - {id: class/harf_istinaf, parent: class/harf, ar: حرف استئناف, en: resumption particle, qac: REM}
@@ -83,6 +83,9 @@ classes:
   - {id: class/harf_qasam, parent: class/harf, ar: حرف قسم, en: oath particle}
   - {id: class/harf_tarif, parent: class/harf, ar: أل التعريف, en: definite article, note: "QAC does not make al- a separate node"}
   - {id: class/harf_khitab, parent: class/harf, ar: حرف خطاب, en: "address suffix (كاف ذلك، كاف إياك)", note: "segmentation of إياك is itself an analytical choice"}
+  - {id: class/harf_talil, parent: class/harf, ar: حرف تعليل, en: "particle of reason (فاء التعليل، لام التعليل)"}
+  - {id: class/ta_tanith, parent: class/harf, ar: تاء التأنيث الساكنة, en: "feminine marker on a perfect verb (قالتْ)", note: "a particle with no case position"}
+  - {id: class/nun_wiqaya, parent: class/harf, ar: نون الوقاية, en: "protective nun before the ي of the speaker (ضربني)", note: "a particle with no case position"}
   - {id: class/huruf_muqatta_a, parent: class/harf, ar: حروف مقطعة, en: disconnected letters, qac: INL}
 
 lexgroups:

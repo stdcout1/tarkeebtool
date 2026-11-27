@@ -248,6 +248,13 @@ for r in roles:
             need(s, f'{w}.accepts.schools', {'school', 'authority'})
     if r.get('expects_relation'):
         need(r['expects_relation'], w, {'relation'})
+    # clause_function: a facet value, 'follows', or {by_position: {position: value}}
+    cf = r.get('clause_function')
+    cf_values = list(cf['by_position'].values()) if isinstance(cf, dict) else [cf] if cf and cf != 'follows' else []
+    known_cf = {v['id'] for v in facet_by['facet/clause_function']['values']}
+    for v in cf_values:
+        if v not in known_cf:
+            errors.append(f'registry: {w} clause_function {v} is not a value of facet/clause_function')
     for s in r.get('sources', []):
         need(s, f'{w}.sources', {'source'})
     for alt in r.get('alt', []) or []:

@@ -27,6 +27,12 @@ export interface TermBase {
 
 export type CaseSpec = 'rafa' | 'nasb' | 'jarr' | 'jazm' | 'none' | 'follows' | 'by_construction';
 
+/**
+ * facet/clause_function of a clause filling the role: a fixed value; `follows` (a follower:
+ * decided by what it follows); or a value per case position of the edge (جواب الشرط).
+ */
+export type ClauseFunctionSpec = string | { by_position: Partial<Record<string, string>> };
+
 /** A predicate object; see predicates.yaml. Combinators: pred/all, pred/any, pred/not. */
 export interface Condition {
   pred: TermId;
@@ -50,9 +56,9 @@ export interface Role extends TermBase {
   parents: (TermId | 'any' | 'any_clause')[];
   accepts: Acceptance[];
   requires?: Condition[];
-  implicit?: ('mustatir' | 'mahdhuf' | 'muqaddar')[];
+  implicit?: ('mustatir' | 'mahdhuf' | 'muqaddar' | 'contained')[];
   cardinality?: { default: string; note?: string; verify?: boolean };
-  clause_function?: string | null;
+  clause_function?: ClauseFunctionSpec | null;
   expects_relation?: TermId;
   governor?: Record<string, string>;
   qac?: string | null;

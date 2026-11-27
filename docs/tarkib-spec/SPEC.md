@@ -171,11 +171,11 @@ One clause can carry several facets at once. In زيدٌ أبوه قائمٌ the
 | الحالية (naṣb) | hal | المعترضة | jumla\_mutarida |
 | المفعول بها (naṣb) | maful\_bih (maqūl al-qawl, taʿlīq) | التفسيرية | jumla\_tafsiriyya |
 | المضاف إليها (jarr) | mudaf\_ilayh after إذ، حيث، يوم … | جواب القسم | jawab\_qasam |
-| جواب شرط جازم بالفاء أو إذا (jazm) | jawab\_shart + harf\_rabit | جواب شرط غير جازم (or without faʾ/idhā) | jawab\_shart |
-| التابعة لمفرد | naat, matuf, badal | الصلة | sila, sila\_harfiyya |
-| التابعة لجملة لها محل | matuf, badal, tawkid | التابعة لما لا محل له | matuf, badal, tawkid |
+| جواب شرط جازم بالفاء أو إذا (jazm) | jawab\_shart with a jazm position on its edge | جواب شرط غير جازم (or without faʾ/idhā) | jawab\_shart with no position |
+| التابعة لمفرد | naat; matuf, badal, tawkid after a non-clause | الصلة | sila, sila\_harfiyya |
+| التابعة لجملة لها محل | matuf, badal, tawkid after a clause with a position | التابعة لما لا محل له | matuf, badal, tawkid after a clause without one |
 
-The position of a clause is therefore computed from three things: the role of its edge, the construction of its parent (khabar is rafʿ in a nominal sentence, naṣb under kāna), and for followers the position of what they follow. A user override on the edge always wins. The clause-function value is a lookup from the role, so the editor never decides it.
+The position of a clause is therefore computed from three things: the role of its edge, the construction of its parent (khabar is rafʿ in a nominal sentence, naṣb under kāna), and for followers the position of what they follow. A user override on the edge always wins. The clause-function value is a lookup from the role, so the editor never decides it. Two kinds of role do not fix the value by themselves. A follower (معطوف، بدل، توكيد) is التابعة لمفرد when what it follows is not a clause, and otherwise takes التابعة لجملة لها محل or التابعة لما لا محل له from the position of what it follows. جواب الشرط has a position only when the tool is a jussive one and the jawāb is joined by فاء or إذا, which the tree cannot tell; the user records it as the edge's position (jazm or none) and the value follows from that. The protasis role always yields جملة الشرط غير الظرفي: after an adverbial tool (إذا، لمّا، متى) the protasis is a مضاف إليه instead. Qabāwa's three additions come from مبتدأ, فاعل/نائب فاعل and مستثنى when a clause fills them.
 
 ### What Qabāwa and *Solving Tarkeeb* add (v0.2)
 
@@ -195,10 +195,10 @@ The draft registry defines **112 roles in 8 families**: 74 core, 36 extended, 2 
 | النواسخ (abrogators) | 12 | فعل ناقص، اسم/خبر كان، اسم/خبر كاد، حرف ناسخ، اسم/خبر إن، اسم/خبر لا النافية للجنس، اسم/خبر ما الحجازية |
 | الفضلات (complements, adjuncts) | 11 | مفعول به، مطلق، فيه، لأجله، معه، حال، تمييز، مستثنى، متعلق، جملة الطلب، جواب الطلب |
 | التوابع (followers) | 11 | منعوت/نعت، معطوف عليه/حرف عطف/معطوف، مبدل منه/بدل، مؤكَّد/توكيد، مبيَّن/عطف بيان |
-| أجزاء المركبات (phrase-internal) | 15 | مضاف/مضاف إليه، حرف جر/اسم مجرور، مميَّز، parts of numeral and blended compounds، اسم موصول/صلة، حرف مصدري/صلة حرفية، محكي، governing derived noun |
-| الأساليب (special constructions) | 17 | أداة/جملة/جواب الشرط، رابط الجواب، جملة القسم/حرف/فعل/مقسم به/جواب، حرف نداء/منادى، أداة استثناء/حصر، المخصوص، أما، اسم فعل، ضمير الفصل |
-| وظائف الحروف (particle functions) | 25 | حرف نفي، استفهام، توكيد، استقبال، تحقيق، زائد، كاف، استئناف، واو الحال، واو المعية … (mirrors the QAC particle relations) |
-| الجمل في النص (text level) | 4 | ابتدائية، استئنافية، اعتراضية، تفسيرية |
+| أجزاء المركبات (phrase-internal) | 18 | مضاف/مضاف إليه، حرف جر/اسم مجرور، مميَّز، parts of numeral and blended compounds، اسم موصول/صلة، حرف مصدري/صلة حرفية، محكي، governing derived noun، ذو الحال، اسم الإشارة/مشار إليه |
+| الأساليب (special constructions) | 21 | أداة/جملة/جواب الشرط، رابط الجواب، جملة القسم/حرف/فعل/مقسم به/جواب، حرف نداء/منادى، أداة استثناء/حصر، المخصوص، أما، اسم فعل، ضمير الفصل، قول/مقولة، نداء/جواب النداء |
+| وظائف الحروف (particle functions) | 26 | حرف نفي، استفهام، توكيد، استقبال، تحقيق، زائد، كاف، استئناف، واو الحال، واو المعية … (mirrors the QAC particle relations) |
+| الجمل في النص (text level) | 8 | ابتدائية، استئنافية، اعتراضية، تفسيرية، مفسَّر/تفسير، معلَّل/تعليل |
 
 ### Which terms are roles, and which are something else
 
@@ -228,7 +228,7 @@ Traditional iʿrāb strings many kinds of fact into one phrase: "الطالبُ:
 - **Particle functions are roles.** Tarkīb writes "حرف نفي" under لم. That is the particle's role in its clause, mirroring the QAC's 21 particle relations. The same particle can take different roles: إلا is أداة استثناء in a complete sentence and أداة حصر in an incomplete one.
 - **School terminology is an alias.** حرف خفض (Kūfan) is an alternative label of حرف جر, and عماد an alternative label of ضمير الفصل. The ID is shared; the label displayed follows the analysis's school.
 - **Conditional acceptance.** Each accepted filler can carry advisory conditions. For example, a clause filling خبر should contain a رابط to the mubtadaʾ, and a clause filling نعت needs an indefinite منعوت (Section 7).
-- **Implicit fillers are declared.** Fifteen roles accept implicit nodes, such as a hidden فاعل, an elided مبتدأ or خبر, an elided جواب الشرط, or an implicit فعل القسم.
+- **Implicit fillers are declared.** Seventeen roles accept implicit nodes, such as a hidden فاعل, an elided مبتدأ or خبر, an elided جواب الشرط, an implicit فعل القسم, or an unwritten أن (أن المضمرة).
 
 ## 5. Constituent and construction taxonomy
 
@@ -318,7 +318,7 @@ The registry has **27 attributes** and **13 relation types**. The key rule is th
 | --- | --- | --- |
 | Inflection | built/declinable status; inflection state (رفع/نصب/جر/جزم); kind (ظاهر/مقدر/محلي); reason for estimation (التعذر، الثقل، المناسبة، الحكاية، الجوار …); sign; substitute sign (نيابة); built-on marker; الصرف | Leaf |
 | Position | المحل (رفع/نصب/جر/جزم/لا محل) | Edge (derived from role, construction and governor; override wins) |
-| Nominal morphology | gender, number (incl. sound/broken plurals), person, definiteness (with the six kinds of معرفة), جامد/مشتق | Leaf; definiteness also on compositions via the head |
+| Nominal morphology | gender, number (incl. sound/broken plurals), person, definiteness (with the seven kinds of معرفة), جامد/مشتق | Leaf; definiteness also on compositions via the head |
 | Verbal morphology | tense, voice, transitivity (0–3 objects), تام/ناقص, متصرف/جامد, form, root, lemma, lexical group | Leaf (shared with the verb bank) |
 | Implicit nodes | مستتر/محذوف/مقدر × وجوبا/جوازا | Node |
 
@@ -361,21 +361,25 @@ Compatibility is a **conditional relation**, not a yes/no matrix. The editor use
 
 | Role | مفرد | جملة | شبه جملة | مصدر مؤول | Attached / hidden pronoun | Main condition |
 | --- | --- | --- | --- | --- | --- | --- |
-| مبتدأ | ✓ | — | — | ✓ | — / — | An indefinite needs a musawwigh |
-| خبر | ✓ | C | S | — | — | A clause needs a رابط and must not be vocative; analyses of a PP differ |
+| مبتدأ | ✓ | — | — | ✓ | — / — | An indefinite needs a musawwigh; not an attached pronoun |
+| خبر | ✓ | C | ✓ | ✓ | — | A clause needs a رابط and must not be vocative; analyses of a PP differ (three presets) |
 | فاعل | ✓ | S | — | ✓ | ✓ / ✓ | Clause fāʿil disputed (12:35) |
 | نائب فاعل | ✓ | C | C | ✓ | ✓ / ✓ | Verb should be passive; a clause qualifies as مقول القول |
 | اسم كان | ✓ | — | — | ✓ | ✓ / ✓ | — |
-| خبر كان ، خبر إن | ✓ | C | ✓ | — | — | Clause needs a رابط; khabar of inna precedes its ism only if a PP |
-| خبر كاد | — | C | — | — | — | Verbal clause with an imperfect verb |
+| خبر كان ، خبر إن | ✓ | C | ✓ | ✓ | — | Clause needs a رابط; khabar of inna precedes its ism only if a PP |
+| خبر كاد | — | C | — | ✓ | — | Verbal clause with an imperfect verb; with أن (عسى زيد أن يقوم) a مصدر مؤول |
 | مفعول به | ✓ | C | — | ✓ | ✓ / — | Clause as مقول القول, second object of ظنّ-verbs, or after a suspended governor; up to three by the verb's transitivity |
-| حال | C | C | C | — | — | Usually indefinite; a clause needs واو الحال or a pronoun; expects a صاحب الحال |
-| نعت | ✓ | C | C | — | — | Clause and PP only after an indefinite noun; agreement advisories |
-| مضاف إليه | ✓ | C | — | ✓ | ✓ / — | Clause only after إذ، إذا، حيث، يوم، حين … |
-| اسم مجرور | ✓ | — | — | ✓ | ✓ / — | — |
+| حال | C | C | C | — | — | Usually indefinite, never a pronoun; a clause is declarative and needs واو الحال or a pronoun; expects a صاحب الحال |
+| نعت | C | C | C | — | — | Never a pronoun (nor is the منعوت); a clause is declarative; clause and PP only after an indefinite noun; agreement advisories |
+| مضاف إليه | C | C | — | ✓ | ✓ / — | Clause only after إذ، إذا، حيث، يوم، حين …; a pronoun only in its attached form |
+| اسم مجرور | C | — | — | ✓ | ✓ / — | A pronoun only in its attached form |
 | صلة الموصول | C | C | ✓ | — | — | Clause needs an عائد and must be declarative; a single word only after أل read as relative |
 | متعلق | — | — | ✓ | — | — | Expects a `rel/taalluq` to a head |
-| منادى، مفعول مطلق، مفعول لأجله | ✓ | — | — | — | — | Building and case follow the vocative's type |
+| منادى، مفعول مطلق | ✓ | — | — | — | — | Building and case follow the vocative's type |
+| مفعول لأجله | ✓ | — | — | ✓ | — | A مصدر; or a مصدر مؤول on one reading (أن تضلوا) |
+| جملة الشرط | — | C | — | — | — | A verbal clause; a nominal one only for al-Akhfash and the Kūfans |
+
+A مصدر مؤول is its own category, not a kind of مفرد: it fills only the roles whose column is ticked (and مستثنى، بدل، معطوف، مفعول فيه with ما الظرفية، المخصوص), never حال، تمييز، نعت، مضاف or منادى. A pronoun is a مفرد, so the attached/independent restriction is a condition on the مفرد entry.
 
 ### What compatibility depends on
 
@@ -401,7 +405,7 @@ The build step inverts the registry into indexes (`schema/registry.ts`, `Registr
 
 Each option shows its status: *fits*, *fits with notes* (an unmet condition, shown as text), *school-specific* (with the school), or *not listed*. Choosing a "not listed" option is always allowed. It records an advisory, which the user can override with a reason (Section 14).
 
-**Conclusion on practicality.** A category-level table plus a small set of conditions (14 in this draft) covers the common cases. Strict filtering would exclude legitimate analyses in at least the five situations above, so filtering is ruled out. Ranking plus a visible "show all" keeps the lookup useful without making any analysis impossible.
+**Conclusion on practicality.** A category-level table plus a small set of conditions (about 35 condition entries in this draft) covers the common cases. Strict filtering would exclude legitimate analyses in at least the five situations above, so filtering is ruled out. Ranking plus a visible "show all" keeps the lookup useful without making any analysis impossible.
 
 ## 8. Counterexamples and limits of the recursive hierarchy
 
@@ -671,7 +675,7 @@ The registry is **authored as YAML, compiled to versioned JSON, and never edited
 | `roles.yaml` | Roles, families, conditional acceptance, case, QAC mapping | 112 roles in 8 families |
 | `constructions.yaml` | Constructions, content models, heads, facet defaults; presets | 38 + 8 presets |
 | `categories.yaml` | Filler categories (مفرد، جملة، شبه جملة…) and class defaults | 7 |
-| `word_classes.yaml` | Word classes with QAC tags; lexical groups | 76 + 9 |
+| `word_classes.yaml` | Word classes with QAC tags; lexical groups | 79 + 9 |
 | `attributes.yaml` | Attributes and value lists | 27 |
 | `relations.yaml` | Relation types; abstract governors | 13 + 4 |
 | `facets.yaml` | Classification facets, with authority-tagged values | 7 |
@@ -1025,6 +1029,9 @@ Thirty-three entries; v0.2 closed two (G2, G28), narrowed six and added three. *
 | G31 | Preloaded books can be imported from PDFs | The *Qiṣaṣ* PDF's text layer turns لا into ال, drops أ after ال, turns vowels into letters and uses private Qurʾānic glyphs | Preload pipeline | High | **Blocks PDF import.** Use publisher source files or canonical Unicode texts; add an import check for these patterns |
 | G32 | The English translation's terms reflect the Urdu original | "Connection" glosses both معطوف and متعلق; "Particle of Exclamation" glosses حرف النداء; منادى labels the content after a call | Labels, narrative | Medium | Check *Ḥall-e-Tarkīb* in Urdu (Section 20) |
 | G33 | Worked examples can be shipped | *Solving Tarkeeb* and Qabāwa are copyrighted books | Test suite, content | Medium | Private test fixtures only; ship only texts with clear rights |
+| G34 | Renamed IDs | `role/harf_radd` and `class/harf_radd` named الردع (كلّا) with the slug of الردّ | Registry, stored data | — | **Closed:** renamed to `harf_rada` before any release; database migration 0009 rewrites stored analyses, op logs and custom classes. The old slugs are not reused |
+| G35 | One particle, one role | أنّ is both the ناسخ of its clause and the حرف مصدري of the مصدر المؤول | Model | Low | **Decided:** أنّ takes `role/harf_nasikh` inside `cx/jumla_inna`; that clause fills the صلة slot of `cx/masdar_muawwal`, whose particle slot stays empty |
+| G36 | The same link can be recorded two or three ways | Quoted speech: مفعول به + مقول القول, `role/maqula` in the clause, or `cx/jumlat_qawl`. Explanation: `role/jumla_tafsiriyya` or `cx/jumla_mufassara`. Reason: tarkīb's جملة تعليلية names the pair, Arab iʿrāb's the reason clause alone | Registry, projection | Medium | Kept as per-analysis choices (Arab iʿrāb vs tarkīb); the notes on each term name its counterparts. A projection between the two is future work |
 
 Each entry will move into the registry's issue tracker with its sources once the project repository exists.
 

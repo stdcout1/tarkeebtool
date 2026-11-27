@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advisories } from '../src/advise/advisories.ts';
-import { isDiscontinuous, positionOf } from '../src/model/derive.ts';
+import { clauseFunctionOf, isDiscontinuous, positionOf } from '../src/model/derive.ts';
 import { checkSchema } from '../src/model/doc.ts';
 import { checkIntegrity } from '../src/model/integrity.ts';
 import { allSelections, makeView } from '../src/model/view.ts';
@@ -51,6 +51,25 @@ describe('the eight spec examples', () => {
     expect(positionOf(v, 'ex01:n2')).toBe('rafa');
     expect(positionOf(v, 'ex01:n5')).toBe('nasb');
     expect(positionOf(v, 'ex01:n4')).toBe('jarr');
+  });
+
+  it('derives clause functions: fixed by the role, by what a follower follows, by position', () => {
+    const v7 = makeView(loadExample('ex07'));
+    // ex07: two coordinated opening clauses. The first has the group's function; the second
+    // follows a clause with no position.
+    expect(clauseFunctionOf(v7, 'ex07:n10')).toBe('ibtidaiyya');
+    expect(clauseFunctionOf(v7, 'ex07:n19')).toBe('tabia_li_ma_la_mahall');
+    const v2 = makeView(loadExample('ex02'));
+    expect(clauseFunctionOf(v2, 'ex02:n4')).toBe('khabariyya');
+    // ex08: جواب الشرط is unknown until its edge has a position; then the position decides.
+    const d8 = structuredClone(loadExample('ex08'));
+    expect(clauseFunctionOf(makeView(d8), 'ex08:n76')).toBeUndefined();
+    for (const n of Object.values(d8.nodes))
+      if (n.kind === 'composition')
+        for (const e of n.children) if (e.childId === 'ex08:n76') e.position = 'jazm';
+    expect(clauseFunctionOf(makeView(d8), 'ex08:n76')).toBe('jawab_shart_jazim');
+    // A group that is not a clause has no clause function, whatever its role.
+    expect(clauseFunctionOf(makeView(loadExample('ex01')), 'ex01:n5')).toBeUndefined();
   });
 });
 
