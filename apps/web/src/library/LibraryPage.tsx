@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { bookMeta, where } from '@tarkeeb/core';
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { Link } from 'react-router';
 import { api, type BankSlug, type BookSummary } from '../app/api.ts';
 import shell from '../app/Shell.module.css';
 import { buttonClass } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
+import { DEPLOYS } from '../whats-new/deploys.ts';
+import { hasUnseen, seenId } from '../whats-new/seen.ts';
 import { AccountMenu } from './AccountMenu.tsx';
 import {
   continueBook,
@@ -37,6 +39,8 @@ export function LibraryPage() {
   const books = useBooks();
   const counts = useQuery({ queryKey: ['vocab', 'counts'], queryFn: api.vocabCounts });
   const cont = books.data ? continueBook(books.data) : null;
+  // Read on each visit: the Library remounts after What's new marks the newest deploy as seen.
+  const [unseen] = useState(() => hasUnseen(DEPLOYS, seenId()));
 
   return (
     <div className="m-fade">
@@ -49,9 +53,23 @@ export function LibraryPage() {
         </span>
         <div className={styles.tools}>
           <Link
+            to="/whats-new"
+            state={{ from: 'library' }}
+            className={buttonClass('toolbar', false, styles.barLink)}
+          >
+            <Icon name="news" />
+            What’s new
+            {unseen && (
+              <>
+                <span aria-hidden="true" className={styles.unseen} />
+                <span className="visually-hidden">(new changes)</span>
+              </>
+            )}
+          </Link>
+          <Link
             to="/vocab/isms"
             state={{ from: 'library' }}
-            className={buttonClass('toolbar', false, styles.vocabLink)}
+            className={buttonClass('toolbar', false, styles.barLink)}
           >
             <Icon name="vocab" />
             Vocab bank

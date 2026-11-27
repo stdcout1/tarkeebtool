@@ -90,6 +90,8 @@ Design canvas (private to the user; if you cannot open it, this section is the s
 | `/` | The Library: Continue, books, vocab bank, account menu (Book flow page of the canvas; *was a redirect to the first unfinished sentence, changed 2026-11-27*) |
 | `/books/:bookSlug/:position` | Editor for one sentence (`position` runs through the whole book) |
 | `/vocab/isms`, `/vocab/verbs`, `/vocab/particles` | Vocab bank, one tab each |
+| `/terms` | My terms |
+| `/whats-new` | What's new: each deploy learners would notice, newest first (`whats-new/deploys.ts`); linked from the Library, with a dot until this browser has seen the newest (*added 2026-11-27*) |
 
 ### 3b. Editor
 

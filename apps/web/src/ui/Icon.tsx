@@ -18,6 +18,7 @@ import {
   LogOut,
   type LucideIcon,
   type LucideProps,
+  Megaphone,
   MousePointer2,
   NotebookPen,
   PanelBottomOpen,
@@ -63,6 +64,7 @@ const icons = {
   account: CircleUserRound,
   signOut: LogOut,
   forward: ArrowRight,
+  news: Megaphone,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

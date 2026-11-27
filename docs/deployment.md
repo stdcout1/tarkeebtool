@@ -75,6 +75,11 @@ Sign-up is open: anyone who reaches the site can make an account.
   `nix run --inputs-from . nixpkgs#prefetch-npm-deps -- package-lock.json`. CI fails on a stale
   hash before anything reaches the server.
 - **New files**: the flake sees only files git tracks, so `git add` them before `nix build`.
+- **What's new**: a push with a change learners will notice adds an entry at the top of
+  `apps/web/src/whats-new/deploys.ts`, in the same commit: an `id` (the date, `-2`, `-3`… for a
+  later deploy that day; never changed once deployed), the date, a title and plain-language
+  changes (added / improved / fixed). CI-only or internal pushes add nothing. A test checks the
+  ids, dates and order.
 - **Build and try it locally**: run `nix build .#tarkeeb`. Then run `result/bin/tarkeeb-migrate`,
   `result/bin/tarkeeb-seed` and `API_HOST=127.0.0.1 result/bin/tarkeeb-api`, with
   `DATABASE_URL` and `API_PORT` from your shell. The static files are under `result/share/tarkeeb/`.

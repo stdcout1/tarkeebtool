@@ -14,6 +14,7 @@ import { LibraryPage } from '../library/LibraryPage.tsx';
 import { TermsPage } from '../terms/TermsPage.tsx';
 import { Button } from '../ui/Button.tsx';
 import { VocabPage } from '../vocab/VocabPage.tsx';
+import { WhatsNewPage } from '../whats-new/WhatsNewPage.tsx';
 import { api, whenSignedOut } from './api.ts';
 import { signedOut, useAccount } from './auth.ts';
 import { queryClient } from './queryClient.ts';
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
       { path: '/vocab', element: <Navigate replace to="/vocab/isms" /> },
       { path: '/vocab/:bank', element: <VocabPage /> },
       { path: '/terms', element: <TermsPage /> },
+      { path: '/whats-new', element: <WhatsNewPage /> },
       { path: '/preview/examples/:name', element: <ExamplePreview /> },
       { path: '/preview/blank', element: <FixturePreview key="blank" mode="blank" /> },
       { path: '/preview/split', element: <FixturePreview key="split" mode="split" /> },

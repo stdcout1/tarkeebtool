@@ -90,7 +90,9 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
   books and sentences are shared. On a database with work from before accounts, the first
   account created takes it over.
 - `apps/web` — Vite + React: `app/` shell, `library/` (Library page, Contents panel),
-  `editor/`, `render/` (SVG), `vocab/`, `ui/`, `styles/tokens.css` (the only place values live).
+  `editor/`, `render/` (SVG), `vocab/`, `ui/`, `whats-new/`, `styles/tokens.css` (the only place
+  values live). A push to `master` with a change learners will notice adds an entry, in plain
+  words, at the top of `apps/web/src/whats-new/deploys.ts` (the What's new page).
 - `data/books/` — the seeded books, in the structured format `tarkeeb-book/1`
   (`docs/book-format.md`): a `<slug>.json`, or a `<slug>/` folder with `book.json` and one file
   per chapter (Qiṣaṣ: `data/books/qisas/`; story 1 made by the AI pipeline, not proofread). Positions come from reading order and are identity;

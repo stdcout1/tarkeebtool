@@ -687,6 +687,25 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
     nothing.
   - e2e stays local: CI would need Playwright's browsers.
 
+## What's new (user, 2026-11-27)
+
+- **A What's new page lists each deploy learners would notice** (`/whats-new`,
+  `apps/web/src/whats-new/`). Every push to master deploys, and learners had no way to see what
+  changed.
+- **Entries are hand-written in `deploys.ts`, not taken from git.** Commit subjects are written
+  for developers ("CI: …", gap and spec numbers), and the Nix build has no git history to read.
+  A typed TS file is checked by `tsc` and bundled with the app, so CI, `flake.nix` and the API
+  stay as they are.
+- **One entry per deploy, `id` = the date (+ `-n`).** The id is the "seen" marker, so it never
+  changes once deployed. CI-only pushes get no entry.
+- **Signed-in only, linked from the Library header**, like the other pages. A dot on the link
+  marks a deploy this browser hasn't shown; the page puts a "New" pill on those for the visit.
+- **The seen marker is per browser** (`localStorage` `tarkeeb:whats-new-seen`), kept on
+  sign-out. It only decides a dot, so it needs no table or API. With nothing stored, the dot
+  shows and only the newest entry is marked new.
+- **Kinds are words (Added / Improved / Fixed) on neutral chips**: case colours mean grammar.
+- **`--measure-prose: 720px`** (tokens.css): the page's column of running English text.
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·

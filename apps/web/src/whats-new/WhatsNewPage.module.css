@@ -1,0 +1,102 @@
+/* What's new: one paper card per deploy, newest first, in one readable column. */
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: var(--measure-prose);
+  margin: 0 auto;
+}
+
+/* Cards arrive one stagger apart, as on the Library. */
+.enter {
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+.lede {
+  margin: 0;
+  font: var(--text-body);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg) clamp(var(--space-md), 4vw, var(--space-xl)) var(--space-xl);
+  border: var(--border-thin) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-paper);
+  box-shadow: var(--shadow-card);
+  color: var(--text-ink);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.date {
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Newer than what this browser last showed (the Contents panel's "here" chip). */
+.newPill {
+  height: var(--size-here-chip);
+  padding: 0 var(--space-sm);
+  border-radius: calc(var(--size-here-chip) / 2);
+  background: var(--ink);
+  font: var(--text-caption);
+  line-height: var(--size-here-chip);
+  letter-spacing: 0;
+  color: var(--text-on-ink);
+}
+
+.title {
+  margin: 0;
+  font: var(--text-subhead);
+}
+
+/* Kind chips share one column, so the texts line up. */
+.changes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-md);
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+/* Named in words, so colour isn't needed (and case colours mean grammar). */
+.kind {
+  justify-self: start;
+  height: var(--size-here-chip);
+  padding: 0 var(--space-sm);
+  border: var(--border-thin) solid var(--border-default);
+  border-radius: calc(var(--size-here-chip) / 2);
+  background: var(--fill-subtle);
+  font: var(--text-caption);
+  line-height: calc(var(--size-here-chip) - 2 * var(--border-thin));
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+}
+
+.text {
+  font: var(--text-body);
+}
+
+/* A name in Arabic (a book's title) stays on one line: split, its words would swap places. */
+.ar {
+  white-space: nowrap;
+}

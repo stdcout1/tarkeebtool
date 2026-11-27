@@ -1,0 +1,70 @@
+/**
+ * What's new: one entry per deploy that learners will notice, newest first (docs/decisions.md,
+ * "What's new"). Every push to master deploys (docs/deployment.md); a push with such a change
+ * adds its entry at the top in the same commit. CI-only or internal pushes add nothing.
+ *
+ * Write for learners, in plain words: what they can now do, not which file changed.
+ */
+export type ChangeKind = 'added' | 'improved' | 'fixed';
+
+export interface Change {
+  kind: ChangeKind;
+  text: string;
+}
+
+export interface Deploy {
+  /**
+   * Stable and unique: the date, plus -2, -3… for a later deploy the same day. Browsers remember
+   * the newest id they have shown, so never change one once it is deployed.
+   */
+  id: string;
+  /** YYYY-MM-DD, the day it went out. */
+  date: string;
+  title: string;
+  changes: Change[];
+}
+
+export const DEPLOYS: readonly Deploy[] = [
+  {
+    id: '2026-11-27-2',
+    date: '2026-11-27',
+    title: 'What’s new',
+    changes: [
+      {
+        kind: 'added',
+        text: 'This page: what changed in each update, newest first. A dot on its button in the Library means there is something you haven’t seen yet.',
+      },
+    ],
+  },
+  {
+    id: '2026-11-27',
+    date: '2026-11-27',
+    title: 'Tarkeeb is online',
+    changes: [
+      {
+        kind: 'added',
+        text: 'Accounts: sign up and sign in from anywhere. Your analyses, notes, vocab and terms are yours alone.',
+      },
+      {
+        kind: 'added',
+        text: 'The Library: carry on where you left off, open a book, or go to your vocab bank.',
+      },
+      {
+        kind: 'added',
+        text: 'Books: the first story of قصص النبيين (Ibrāhīm), the spec examples and practice sentences, with a contents panel to move around in them.',
+      },
+      {
+        kind: 'added',
+        text: 'The editor: split words into parts, label each part’s type and role, group them, and read the diagram and the generated iʿrāb.',
+      },
+      {
+        kind: 'added',
+        text: 'Your own notes and highlights on the diagram, your own grammar terms, and a vocab bank of isms, verbs and particles.',
+      },
+      {
+        kind: 'added',
+        text: 'Export a sentence as an SVG diagram, as text, or as JSON.',
+      },
+    ],
+  },
+];

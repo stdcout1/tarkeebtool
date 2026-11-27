@@ -35,8 +35,16 @@
   gap: var(--space-sm);
 }
 
-.vocabLink {
+.barLink {
   text-decoration: none;
+}
+
+/* What's new has a deploy this browser hasn't shown (the tiles' "in vocab bank" dot). */
+.unseen {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: 50%;
+  background: var(--ink);
 }
 
 .anchor {
