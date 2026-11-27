@@ -281,13 +281,111 @@ export function searchKey(s: string): string {
     .trim();
 }
 
-const haystack = (t: TermBase) =>
-  [t.ar, t.en ?? '', t.id, ...(t.alt ?? []).map((a) => a.ar)].map(searchKey).join(' | ');
+/**
+ * Folds Latin spellings so ids and transliterations match however they are typed: diacritics
+ * (ā, ḍ) dropped, long-vowel spellings mapped (oo → u, ee → i, aa → a), doubled letters collapsed
+ * (jarr → jar). Arabic letters are left to `searchKey`.
+ */
+function latinFold(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/oo/g, 'u')
+    .replace(/ee/g, 'i')
+    .replace(/aa/g, 'a')
+    .replace(/([a-z])\1+/g, '$1');
+}
 
-/** Terms whose Arabic, alternative labels, English or ID contain the query. */
-export function searchTerms<T extends TermBase>(terms: T[], query: string): T[] {
-  const q = searchKey(query);
-  return q ? terms.filter((t) => haystack(t).includes(q)) : terms;
+/** Separators dropped when matching ids and transliterations (fa'il, faʿil, mudaf_ilayh). */
+const SEPARATORS = /['’‘ʿʾ`_\-/]/g;
+
+/** A label as search sees it: its words (folded), and the words joined with no spaces. */
+interface Key {
+  words: string[];
+  tight: string;
+}
+
+function keyOf(s: string): Key {
+  const folded = latinFold(searchKey(s));
+  const words = folded
+    .replace(SEPARATORS, ' ')
+    .split(/[\s,;:()]+/)
+    .filter(Boolean);
+  return { words, tight: words.join('') };
+}
+
+/** One English gloss per alternative: "agent / subject of a verb" is two glosses. */
+const glosses = (en: string | undefined) => (en ? en.split(/\s+\/\s+|;\s*/) : []);
+
+/** Every label of a term: its id's slug, Arabic, alternative Arabic labels and English glosses. */
+const labelsOf = (t: TermBase) => [
+  t.id.slice(t.id.indexOf('/') + 1),
+  t.ar,
+  ...(t.alt ?? []).map((a) => a.ar),
+  ...glosses(t.en),
+];
+
+const keyCache = new WeakMap<TermBase, Key[]>();
+const keysOf = (t: TermBase) => {
+  let k = keyCache.get(t);
+  if (!k) {
+    k = labelsOf(t).map(keyOf);
+    keyCache.set(t, k);
+  }
+  return k;
+};
+
+/** Match tiers, best first. */
+export type SearchTier = 'exact' | 'prefix' | 'word' | 'substring';
+const TIERS: SearchTier[] = ['exact', 'prefix', 'word', 'substring'];
+
+/** How one label matches the query: tier index (0 best) or -1. */
+function tierOf(k: Key, q: string): number {
+  if (k.tight === q) return 0;
+  if (k.tight.startsWith(q)) return 1;
+  for (let i = 1; i < k.words.length; i++) {
+    if (k.words.slice(i).join('').startsWith(q)) return 2;
+  }
+  return k.tight.includes(q) ? 3 : -1;
+}
+
+export interface SearchHit<T> {
+  term: T;
+  tier: SearchTier;
+}
+
+/**
+ * Ranked search over registry terms (spec §12.4, §13.3 "accepts فاعل, fa'il or subject"). Every
+ * label is folded the same way as the query (harakat stripped, alif/yāʾ/tāʾ marbūṭa folded,
+ * separators and spaces dropped, long vowels and doubled letters collapsed), then ranked: exact >
+ * prefix > word-prefix > substring, across the id, Arabic, alternative and English labels. Within
+ * a tier the tighter match (the shorter matched label) comes first, then the caller's order (fit,
+ * then the learner's use), which a stable sort keeps.
+ */
+export function rankTerms<T extends TermBase>(terms: readonly T[], query: string): SearchHit<T>[] {
+  const q = keyOf(query).tight;
+  if (!q) return terms.map((term) => ({ term, tier: 'exact' as const }));
+  const hits: { term: T; tier: number; len: number; i: number }[] = [];
+  terms.forEach((term, i) => {
+    let best = -1;
+    let len = Number.POSITIVE_INFINITY;
+    for (const k of keysOf(term)) {
+      const t = tierOf(k, q);
+      if (t < 0) continue;
+      if (best < 0 || t < best || (t === best && k.tight.length < len)) {
+        best = t;
+        len = k.tight.length;
+      }
+    }
+    if (best >= 0) hits.push({ term, tier: best, len, i });
+  });
+  hits.sort((a, b) => a.tier - b.tier || a.len - b.len || a.i - b.i);
+  return hits.map((h) => ({ term: h.term, tier: TIERS[h.tier] as SearchTier }));
+}
+
+/** Terms that match the query, best match first (see `rankTerms`); all terms for an empty query. */
+export function searchTerms<T extends TermBase>(terms: readonly T[], query: string): T[] {
+  return rankTerms(terms, query).map((h) => h.term);
 }
 
 /**

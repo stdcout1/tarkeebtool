@@ -1,0 +1,161 @@
+import {
+  type AnalysisDoc,
+  addSlotsOps,
+  applyOp,
+  type Measure,
+  makeView,
+  newDoc,
+  type Op,
+  partsInOrder,
+  scene,
+  setRoleOp,
+} from '@tarkeeb/core';
+import { describe, expect, it } from 'vitest';
+import { examples } from '../app/examples.ts';
+import {
+  buildNav,
+  hintLabels,
+  hintStep,
+  hintsFor,
+  move,
+  needsWork,
+  nextTodo,
+  rangeBetween,
+} from './nav.ts';
+
+const m: Measure = {
+  sentence: (t) => 12 * t.length,
+  typeChip: (t) => 7 * t.length,
+  roleChip: (t) => 8 * t.length,
+  label: (t) => 7 * t.length,
+};
+const graphOf = (doc: AnalysisDoc) => {
+  const view = makeView(doc);
+  return { view, g: buildNav(scene(doc, m, view), view) };
+};
+
+// ex01: قَرَأَ الطَّالِبُ كِتَابَ النَّحْوِ — n5 = مركب إضافي (n3 n4, head مضاف n3), n8 = the clause.
+const ex01 = examples.ex01 as AnalysisDoc;
+const n = (i: number) => `ex01:n${i}`;
+
+describe('cursor navigation (A · Vim)', () => {
+  const { view, g } = graphOf(ex01);
+
+  it('reads parts right to left, then groups bottom-up', () => {
+    expect(g.order).toEqual([n(1), n(2), n(3), n(4), n(5), n(8)]);
+    expect(g.byKey.get(n(1))?.kind).toBe('part');
+    expect(g.byKey.get(n(5))?.kind).toBe('group');
+  });
+
+  it('h/l and arrows move to the neighbour on screen (RTL: left is the next word)', () => {
+    expect(move(g, view, n(1), 'left')).toBe(n(2));
+    expect(move(g, view, n(2), 'right')).toBe(n(1));
+    expect(move(g, view, n(1), 'right')).toBeNull();
+    // Group labels sit on their own rows: no sideways neighbour for a lone bracket.
+    expect(move(g, view, n(5), 'left')).toBeNull();
+  });
+
+  it('w/b follow reading order whatever the direction', () => {
+    expect(move(g, view, n(4), 'next')).toBe(n(5));
+    expect(move(g, view, n(5), 'prev')).toBe(n(4));
+    expect(move(g, view, n(8), 'next')).toBeNull();
+  });
+
+  it('j goes down to the parent bracket; k comes back up', () => {
+    expect(move(g, view, n(4), 'down')).toBe(n(5));
+    expect(move(g, view, n(5), 'down')).toBe(n(8));
+    expect(move(g, view, n(8), 'down')).toBeNull(); // the text root is not drawn
+    // Up: the head child (مضاف), else the first child; the child you came from wins.
+    expect(move(g, view, n(5), 'up')).toBe(n(3));
+    expect(move(g, view, n(5), 'up', { [n(5)]: n(4) })).toBe(n(4));
+    expect(move(g, view, n(8), 'up')).toBe(n(1));
+    expect(move(g, view, n(1), 'up')).toBeNull();
+  });
+
+  it('0 and $ go to the first and last part; no cursor lands on the first part', () => {
+    expect(move(g, view, n(5), 'first')).toBe(n(1));
+    expect(move(g, view, n(5), 'last')).toBe(n(4));
+    expect(move(g, view, null, 'left')).toBe(n(1));
+  });
+
+  it('n finds nothing to do in a finished analysis', () => {
+    expect(nextTodo(g, view, n(1))).toBeNull();
+    expect(move(g, view, n(1), 'nextTodo')).toBeNull();
+  });
+
+  it('v ranges stay within one family', () => {
+    expect(rangeBetween(g, n(1), n(3))).toEqual([n(1), n(2), n(3)]);
+    expect(rangeBetween(g, n(3), n(1))).toEqual([n(1), n(2), n(3)]);
+    expect(rangeBetween(g, n(2), n(8))).toEqual([n(2), n(3), n(4)]);
+    expect(rangeBetween(g, n(5), n(8))).toEqual([n(5), n(8)]);
+  });
+});
+
+describe('what still needs work', () => {
+  // The practice sentence with مِنَ given a role only: the untyped root group is drawn once a
+  // child has a role, and مِنَ still needs its class.
+  const bare = newDoc(
+    'ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ',
+    (() => {
+      let i = 0;
+      return () => `b${i++}`;
+    })(),
+  );
+  const min = partsInOrder(makeView(bare))[1]?.id as string;
+  const blank = applyOp(bare, setRoleOp(makeView(bare), min, 'role/harf_jarr') as Op).doc;
+
+  it('n/N walk the parts, then the untyped root group, wrapping', () => {
+    const { view, g } = graphOf(blank);
+    const parts = g.order.filter((k) => g.byKey.get(k)?.kind === 'part');
+    const root = g.order.find((k) => g.byKey.get(k)?.kind === 'group') as string;
+    expect(parts).toHaveLength(5);
+    expect(root).toBeTruthy();
+    expect(move(g, view, null, 'nextTodo')).toBe(parts[0]);
+    expect(nextTodo(g, view, parts[0] as string)).toBe(parts[1]);
+    expect(nextTodo(g, view, parts[4] as string)).toBe(root);
+    expect(nextTodo(g, view, root)).toBe(parts[0]);
+    expect(nextTodo(g, view, parts[0] as string, -1)).toBe(root);
+    expect(nextTodo(g, view, parts[4] as string, 1, 'parts')).toBe(parts[0]);
+    expect(nextTodo(g, view, parts[0] as string, 1, 'groups')).toBe(root);
+    expect(needsWork(view, g.byKey.get(root))).toBe(true);
+  });
+
+  it('a hole is a stop of its own, right after its group', () => {
+    const view0 = makeView(blank);
+    const root = view0.roots[0];
+    const sentence = root?.kind === 'composition' ? view0.children(root)[0]?.node.id : undefined;
+    let i = 0;
+    const op = addSlotsOps(view0, sentence as string, () => `h${i++}`, ['role/fiil']) as Op;
+    const { view, g } = graphOf(applyOp(blank, op).doc);
+    const hole = g.order.find((k) => k.startsWith('hole:')) as string;
+    expect(hole).toBeTruthy();
+    expect(g.order[g.order.indexOf(hole) - 1]).toBe(sentence);
+    expect(g.byKey.get(hole)?.parent).toBe(sentence);
+    expect(needsWork(view, g.byKey.get(hole))).toBe(true);
+    expect(move(g, view, hole, 'down')).toBe(sentence);
+  });
+});
+
+describe('jump hints (f)', () => {
+  it('home row first, then two letters when one is not enough', () => {
+    expect(hintLabels(3)).toEqual(['a', 's', 'd']);
+    expect(hintLabels(11).at(-1)).toBe('q');
+    const many = hintLabels(40);
+    expect(many[0]).toBe('aa');
+    expect(new Set(many).size).toBe(40);
+  });
+
+  it('typing a label picks its node; a wrong letter misses', () => {
+    const { g } = graphOf(ex01);
+    const hints = hintsFor(g);
+    expect(hints.get(n(1))).toBe('a');
+    expect(hintStep(hints, 's')).toEqual({ match: n(2) });
+    expect(hintStep(hints, 'z')).toEqual({ miss: true });
+    const two = new Map([
+      ['x', 'aa'],
+      ['y', 'as'],
+    ]);
+    expect(hintStep(two, 'a')).toEqual({ typing: 'a' });
+    expect(hintStep(two, 'as')).toEqual({ match: 'y' });
+  });
+});
