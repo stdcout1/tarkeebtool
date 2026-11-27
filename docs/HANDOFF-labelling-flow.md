@@ -88,10 +88,13 @@ Why it works (design-skills rationale):
 
 ## 3. Interaction spec — v2 · A · Vim ("cursor + verbs", 2026-11-27)
 
-> **This section was rewritten for labelling flow v2, variant A · Vim** (branch `lf-vim`). You
-> decide **on the word** (anchored popovers), **you** pick what's next, and you learn a vim-style
-> set of verbs. Decisions and why: `docs/decisions.md` "Labelling flow v2 — A · Vim". Every key is
-> in one table, `apps/web/src/editor/keymap.ts`; this section never lists a key the table doesn't.
+> **This section was rewritten for labelling flow v2, variant A · Vim**, the flow the user chose
+> on 2026-11-27 over B · Guided and C · Palette (the record, with the benchmark and the three
+> flows compared: `docs/labelling-flow-v2.md`). You decide **on the word** (anchored popovers),
+> **you** pick what's next, and you learn a vim-style set of verbs. Decisions and why:
+> `docs/decisions.md` "Labelling flow v2 — A · Vim". Every key is in one table,
+> `apps/web/src/editor/keymap.ts`; this section never lists a key the table doesn't. The same
+> rules hold on every screen (§3g).
 
 ### 3a. Terms
 
@@ -143,7 +146,7 @@ header shows which one is on.
 | Visual | `VISUAL (n)` | `v` (range from the cursor), `Space`, Shift+←/→, Shift/Ctrl/⌘-click | extend the range (contiguous, reading order, same family: parts or groups) | `Space` toggles one node (gaps are fine); `g` or Enter groups → construction menu → role menu | Esc, `v`, grouping |
 | Relate | `RELATE ذَهَبْ → ?` | `a` on a node, or the toolbar's Relate | move the cursor to the target | Enter or `a` opens the relation menu (source → cursor) | Esc, a relation picked |
 | Fill | `FILL مجرور` | Enter or a click on a hole | move to the filler | Enter or a click fills the slot | Esc, filled |
-| Hints | `HINTS` | `f` | — | letters typed pick the node with that hint (home row first: a s d f g h j k l ; then q w e r …, two letters when there are more nodes) | Esc, a pick, a miss; returns to the mode it came from |
+| Hints | `HINTS` | `f` | — | letters typed pick the node with that hint (home row first: a s d f g h j k l ; then q w e r …, two letters when there are more nodes). Only nodes whose hint would be on screen get one (a wide diagram scrolls sideways), so the shortest letters go to what you see | Esc, a pick, a miss; returns to the mode it came from |
 
 **Esc** steps back one thing at a time: a pending advance (only that) → the open menu → hints,
 fill, relate or visual → a waiting tool → the selection. Pure function `escAction`, tested.
@@ -176,8 +179,9 @@ sheet and the which-key hint line. Summary:
 Rules: letters and digits match `e.code` (KeyH, Digit1, Numpad1), symbols their character or
 usual key, so an Arabic layout works. No single key fires while typing in a field or while a
 modal is open (`dialog[open]`, `[aria-modal="true"]`). Verbs ignore key repeat; motions repeat.
-Inside a popover its own keys win (1 2 3, S, Esc); only undo and redo reach through. Enter and
-Space are the diagram's only when focus is in it (a focused button or link keeps its own).
+Inside a popover, a menu (`role="menu"`) or a card (the inspector and notes, `data-own-keys`) its
+own keys win (1 2 3, S, Esc); only Ctrl/⌘ undo and redo reach through. Enter and Space are the
+diagram's only when focus is in it (a focused button or link keeps its own).
 
 **Menus are search first** (`ui/SearchMenu.tsx`, shared by role, construction, relation, preset
 and implied-word menus): the field has focus from the first paint; ↑ ↓, Ctrl+J/K, Ctrl+N/P move a
@@ -185,17 +189,26 @@ highlight (`aria-activedescendant`; options `role="option"` in `role="group"`s),
 empty field (RTL); Enter picks the highlight, which starts on the top result and returns there
 whenever the query changes; 1–9 pick the first nine options (small key hints) and are never
 typed; Backspace in the empty field steps back (role → type, a group's role → its construction);
-Esc closes and focus returns to the cursor. Popovers keep Tab inside themselves
-(`ui/focus.ts`, non-modal). The type step has no field: 1 2 3, ← → and S as before. Search is the
-core's ranked search (`rankTerms`): فاعل, fa'il, faa'il, fail and subject all find فاعل first.
+Esc closes and focus returns to the cursor, or to the control the menu was opened from (Role ▾
+in the toolbar). Popovers keep Tab inside themselves (`ui/focus.ts` `keepTabInside`, non-modal):
+the label, group, relation, preset and implied-word menus, and `ui/Popover` (the split popover,
+Settings, the account menu), which also moves focus in when it opens. The type step has no field:
+1 2 3, ← → and S as before. Search is the core's ranked search (`rankTerms`): فاعل, fa'il, faa'il,
+fail and subject all find فاعل first.
 
 ### 3d. Next step, completion, status
 
 - **After a part's role** the next part that needs work (reading order, wrapping) opens 180 ms
-  later (exit 100 + pause 80), its menu fully in by 380 ms. **After a group's role** (or a root's
-  construction) the next group or hole that needs work opens the same way. Grouping never starts
-  by itself: after the last part the live region and the hint line say "All parts labelled — v to
-  select a group, then g".
+  later (exit 100 + pause 80), its menu fully in by 380 ms. Grouping never starts by itself: after
+  the last part the live region and the hint line say "All parts labelled — v to select a group,
+  then g".
+- **After a group's role** (or a root's construction) the next *other* group or hole that needs
+  work opens the same way (`nav.nextTodo(…, 'inner')`), but **never the sentence's own group**
+  (the one under the text root, `nav.isTopGroup`): grouping may still be under way, and the app
+  can't know it is finished without analysing. With nothing else left, the cursor moves to the
+  sentence's label without opening anything (`nav.sentenceTodo`), and the hint line and the live
+  region say "Grouping done? Enter labels the sentence. More to group? Go to a word, then v." The
+  which-key line on that label reads Enter "label the sentence", k "into it", f "jump to a word".
 - **`.`** repeats the last labelling (type and role, or construction and role) on the cursor —
   each its own undo step — then moves the cursor (no menu) to the next node of that kind that
   needs work, so `.` can be pressed again.
@@ -213,7 +226,7 @@ core's ranked search (`rankTerms`): فاعل, fa'il, faa'il, fail and subject al
   ? lists the keys."; each node's accessible name is its text plus its labels.
 - The mode pill is `role="status"` (a mode change is announced). One polite live region carries
   the flow's announcements ("ذَهَبْ: فعل. Next: تُ, choose its type.", "All parts labelled — …",
-  "Sentence complete.").
+  "Grouping done? Enter labels the sentence. …", "Sentence complete.").
 - Menus: `role="dialog" aria-modal="false"`, a combobox field with `aria-activedescendant`, a
   listbox of options; an option's name says "current" when it is the node's value.
 - Toolbar tools, Undo/Redo, Notes, Inspector and ‹ › carry `aria-keyshortcuts` from the keymap.
@@ -221,6 +234,55 @@ core's ranked search (`rankTerms`): فاعل, fa'il, faa'il, fail and subject al
 ### 3f. Suggestions (setting on)
 
 Unchanged from v1 (the Settings switch, `tarkeeb.suggestions`; the inspector's مقدم/مؤخر).
+
+### 3g. Outside the diagram: the same rules on every screen
+
+The keymap's last section, "Contents, vocab and terms" (mode `list`), carries the flow's rules to
+the rest of the app; `ui/roving.ts` applies it (`rovingKey`, `gridStep`, `useSlashToSearch`,
+`searchFieldKey`) and `ui/focus.ts` gives focus back (`useOpener`, `giveBack`, `panelEscape`). The
+`?` sheet and the Info modal list it with the editor's keys.
+
+| Keys | Does |
+|---|---|
+| `h` `l` / `←` `→` | Previous / next square or tab (the particles grid is right to left) |
+| `k` `j` / `↑` `↓` | The square or row above / below; `↓` from a search goes to its first result; `↑` from the first result goes back to the search |
+| `Home` `End` | First / last square, tab or row |
+| `Enter` | Open the focused sentence, book, tab or entry |
+| `/` | Go to the search (vocab bank, My terms), from anywhere on the page |
+| `Esc` | In a search: clear it, then leave it for the list. In a field: leave it. In a panel, card or menu: close it, and focus goes back to what opened it |
+
+Never while typing in a field (there only ↑ ↓ move, and only out of a search), never behind a
+modal, never with Ctrl, ⌘ or Alt. Letters match `e.code`, so an Arabic layout works.
+
+- **Contents panel** (`library/ContentsPanel.tsx`): on open, the chapter filter has focus when
+  there is one (search first), else the current sentence's square. The squares, the tabs
+  (Contents ↔ Books) and the book list are each **one Tab stop** with a roving tabindex (the
+  square you last focused keeps it). ← → step through the shown squares in sentence order; ↑ ↓
+  go to the square above or below in the same block, and past a block's edge to the chapter or
+  section row before or after it; rows step up and down in reading order (an open row's contents
+  follow it). This is structural, not measured across blocks, so it holds while a row is still
+  opening. ↓ from the filter goes to the first chapter. Enter opens (a square goes there; a row
+  opens or closes; a book shows its contents with focus on its square). Tab stays inside; Esc
+  closes it from anywhere in it and focus goes back to the toolbar's title.
+- **Tabs** (`ui/Tabs.tsx`: Contents/Books, I'rab/Tarkib, the vocab banks): one Tab stop on the
+  chosen tab; ← → (h l), Home, End move focus along them; Enter or Space picks (manual
+  activation, so arrowing never switches the view on its own).
+- **Library**: the header links, Continue, every book card and the vocab tiles are links in page
+  order, each with the global `:focus-visible` ring; Enter opens. (No search or filter there.)
+- **Vocab bank and My terms**: the search has focus on open (My terms: the English field when a
+  role menu's "Add as my term" sent the Arabic name); `/` comes back to it; Esc clears it, a
+  second Esc leaves it for the list (the open entry's row, else the first); ↓ goes to the first
+  result; ↑ ↓ (j k) move along the entries (h j k l in the particles grid), and up from the first
+  goes back to the search. My terms' search is the core's ranked search (Arabic, English or id).
+- **Panels and cards** (the inspector, notes, a vocab entry, the term form): Esc in a field leaves
+  the field (focus goes to the panel, and the field commits as on blur); Esc again (or ×) closes
+  it, and focus goes back to what opened it: the toolbar button, or the cursor for `i` / `m`; a
+  vocab entry's row, or Add; a term's Edit button. A new vocab entry and Edit on a term put focus
+  in the form's first field.
+- **Menus**: Settings and the account menu (`ui/Popover`) take focus when they open, keep Tab
+  inside, and Esc gives focus back to their button. Export ▾ focuses its first item; ↑ ↓ move;
+  Esc or Tab close it and focus goes back to Export. The Info modal and the key sheet (native
+  `<dialog>`, `aria-modal`) give focus back to their opener after their exit.
 
 ---
 
@@ -452,7 +514,7 @@ ui.advanceTimer = window.setTimeout(() => {
 
 Step change inside the popover (v2): the incoming step mounts **at once** (keyed by `step`) with `data-step-dir={dir} data-state="enter"` and `animation-delay: var(--dur-fast)`, so its field has focus and keys typed mid-animation reach it; the outgoing step is drawn over it, absolutely positioned, `inert` and `aria-hidden`, with `data-state="exit"` for `DUR.fast`, then removed. The popover container itself does **not** replay `pop-in` on a step change or a glide.
 
-Groups' auto-advance (v2, `vimRuntime.groupLabelled`): the same exit + pause (180 ms, 0 with reduced motion) after a group's role, then the next group or hole that needs work opens (`nav.nextTodo(…, 'groups')`).
+Groups' auto-advance (v2, `vimRuntime.groupLabelled`): the same exit + pause (180 ms, 0 with reduced motion) after a group's role, then the next *other* group or hole that needs work opens (`nav.nextTodo(…, 'inner')`, never the sentence's own group); with none left the cursor moves to the sentence's label (`nav.sentenceTodo`) and nothing opens.
 
 ### 5d. Every animation
 
@@ -499,7 +561,7 @@ Property changes are written *from → to*. "enter / exit / standard / spring" a
 | 37 | Menu highlight (v2) | ↑ ↓, Ctrl+J/K/N/P, a new query, pointer move | outline 2.5px ink at once (0 ms) | at once | A key selection must feel instant; the option's own colours keep `.m-state` |
 | 38 | Type → role step (v2) | Pick a type | roles: step-in-fwd · 200 · enter · **delay 100** (`--dur-fast`); mounted at 0 | types: step-out-fwd · 100 · exit, drawn over the roles, inert | Back mirrors it. Replaces row 3's "starting at 100 ms" mount |
 | 39 | Cursor ring (v2) | Any motion, click, Tab | as row 6 on tiles; group labels, holes and relation labels: border-colour and glow · 100 · standard | reverse · 100 | The cursor is focus: the focus ring (global `:focus-visible`) shows with it |
-| 40 | Jump hints (v2) | `f` | fade · 200 · enter (`.m-fade`), all at once | removed at once on a pick, a miss or Esc | Ink keycaps at each node's top-start corner; the Arabic under them never moves |
+| 40 | Jump hints (v2) | `f` | fade · 200 · enter (`.m-fade`), all at once | removed at once on a pick, a miss or Esc | Ink keycaps at each node's top-start corner, only where that corner is on screen; the Arabic under them never moves |
 | 41 | Mode pill (v2) | Mode change | background, colour, border · 100 · standard (`.m-state`) | same | NORMAL is quiet (paper); other modes ink |
 | 42 | Key sheet (v2) | `?` | as row 25 | as row 25 | Focus returns to the cursor after its exit |
 
@@ -566,11 +628,11 @@ The whole sequence is 500 ms, the skills' upper limit for a sequence. Links are 
 | 180 | (100 + 80) The next group or hole that needs work: ring moves (100); its construction (or role) menu pops in (200, enter), field focused; a hole enters fill mode (pill FILL) |
 | 380 | Next menu fully in |
 
-If none is left, nothing opens; if the sentence is complete, timeline C's completion runs (Next turns primary, focus → Next, "Sentence complete.").
+The sentence's own group is never the next one: it opens only from Enter or a click. If no other group or hole is left, at 180 the ring moves to the sentence's label (100), focus with it, nothing opens, and the hint line and live region say "Grouping done? Enter labels the sentence. …". If the sentence is complete, timeline C's completion runs instead (Next turns primary, focus → Next, "Sentence complete.").
 
 **I. Esc during an advance (v2)**: at 0 the timer is cancelled; nothing else changes (the popover was already leaving, the ring stays, focus stays on the part). A second Esc deselects.
 
-**J. Jump (v2)**: `f` at 0: hints fade in (200, enter), pill → HINTS (100). A letter that names one node: hints removed at once, ring moves to it (100), focus with it. Esc: hints removed at once.
+**J. Jump (v2)**: `f` at 0: hints fade in on the nodes whose hint would be on screen (200, enter), pill → HINTS (100). A letter that names one node: hints removed at once, ring moves to it (100), focus with it. Esc: hints removed at once.
 
 ### 5f. Reduced motion
 

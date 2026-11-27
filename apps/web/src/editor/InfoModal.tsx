@@ -30,7 +30,8 @@ const STEPS: [string, ReactNode][] = [
       <Kbd>v</Kbd> and move to select the parts or groups that belong together (<Kbd>Space</Kbd>{' '}
       adds one across a gap, or Shift-click), then <Kbd>g</Kbd>; say what they form (
       {ar('مركب إضافي')}, {ar('جار ومجرور')}, {ar('جملة فعلية')}…) and their role. Groups build up
-      from the words, bottom-up.
+      from the words, bottom-up. When nothing else needs a label the cursor waits on the sentence’s
+      own label: <Kbd>Enter</Kbd> labels it.
     </>,
   ],
   [

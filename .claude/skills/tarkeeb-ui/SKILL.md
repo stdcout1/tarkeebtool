@@ -50,8 +50,10 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   cursor or the selection, or wait for one click, then spring back to Select. Centre: ‹ prev · place / "Sentence n of
   m ▾" · next ›, numbered within the section; the title (max `--nav-title-max`, measured to keep
   one row) opens the Contents panel (`library/ContentsPanel.tsx`: Contents | Books, chapters ›
-  sections › squares, Library and Vocab bank). ‹ › and squares fade the card out first
-  (`editor/goTo.ts`). Right: type segmented control اسم/فعل/حرف, Role ▾, Notes and
+  sections › squares, Library and Vocab bank; opens on the filter, else the current square; the
+  squares, the tabs and the book list are each one roving Tab stop: arrows / h j k l, Enter, Esc
+  back to the title). ‹ › and squares fade the card out first (`editor/goTo.ts`). Right: type
+  segmented control اسم/فعل/حرف, Role ▾ (focus comes back to it when its menu closes), Notes and
   Inspector (icon buttons), Vocab link.
 - **Sentence card**: paper, centred, max 1056px, grows downward; a layer appears only
   when it has content: Words → Class → Role → Groups → generated text (I'rab | Tarkib tabs).
@@ -72,15 +74,18 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
 - **Labelling flow** (`docs/HANDOFF-labelling-flow.md`): clicking (or Enter on) a part with no role
   opens the label popover (`editor/label/`) — type step (1 2 3, S splits) → role step (search
   first, Backspace in the empty field = back) → the next part that needs work opens by itself;
-  after a group's role, the next group or hole. State is the pure reducer in
+  after a group's role, the next *other* group or hole — never the sentence's own group: with
+  nothing else left the cursor waits on the sentence's label ("Grouping done? Enter labels the
+  sentence…"). State is the pure reducer in
   `label/labelFlow.ts` (rules as in the handoff §3b); `label/runtime.ts` dispatches and runs
   effects. Positioned with Floating UI, portalled to body.
 - **Menus are search first** (`ui/SearchMenu.tsx`): role, construction, relation, preset and
   implied-word menus focus their field on open; ↑↓ / Ctrl+J K N P move a highlight, Enter picks,
-  1–9 pick, Esc returns focus to the cursor. Search is core's ranked `rankTerms` (fa'il, mafool,
-  subject…).
+  1–9 pick, Esc returns focus to the cursor (or to Role ▾ when opened from it). Search is core's
+  ranked `rankTerms` (fa'il, mafool, subject…). Popovers keep Tab inside (`ui/focus.ts`).
 - **Split popover**: one key per grapheme via `Intl.Segmenter({granularity:'grapheme'})`, drag or
   Shift+←/→, Enter = Make part; closing after a cut opens the type step on the word's first part.
+  It is a `ui/Popover` (as Settings and the account menu): focus moves in, Tab stays inside.
 - **Group**: `v` + motions (Space adds across gaps; Shift/Ctrl-click adds) then `g`, or the
   toolbar's Group (with picks: at once; without: click parts, then Group them / Enter) → its popover
   (`label/GroupPopover.tsx`): construction ranked by `constructionsFor` (content-model fit) or
@@ -95,6 +100,9 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   group) and readings, advisories with "I mean this" overrides. Every list is from the registry.
 - **Notes card** opens below the sentence card; primary = Save to vocab bank. The part ↔ entry
   link is `vocab_occurrences` (leaf node id), returned with the analysis as `vocab`.
+- **Cards and panels** (inspector, notes, a vocab entry, the term form): `data-own-keys` (no
+  editor shortcut fires inside, only Ctrl/⌘ undo/redo); Esc leaves a field, then closes, and focus
+  goes back to the opener (`ui/focus.ts` `useOpener` / `giveBack` / `panelEscape`).
 - **Corner controls** (bottom-left, fixed): Library (link to `/`), Info (modal: steps, keys, colour key) and Settings
   (popover above the gear; Suggestions switch, off by default, kept in localStorage — it gates
   the spec's only suggestions: مقدم/مؤخر from word order, shown in the inspector; My terms; and,
@@ -128,7 +136,12 @@ opens the inspector. Text widths are measured in the browser (core stays DOM-fre
   s split, o implied word, a relate, v visual (Space, g), x erase, . repeat, u / Ctrl+R undo/redo
   (Ctrl/Cmd+Z too), i inspector, m notes, - collapse, [ ] sentences, ? key sheet. Esc: the advance
   only → the menu → hints/fill/relate/visual → a waiting tool → the selection. No single key fires
-  while typing or behind a modal.
+  while typing, behind a modal, or inside a popover, menu or card. f hints only nodes on screen.
+- Keys outside the diagram (same table, section "Contents, vocab and terms", mode `list`;
+  `ui/roving.ts`): h l ← → / k j ↑ ↓ / Home End through squares, tabs and rows (each list one
+  roving Tab stop, `ui/Tabs` included), Enter opens, `/` to the search (vocab, My terms), Esc in a
+  search clears it then leaves it for the list, ↓ from a search to the first result. Handoff
+  §3g.
 - Previews (never save): `/preview/blank`, `/preview/split`, `/preview/examples/ex01…ex08`.
 - History: every do/undo/redo is a log entry (`useDoc.unsaved`); autosave sends `{doc, log}`;
   `loadDoc` restores the stacks from the API's `history`. Opening a sentence saves it as the

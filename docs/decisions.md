@@ -581,8 +581,16 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
 
 ## Labelling flow v2 — A · Vim (2026-11-27)
 
-Branch `lf-vim`: one of three competing labelling flows ("cursor + verbs"). What changed from
-"Labelling flow and motion" above and from `docs/HANDOFF-labelling-flow.md` before v2, with why:
+Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three flows compared:
+`docs/labelling-flow-v2.md`. What changed from "Labelling flow and motion" above and from
+`docs/HANDOFF-labelling-flow.md` before v2, with why:
+
+- **Three flows were built side by side on 2026-11-27 and the user chose A · Vim.** All three ran
+  the `building.spec.ts` task on `/preview/blank` (46 mixed actions before v2: 30 clicks, 16
+  keys): A · Vim 49 keys keyboard-only (17 of them typed search letters) / 30 clicks pointer-only;
+  B · Guided 35 keys / 28 clicks; C · Palette 37 keys / 29 clicks. B and C (and their branches)
+  were deleted. Why A: the user's call after trying all three. (A's sentence rule below made its
+  pointer count 31; the keyboard count stayed 49.)
 
 - **A cursor is DOM focus.** One node of the diagram (part, group label, hole, relation label) has
   focus; the whole diagram is one Tab stop (roving tabindex) and `useUi.selected` is the cursor.
@@ -604,8 +612,8 @@ Branch `lf-vim`: one of three competing labelling flows ("cursor + verbs"). What
 - **Shift/Ctrl/⌘-click adds a node to the selection** (no tool needed); the hint line then offers
   Group them and Preset…. Why: grouping needed the pointer and a tool.
 - **Search first** (replaces §3c's "focus moves to its first option"): every menu with a search
-  field focuses it on open — role, construction, relation, preset, implicit, the Contents filter
-  and the vocab search. ↑↓ / Ctrl+J K / Ctrl+N P move a highlight (`aria-activedescendant`),
+  field focuses it on open — role, construction, relation, preset, implicit, the Contents filter,
+  the vocab search and My terms' new search (the core's ranked search). ↑↓ / Ctrl+J K / Ctrl+N P move a highlight (`aria-activedescendant`),
   Enter picks, 1–9 pick, Backspace in the empty field steps back. Shared primitive
   `ui/SearchMenu.tsx`. Why: typing a role was Tab → type → Shift+Tab → Enter.
 - **Role chips are listbox options** (`role="option"`), not buttons; search results are one ranked
@@ -625,9 +633,18 @@ Branch `lf-vim`: one of three competing labelling flows ("cursor + verbs"). What
 - **Esc order:** pending advance (only that) → open menu → hints/fill/relate/visual → a waiting
   tool → the selection. Why: Esc during the advance used to deselect.
 - **Auto-advance in two phases:** after a part's role, the next part needing work opens (as
-  before); after a group's role, the next group or hole needing work opens. After the last part
-  nothing opens; the hint line and live region say "All parts labelled — v to select a group,
+  before); after a group's role, the next *other* group or hole needing work opens. After the last
+  part nothing opens; the hint line and live region say "All parts labelled — v to select a group,
   then g". Why: the spec's "you pick what's next" for grouping, the app's rhythm for labels.
+- **The sentence's own group never opens by itself** (it used to be "the next group needing work"
+  after the first group's role, and one Esc dismissed it every time). With no other group or hole
+  left, the cursor waits on the sentence's label and the hint line says "Grouping done? Enter
+  labels the sentence. More to group? Go to a word, then v." Why: the app can't know grouping is
+  finished without analysing. Costs the pointer one click (31); the keyboard trades the Esc for an
+  Enter (49).
+- **Jump hints only on screen:** only nodes whose hint corner is inside the scroller and the
+  window get a letter, so the home row goes to what you see. Why: a wide diagram hinted nodes
+  scrolled out of view.
 - **Type-ahead:** 1 2 3 and Enter during the 180 ms advance finish it and act on the part that
   opens. Why: keys typed mid-animation must apply at once, never to the part just labelled.
 - **Interruptible presence:** `usePresence` reports enter/exit in the same render; the type → role
@@ -641,6 +658,22 @@ Branch `lf-vim`: one of three competing labelling flows ("cursor + verbs"). What
   the host grew scrolled the words out of view.
 - **The inspector shows a hole's group** when the cursor is on a hole.
 - **`.` remembers across sentences** (`useUi.reset` keeps `lastEdit`), like vim's.
+- **The same keyboard rules on every screen** (keymap section "Contents, vocab and terms", mode
+  `list`; `ui/roving.ts`): the Contents panel's squares, the tabs and the book list are each one
+  roving Tab stop moved with arrows or h j k l (Enter opens, Esc closes back to the title); `/`
+  goes to the search on the vocab and terms pages; Esc in a search clears it, then leaves it for
+  the list; ↓ from a search goes to its results. Why: the labelling flow's rules (search first,
+  Esc and focus return, nothing fires in a field or behind a modal, `e.code`) should hold
+  everywhere.
+- **Tabs use manual activation** (arrows move focus, Enter or Space picks). Why: switching Contents
+  ↔ Books plays an exit and entrance; arrowing past a tab shouldn't trigger it.
+- **Esc in a panel or card leaves a field first, then closes** (inspector, notes, vocab entry, term
+  form), and focus goes back to the opener. Why: closing on the first Esc would drop a half-typed
+  field (fields commit on blur).
+- **Inside a popover, menu or card only Ctrl/⌘ undo and redo reach the editor** (was: undo and
+  redo, `u` included). Why: `u` or `x` on a focused card button must not edit the analysis.
+- **A menu opened from a toolbar control gives focus back to it** (Role ▾), not to the cursor.
+  Why: the menu-button pattern; keyboard users return where they were.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
