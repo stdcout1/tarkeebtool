@@ -495,8 +495,17 @@ export function hintChar(e: KeyLike): string | null {
   return null;
 }
 
-/** What the cursor is on, for the which-key line. */
-export type CursorKind = 'none' | 'part' | 'labelledPart' | 'implicit' | 'group' | 'hole' | 'arc';
+/** What the cursor is on, for the which-key line. `sentence`: the sentence's own group, still
+ * needing its construction or role. */
+export type CursorKind =
+  | 'none'
+  | 'part'
+  | 'labelledPart'
+  | 'implicit'
+  | 'group'
+  | 'sentence'
+  | 'hole'
+  | 'arc';
 
 export interface WhichKey {
   keys: readonly string[];
@@ -578,6 +587,13 @@ export function whichKeys(mode: Mode, cursor: CursorKind): WhichKey[] {
         w('visual', 'select'),
         w('collapse', 'collapse'),
         w('erase', 'ungroup'),
+        keys,
+      ];
+    case 'sentence':
+      return [
+        w('enter', 'label the sentence'),
+        w('up', 'into it'),
+        w('jump', 'jump to a word'),
         keys,
       ];
     case 'hole':

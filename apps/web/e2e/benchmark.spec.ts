@@ -128,9 +128,16 @@ test('keyboard only: the practice sentence to Complete', async ({ page: p }) => 
   await expect(open(p, /^Choose the role of the group/).getByRole('combobox')).toBeFocused();
   await type('mut');
   await press('Enter');
-  // The next group that needs work opens by itself: the sentence, not ready yet. Esc.
-  await expect(open(p, /^Choose the construction of the group ذَهَبْتُ/)).toBeVisible();
-  await press('Escape');
+  // No other group needs work, and the sentence's own menu never opens by itself (grouping may
+  // not be finished): the cursor waits on the sentence's label and the hint line says so.
+  const sentence = groupLabel(p, /^Group التركيب؟/);
+  await expect(sentence).toBeFocused();
+  await expect(
+    p
+      .getByRole('region', { name: 'Sentence analysis' })
+      .getByText(/^Grouping done\? Enter labels the sentence/),
+  ).toBeVisible();
+  await shot(p, 'lf-sentence-waits');
 
   // Group مِنَ + البَيْتِ: f shows a letter on every node; d is مِنَ.
   await press('f');
@@ -145,7 +152,10 @@ test('keyboard only: the practice sentence to Complete', async ({ page: p }) => 
   await type('mut');
   await press('Enter');
 
-  // The sentence opens by itself; its fitting construction and role are on top.
+  // The cursor waits on the sentence again: Enter opens its menu; the fitting construction and
+  // role are on top.
+  await expect(sentence).toBeFocused();
+  await press('Enter');
   const root = open(p, /^Choose the construction of the group ذَهَبْتُ/);
   await expect(root.getByRole('option').first()).toHaveAccessibleName('جملة فعلية');
   await press('Enter');
@@ -204,10 +214,11 @@ test('pointer only: the practice sentence to Complete', async ({ page: p }) => {
   await label('المَسْجِدِ', 'اسم', 'مجرور');
   await expect(p.getByText('6 of 6 parts labelled')).toBeVisible();
 
-  // Group (one-shot): click the parts, then Group them. The sentence's menu that opens next is
-  // closed by the click on Group (an outside click).
+  // Group (one-shot): click the parts, then Group them. Then the sentence's label (its menu
+  // never opens by itself).
   await group('إِلَى', 'المَسْجِدِ');
   await group('مِنَ', 'البَيْتِ');
+  await click(groupLabel(p, /^Group التركيب؟/));
   await click(
     open(p, /^Choose the construction of the group ذَهَبْتُ/).getByRole('option', {
       name: 'جملة فعلية',

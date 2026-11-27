@@ -33,13 +33,14 @@ import { KeySheet } from './KeySheet.tsx';
 import { type CursorKind, whichKeys } from './keymap.ts';
 import { GroupPopover } from './label/GroupPopover.tsx';
 import { LabelPopover } from './label/LabelPopover.tsx';
-import { ALL_LABELLED } from './label/labelFlow.ts';
+import { ALL_LABELLED, SENTENCE_NEXT } from './label/labelFlow.ts';
 import { PresetPopover } from './label/PresetPopover.tsx';
 import { RelationPopover } from './label/RelationPopover.tsx';
 import { usePrefetchRoleUsage } from './label/RoleStep.tsx';
 import { announce, dispatch, useFlow } from './label/runtime.ts';
 import { ModePill } from './ModePill.tsx';
 import { bankOf, NotesCard } from './NotesCard.tsx';
+import { isTopGroup, nodeNeedsWork } from './nav.ts';
 import cardStyles from './SentenceCard.module.css';
 import { SentenceCard } from './SentenceCard.tsx';
 import { SplitPopover } from './SplitPopover.tsx';
@@ -102,7 +103,9 @@ function cursorKind(view: View, key: Id | null): CursorKind {
   if (key.startsWith('hole:')) return 'hole';
   if (key.startsWith('rel:')) return 'arc';
   const n = view.doc.nodes[key];
-  if (n?.kind === 'composition') return 'group';
+  if (n?.kind === 'composition') {
+    return isTopGroup(view, key) && nodeNeedsWork(view, key) ? 'sentence' : 'group';
+  }
   if (n?.kind === 'implicit') return 'implicit';
   const p = partOf(view, key);
   return p?.type && p.role ? 'labelledPart' : 'part';
@@ -589,9 +592,11 @@ function HintLine({
         </span>
       );
   }
+  const sentence = mode === 'normal' && cursor === 'sentence';
   return (
     <>
-      {allLabelled && mode === 'normal' && <span>{ALL_LABELLED}</span>}
+      {sentence && <span>{SENTENCE_NEXT}</span>}
+      {allLabelled && mode === 'normal' && !sentence && <span>{ALL_LABELLED}</span>}
       {keys}
     </>
   );

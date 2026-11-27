@@ -193,6 +193,7 @@ function DiagramBody({
     <div
       ref={scroller}
       className={styles.scroller}
+      data-diagram-scroller=""
       // The host always grows to fit (popovers included), so the scroller never needs a vertical
       // offset; one left by focus during a height transition would hide the words.
       onScroll={(e) => {

@@ -17,10 +17,12 @@ import {
   hintLabels,
   hintStep,
   hintsFor,
+  isTopGroup,
   move,
   needsWork,
   nextTodo,
   rangeBetween,
+  sentenceTodo,
 } from './nav.ts';
 
 const m: Measure = {
@@ -120,6 +122,23 @@ describe('what still needs work', () => {
     expect(needsWork(view, g.byKey.get(root))).toBe(true);
   });
 
+  it("the groups' advance skips the sentence's group; the cursor waits on it instead", () => {
+    const { view, g } = graphOf(blank);
+    const parts = g.order.filter((k) => g.byKey.get(k)?.kind === 'part');
+    const root = g.order.find((k) => g.byKey.get(k)?.kind === 'group') as string;
+    expect(isTopGroup(view, root)).toBe(true);
+    expect(isTopGroup(view, parts[0] as string)).toBe(false);
+    expect(nextTodo(g, view, parts[0] as string, 1, 'inner')).toBeNull();
+    expect(sentenceTodo(g, view, parts[1] as string)).toBe(root);
+    expect(sentenceTodo(g, view, root)).toBe(root);
+    expect(sentenceTodo(g, view, null)).toBe(root);
+    // A finished analysis: nothing to wait on.
+    const done = graphOf(ex01);
+    expect(sentenceTodo(done.g, done.view, n(5))).toBeNull();
+    expect(isTopGroup(done.view, n(8))).toBe(true);
+    expect(isTopGroup(done.view, n(5))).toBe(false);
+  });
+
   it('a hole is a stop of its own, right after its group', () => {
     const view0 = makeView(blank);
     const root = view0.roots[0];
@@ -133,6 +152,8 @@ describe('what still needs work', () => {
     expect(g.byKey.get(hole)?.parent).toBe(sentence);
     expect(needsWork(view, g.byKey.get(hole))).toBe(true);
     expect(move(g, view, hole, 'down')).toBe(sentence);
+    // The sentence's own slot still counts for the groups' advance.
+    expect(nextTodo(g, view, sentence as string, 1, 'inner')).toBe(hole);
   });
 });
 
@@ -157,5 +178,13 @@ describe('jump hints (f)', () => {
     ]);
     expect(hintStep(two, 'a')).toEqual({ typing: 'a' });
     expect(hintStep(two, 'as')).toEqual({ match: 'y' });
+  });
+
+  it('only nodes on screen get a hint, and the shortest labels', () => {
+    const { g } = graphOf(ex01);
+    const hints = hintsFor(g, (k) => k !== n(1));
+    expect(hints.has(n(1))).toBe(false);
+    expect(hints.get(n(2))).toBe('a');
+    expect(hints.size).toBe(g.order.length - 1);
   });
 });

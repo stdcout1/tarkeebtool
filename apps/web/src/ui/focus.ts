@@ -16,11 +16,12 @@ export function keepTabInside(e: KeyboardEvent, root: HTMLElement | null) {
   const first = items[0];
   const last = items.at(-1);
   if (!first || !last) return;
-  const at = document.activeElement;
-  if (e.shiftKey && (at === first || !root.contains(at))) {
+  // Focus may sit on the popover itself (or a non-tabbable part of it): it counts as before all.
+  const i = items.indexOf(document.activeElement as HTMLElement);
+  if (e.shiftKey && i <= 0) {
     e.preventDefault();
     last.focus();
-  } else if (!e.shiftKey && (at === last || !root.contains(at))) {
+  } else if (!e.shiftKey && (i === -1 || i === items.length - 1)) {
     e.preventDefault();
     first.focus();
   }

@@ -93,6 +93,27 @@ test.describe('on ex01', () => {
     await expect(tile(p, 'النَّحْوِ')).toBeFocused();
   });
 
+  test('in a wide diagram, only the nodes on screen get a hint', async ({ page: p }) => {
+    await p.setViewportSize({ width: 560, height: 1000 });
+    await tile(p, 'قَرَأَ').focus();
+    await p.keyboard.press('f');
+    const hinted = host(p).locator('[data-hint]');
+    await expect(hinted.first()).toBeVisible();
+    const count = await hinted.count();
+    expect(count).toBeGreaterThan(0);
+    expect(count).toBeLessThan(6);
+    // Every hint sits inside the scroller's visible box.
+    const inside = await p.evaluate(() => {
+      const box = document.querySelector('[data-diagram-scroller]')?.getBoundingClientRect();
+      return [...document.querySelectorAll('[data-hint]')].every((h) => {
+        const r = h.getBoundingClientRect();
+        return !!box && r.right > box.left && r.left < box.right;
+      });
+    });
+    expect(inside).toBe(true);
+    await p.keyboard.press('Escape');
+  });
+
   test('no key leaks behind the Info modal; ? opens the key sheet', async ({ page: p }) => {
     await tile(p, 'قَرَأَ').click();
     await p.getByRole('button', { name: 'How Tarkeeb works' }).click();
@@ -169,6 +190,28 @@ test('visual mode: v and motions select a range, Space adds across a gap, g grou
   await p.keyboard.press('Escape');
   // Drawn dashed over the gap (مِنَ is not in it).
   await expect(groupLabel(p, /^Group مركب إضافي.*, split/)).toBeVisible();
+});
+
+test('the split popover keeps Tab inside itself; Esc gives focus back', async ({ page: p }) => {
+  await p.goto('/preview/blank');
+  await expect(tile(p, 'ذَهَبْتُ')).toBeVisible();
+  await p.keyboard.press('n');
+  await expect(tile(p, 'ذَهَبْتُ')).toBeFocused();
+  await p.keyboard.press('s');
+  const split = p.getByRole('dialog', { name: 'Split ذَهَبْتُ into parts' });
+  await expect(split).toBeVisible();
+  const inside = () => split.evaluate((el) => el.contains(document.activeElement));
+  for (let i = 0; i < 5; i++) {
+    await p.keyboard.press('Tab');
+    expect(await inside()).toBe(true);
+  }
+  for (let i = 0; i < 5; i++) {
+    await p.keyboard.press('Shift+Tab');
+    expect(await inside()).toBe(true);
+  }
+  await p.keyboard.press('Escape');
+  await expect(split).toHaveCount(0);
+  await expect(host(p).locator('[data-nav]:focus')).toHaveCount(1);
 });
 
 test('relate: a marks the source, the cursor finds the target, Enter opens the menu', async ({

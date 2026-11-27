@@ -125,6 +125,9 @@ function wordText(v: View, wordIndex: number): string {
 
 /** What the live region and the hint line say once every part has a type and a role. */
 export const ALL_LABELLED = 'All parts labelled — v to select a group, then g.';
+/** Said when the groups' advance leaves the cursor on the sentence's label (A · Vim). */
+export const SENTENCE_NEXT =
+  'Grouping done? Enter labels the sentence. More to group? Go to a word, then v.';
 
 export function reduce(state: LabelFlowState, ev: FlowEvent, v: View): Result {
   const effects: Effect[] = [];

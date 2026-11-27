@@ -227,24 +227,44 @@ export function needsWork(view: View, n: NavNode | undefined): boolean {
   if (!n) return false;
   if (n.kind === 'hole') return true;
   if (n.kind === 'arc' || !n.nodeId) return false;
-  const node = view.doc.nodes[n.nodeId];
-  const edge = view.parentOf.get(n.nodeId);
+  return nodeNeedsWork(view, n.nodeId);
+}
+
+/** A part without class or role, or a group without construction or role. */
+export function nodeNeedsWork(view: View, id: Id): boolean {
+  const node = view.doc.nodes[id];
+  const edge = view.parentOf.get(id);
   if (!node) return false;
   if (node.kind === 'leaf' || node.kind === 'implicit') return !node.wordClass || !edge?.child.role;
   if (node.kind === 'composition') return !node.construction || (!!edge && !edge.child.role);
   return false;
 }
 
+/** The sentence's group: one straight under the text root (cx/nass), or a root itself. */
+export function isTopGroup(view: View, id: string | null): boolean {
+  const node = id ? view.doc.nodes[id] : undefined;
+  if (node?.kind !== 'composition' || node.construction === 'cx/nass') return false;
+  const p = view.parentOf.get(node.id);
+  return !p || p.parent.construction === 'cx/nass';
+}
+
+/**
+ * Which nodes a search for work may stop on: parts; groups and holes; or `inner`, groups and holes
+ * but not the sentence's group (the groups' auto-advance: grouping may not be finished, and the
+ * app can't know that without analysing).
+ */
+export type TodoScope = 'parts' | 'groups' | 'inner';
+
 /**
  * The next node in reading order (wrapping, never `from` itself) that still needs work, or null.
- * `only` limits it to parts or to groups and holes (the auto-advance's two phases).
+ * `only` limits where it may stop (the auto-advance's phases).
  */
 export function nextTodo(
   g: NavGraph,
   view: View,
   from: string | null,
   dir: 1 | -1 = 1,
-  only?: 'parts' | 'groups',
+  only?: TodoScope,
 ): string | null {
   const n = g.order.length;
   if (!n) return null;
@@ -255,10 +275,32 @@ export function nextTodo(
     if (key === from) continue;
     const node = g.byKey.get(key);
     if (only === 'parts' && !isPart(node)) continue;
-    if (only === 'groups' && node?.kind !== 'group' && node?.kind !== 'hole') continue;
+    if (only && only !== 'parts' && node?.kind !== 'group' && node?.kind !== 'hole') continue;
+    if (only === 'inner' && node?.kind === 'group' && isTopGroup(view, node.nodeId)) continue;
     if (needsWork(view, node)) return key;
   }
   return null;
+}
+
+/**
+ * The sentence's group that still needs work, for the cursor to wait on once nothing else does:
+ * the one `from` sits in, else the next one in reading order, else null.
+ */
+export function sentenceTodo(g: NavGraph, view: View, from: string | null): string | null {
+  let k = from ? (g.byKey.get(from)?.key ?? null) : null;
+  while (k) {
+    const node = g.byKey.get(k);
+    if (node?.kind === 'group' && isTopGroup(view, node.nodeId)) break;
+    k = node?.parent ?? null;
+  }
+  const mine = k ? g.byKey.get(k) : undefined;
+  if (mine && needsWork(view, mine)) return mine.key;
+  const tops = g.order.filter((key) => {
+    const node = g.byKey.get(key);
+    return node?.kind === 'group' && isTopGroup(view, node.nodeId) && needsWork(view, node);
+  });
+  const after = mine?.index ?? -1;
+  return tops.find((key) => (g.byKey.get(key)?.index ?? 0) > after) ?? tops[0] ?? null;
 }
 
 /**
@@ -293,10 +335,12 @@ export function hintLabels(count: number): string[] {
   return out.slice(0, count);
 }
 
-/** Labels for the nodes, in reading order. */
-export function hintsFor(g: NavGraph): Map<string, string> {
-  const labels = hintLabels(g.order.length);
-  return new Map(g.order.map((k, i) => [k, labels[i] as string]));
+/** Labels for the nodes, in reading order; `shown` keeps only those on screen (a wide diagram
+ * scrolls), so the shortest labels go to what you can see. */
+export function hintsFor(g: NavGraph, shown?: (key: string) => boolean): Map<string, string> {
+  const keys = shown ? g.order.filter(shown) : g.order;
+  const labels = hintLabels(keys.length);
+  return new Map(keys.map((k, i) => [k, labels[i] as string]));
 }
 
 /** One typed hint letter: the node it picks, or still typing, or no such hint. */

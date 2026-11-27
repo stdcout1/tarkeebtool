@@ -115,6 +115,7 @@ describe('keymap', () => {
     ]);
     expect(labels('visual', 'part')).toContain('g group them');
     expect(labels('normal', 'group')).toContain('Enter construction');
+    expect(labels('normal', 'sentence')[0]).toBe('Enter label the sentence');
     expect(labels('fill', 'part')).toContain('Enter fill the slot');
   });
 });

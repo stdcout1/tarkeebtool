@@ -12,9 +12,18 @@ import {
 import { ADVANCE_PAUSE, DUR, prefersReducedMotion } from '../ui/motion.ts';
 import { canInspect } from './Inspector.tsx';
 import { hintChar, type KeyId, type KeyLike, matchKey } from './keymap.ts';
+import { SENTENCE_NEXT } from './label/labelFlow.ts';
 import { announce, dispatch, flushAdvance, useFlow } from './label/runtime.ts';
 import { bankOf } from './NotesCard.tsx';
-import { hintStep, hintsFor, type Motion, move, type NavGraph, nextTodo } from './nav.ts';
+import {
+  hintStep,
+  hintsFor,
+  type Motion,
+  move,
+  type NavGraph,
+  nextTodo,
+  sentenceTodo,
+} from './nav.ts';
 import { currentView, redo, undo, useDoc, useUi } from './store.ts';
 import type { Tool } from './Toolbar.tsx';
 import {
@@ -163,8 +172,10 @@ function openFor(key: string) {
 
 /**
  * After a group's role (or a root's construction): the same rhythm as the parts' advance (exit
- * 100 + pause 80, then the next menu pops in), to the next group or hole that still needs work.
- * Grouping itself never starts by itself.
+ * 100 + pause 80, then the next menu pops in), to the next *other* group or hole that still needs
+ * work, never the sentence's own group: grouping may still be under way, and the app can't know
+ * it is finished without analysing. With nothing else left, the cursor waits on the sentence's
+ * label and the hint line says Enter labels it. Grouping itself never starts by itself.
  */
 export function groupLabelled(id: Id) {
   const view = currentView();
@@ -180,8 +191,17 @@ export function groupLabelled(id: Id) {
   groupTimer = window.setTimeout(() => {
     groupTimer = undefined;
     const v = currentView();
-    const next = graph && v ? nextTodo(graph, v, id, 1, 'groups') : null;
-    if (next) openFor(next);
+    if (!graph || !v) return;
+    const next = nextTodo(graph, v, id, 1, 'inner');
+    if (next) {
+      openFor(next);
+      return;
+    }
+    const sentence = sentenceTodo(graph, v, id);
+    if (sentence && !menuOpen()) {
+      moveCursor(sentence);
+      announce(SENTENCE_NEXT);
+    }
   }, ms);
 }
 
@@ -436,11 +456,29 @@ function repeatLast() {
   if (next) moveCursor(next);
 }
 
+/** Would the node's hint be on screen: its top-left corner (where the hint sits) inside the
+ * diagram's scroller (a wide diagram scrolls sideways) and the window? */
+function onScreen(key: string): boolean {
+  const el = nodeEl(key);
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  const box = el.closest('[data-diagram-scroller]')?.getBoundingClientRect();
+  const left = Math.max(box?.left ?? 0, 0);
+  const right = Math.min(box?.right ?? window.innerWidth, window.innerWidth);
+  return (
+    r.left >= left - 1 && r.left + HINT_ROOM <= right && r.top >= 0 && r.top < window.innerHeight
+  );
+}
+/** Room a one-letter hint needs, in px. */
+const HINT_ROOM = 16;
+
 function startHints() {
   const ui = useUi.getState();
   if (!graph || graph.order.length === 0) return;
+  const hints = hintsFor(graph, onScreen);
+  if (hints.size === 0) return;
   ui.setVim({
-    hints: hintsFor(graph),
+    hints,
     hintTyped: '',
     hintReturn: ui.mode === 'visual' ? 'visual' : 'normal',
     mode: 'hints',
