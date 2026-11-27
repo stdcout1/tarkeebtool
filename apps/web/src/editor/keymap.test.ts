@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ariaKeys,
+  chordMatches,
+  hintChar,
+  KEYMAP,
+  type KeyLike,
+  matchKey,
+  type Mode,
+  SECTIONS,
+  whichKeys,
+} from './keymap.ts';
+
+const press = (code: string, key: string, mods: Partial<KeyLike> = {}): KeyLike => ({
+  code,
+  key,
+  shiftKey: false,
+  ctrlKey: false,
+  metaKey: false,
+  altKey: false,
+  ...mods,
+});
+const id = (e: KeyLike, mode: Mode = 'normal') => matchKey(e, mode)?.id;
+
+describe('keymap', () => {
+  it('lists every shortcut once, with keys, a label and a section', () => {
+    const ids = KEYMAP.map((k) => k.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const k of KEYMAP) {
+      expect(k.keys.length).toBeGreaterThan(0);
+      expect(k.label).toBeTruthy();
+      expect(SECTIONS).toContain(k.section);
+      expect(k.modes.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('no two shortcuts answer the same key press in the same mode', () => {
+    const probes = [
+      ...'abcdefghijklmnopqrstuvwxyz'.split('').map((c) => press(`Key${c.toUpperCase()}`, c)),
+      ...'0123456789'.split('').map((d) => press(`Digit${d}`, d)),
+      press('ArrowLeft', 'ArrowLeft'),
+      press('ArrowLeft', 'ArrowLeft', { shiftKey: true }),
+      press('Enter', 'Enter'),
+      press('Space', ' '),
+      press('Escape', 'Escape'),
+      press('KeyZ', 'z', { ctrlKey: true }),
+      press('KeyR', 'r', { ctrlKey: true }),
+    ];
+    for (const mode of ['normal', 'visual', 'relate', 'fill', 'hints'] as Mode[]) {
+      for (const e of probes) {
+        const hits = KEYMAP.filter(
+          (k) => k.modes.includes(mode) && k.chords.some((c) => chordMatches(c, e)),
+        );
+        expect(hits.length).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('matches letters and digits by physical key, so an Arabic layout works', () => {
+    // With the Arabic layout, the H key types ا and the S key types س.
+    expect(id(press('KeyH', 'ا'))).toBe('left');
+    expect(id(press('KeyS', 'س'))).toBe('split');
+    expect(id(press('Digit2', '٢'))).toBe('fiil');
+    expect(id(press('Numpad3', '3'))).toBe('harf');
+    // Symbols: their character, or their usual key (the . key types ز in Arabic).
+    expect(id(press('Period', 'ز'))).toBe('repeat');
+    expect(id(press('BracketRight', 'د'))).toBe('nextSentence');
+    expect(id(press('Digit4', '$', { shiftKey: true }))).toBe('last');
+    expect(id(press('Slash', '؟', { shiftKey: true }))).toBe('keys');
+  });
+
+  it('Shift and Ctrl change the meaning; Alt never matches', () => {
+    expect(id(press('KeyN', 'n'))).toBe('nextTodo');
+    expect(id(press('KeyN', 'N', { shiftKey: true }))).toBe('prevTodo');
+    expect(id(press('KeyR', 'r'))).toBe('role');
+    expect(id(press('KeyR', 'r', { ctrlKey: true }))).toBe('redo');
+    expect(id(press('KeyR', 'r', { metaKey: true }))).toBe('redo');
+    expect(id(press('KeyZ', 'z', { ctrlKey: true }))).toBe('undo');
+    expect(id(press('KeyZ', 'Z', { ctrlKey: true, shiftKey: true }))).toBe('redo');
+    expect(id(press('KeyU', 'u'))).toBe('undo');
+    expect(id(press('ArrowLeft', 'ArrowLeft', { shiftKey: true }))).toBe('extendLeft');
+    expect(id(press('KeyH', 'h', { altKey: true }))).toBeUndefined();
+  });
+
+  it('keys belong to their modes', () => {
+    expect(id(press('KeyG', 'g'), 'normal')).toBeUndefined();
+    expect(id(press('KeyG', 'g'), 'visual')).toBe('group');
+    expect(id(press('KeyS', 's'), 'visual')).toBeUndefined();
+    expect(id(press('KeyA', 'a'), 'relate')).toBe('relate');
+    expect(id(press('KeyH', 'h'), 'hints')).toBeUndefined();
+    expect(id(press('Escape', 'Escape'), 'hints')).toBe('escape');
+    expect(id(press('KeyH', 'h'), 'fill')).toBe('left');
+  });
+
+  it('writes aria-keyshortcuts and reads hint letters', () => {
+    expect(ariaKeys('left')).toBe('H ArrowLeft');
+    expect(ariaKeys('undo')).toBe('U Control+Z');
+    expect(ariaKeys('escape')).toBe('Escape');
+    expect(hintChar(press('KeyD', 'ي'))).toBe('d');
+    expect(hintChar(press('Semicolon', 'ك'))).toBe(';');
+    expect(hintChar(press('Digit1', '1'))).toBeNull();
+  });
+
+  it('the which-key line names the keys that apply to the cursor', () => {
+    const labels = (m: Mode, c: Parameters<typeof whichKeys>[1]) =>
+      whichKeys(m, c).map((x) => `${x.keys[0]} ${x.label}`);
+    expect(labels('normal', 'part')).toEqual([
+      'Enter label',
+      'r role',
+      's split',
+      'o implied word',
+      'a relate',
+      'v select',
+      '? keys',
+    ]);
+    expect(labels('visual', 'part')).toContain('g group them');
+    expect(labels('normal', 'group')).toContain('Enter construction');
+    expect(labels('fill', 'part')).toContain('Enter fill the slot');
+  });
+});
