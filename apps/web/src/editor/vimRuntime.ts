@@ -10,6 +10,7 @@ import {
   type WordType,
 } from '@tarkeeb/core';
 import { ADVANCE_PAUSE, DUR, prefersReducedMotion } from '../ui/motion.ts';
+import { isField, modalUp } from '../ui/roving.ts';
 import { canInspect } from './Inspector.tsx';
 import { hintChar, type KeyId, type KeyLike, matchKey } from './keymap.ts';
 import { SENTENCE_NEXT } from './label/labelFlow.ts';
@@ -63,13 +64,25 @@ export function focusNode(key: string | null | undefined): boolean {
   return true;
 }
 
-/** Where focus belongs when nothing else has it: Next once the sentence is complete (just after
- * it became so), else the cursor. */
+/** Where focus belongs when nothing else has it: the control a menu was opened from (the
+ * toolbar's Role ▾), Next once the sentence is complete (just after it became so), else the
+ * cursor. */
 let nextWanted = false;
 export function wantNext() {
   nextWanted = true;
 }
+let opener: HTMLElement | null = null;
+/** A menu is opening from a control outside the diagram: focus goes back there when it closes. */
+export function menuOpenedFrom(el: Element | null) {
+  opener = el instanceof HTMLElement && !el.closest('[data-nav]') ? el : null;
+}
 export function focusHome() {
+  const o = opener;
+  opener = null;
+  if (o?.isConnected && !o.closest('[inert]') && !(o as HTMLButtonElement).disabled) {
+    o.focus();
+    return;
+  }
   if (nextWanted) {
     const next = document.querySelector<HTMLElement>('[data-next-sentence]');
     nextWanted = false;
@@ -523,7 +536,7 @@ function onEscape() {
       return;
     case 'closeMenu':
       closeMenus();
-      focusNode(ui.selected);
+      focusHome();
       return;
     case 'leaveHints':
       ui.setVim({ mode: ui.hintReturn, hints: null, hintTyped: '' });
@@ -693,12 +706,8 @@ function startVisual() {
   useUi.setState({ mode: 'visual', visual: v, picked: visualPicks(graph, v, cursor) });
 }
 
-const isTyping = (t: EventTarget | null) =>
-  t instanceof HTMLElement &&
-  (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
-
 /** A modal is up (the Info modal, the key sheet): no single-key shortcut may fire behind it. */
-const modalOpen = () => !!document.querySelector('dialog[open], [aria-modal="true"]');
+const modalOpen = modalUp;
 
 /** Enter and Space belong to a focused button or link elsewhere; in the diagram they are ours. */
 const ownsEnter = (t: EventTarget | null) =>
@@ -714,10 +723,14 @@ export function onEditorKey(e: KeyboardEvent, ctx: KeyContext) {
   }
   const def = matchKey(e, displayMode(ui));
   if (!def) return;
-  if (isTyping(e.target)) return;
-  // Inside a popover its own keys win (1 2 3, S, Esc…); only undo and redo reach through.
-  const inPopover = e.target instanceof Element && !!e.target.closest('[role="dialog"]');
-  if (inPopover && def.id !== 'undo' && def.id !== 'redo') return;
+  if (isField(e.target)) return;
+  // Inside a popover, a menu or a card its own keys win (1 2 3, S, Esc…); only Ctrl/⌘ undo and
+  // redo reach through.
+  const own =
+    e.target instanceof Element &&
+    !!e.target.closest('[role="dialog"], [role="menu"], [data-own-keys]');
+  const modUndo = (def.id === 'undo' || def.id === 'redo') && (e.ctrlKey || e.metaKey);
+  if (own && !modUndo) return;
   if ((def.id === 'enter' || def.id === 'toggle') && !ownsEnter(e.target)) return;
   e.preventDefault();
   if (e.repeat && !def.repeat) return;

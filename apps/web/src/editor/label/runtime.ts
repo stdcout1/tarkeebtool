@@ -46,9 +46,15 @@ const run = (e: Effect) => {
       window.clearTimeout(timer);
       return;
     case 'focusTile':
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>(`[data-nav="${CSS.escape(e.id)}"]`)?.focus(),
-      );
+      // Only if focus is lost or still in the closing popover: never over a key that already
+      // moved the cursor (w pressed in the same frame as Esc), nor the menu's opener (Role ▾).
+      requestAnimationFrame(() => {
+        const a = document.activeElement;
+        const lost = !a || a === document.body || !a.isConnected || !!a.closest('[inert]');
+        if (lost || a.closest('[role="dialog"]')) {
+          document.querySelector<HTMLElement>(`[data-nav="${CSS.escape(e.id)}"]`)?.focus();
+        }
+      });
       return;
     case 'announce':
       announce(e.text);

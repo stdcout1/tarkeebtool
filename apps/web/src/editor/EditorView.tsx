@@ -52,6 +52,7 @@ import {
   cursorFollowsFocus,
   focusHome,
   makeGroup,
+  menuOpenedFrom,
   onEditorKey,
   setNavGraph,
   toolbarTool,
@@ -317,14 +318,13 @@ export function EditorView(p: EditorViewProps) {
         selectedType={selectedPart ? (selectedPart.type ?? undefined) : null}
         onType={onType}
         roleOpen={flowPopover?.phase === 'enter' && flowPopover.step === 'role'}
-        onRole={() =>
-          selectedPart &&
-          dispatch(
-            flowPopover?.phase === 'enter' && flowPopover.step === 'role'
-              ? { type: 'CLOSE' }
-              : { type: 'OPEN_ROLE', id: selectedPart.id },
-          )
-        }
+        onRole={() => {
+          if (!selectedPart) return;
+          const closing = flowPopover?.phase === 'enter' && flowPopover.step === 'role';
+          // Opened from the toolbar: Esc (or a pick) gives focus back to Role ▾.
+          if (!closing) menuOpenedFrom(document.activeElement);
+          dispatch(closing ? { type: 'CLOSE' } : { type: 'OPEN_ROLE', id: selectedPart.id });
+        }}
         notesOpen={notesOpen}
         notesEnabled={!!selectedPart && !!bank}
         onNotes={() => ui.toggleNotes()}

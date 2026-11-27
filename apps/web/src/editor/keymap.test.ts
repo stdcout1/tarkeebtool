@@ -5,6 +5,7 @@ import {
   hintChar,
   KEYMAP,
   type KeyLike,
+  listMotion,
   type Mode,
   matchKey,
   SECTIONS,
@@ -45,8 +46,11 @@ describe('keymap', () => {
       press('Escape', 'Escape'),
       press('KeyZ', 'z', { ctrlKey: true }),
       press('KeyR', 'r', { ctrlKey: true }),
+      press('Slash', '/'),
+      press('Home', 'Home'),
+      press('End', 'End'),
     ];
-    for (const mode of ['normal', 'visual', 'relate', 'fill', 'hints'] as Mode[]) {
+    for (const mode of ['normal', 'visual', 'relate', 'fill', 'hints', 'list'] as Mode[]) {
       for (const e of probes) {
         const hits = KEYMAP.filter(
           (k) => k.modes.includes(mode) && k.chords.some((c) => chordMatches(c, e)),
@@ -54,6 +58,21 @@ describe('keymap', () => {
         expect(hits.length).toBeLessThanOrEqual(1);
       }
     }
+  });
+
+  it('list keys: the same motions outside the diagram, ↑ ↓ only in a field', () => {
+    expect(listMotion(press('KeyJ', 'j'))).toBe('down');
+    expect(listMotion(press('KeyH', 'ا'))).toBe('left'); // Arabic layout
+    expect(listMotion(press('ArrowUp', 'ArrowUp'))).toBe('up');
+    expect(listMotion(press('End', 'End'))).toBe('last');
+    expect(listMotion(press('KeyJ', 'j'), true)).toBeNull();
+    expect(listMotion(press('ArrowLeft', 'ArrowLeft'), true)).toBeNull();
+    expect(listMotion(press('ArrowDown', 'ArrowDown'), true)).toBe('down');
+    expect(id(press('Slash', '/'), 'list')).toBe('search');
+    expect(id(press('Slash', 'ظ'), 'list')).toBe('search');
+    // The editor's modes never see them.
+    expect(id(press('Slash', '/'))).toBeUndefined();
+    expect(SECTIONS.at(-1)).toBe('Contents, vocab and terms');
   });
 
   it('matches letters and digits by physical key, so an Arabic layout works', () => {

@@ -9,8 +9,9 @@
 
 /** Normal: the cursor moves, verbs act. Visual: motions extend a selection. Relate: a source is
  * marked, the cursor looks for the target. Fill: a hole waits for what fills it. Hints: letter
- * hints are up for a jump. */
-export type Mode = 'normal' | 'visual' | 'relate' | 'fill' | 'hints';
+ * hints are up for a jump. List: outside the diagram (the Contents panel, tabs, the vocab and
+ * terms lists), where the same keys move through squares, tabs and rows. */
+export type Mode = 'normal' | 'visual' | 'relate' | 'fill' | 'hints' | 'list';
 
 export type KeyId =
   | 'left'
@@ -48,7 +49,16 @@ export type KeyId =
   | 'prevSentence'
   | 'nextSentence'
   | 'keys'
-  | 'escape';
+  | 'escape'
+  | 'listLeft'
+  | 'listRight'
+  | 'listUp'
+  | 'listDown'
+  | 'listFirst'
+  | 'listLast'
+  | 'listOpen'
+  | 'search'
+  | 'listEscape';
 
 /** One way to press a shortcut. `code`: physical keys (Shift must match `shift`). `key`: the
  * character or named key (Shift must match `shift`, unless `anyShift`). `mod`: Ctrl or ⌘. */
@@ -60,7 +70,7 @@ export interface Chord {
   mod?: boolean;
 }
 
-export type Section = 'Move' | 'Label' | 'Build' | 'Edit' | 'View';
+export type Section = 'Move' | 'Label' | 'Build' | 'Edit' | 'View' | 'Contents, vocab and terms';
 
 export interface KeyDef {
   id: KeyId;
@@ -435,9 +445,103 @@ export const KEYMAP: readonly KeyDef[] = [
     section: 'View',
     modes: ['normal', 'visual', 'relate', 'fill', 'hints'],
   },
+  // ---- Lists: the same keys outside the diagram (never while typing in a field)
+  {
+    id: 'listLeft',
+    keys: ['h', '←'],
+    chords: [letter('h'), { key: 'ArrowLeft' }],
+    label: 'Previous square or tab',
+    when: 'Contents panel squares, tabs, the particles grid',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+    repeat: true,
+  },
+  {
+    id: 'listRight',
+    keys: ['l', '→'],
+    chords: [letter('l'), { key: 'ArrowRight' }],
+    label: 'Next square or tab',
+    when: 'Contents panel squares, tabs, the particles grid',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+    repeat: true,
+  },
+  {
+    id: 'listUp',
+    keys: ['k', '↑'],
+    chords: [letter('k'), { key: 'ArrowUp' }],
+    label: 'The square or row above (from the first result: back to the search)',
+    when: 'Squares, books, vocab entries, terms',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+    repeat: true,
+  },
+  {
+    id: 'listDown',
+    keys: ['j', '↓'],
+    chords: [letter('j'), { key: 'ArrowDown' }],
+    label: 'The square or row below; ↓ from a search goes into its results',
+    when: 'Squares, books, vocab entries, terms',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+    repeat: true,
+  },
+  {
+    id: 'listFirst',
+    keys: ['Home'],
+    chords: [{ key: 'Home' }],
+    label: 'First square, tab or row',
+    when: 'In a list',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
+  {
+    id: 'listLast',
+    keys: ['End'],
+    chords: [{ key: 'End' }],
+    label: 'Last square, tab or row',
+    when: 'In a list',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
+  {
+    id: 'listOpen',
+    keys: ['Enter'],
+    chords: [{ key: 'Enter' }],
+    label: 'Open the focused sentence, book, tab or entry',
+    when: 'In a list',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
+  {
+    id: 'search',
+    keys: ['/'],
+    chords: [{ key: '/' }, { code: ['Slash'] }],
+    label: 'Go to the search',
+    when: 'Vocab bank and My terms, from anywhere on the page',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
+  {
+    id: 'listEscape',
+    keys: ['Esc'],
+    chords: [{ key: 'Escape' }],
+    label:
+      'In a search: clear it, then leave it for the list. In a field: leave it. In a panel, card or menu: close it; focus goes back to what opened it',
+    when: 'Everywhere outside the diagram',
+    section: 'Contents, vocab and terms',
+    modes: ['list'],
+  },
 ];
 
-export const SECTIONS: readonly Section[] = ['Move', 'Label', 'Build', 'Edit', 'View'];
+export const SECTIONS: readonly Section[] = [
+  'Move',
+  'Label',
+  'Build',
+  'Edit',
+  'View',
+  'Contents, vocab and terms',
+];
 
 const BY_ID = new Map(KEYMAP.map((k) => [k.id, k]));
 export const keyDef = (id: KeyId) => BY_ID.get(id) as KeyDef;
@@ -485,6 +589,23 @@ export function ariaKeys(id: KeyId): string {
         .join('+'),
     )
     .join(' ');
+}
+
+/** Where a list key moves (squares, tabs, rows), or null when it isn't one. */
+export type ListMotion = 'left' | 'right' | 'up' | 'down' | 'first' | 'last';
+const LIST_MOTIONS: Partial<Record<KeyId, ListMotion>> = {
+  listLeft: 'left',
+  listRight: 'right',
+  listUp: 'up',
+  listDown: 'down',
+  listFirst: 'first',
+  listLast: 'last',
+};
+/** `inField`: in a text field letters type and ← → Home End move the caret, so only ↑ ↓ move. */
+export function listMotion(e: KeyLike, inField = false): ListMotion | null {
+  if (inField && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return null;
+  const def = matchKey(e, 'list');
+  return def ? (LIST_MOTIONS[def.id] ?? null) : null;
 }
 
 /** Hint letters for a jump, as physical keys (the letter on a QWERTY key). */
