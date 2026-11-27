@@ -23,3 +23,12 @@ export function lastSentence(): LastSentence | null {
     return null;
   }
 }
+
+/** Signing out forgets it: the next learner on this browser starts from their own work. */
+export function forgetSentence() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Nothing was stored.
+  }
+}

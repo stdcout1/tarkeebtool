@@ -1,16 +1,21 @@
 import { createDb, userTerms } from '@tarkeeb/db';
 import { like } from 'drizzle-orm';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
+import { signUp } from './learner.ts';
 
 // Custom terms (spec §12 user overlays), on the test database.
 describe('/api/terms', () => {
   const { db, client } = createDb();
   const app = createApp(db);
+  let me: Awaited<ReturnType<typeof signUp>>;
+  beforeAll(async () => {
+    me = await signUp(app);
+  });
   afterAll(() => client.end());
   beforeEach(() => db.delete(userTerms).where(like(userTerms.id, 'user/%/apitest%')));
   const put = (body: unknown) =>
-    app.request('/api/terms', {
+    me.request('/api/terms', {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -27,12 +32,12 @@ describe('/api/terms', () => {
     };
     expect((await put(role)).status).toBe(200);
     expect((await put({ ...role, ar: 'المقسم به' })).status).toBe(200);
-    const list = (await (await app.request('/api/terms')).json()) as { id: string; ar: string }[];
+    const list = (await (await me.request('/api/terms')).json()) as { id: string; ar: string }[];
     expect(list.find((t) => t.id === role.id)?.ar).toBe('المقسم به');
-    expect((await app.request('/api/terms/role/apitest_muqsam', { method: 'DELETE' })).status).toBe(
+    expect((await me.request('/api/terms/role/apitest_muqsam', { method: 'DELETE' })).status).toBe(
       204,
     );
-    expect((await app.request('/api/terms/role/apitest_muqsam', { method: 'DELETE' })).status).toBe(
+    expect((await me.request('/api/terms/role/apitest_muqsam', { method: 'DELETE' })).status).toBe(
       404,
     );
   });

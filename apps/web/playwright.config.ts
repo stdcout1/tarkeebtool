@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { LEARNER_STATE } from './e2e/learner.ts';
 
 // Browsers come from devenv (PLAYWRIGHT_BROWSERS_PATH = pkgs.playwright-driver.browsers);
 // keep @playwright/test pinned to the same version as nixpkgs' playwright-driver.
@@ -26,12 +27,16 @@ export default defineConfig({
     viewport: { width: 1440, height: 1320 },
   },
   projects: [
+    // Signs up the e2e learner once the servers are up; every spec starts signed in as them.
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 1320 },
+        storageState: LEARNER_STATE,
       },
+      dependencies: ['setup'],
     },
   ],
   webServer: [

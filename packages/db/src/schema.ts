@@ -12,6 +12,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -24,6 +25,52 @@ const timestamps = () => ({
     .$onUpdate(() => new Date()),
 });
 const textArray = (name: string) => text(name).array().notNull().default(sql`'{}'::text[]`);
+
+/**
+ * A learner's account. Books and sentences are shared; everything a learner makes (analyses,
+ * notes, vocab, custom terms) carries the owner's `user_id`.
+ */
+export const users = pgTable(
+  'users',
+  {
+    id: id(),
+    /**
+     * Unique ignoring case; shown as typed. Null (with the password) only on the placeholder that
+     * holds work saved before accounts existed (migration 0006), until the first sign-up takes
+     * it over.
+     */
+    username: text('username'),
+    /** `scrypt$N$r$p$salt$key` (apps/api/src/auth/password.ts). */
+    passwordHash: text('password_hash'),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex('users_username_lower_unique').on(sql`lower(${t.username})`),
+    check('users_placeholder_check', sql`(${t.username} is null) = (${t.passwordHash} is null)`),
+  ],
+);
+
+/** The owner of a row: deleting an account deletes its work. */
+const owner = () =>
+  uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' });
+
+/**
+ * Signed-in browsers. The cookie holds a random token; only its SHA-256 is stored, so a copy of
+ * this table can't be replayed as cookies.
+ */
+export const sessions = pgTable(
+  'sessions',
+  {
+    /** Hex SHA-256 of the cookie's token. */
+    id: text('id').primaryKey(),
+    userId: owner(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('sessions_user_idx').on(t.userId)],
+);
 
 export const books = pgTable('books', {
   id: id(),
@@ -53,13 +100,14 @@ export const sentences = pgTable(
   ],
 );
 
+/** A learner's own analysis of a sentence: one per learner and sentence. */
 export const analyses = pgTable(
   'analyses',
   {
     id: id(),
+    userId: owner(),
     sentenceId: uuid('sentence_id')
       .notNull()
-      .unique()
       .references(() => sentences.id, { onDelete: 'cascade' }),
     /** The analysis document of the tarkīb spec (docs/tarkib-spec, §10), validated by core. */
     graph: jsonb('graph').$type<AnalysisDoc>().notNull(),
@@ -73,7 +121,32 @@ export const analyses = pgTable(
     ...timestamps(),
   },
   (t) => [
+    unique('analyses_user_sentence_unique').on(t.userId, t.sentenceId),
     check('analyses_status_check', sql`${t.status} in ('not_started', 'in_progress', 'complete')`),
+  ],
+);
+
+/**
+ * A worked analysis a sentence starts from (a spec example named in the book file), shared by
+ * every learner. Seeded, never edited in the app: a learner who opens the sentence sees it, and
+ * their first edit saves their own copy in `analyses`.
+ */
+export const startingAnalyses = pgTable(
+  'starting_analyses',
+  {
+    sentenceId: uuid('sentence_id')
+      .primaryKey()
+      .references(() => sentences.id, { onDelete: 'cascade' }),
+    graph: jsonb('graph').$type<AnalysisDoc>().notNull(),
+    registryVersion: text('registry_version').notNull(),
+    status: text('status', { enum: ['not_started', 'in_progress', 'complete'] }).notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    check(
+      'starting_analyses_status_check',
+      sql`${t.status} in ('not_started', 'in_progress', 'complete')`,
+    ),
   ],
 );
 
@@ -100,21 +173,27 @@ export const analysisOps = pgTable(
   ],
 );
 
-export const vocabIsms = pgTable('vocab_isms', {
-  id: id(),
-  singular: text('singular').notNull(),
-  soundPlurals: textArray('sound_plurals'),
-  brokenPlurals: textArray('broken_plurals'),
-  english: text('english').notNull().default(''),
-  root: textArray('root'),
-  note: text('note'),
-  ...timestamps(),
-});
+export const vocabIsms = pgTable(
+  'vocab_isms',
+  {
+    id: id(),
+    userId: owner(),
+    singular: text('singular').notNull(),
+    soundPlurals: textArray('sound_plurals'),
+    brokenPlurals: textArray('broken_plurals'),
+    english: text('english').notNull().default(''),
+    root: textArray('root'),
+    note: text('note'),
+    ...timestamps(),
+  },
+  (t) => [index('vocab_isms_user_idx').on(t.userId)],
+);
 
 export const vocabVerbs = pgTable(
   'vocab_verbs',
   {
     id: id(),
+    userId: owner(),
     past: text('past').notNull(),
     present: text('present').notNull(),
     masdars: textArray('masdars'),
@@ -127,6 +206,7 @@ export const vocabVerbs = pgTable(
     ...timestamps(),
   },
   (t) => [
+    index('vocab_verbs_user_idx').on(t.userId),
     check('vocab_verbs_form_kind_check', sql`${t.formKind} in ('simple', 'complex')`),
     check('vocab_verbs_simple_pattern_range', sql`${t.simplePattern} between 1 and 6`),
     check('vocab_verbs_complex_form_range', sql`${t.complexForm} between 2 and 10`),
@@ -138,18 +218,25 @@ export const vocabVerbs = pgTable(
   ],
 );
 
-export const vocabParticles = pgTable('vocab_particles', {
-  id: id(),
-  particle: text('particle').notNull(),
-  meaning: text('meaning').notNull(),
-  note: text('note'),
-  ...timestamps(),
-});
+export const vocabParticles = pgTable(
+  'vocab_particles',
+  {
+    id: id(),
+    userId: owner(),
+    particle: text('particle').notNull(),
+    meaning: text('meaning').notNull(),
+    note: text('note'),
+    ...timestamps(),
+  },
+  (t) => [index('vocab_particles_user_idx').on(t.userId)],
+);
 
 export const vocabOccurrences = pgTable(
   'vocab_occurrences',
   {
     id: id(),
+    /** The owner of the entry (and so of the "in a vocab bank" mark). */
+    userId: owner(),
     sentenceId: uuid('sentence_id')
       .notNull()
       .references(() => sentences.id, { onDelete: 'cascade' }),
@@ -165,7 +252,7 @@ export const vocabOccurrences = pgTable(
       'vocab_occurrences_exactly_one_entry',
       sql`num_nonnulls(${t.ismId}, ${t.verbId}, ${t.particleId}) = 1`,
     ),
-    index('vocab_occurrences_sentence_idx').on(t.sentenceId),
+    index('vocab_occurrences_sentence_user_idx').on(t.sentenceId, t.userId),
     index('vocab_occurrences_ism_idx').on(t.ismId),
     index('vocab_occurrences_verb_idx').on(t.verbId),
     index('vocab_occurrences_particle_idx').on(t.particleId),
@@ -180,8 +267,9 @@ export const vocabOccurrences = pgTable(
 export const userTerms = pgTable(
   'user_terms',
   {
-    /** `user/role/<slug>`, `user/cx/<slug>` or `user/class/<slug>`. */
-    id: text('id').primaryKey(),
+    userId: owner(),
+    /** `user/role/<slug>`, `user/cx/<slug>` or `user/class/<slug>`; unique per learner. */
+    id: text('id').notNull(),
     kind: text('kind', { enum: ['role', 'cx', 'class'] }).notNull(),
     ar: text('ar').notNull(),
     en: text('en'),
@@ -194,6 +282,7 @@ export const userTerms = pgTable(
     ...timestamps(),
   },
   (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
     check('user_terms_kind_check', sql`${t.kind} in ('role', 'cx', 'class')`),
     check('user_terms_id_check', sql`${t.id} ~ '^user/(role|cx|class)/[a-z0-9_]+$'`),
     check('user_terms_id_kind', sql`split_part(${t.id}, '/', 2) = ${t.kind}`),
@@ -208,6 +297,7 @@ export const userTerms = pgTable(
 export const analysisNotes = pgTable(
   'analysis_notes',
   {
+    userId: owner(),
     sentenceId: uuid('sentence_id')
       .notNull()
       .references(() => sentences.id, { onDelete: 'cascade' }),
@@ -216,5 +306,5 @@ export const analysisNotes = pgTable(
     highlight: boolean('highlight').notNull().default(false),
     ...timestamps(),
   },
-  (t) => [primaryKey({ columns: [t.sentenceId, t.nodeId] })],
+  (t) => [primaryKey({ columns: [t.userId, t.sentenceId, t.nodeId] })],
 );

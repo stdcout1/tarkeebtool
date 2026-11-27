@@ -1,0 +1,68 @@
+.page {
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: var(--width-panel);
+  padding: var(--space-xl);
+  border-radius: var(--radius-card);
+  background: var(--surface-paper);
+  box-shadow: var(--shadow-card);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
+
+.brandAr {
+  font: var(--ar-heading);
+  color: var(--text-ink);
+}
+
+.brandEn {
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.modes {
+  min-width: 0;
+}
+
+.mode {
+  flex: 1;
+  justify-content: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.error {
+  margin: 0;
+  font: var(--text-small);
+  color: var(--case-nasb-text);
+}
+
+.submit {
+  width: 100%;
+  min-height: var(--size-input);
+}
+
+.note {
+  margin: 0;
+  font: var(--text-small);
+  color: var(--text-muted);
+  text-align: center;
+}

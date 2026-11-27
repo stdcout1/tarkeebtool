@@ -36,7 +36,8 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
 - Styling: CSS custom properties from tokens + CSS Modules; no Tailwind.
 - Fonts: self-hosted `@fontsource/amiri` (real 700) and `@fontsource/inter`.
 - Tests: Vitest (core, components), Playwright (e2e). Lint/format: Biome.
-- Users: single local user, no auth (room for `owner_id` later).
+- Users: single local user, no auth (room for `owner_id` later). **Changed (user, 2026-11-26):**
+  accounts, each with their own work; see "Accounts" below.
 
 ## Changes made during init (2026-11-20)
 
@@ -387,6 +388,50 @@ commit; each phase adds its own line below as it lands.
   one with `--highlight` #E8F3C4 (core `highlight`; every case text ≥ 7:1 on it, tested).
   Notes go into the text export. **Changed from the plan:** erasing a node keeps its note (Undo
   brings both back); notes whose node is gone are just not shown. Previews keep notes in memory.
+
+## Accounts (user, 2026-11-26)
+
+The user asked for sign-in, with each learner's own work, vocab bank and custom terms (HANDOFF
+§12 item 2 said to confirm first; this is that confirmation). Built as follows; the defaults
+below were chosen, not asked, and can change.
+
+- **Username and password**, nothing external: no email, no OAuth, no new dependency. Usernames
+  are 3–32 letters, digits or `_ . -`, unique ignoring case and shown as typed; passwords are 8+
+  characters, NFKC-normalised, hashed with node:crypto **scrypt** (N=2^15, r=8, p=3, one of
+  OWASP's equivalent minimums; the parameters are stored in each hash so they can be raised).
+  Anyone can create an account (open sign-up). Unknown usernames are checked against a dummy
+  hash, so they answer no faster than a wrong password.
+- **Sessions in Postgres** (`sessions`, migration 0006), not signed tokens: sign-out and expiry
+  are a row delete and no server secret is needed (rule 3). The cookie `tarkeeb_session` holds a
+  random 256-bit token; only its SHA-256 is stored. HttpOnly, SameSite=Lax (the defence against
+  cross-site writes; every write is a JSON fetch), Secure over https. 30 days, renewed when used
+  with fewer than 15 left.
+- **What is per learner**: analyses (one per learner and sentence; the edit history follows its
+  analysis), diagram notes, the three vocab banks and their occurrences (marks), custom terms
+  (ids are unique per learner, so two learners may both have `user/role/x`), and role-menu ranking
+  (G17 now literally counts *your* analyses). **Shared**: books and sentences.
+- **Starting analyses** (`starting_analyses`): the spec examples a book file names are seeded
+  there, shared, and kept in step with the files. A learner who opens the sentence gets it as
+  their document; their first edit saves a private copy in `analyses`. The books list counts a
+  sentence finished by the learner's own analysis, else by its starting one.
+- **Work saved before accounts is kept**: migration 0006 gives it to a placeholder account (no
+  username, no password), and the **first account created** on that database takes it over.
+  A database with no such work gets no placeholder. After merging: `npm run db:migrate`, then
+  `npm run db:seed` (fills `starting_analyses`), then create your account first.
+- **API**: `/api/auth` (`GET me` → `{ user }` or `{ user: null }`, `POST signup`, `login`,
+  `logout`) and `/api/health` are open; every other route group starts with `requireUser` and
+  reads and writes only `c.get('user')`'s rows. A row of another learner is a 404, never a 403.
+- **Web**: nothing renders until `/auth/me` answers; signed out, every address shows the sign-in
+  card (Sign in | Create account) and opens once signed in. Any later 401 brings the card back.
+  Signing in or out drops all cached data, and signing out also forgets "Back to sentence n".
+  Sign out is in Settings (account row under My terms); it first saves an edit whose autosave
+  is still pending.
+- **Tests**: API tests sign up a fresh learner per file (`test/learner.ts`) after a global setup
+  that migrates, empties (reset now removes accounts) and seeds the test database; e2e signs up
+  `e2e_learner` in a Playwright setup project and every spec reuses its cookie.
+- **Not done**: password change or reset (no email; for now an admin would set a new hash),
+  sign-in rate limiting, deleting an account from the UI (the FK cascades are in place), sharing
+  work between learners.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 

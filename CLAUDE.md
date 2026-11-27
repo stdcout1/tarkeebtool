@@ -74,7 +74,10 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
   colour tokens, vocab. Golden data: the eight `docs/tarkib-spec/examples` and the narratives
   `tools/narrate.py` prints for them (`packages/core/test/fixtures/narrative/`).
 - `packages/db` — Drizzle schema, client, migrations, seed.
-- `apps/api` — Hono REST under `/api` (books, sentences, analyses, vocab).
+- `apps/api` — Hono REST under `/api` (auth, books, sentences, analyses, vocab, terms). Every route
+  but `/health` and `/auth` needs a session (`src/auth/`) and touches only that learner's rows;
+  books and sentences are shared. On a database with work from before accounts, the first
+  account created takes it over.
 - `apps/web` — Vite + React: `app/` shell, `editor/`, `render/` (SVG), `vocab/`, `ui/`,
   `styles/tokens.css` (the only place values live).
 - `data/books/` — seed book JSON (a sentence may name a spec example as its starting analysis).

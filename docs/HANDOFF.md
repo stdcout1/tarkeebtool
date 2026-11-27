@@ -28,7 +28,7 @@ A web app for doing **tarkeeb** (تركيب, sentence analysis / إعراب) of 
 
 The user does the analysis. The app never parses automatically; it only **suggests** a link when a grammar rule makes it obvious (for example a noun right after a حرف جر), and the user accepts or dismisses it.
 
-**Not in scope yet:** automatic segmentation or parsing, accounts/multi-user, practice mode with answer keys, a tree view, a mobile-specific layout.
+**Not in scope yet:** automatic segmentation or parsing, practice mode with answer keys, a tree view, a mobile-specific layout. (Accounts were added on 2026-11-26; see `docs/decisions.md`, "Accounts".)
 
 ---
 
@@ -73,7 +73,7 @@ The user does the analysis. The app never parses automatically; it only **sugges
 | Fonts | Self-hosted via `@fontsource/amiri` and `@fontsource/inter` | Amiri ships a real bold; never fake-bold Arabic |
 | Tests | Vitest (core, components), Playwright (end-to-end) | |
 | Lint / format | Biome | |
-| Users | Single local user, no auth | Leave room for an `owner_id` later |
+| Users | ~~Single local user, no auth~~ Accounts (2026-11-26) | Username + password; each learner's own work. See decisions.md, "Accounts" |
 
 Record any change to these in `docs/decisions.md` with one line of reasoning.
 
@@ -577,7 +577,7 @@ Do the phases in order. Commit at the end of each phase with a clear message.
 ## 12. Open questions (ask; don't decide silently)
 
 1. **Which books to preload** beyond "Practice sentences"? If the Qur'an is included, use the Tanzil Uthmani text (CC BY 3.0: attribution required, text must not be altered) and add its licence to `books.license`.
-2. Accounts and multi-user: none for now. Confirm before adding auth.
+2. Accounts and multi-user: confirmed and built (user, 2026-11-26); see decisions.md, "Accounts".
 3. Practice mode with answer keys (e.g. scoring against a reference analysis): later.
 4. Phones: the sentence card is fixed at 960px with horizontal scroll inside the card. A dedicated small-screen layout is not designed yet.
 5. I'rab sign variants (مقدرة, علامات فرعية): v1 uses visible signs plus a manual override. Confirm before building the full set.

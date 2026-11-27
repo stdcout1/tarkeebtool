@@ -40,12 +40,27 @@ export interface AnalysisResponse {
   updatedAt: string | null;
 }
 
+/** The signed-in learner. */
+export interface Account {
+  id: string;
+  username: string;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   constructor(status: number, message: string) {
     super(message);
     this.status = status;
   }
+}
+
+let onSignedOut = () => {};
+/**
+ * Called when the API answers 401 outside /auth: the session ended (expired, or signed out in
+ * another tab), so the app shows the sign-in form again.
+ */
+export function whenSignedOut(handler: () => void) {
+  onSignedOut = handler;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -55,6 +70,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     keepalive: init?.method === 'DELETE',
     headers: init?.body ? { 'content-type': 'application/json' } : undefined,
   });
+  if (res.status === 401 && !path.startsWith('/auth/')) onSignedOut();
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as {
       error?: string;
@@ -102,6 +118,14 @@ export interface Occurrence {
 }
 
 export const api = {
+  /** Who is signed in (`user` is null when no one is). */
+  me: () => get<{ user: Account | null }>('/auth/me'),
+  signIn: (username: string, password: string) =>
+    send<{ user: Account }>('POST', '/auth/login', { username, password }),
+  signUp: (username: string, password: string) =>
+    send<{ user: Account }>('POST', '/auth/signup', { username, password }),
+  signOut: () => send<void>('POST', '/auth/logout'),
+
   books: () => get<BookSummary[]>('/books'),
   sentence: (slug: string, position: number) =>
     get<SentenceResponse>(`/books/${encodeURIComponent(slug)}/sentences/${position}`),
@@ -113,7 +137,7 @@ export const api = {
   terms: () => get<UserTerm[]>('/terms'),
   saveTerm: (t: UserTerm) => send<UserTerm>('PUT', '/terms', t),
   deleteTerm: (id: string) => send<null>('DELETE', `/terms/${id.slice('user/'.length)}`),
-  /** Role id → how often it is used across all saved analyses (gap G17). */
+  /** Role id → how often it is used across the learner's saved analyses (gap G17). */
   roleUsage: () => get<Record<string, number>>('/analyses/role-usage'),
   saveAnalysis: (sentenceId: string, doc: AnalysisDoc, log: LogEntry[] = []) =>
     send<AnalysisResponse>('PUT', `/analyses/${sentenceId}`, { doc, log }),

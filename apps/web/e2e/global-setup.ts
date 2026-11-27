@@ -2,8 +2,8 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Migrate, empty and seed the test database before the run (never the dev database). Seeding
- * after the reset puts the spec examples' analyses back.
+ * Migrate, empty and seed the test database before the run (never the dev database). The reset
+ * removes every account and its work; the seed keeps the books and their starting analyses.
  */
 export default function globalSetup() {
   const cwd = fileURLToPath(new URL('../../..', import.meta.url));

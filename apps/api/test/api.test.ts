@@ -2,8 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { newDoc, parseDoc } from '@tarkeeb/core';
 import { analyses, books, createDb, sentences, vocabOccurrences } from '@tarkeeb/db';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
+import { signUp } from './learner.ts';
 
 const examplesDir = new URL('../../../docs/tarkib-spec/examples/', import.meta.url).pathname;
 const exampleNames = readdirSync(examplesDir)
@@ -13,10 +14,15 @@ const exampleNames = readdirSync(examplesDir)
 const loadExample = (name: string) =>
   parseDoc(JSON.parse(readFileSync(`${examplesDir}${name}.json`, 'utf8')));
 
-// Runs against the devenv test database (see vitest.config.ts), migrated + seeded.
+// Runs against the devenv test database (see vitest.config.ts), migrated + seeded, as a learner
+// signed up for this file.
 describe('api', () => {
   const { db, client } = createDb();
   const app = createApp(db);
+  let me: Awaited<ReturnType<typeof signUp>>;
+  beforeAll(async () => {
+    me = await signUp(app);
+  });
   afterAll(() => client.end());
   // The e2e run shares this database: start each test from a clean practice sentence.
   beforeEach(async () => {
@@ -36,13 +42,13 @@ describe('api', () => {
   });
 
   it('GET /api/books lists the practice book', async () => {
-    const res = await app.request('/api/books');
+    const res = await me.request('/api/books');
     const books = (await res.json()) as { slug: string; sentenceCount: number }[];
     expect(books.find((b) => b.slug === 'practice-sentences')?.sentenceCount).toBeGreaterThan(0);
   });
 
   it('GET a sentence by book and position', async () => {
-    const res = await app.request('/api/books/practice-sentences/sentences/1');
+    const res = await me.request('/api/books/practice-sentences/sentences/1');
     expect(res.status).toBe(200);
     const body = (await res.json()) as { sentence: { text: string }; total: number };
     expect(body.sentence.text).toBe('ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ');
@@ -50,19 +56,19 @@ describe('api', () => {
   });
 
   it('404s unknown books and positions', async () => {
-    expect((await app.request('/api/books/nope/sentences/1')).status).toBe(404);
-    expect((await app.request('/api/books/practice-sentences/sentences/999')).status).toBe(404);
+    expect((await me.request('/api/books/nope/sentences/1')).status).toBe(404);
+    expect((await me.request('/api/books/practice-sentences/sentences/999')).status).toBe(404);
   });
 
   const put = (sentenceId: string, body: unknown) =>
-    app.request(`/api/analyses/${sentenceId}`, {
+    me.request(`/api/analyses/${sentenceId}`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     });
   const practice = async () =>
     (
-      (await (await app.request('/api/books/practice-sentences/sentences/1')).json()) as {
+      (await (await me.request('/api/books/practice-sentences/sentences/1')).json()) as {
         sentence: { id: string; text: string };
       }
     ).sentence;
@@ -96,7 +102,7 @@ describe('api', () => {
     const res = await put(s.id, doc);
     expect(res.status).toBe(200);
     expect(((await res.json()) as { status: string }).status).toBe('not_started');
-    const get = (await (await app.request(`/api/analyses/${s.id}`)).json()) as {
+    const get = (await (await me.request(`/api/analyses/${s.id}`)).json()) as {
       doc: unknown;
       vocab: unknown;
     };
@@ -108,13 +114,13 @@ describe('api', () => {
   it('notes on the diagram are saved, read with the analysis and removed when emptied', async () => {
     const s = await practice();
     const put = (body: unknown) =>
-      app.request(`/api/analyses/${s.id}/notes/n1`, {
+      me.request(`/api/analyses/${s.id}/notes/n1`, {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
       });
     expect((await put({ text: ' check this ', highlight: true })).status).toBe(200);
-    const get = (await (await app.request(`/api/analyses/${s.id}`)).json()) as {
+    const get = (await (await me.request(`/api/analyses/${s.id}`)).json()) as {
       notes: Record<string, { text: string; highlight: boolean }>;
     };
     expect(get.notes).toEqual({ n1: { text: 'check this', highlight: true } });
@@ -122,14 +128,26 @@ describe('api', () => {
     expect((await put({ text: 1 })).status).toBe(400);
   });
 
-  it('GET /api/analyses/role-usage counts roles across saved analyses', async () => {
-    const res = await app.request('/api/analyses/role-usage');
-    expect(res.status).toBe(200);
-    const usage = (await res.json()) as Record<string, number>;
-    // The seeded spec examples use فاعل and فعل.
-    expect(usage['role/fail']).toBeGreaterThan(0);
-    expect(usage['role/fiil']).toBeGreaterThan(0);
-    expect(Object.values(usage).every((n) => Number.isInteger(n) && n > 0)).toBe(true);
+  it('GET /api/analyses/role-usage counts roles across the learner’s own analyses', async () => {
+    const learner = await signUp(app);
+    const usage = async () =>
+      (await (await learner.request('/api/analyses/role-usage')).json()) as Record<string, number>;
+    // Starting analyses are not the learner's own until they edit them.
+    expect(await usage()).toEqual({});
+    const s = (await (await learner.request('/api/books/spec-examples/sentences/1')).json()) as {
+      sentence: { id: string };
+    };
+    const saved = await learner.request(`/api/analyses/${s.sentence.id}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(loadExample('ex01')),
+    });
+    expect(saved.status).toBe(200);
+    const counts = await usage();
+    // ex01 uses فاعل and فعل.
+    expect(counts['role/fail']).toBeGreaterThan(0);
+    expect(counts['role/fiil']).toBeGreaterThan(0);
+    expect(Object.values(counts).every((n) => Number.isInteger(n) && n > 0)).toBe(true);
   });
 
   it('the seeded spec examples load complete', async () => {
@@ -138,10 +156,10 @@ describe('api', () => {
       [2, 'ex02'],
       [3, 'ex05'],
     ] as const) {
-      const s = (await (await app.request(`/api/books/spec-examples/sentences/${pos}`)).json()) as {
+      const s = (await (await me.request(`/api/books/spec-examples/sentences/${pos}`)).json()) as {
         sentence: { id: string };
       };
-      const get = (await (await app.request(`/api/analyses/${s.sentence.id}`)).json()) as {
+      const get = (await (await me.request(`/api/analyses/${s.sentence.id}`)).json()) as {
         doc: unknown;
         status: string;
       };
@@ -165,7 +183,7 @@ describe('api', () => {
           .returning();
         const res = await put(s?.id as string, doc);
         expect(res.status, name).toBe(200);
-        const get = (await (await app.request(`/api/analyses/${s?.id}`)).json()) as {
+        const get = (await (await me.request(`/api/analyses/${s?.id}`)).json()) as {
           doc: unknown;
         };
         expect(get.doc, name).toEqual(doc);
@@ -179,10 +197,14 @@ describe('api', () => {
 describe('edit history (spec §13.1)', () => {
   const { db, client } = createDb();
   const app = createApp(db);
+  let me: Awaited<ReturnType<typeof signUp>>;
+  beforeAll(async () => {
+    me = await signUp(app);
+  });
   afterAll(() => client.end());
 
   it('stores the log with the document and rebuilds the undo and redo stacks', async () => {
-    const s = (await (await app.request('/api/books/practice-sentences/sentences/1')).json()) as {
+    const s = (await (await me.request('/api/books/practice-sentences/sentences/1')).json()) as {
       sentence: { id: string; text: string };
     };
     await db.delete(analyses).where(eq(analyses.sentenceId, s.sentence.id));
@@ -190,7 +212,7 @@ describe('edit history (spec §13.1)', () => {
     const a = { op: 'relation.remove', relationId: 'a' };
     const b = { op: 'relation.remove', relationId: 'b' };
     const send = (log: unknown[]) =>
-      app.request(`/api/analyses/${s.sentence.id}`, {
+      me.request(`/api/analyses/${s.sentence.id}`, {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ doc, log }),

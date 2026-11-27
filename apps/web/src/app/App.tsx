@@ -1,17 +1,18 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { applyOverlay } from '@tarkeeb/core';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useEffect, useMemo } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { EditorPage } from '../editor/EditorPage.tsx';
 import { ExamplePreview, FixturePreview } from '../editor/FixturePreview.tsx';
 import { TermsPage } from '../terms/TermsPage.tsx';
+import { Button } from '../ui/Button.tsx';
 import { VocabPage } from '../vocab/VocabPage.tsx';
-import { api } from './api.ts';
+import { api, whenSignedOut } from './api.ts';
+import { signedOut, useAccount } from './auth.ts';
+import { queryClient } from './queryClient.ts';
 import { RootRedirect } from './RootRedirect.tsx';
-
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
-});
+import shell from './Shell.module.css';
+import { SignInPage } from './SignInPage.tsx';
 
 const router = createBrowserRouter([
   { path: '/', element: <RootRedirect /> },
@@ -27,11 +28,35 @@ const router = createBrowserRouter([
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <UserTerms>
-        <RouterProvider router={router} />
-      </UserTerms>
+      <SignedIn>
+        <UserTerms>
+          <RouterProvider router={router} />
+        </UserTerms>
+      </SignedIn>
     </QueryClientProvider>
   );
+}
+
+/**
+ * Every screen shows one learner's work, so nothing renders until we know who is signed in; with
+ * no one, any address shows the sign-in form and opens once they sign in. A 401 later (the
+ * session ran out, or they signed out in another tab) brings the form back.
+ */
+function SignedIn({ children }: { children: ReactNode }) {
+  const { account, error, retry } = useAccount();
+  useEffect(() => whenSignedOut(signedOut), []);
+  if (error)
+    return (
+      <p className={shell.message}>
+        Could not reach the server: {error.message}{' '}
+        <Button variant="text" onClick={() => void retry()}>
+          Try again
+        </Button>
+      </p>
+    );
+  if (account === undefined) return null;
+  if (account === null) return <SignInPage />;
+  return children;
 }
 
 /**

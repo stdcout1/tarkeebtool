@@ -1,8 +1,9 @@
 import { G } from '@tarkeeb/core';
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { signOut, useAccount } from '../app/auth.ts';
 import { useSettings } from '../app/settings.ts';
-import { buttonClass } from '../ui/Button.tsx';
+import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { Popover } from '../ui/Popover.tsx';
@@ -17,6 +18,7 @@ import { InfoModal } from './InfoModal.tsx';
 export function CornerControls() {
   const [open, setOpen] = useState<'settings' | 'info' | null>(null);
   const settings = useSettings();
+  const { account } = useAccount();
   const reduced = useReducedMotion();
   // Both play their exit before unmounting (§5d rows 23 and 25).
   const settingsP = usePresence(open === 'settings', reduced ? 0 : DUR.fast);
@@ -93,6 +95,17 @@ export function CornerControls() {
               <Link to="/terms" className={buttonClass('secondary')}>
                 Open
               </Link>
+            </div>
+            <div className={`${styles.row} ${styles.account}`}>
+              <div className={styles.rowText}>
+                <span className={styles.rowLabel}>{account?.username}</span>
+                <span className={styles.rowHint}>
+                  Signed in. Your analyses, notes, vocab bank and terms are kept under this account.
+                </span>
+              </div>
+              <Button className={styles.rowAction} onClick={() => void signOut()}>
+                Sign out
+              </Button>
             </div>
           </Popover>
         )}

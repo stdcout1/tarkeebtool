@@ -37,14 +37,25 @@ Depth: `docs/HANDOFF.md` §8.
 
 UUID PKs (`gen_random_uuid()`), `created_at`/`updated_at timestamptz` everywhere.
 
+**Accounts (0006):** books, sentences and starting analyses are shared; every row a learner makes
+carries `user_id → users` (ON DELETE CASCADE) and every query on it filters by the signed-in
+learner. Never read or write those tables without the user condition.
+
+- `users` (username unique on `lower(username)`, password_hash `scrypt$N$r$p$salt$key`; both null
+  only on the placeholder holding pre-account work, which the first sign-up takes over)
+- `sessions` (id = hex SHA-256 of the cookie token, user_id, expires_at)
 - `books` (slug unique, title, title_ar, source, license)
 - `sentences` (book_id → books, position, text, reference; unique(book_id, position))
-- `analyses` (sentence_id unique → sentences, graph jsonb = the tarkīb spec `AnalysisDoc`,
-  schema_version 2, registry_version = `doc.registry.version`, status check in
-  not_started|in_progress|complete). jsonb reorders keys: round trips are value-equal.
-- `vocab_isms`, `vocab_verbs` (form_kind simple ⇒ simple_pattern 1–6 & complex_form null;
-  complex ⇒ reverse, complex_form 2–10), `vocab_particles`
-- `vocab_occurrences` (sentence_id, segment_id text — it holds the part's **leaf node id**,
+- `analyses` (user_id, sentence_id → sentences, unique(user_id, sentence_id), graph jsonb = the
+  tarkīb spec `AnalysisDoc`, schema_version 2, registry_version = `doc.registry.version`, status
+  check in not_started|in_progress|complete). jsonb reorders keys: round trips are value-equal.
+- `starting_analyses` (sentence_id PK, graph, registry_version, status): seeded, shared; the API
+  serves one when the learner has no analysis of the sentence, and their first edit saves a copy.
+- `analysis_ops` (analysis_id, seq; the edit history, owned through its analysis)
+- `analysis_notes` (PK user_id, sentence_id, node_id), `user_terms` (PK user_id, id)
+- `vocab_isms`, `vocab_verbs`, `vocab_particles` each have user_id; `vocab_verbs` (form_kind simple ⇒ simple_pattern 1–6 & complex_form null;
+  complex ⇒ reverse, complex_form 2–10)
+- `vocab_occurrences` (user_id, sentence_id, segment_id text — it holds the part's **leaf node id**,
   name kept to avoid a rename migration; exactly one of ism_id/verb_id/particle_id; index on each
   FK). It is also the source of the editor's "in a vocab bank" marks.
 
@@ -55,7 +66,7 @@ a save with a readable 400; grammar never does (advisories are not stored).
 
 `npm run db:seed` runs `packages/db/src/seed.ts`. It must be **idempotent** (upsert by
 book slug and (book_id, position)). A sentence may name a spec example (`"analysis":
-"ex01.json"`): it is inserted only if the sentence has no analysis yet (never overwrites). Sources: `data/books/*.json` (committed)
+"ex01.json"`): it is upserted into `starting_analyses` (learners' own analyses are never touched). Sources: `data/books/*.json` (committed)
 (Qiṣaṣ story 1, the sample text, included) and `research/books/*.json` (private, gitignored;
 read when present). Any Arabic text is allowed (user, 2026-11-25), Qur'anic quotations included; say
 where it came from in `books.source`/`license`. Every sentence must pass core's
@@ -65,7 +76,9 @@ from the page images or use a clean source file.
 ## Test database
 
 `tarkeebtool_test` on the same devenv Postgres (`TEST_DATABASE_URL`). The API tests and e2e use it;
-`npm run reset-test -w @tarkeeb/db` empties analyses and vocab and refuses any database whose name
-doesn't end in `_test`. devenv only creates it on a fresh data dir; on an existing one run
+`npm run reset-test -w @tarkeeb/db` removes every account and its work (books, sentences and
+starting analyses stay) and refuses any database whose name doesn't end in `_test`. Both test
+runners call it in their global setup (after migrate, before seed): API tests sign up a learner per
+file (`apps/api/test/learner.ts`), e2e signs up `e2e_learner` in a setup project. devenv only creates it on a fresh data dir; on an existing one run
 `createdb -U $USER -h 127.0.0.1 -p 5433 -O tarkeebtool tarkeebtool_test`, then migrate and seed it
 with `DATABASE_URL=$TEST_DATABASE_URL`. A new migration must be applied to both databases.

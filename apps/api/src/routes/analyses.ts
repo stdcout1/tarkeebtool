@@ -14,21 +14,23 @@ import {
   analysisOps,
   type Database,
   sentences,
+  startingAnalyses,
   vocabOccurrences,
 } from '@tarkeeb/db';
 import { and, asc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { type AuthEnv, requireUser } from '../auth/session.ts';
 import { readableError } from '../validation.ts';
 
 const Params = z.object({ sentenceId: z.uuid() });
 
-/** The "in a vocab bank" marks of a sentence: leaf node id → bank and entry. */
-async function vocabMarks(db: Database, sentenceId: string) {
+/** The learner's "in a vocab bank" marks on a sentence: leaf node id → bank and entry. */
+async function vocabMarks(db: Database, userId: string, sentenceId: string) {
   const rows = await db
     .select()
     .from(vocabOccurrences)
-    .where(eq(vocabOccurrences.sentenceId, sentenceId));
+    .where(and(eq(vocabOccurrences.userId, userId), eq(vocabOccurrences.sentenceId, sentenceId)));
   return Object.fromEntries(
     rows.map((r) => [
       r.segmentId,
@@ -42,11 +44,11 @@ async function vocabMarks(db: Database, sentenceId: string) {
 }
 
 /** The learner's notes and highlights on the diagram: node id → note. */
-async function notesOf(db: Database, sentenceId: string) {
+async function notesOf(db: Database, userId: string, sentenceId: string) {
   const rows = await db
     .select()
     .from(analysisNotes)
-    .where(eq(analysisNotes.sentenceId, sentenceId));
+    .where(and(eq(analysisNotes.userId, userId), eq(analysisNotes.sentenceId, sentenceId)));
   return Object.fromEntries(rows.map((r) => [r.nodeId, { text: r.text, highlight: r.highlight }]));
 }
 
@@ -88,48 +90,53 @@ const invalid = (issues: { path: string; message: string }[]) => ({
 
 export function analysisRoutes(db: Database) {
   return (
-    new Hono()
-      // How often each role is used across all analyses (role menus rank by it, gap G17).
+    new Hono<AuthEnv>()
+      .use(requireUser(db))
+      // How often each role is used across the learner's analyses (role menus rank by it, G17).
       .get('/role-usage', async (c) => {
-        const rows = await db.select({ graph: analyses.graph }).from(analyses);
+        const rows = await db
+          .select({ graph: analyses.graph })
+          .from(analyses)
+          .where(eq(analyses.userId, c.get('user').id));
         return c.json(roleUsage(rows.map((r) => r.graph as { nodes: Record<string, unknown> })));
       })
+      // The learner's analysis; else the sentence's starting analysis (their first edit saves a
+      // copy of it as their own); else none.
       .get('/:sentenceId', zValidator('param', Params, readableError('sentence id')), async (c) => {
         const { sentenceId } = c.req.valid('param');
+        const me = c.get('user').id;
         const [sentence] = await db
           .select({ id: sentences.id })
           .from(sentences)
           .where(eq(sentences.id, sentenceId));
         if (!sentence) return c.json({ error: 'No such sentence' }, 404);
 
-        const [row] = await db.select().from(analyses).where(eq(analyses.sentenceId, sentenceId));
-        const vocab = await vocabMarks(db, sentenceId);
-        const notes = await notesOf(db, sentenceId);
+        const [row] = await db
+          .select()
+          .from(analyses)
+          .where(and(eq(analyses.userId, me), eq(analyses.sentenceId, sentenceId)));
+        const [starting] = row
+          ? []
+          : await db
+              .select()
+              .from(startingAnalyses)
+              .where(eq(startingAnalyses.sentenceId, sentenceId));
+        const vocab = await vocabMarks(db, me, sentenceId);
+        const notes = await notesOf(db, me, sentenceId);
         const h = await history(db, row?.id);
-        return c.json(
-          row
-            ? {
-                sentenceId,
-                status: row.status,
-                doc: row.graph,
-                vocab,
-                notes,
-                ...h,
-                updatedAt: row.updatedAt,
-              }
-            : {
-                sentenceId,
-                status: 'not_started',
-                doc: null,
-                vocab,
-                notes,
-                ...h,
-                updatedAt: null,
-              },
-        );
+        return c.json({
+          sentenceId,
+          status: row?.status ?? starting?.status ?? 'not_started',
+          doc: row?.graph ?? starting?.graph ?? null,
+          vocab,
+          notes,
+          ...h,
+          updatedAt: row?.updatedAt ?? null,
+        });
       })
       .put('/:sentenceId', zValidator('param', Params, readableError('sentence id')), async (c) => {
         const { sentenceId } = c.req.valid('param');
+        const me = c.get('user').id;
         const raw = await c.req.json().catch(() => null);
         // Either the document itself, or { doc, log } with the new entries of its edit history.
         const envelope = raw && typeof raw === 'object' && 'doc' in raw;
@@ -180,8 +187,8 @@ export function analysisRoutes(db: Database) {
         };
         const [row] = await db
           .insert(analyses)
-          .values({ sentenceId, ...values })
-          .onConflictDoUpdate({ target: analyses.sentenceId, set: values })
+          .values({ userId: me, sentenceId, ...values })
+          .onConflictDoUpdate({ target: [analyses.userId, analyses.sentenceId], set: values })
           .returning();
         if (row && log.data.length) {
           await db
@@ -193,8 +200,8 @@ export function analysisRoutes(db: Database) {
           sentenceId,
           status: row?.status,
           doc: row?.graph,
-          vocab: await vocabMarks(db, sentenceId),
-          notes: await notesOf(db, sentenceId),
+          vocab: await vocabMarks(db, me, sentenceId),
+          notes: await notesOf(db, me, sentenceId),
           ...(await history(db, row?.id)),
           updatedAt: row?.updatedAt,
         });
@@ -207,6 +214,7 @@ export function analysisRoutes(db: Database) {
         async (c) => {
           const { sentenceId, nodeId } = c.req.valid('param');
           const note = c.req.valid('json');
+          const me = c.get('user').id;
           const [sentence] = await db
             .select({ id: sentences.id })
             .from(sentences)
@@ -217,18 +225,22 @@ export function analysisRoutes(db: Database) {
             await db
               .delete(analysisNotes)
               .where(
-                and(eq(analysisNotes.sentenceId, sentenceId), eq(analysisNotes.nodeId, nodeId)),
+                and(
+                  eq(analysisNotes.userId, me),
+                  eq(analysisNotes.sentenceId, sentenceId),
+                  eq(analysisNotes.nodeId, nodeId),
+                ),
               );
           } else {
             await db
               .insert(analysisNotes)
-              .values({ sentenceId, nodeId, text, highlight: note.highlight })
+              .values({ userId: me, sentenceId, nodeId, text, highlight: note.highlight })
               .onConflictDoUpdate({
-                target: [analysisNotes.sentenceId, analysisNotes.nodeId],
+                target: [analysisNotes.userId, analysisNotes.sentenceId, analysisNotes.nodeId],
                 set: { text, highlight: note.highlight },
               });
           }
-          return c.json(await notesOf(db, sentenceId));
+          return c.json(await notesOf(db, me, sentenceId));
         },
       )
   );

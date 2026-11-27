@@ -1,8 +1,9 @@
 import { zValidator } from '@hono/zod-validator';
-import { analyses, books, type Database, sentences } from '@tarkeeb/db';
+import { analyses, books, type Database, sentences, startingAnalyses } from '@tarkeeb/db';
 import { and, asc, count, eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { type AuthEnv, requireUser } from '../auth/session.ts';
 import { readableError } from '../validation.ts';
 
 const SentenceParams = z.object({
@@ -11,8 +12,11 @@ const SentenceParams = z.object({
 });
 
 export function bookRoutes(db: Database) {
-  return new Hono()
+  return new Hono<AuthEnv>()
+    .use(requireUser(db))
     .get('/', async (c) => {
+      const me = c.get('user').id;
+      // A sentence counts as finished by the learner's own analysis, else by its starting one.
       const rows = await db
         .select({
           id: books.id,
@@ -23,13 +27,14 @@ export function bookRoutes(db: Database) {
           license: books.license,
           sentenceCount: count(sentences.id),
           firstUnfinished: sql<number | null>`min(${sentences.position}) filter (
-            where ${analyses.status} is distinct from 'complete')`.mapWith((v: unknown) =>
-            v === null ? null : Number(v),
+            where coalesce(${analyses.status}, ${startingAnalyses.status}) is distinct from 'complete')`.mapWith(
+            (v: unknown) => (v === null ? null : Number(v)),
           ),
         })
         .from(books)
         .leftJoin(sentences, eq(sentences.bookId, books.id))
-        .leftJoin(analyses, eq(analyses.sentenceId, sentences.id))
+        .leftJoin(analyses, and(eq(analyses.sentenceId, sentences.id), eq(analyses.userId, me)))
+        .leftJoin(startingAnalyses, eq(startingAnalyses.sentenceId, sentences.id))
         .groupBy(books.id)
         .orderBy(asc(books.title));
       return c.json(rows);

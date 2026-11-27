@@ -4,7 +4,7 @@ import { checkImportText, checkIntegrity, docStatus, parseDoc } from '@tarkeeb/c
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { createDb } from './client.ts';
-import { analyses, books, sentences } from './schema.ts';
+import { books, sentences, startingAnalyses } from './schema.ts';
 
 const BookFile = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
@@ -92,18 +92,19 @@ async function main() {
             })
             .returning({ id: sentences.id });
           if (!s.analysis || !sentence) continue;
-          // Only a starting point: an analysis the learner has saved is never overwritten.
+          // Shared by every learner and kept in step with the file: a learner's own copy (made
+          // by their first edit) lives in `analyses` and is never touched here.
           const graph = await loadExample(s.analysis, s.text);
+          const starting = {
+            graph,
+            registryVersion: graph.registry.version,
+            status: docStatus(graph),
+            updatedAt: sql`now()`,
+          };
           await tx
-            .insert(analyses)
-            .values({
-              sentenceId: sentence.id,
-              graph,
-              schemaVersion: 2,
-              registryVersion: graph.registry.version,
-              status: docStatus(graph),
-            })
-            .onConflictDoNothing({ target: analyses.sentenceId });
+            .insert(startingAnalyses)
+            .values({ sentenceId: sentence.id, ...starting })
+            .onConflictDoUpdate({ target: startingAnalyses.sentenceId, set: starting });
         }
       });
       console.log(`seeded ${book.slug}: ${book.sentences.length} sentence(s)`);

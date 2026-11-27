@@ -6,6 +6,17 @@ import { useDoc, useUi } from './store.ts';
 
 const DELAY_MS = 600;
 
+/** The open editor's "save now", while one is open. */
+let saveOpenEditor: (() => Promise<void>) | null = null;
+
+/**
+ * Save an edit still waiting for its autosave, and wait for every save under way. Signing out
+ * does this first, so the last edit isn't sent after the session has ended.
+ */
+export function saveNow(): Promise<void> {
+  return saveOpenEditor?.() ?? Promise.resolve();
+}
+
 /** Save the analysis shortly after each edit, and once more when leaving the sentence. */
 export function useAutosave(sentenceId: string | null) {
   const qc = useQueryClient();
@@ -13,6 +24,7 @@ export function useAutosave(sentenceId: string | null) {
     if (!sentenceId) return;
     let saved: AnalysisDoc | null = useDoc.getState().doc;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let inFlight: Promise<void> = Promise.resolve();
 
     const flush = () => {
       clearTimeout(timer);
@@ -24,7 +36,7 @@ export function useAutosave(sentenceId: string | null) {
       const log = [...unsaved];
       const { setSave } = useUi.getState();
       setSave({ state: 'saving' });
-      api
+      const save = api
         .saveAnalysis(sentenceId, sending, log)
         .then((res) => {
           saved = sending;
@@ -37,6 +49,11 @@ export function useAutosave(sentenceId: string | null) {
           void qc.invalidateQueries({ queryKey: ['role-usage'] });
         })
         .catch((e: Error) => setSave({ state: 'error', error: e.message }));
+      inFlight = Promise.all([inFlight, save]).then(() => undefined);
+    };
+    saveOpenEditor = () => {
+      flush();
+      return inFlight;
     };
 
     const unsubscribe = useDoc.subscribe((s, prev) => {
@@ -48,6 +65,7 @@ export function useAutosave(sentenceId: string | null) {
     });
     window.addEventListener('beforeunload', flush);
     return () => {
+      saveOpenEditor = null;
       unsubscribe();
       window.removeEventListener('beforeunload', flush);
       flush();

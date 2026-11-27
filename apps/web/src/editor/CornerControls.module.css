@@ -39,6 +39,11 @@
   flex-direction: column;
 }
 
+/* The row's button keeps its width; the text beside it wraps instead. */
+.rowAction {
+  flex: none;
+}
+
 .rowLabel {
   font: var(--text-body);
   font-weight: 600;
@@ -47,4 +52,10 @@
 .rowHint {
   font: var(--text-small);
   color: var(--text-muted);
+}
+
+/* The account sits apart from the preferences above it. */
+.account {
+  padding-block-start: var(--space-md);
+  border-block-start: var(--border-thin) solid var(--border-subtle);
 }

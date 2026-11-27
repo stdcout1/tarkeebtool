@@ -21,3 +21,22 @@ export function readableError(what: string) {
     );
   };
 }
+
+/** Like `readableError`, but `message` is plain sentences a form can show as they are. */
+export function plainError(what: string) {
+  return (result: Result, c: Context) => {
+    if (result.success) return;
+    const issues = result.error.issues.map((i) => ({
+      path: i.path.map(String).join('.') || '(root)',
+      message: i.message,
+    }));
+    return c.json(
+      {
+        error: `Invalid ${what}`,
+        message: issues.map((i) => `${i.message}.`).join(' '),
+        issues,
+      },
+      400,
+    );
+  };
+}

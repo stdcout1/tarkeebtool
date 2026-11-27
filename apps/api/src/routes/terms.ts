@@ -1,9 +1,10 @@
 import { zValidator } from '@hono/zod-validator';
 import { registry, USER_TERM_ID, type UserTerm } from '@tarkeeb/core';
 import { type Database, userTerms } from '@tarkeeb/db';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { type AuthEnv, requireUser } from '../auth/session.ts';
 import { readableError } from '../validation.ts';
 
 const CASES = ['rafa', 'nasb', 'jarr', 'jazm', 'none', 'follows', 'by_construction'] as const;
@@ -56,11 +57,13 @@ const toTerm = (r: typeof userTerms.$inferSelect): UserTerm => ({
 });
 
 export function termRoutes(db: Database) {
-  return new Hono()
+  return new Hono<AuthEnv>()
+    .use(requireUser(db))
     .get('/', async (c) => {
       const rows = await db
         .select()
         .from(userTerms)
+        .where(eq(userTerms.userId, c.get('user').id))
         .orderBy(asc(userTerms.kind), asc(userTerms.ar));
       return c.json(rows.map(toTerm));
     })
@@ -77,8 +80,8 @@ export function termRoutes(db: Database) {
       };
       const [saved] = await db
         .insert(userTerms)
-        .values({ id: t.id, ...row })
-        .onConflictDoUpdate({ target: userTerms.id, set: row })
+        .values({ userId: c.get('user').id, id: t.id, ...row })
+        .onConflictDoUpdate({ target: [userTerms.userId, userTerms.id], set: row })
         .returning();
       return c.json(toTerm(saved as typeof userTerms.$inferSelect));
     })
@@ -86,7 +89,9 @@ export function termRoutes(db: Database) {
       const { kind, slug } = c.req.valid('param');
       const gone = await db
         .delete(userTerms)
-        .where(eq(userTerms.id, `user/${kind}/${slug}`))
+        .where(
+          and(eq(userTerms.userId, c.get('user').id), eq(userTerms.id, `user/${kind}/${slug}`)),
+        )
         .returning({ id: userTerms.id });
       return gone.length ? c.body(null, 204) : c.json({ error: 'Not found' }, 404);
     });

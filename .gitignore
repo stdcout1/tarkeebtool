@@ -20,6 +20,7 @@ result
 test-results/
 playwright-report/
 apps/web/e2e/.screenshots/
+apps/web/e2e/.auth/
 
 # misc
 .DS_Store
