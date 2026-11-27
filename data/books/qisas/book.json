@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../docs/book-format/book.schema.json",
+  "format": "tarkeeb-book/1",
+  "slug": "qisas",
+  "titleAr": "قصص النبيين",
+  "titleLatin": "Qiṣaṣ an-Nabiyyīn",
+  "shortTitle": "Qisas",
+  "author": "Abul Ḥasan ʿAlī Nadwī",
+  "source": "Story 1 from a 15-page PDF supplied by the user (research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf). Transcribed by hand from the page images, partly proofread (data/sources/qisas-1/transcription.json, kept unchanged), then structured by hand into its parts, one sentence per entry (data/sources/qisas-1/CONVERSION.md).",
+  "license": null,
+  "order": 10,
+  "names": {
+    "chapter": {
+      "one": "story",
+      "many": "stories"
+    },
+    "section": {
+      "one": "part",
+      "many": "parts"
+    }
+  },
+  "provenance": {
+    "titleLatin": {
+      "from": "The design canvas (Tarkeeb Tool), Book flow page",
+      "checked": false
+    },
+    "shortTitle": {
+      "from": "The source PDF's file name: Qisas Story 1 Sayyiduna Ibrahim (AS).pdf",
+      "checked": false
+    },
+    "author": {
+      "from": "The design canvas (Tarkeeb Tool), Book flow page",
+      "checked": false,
+      "note": "The grammar registry (docs/tarkib-spec/registry/meta.yaml) says: \"Title and style resemble Abul Hasan Ali Nadwi's Qisas al-Nabiyyin; not checked against an edition.\""
+    }
+  },
+  "chapters": [
+    {
+      "file": "01-ibrahim.json"
+    }
+  ]
+}

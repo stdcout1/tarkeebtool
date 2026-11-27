@@ -12,8 +12,8 @@ import styles from './CornerControls.module.css';
 import { InfoModal } from './InfoModal.tsx';
 
 /**
- * Info and Settings, floating in the workspace's bottom-left corner so the top bar stays as
- * drawn. Settings opens upwards; Info opens a modal.
+ * Library, Info and Settings, floating in the workspace's bottom-left corner so the top bar stays
+ * as drawn. Settings opens upwards; Info opens a modal.
  */
 export function CornerControls() {
   const [open, setOpen] = useState<'settings' | 'info' | null>(null);
@@ -33,6 +33,14 @@ export function CornerControls() {
 
   return (
     <div className={styles.corner}>
+      <Link
+        to="/"
+        aria-label="Library"
+        title="Library"
+        className={buttonClass('secondary', true, styles.round)}
+      >
+        <Icon name="library" />
+      </Link>
       <button
         type="button"
         aria-label="How Tarkeeb works"

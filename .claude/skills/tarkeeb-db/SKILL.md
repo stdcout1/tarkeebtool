@@ -44,7 +44,9 @@ learner. Never read or write those tables without the user condition.
 - `users` (username unique on `lower(username)`, password_hash `scrypt$N$r$p$salt$key`; both null
   only on the placeholder holding pre-account work, which the first sign-up takes over)
 - `sessions` (id = hex SHA-256 of the cookie token, user_id, expires_at)
-- `books` (slug unique, title, title_ar, source, license)
+- `books` (slug unique, title, title_ar, short_title, author, source, license, sort_order,
+  contents jsonb = the outline with position ranges, from the book file)
+- `reading_positions` (PK user_id, book_id; position, updated_at): where each learner is
 - `sentences` (book_id → books, position, text, reference; unique(book_id, position))
 - `analyses` (user_id, sentence_id → sentences, unique(user_id, sentence_id), graph jsonb = the
   tarkīb spec `AnalysisDoc`, schema_version 2, registry_version = `doc.registry.version`, status
@@ -62,16 +64,29 @@ learner. Never read or write those tables without the user condition.
 The PUT validates the document with core: I8 (`checkSchema`) and I1–I7 (`checkIntegrity`) block
 a save with a readable 400; grammar never does (advisories are not stored).
 
-## Seed
+## Seed and import
 
-`npm run db:seed` runs `packages/db/src/seed.ts`. It must be **idempotent** (upsert by
-book slug and (book_id, position)). A sentence may name a spec example (`"analysis":
-"ex01.json"`): it is upserted into `starting_analyses` (learners' own analyses are never touched). Sources: `data/books/*.json` (committed)
-(Qiṣaṣ story 1, the sample text, included) and `research/books/*.json` (private, gitignored;
-read when present). Any Arabic text is allowed (user, 2026-11-25), Qur'anic quotations included; say
-where it came from in `books.source`/`license`. Every sentence must pass core's
-`checkImportText` (gap G31) or the seed fails: never import from a PDF text layer — transcribe
-from the page images or use a clean source file.
+Books are files in the structured format **`tarkeeb-book/1`** (`docs/book-format.md`; Zod in
+`packages/core/src/books/`, JSON Schemas in `docs/book-format/`). A book is either
+`data/books/<slug>.json` or a folder `data/books/<slug>/book.json` plus chapter files (Qiṣaṣ:
+`data/books/qisas/`, one story per file). Reading order gives each sentence its position.
+
+- `npm run db:seed` (`packages/db/src/seed.ts`) checks **every** book first, then imports them
+  (`src/books.ts`: `discoverBooks`, `readBook`, `importBook`), then prunes books that no file
+  names and no one has work in. It is idempotent. Sources: `data/books/` (committed) and
+  `research/books/` (private, gitignored; read when present). The old flat shape still imports.
+- **Positions are identity.** `importBook` refuses (and writes nothing) to change the text at,
+  or drop, a position that has a learner's analysis, note or vocab mark. Restructure such a book
+  under a new slug.
+- `npm run books:check [-- path]` checks books without a database. `npm run db:import -- <path>`
+  imports one book.
+- A sentence may name a spec example (`"analysis": "ex01.json"`): it is upserted into
+  `starting_analyses` (learners' own analyses are never touched).
+- Every sentence must pass core's `checkImportText` (gap G31). Never import from a PDF text
+  layer: transcribe from the page images or use a clean source file. Any Arabic text is allowed
+  (user, 2026-11-25), Qur'anic quotations included; say where it came from in `source`/`license`.
+- Original transcriptions are kept under `data/sources/` (Qiṣaṣ:
+  `data/sources/qisas-1/transcription.json`, with `CONVERSION.md`) and are not seeded.
 
 ## Test database
 

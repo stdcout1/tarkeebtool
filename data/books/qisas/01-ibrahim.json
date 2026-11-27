@@ -1,0 +1,1208 @@
+{
+  "$schema": "../../../docs/book-format/chapter.schema.json",
+  "format": "tarkeeb-chapter/1",
+  "key": "1",
+  "num": "1",
+  "titleAr": "سيّدنا إبراهيم",
+  "titleLatin": "Sayyiduna Ibrahim",
+  "provenance": {
+    "titleLatin": {
+      "from": "The source PDF's file name: Qisas Story 1 Sayyiduna Ibrahim (AS).pdf",
+      "checked": false
+    }
+  },
+  "sections": [
+    {
+      "key": "title",
+      "titleAr": "من كسر الأصنام",
+      "sentences": [
+        {
+          "text": "من كسر الأصنام",
+          "kind": "heading",
+          "page": "3",
+          "origin": "transcription 1"
+        },
+        {
+          "text": "قصّة سيّدنا إبراهيم",
+          "kind": "heading",
+          "page": "3",
+          "origin": "transcription 2"
+        }
+      ]
+    },
+    {
+      "key": "1",
+      "num": "1.1",
+      "titleAr": "بائعِ الأَصْنام",
+      "sentences": [
+        {
+          "text": "بائعِ الأَصْنام",
+          "kind": "heading",
+          "page": "4",
+          "origin": "transcription 3"
+        },
+        {
+          "text": "قَبْل أيّام كَثيرة كثيرة جِدّا.",
+          "page": "4",
+          "origin": "transcription 4"
+        },
+        {
+          "text": "كان في قَرْيَة رَجُل مَشْهور مشهور جدّا.",
+          "page": "4",
+          "origin": "transcription 5"
+        },
+        {
+          "text": "وكان اسْم هذا الرّجل آزَر.",
+          "page": "4",
+          "origin": "transcription 6"
+        },
+        {
+          "text": "وكان آزر يَبيع الأَصْنام.",
+          "page": "4",
+          "origin": "transcription 7"
+        },
+        {
+          "text": "وكان في هذه القرية بَيت كبير جدّا.",
+          "page": "4",
+          "origin": "transcription 8"
+        },
+        {
+          "text": "وكان في هذا البيت أصنام أصنام كثيرة جدّا.",
+          "page": "4",
+          "origin": "transcription 9"
+        },
+        {
+          "text": "وكان النّاس يسجُدون لهذه الأصنام.",
+          "page": "4",
+          "origin": "transcription 10"
+        },
+        {
+          "text": "وكان آزر يسجد لهذه الأصنام.",
+          "page": "4",
+          "origin": "transcription 11"
+        },
+        {
+          "text": "وكان آزر يعبُد هذه الأصنام.",
+          "page": "4",
+          "origin": "transcription 12"
+        }
+      ]
+    },
+    {
+      "key": "2",
+      "num": "1.2",
+      "titleAr": "وَلَدُ آزَر",
+      "sentences": [
+        {
+          "text": "وَلَدُ آزَر",
+          "kind": "heading",
+          "page": "4",
+          "origin": "transcription 13"
+        },
+        {
+          "text": "وكان آزر له وَلَد رشيد رشيد جدّا.",
+          "page": "4",
+          "origin": "transcription 14"
+        },
+        {
+          "text": "وكان اسم هذا الولد إبراهيم.",
+          "page": "4",
+          "origin": "transcription 15"
+        },
+        {
+          "text": "وكان إبراهيم يَرَى النّاس يسجدون للأصنام ويرى النّاس يعبدون الأصنام.",
+          "page": "4",
+          "origin": "transcription 16"
+        },
+        {
+          "text": "وكان إبراهيم يعرِف أنّ الأصنام حِجارة.",
+          "page": "4",
+          "origin": "transcription 17"
+        },
+        {
+          "text": "وكان يعرف أنّ الأصنام لا تتكَلَّم ولا تسمَع.",
+          "page": "5",
+          "origin": "transcription 18"
+        },
+        {
+          "text": "وكان يعرف أنّ الأصنام لا تضُرّ ولا تنفَع.",
+          "page": "5",
+          "origin": "transcription 19"
+        },
+        {
+          "text": "وكان يرى أنّ الذّباب يجلِس على الأصنام فلا تدفَع.",
+          "page": "5",
+          "origin": "transcription 20"
+        },
+        {
+          "text": "وكان يرى الفَأْر يأكُل طَعام الأصنام فلا تمنَع.",
+          "page": "5",
+          "origin": "transcription 21"
+        },
+        {
+          "text": "وكان إبراهيم يَقُول في نَفْسه: لماذا يسجد النّاس للأصنام.",
+          "page": "5",
+          "origin": "transcription 22"
+        },
+        {
+          "text": "وكان إبراهيم يسأل نفسه: لِماذا يسأل النّاس الأصنَام.",
+          "page": "5",
+          "origin": "transcription 23"
+        }
+      ]
+    },
+    {
+      "key": "3",
+      "num": "1.3",
+      "titleAr": "نَصيحَة إبراهيم",
+      "sentences": [
+        {
+          "text": "نَصيحَة إبراهيم",
+          "kind": "heading",
+          "page": "5",
+          "origin": "transcription 24"
+        },
+        {
+          "text": "وكان إبراهيم يقول لِوالده:",
+          "page": "5",
+          "origin": "transcription 25",
+          "note": "Introduces the speech in the sentences that follow (maqūl al-qawl)."
+        },
+        {
+          "text": "يا أبي لماذا تعبُد هذه الأصنام؟",
+          "page": "5",
+          "origin": "transcription 26"
+        },
+        {
+          "text": "ويا أبي لماذا تسجد لهذه الأصنام؟",
+          "page": "5",
+          "origin": "transcription 27"
+        },
+        {
+          "text": "ويا أبي لماذا تسأَل هذه الأصنام؟",
+          "page": "5",
+          "origin": "transcription 28"
+        },
+        {
+          "text": "إنّ هذه الأصنام لا تتكلم ولا تسمع!",
+          "page": "5",
+          "origin": "transcription 29"
+        },
+        {
+          "text": "وإنّ هذه الأصنام لا تضر ولا تنفع.",
+          "page": "5",
+          "origin": "transcription 30"
+        },
+        {
+          "text": "ولأَيِّ شَيْء تضَع لها الطّعام والشّراب.",
+          "page": "5",
+          "origin": "transcription 31"
+        },
+        {
+          "text": "وإنّ هذه الأصنام يا أبي لا تأكُل ولا تشرَب.",
+          "page": "5",
+          "origin": "transcription 32"
+        },
+        {
+          "text": "وكان آزر يغضَب ولا يفهَم.",
+          "page": "5",
+          "origin": "transcription 33"
+        },
+        {
+          "text": "وكان إبراهيم ينصَح لقومه وكان النّاس يغضبون ولا يفهمون.",
+          "page": "6",
+          "origin": "transcription 34"
+        },
+        {
+          "text": "قال إبراهيم أنا أكسِر الأصنام إذا ذهب النّاس وحِينَئِذٍ يفهم النّاس.",
+          "page": "6",
+          "origin": "transcription 35"
+        }
+      ]
+    },
+    {
+      "key": "4",
+      "num": "1.4",
+      "titleAr": "إبراهيم يكسِر الأصنام",
+      "sentences": [
+        {
+          "text": "إبراهيم يكسِر الأصنام",
+          "kind": "heading",
+          "page": "6",
+          "origin": "transcription 36"
+        },
+        {
+          "text": "وجاء يوم عِيْد ففرح النّاس.",
+          "page": "6",
+          "origin": "transcription 37"
+        },
+        {
+          "text": "وخرج النّاس للعيد وخرج الأطْفال.",
+          "page": "6",
+          "origin": "transcription 38"
+        },
+        {
+          "text": "وخرج والد إبراهيم وقال لإبراهيم: إلّا تخرُج معنا؟",
+          "page": "6",
+          "origin": "transcription 39"
+        },
+        {
+          "text": "قال إبراهيم: أنا سقيم.",
+          "page": "6",
+          "origin": "transcription 40"
+        },
+        {
+          "text": "وذهَب النّاس وبقِي إبراهيم في البيت.",
+          "page": "6",
+          "origin": "transcription 41"
+        },
+        {
+          "text": "وجاء إبراهيم إلى الأصنام وقال للأصنام: إلّا تتكلمون؟",
+          "page": "6",
+          "origin": "transcription 42 (1/2)"
+        },
+        {
+          "text": "إلّا تسمعون؟",
+          "page": "6",
+          "origin": "transcription 42 (2/2)"
+        },
+        {
+          "text": "هذا طعام وشراب!",
+          "page": "6",
+          "origin": "transcription 43 (1/3)"
+        },
+        {
+          "text": "إلّا تأكلون؟",
+          "page": "6",
+          "origin": "transcription 43 (2/3)"
+        },
+        {
+          "text": "إلّا تشربون؟",
+          "page": "6",
+          "origin": "transcription 43 (3/3)"
+        },
+        {
+          "text": "وسكَتَتِ الأصنام لأنّها حجارة لا تنطق.",
+          "page": "6",
+          "origin": "transcription 44"
+        },
+        {
+          "text": "قال إبراهيم: ﴿مَا لَكُمْ لَا تَنْطِقُونَ﴾",
+          "page": "6",
+          "origin": "transcription 45"
+        },
+        {
+          "text": "وسكتت الأصنام وما نطَقت.",
+          "page": "6",
+          "origin": "transcription 46"
+        },
+        {
+          "text": "حينئذ غضب إبراهيم وأخذ الفأس.",
+          "page": "6",
+          "origin": "transcription 47"
+        },
+        {
+          "text": "وضرب إبراهيم الأصنام وكسر الأصنام.",
+          "page": "7",
+          "origin": "transcription 48"
+        },
+        {
+          "text": "وترك إبراهيم الصّنم الأكبر وعلّق الفأس في عُنُقه.",
+          "page": "7",
+          "origin": "transcription 49"
+        }
+      ]
+    },
+    {
+      "key": "5",
+      "num": "1.5",
+      "titleAr": "من فعل هذا؟",
+      "sentences": [
+        {
+          "text": "من فعل هذا؟",
+          "kind": "heading",
+          "page": "7",
+          "origin": "transcription 50"
+        },
+        {
+          "text": "ورجَع النّاس ودخلوا في بيت الأصنام.",
+          "page": "7",
+          "origin": "transcription 51"
+        },
+        {
+          "text": "وأراد النّاس أن يسجدوا للأصنام لأنّه يوم عيد.",
+          "page": "7",
+          "origin": "transcription 52"
+        },
+        {
+          "text": "ولكن تعجّب النّاس ودُهِشوا.",
+          "page": "7",
+          "origin": "transcription 53"
+        },
+        {
+          "text": "وتأسّف النّاس وغضبوا.",
+          "page": "7",
+          "origin": "transcription 54"
+        },
+        {
+          "text": "﴿قَالُوا مَنْ فَعَلَ هَٰذَا بِآلِهَتِنَا﴾",
+          "page": "7",
+          "quote": "الأنبياء ٥٩",
+          "origin": "transcription 55"
+        },
+        {
+          "text": "﴿قَالُوا سَمِعْنَا فَتًى يَذْكُرُهُمْ يُقَالُ لَهُ إِبْرَاهِيمُ﴾",
+          "page": "7",
+          "quote": "الأنبياء ٦٠",
+          "origin": "transcription 56"
+        },
+        {
+          "text": "﴿قَالُوا أَأَنْتَ فَعَلْتَ هَٰذَا بِآلِهَتِنَا يَا إِبْرَاهِيمُ﴾",
+          "page": "7",
+          "quote": "الأنبياء ٦٢",
+          "origin": "transcription 57"
+        },
+        {
+          "text": "﴿قَالَ بَلْ فَعَلَهُ كَبِيرُهُمْ هَٰذَا فَاسْأَلُوهُمْ إِنْ كَانُوا يَنْطِقُونَ﴾",
+          "page": "7",
+          "quote": "الأنبياء ٦٣",
+          "origin": "transcription 58"
+        },
+        {
+          "text": "وكان النّاس يعرِفون أنّ الأصنام حِجارة.",
+          "page": "7",
+          "origin": "transcription 59"
+        },
+        {
+          "text": "وكانوا يعرفون أنّ الحجارة لا تسمع ولا تنطِق.",
+          "page": "7",
+          "origin": "transcription 60"
+        },
+        {
+          "text": "وكانوا يعرفون أن الصّنم الأَكْبَر أيضًا حَجَر وأنّ الصّنم الأكبر لا يقدِر أن يمشِي ويتحرّك وأنّ الصّنم الأكبر لا يقدِر أن يكسِر الأصنام.",
+          "page": "7",
+          "origin": "transcription 61"
+        },
+        {
+          "text": "فقالوا لإبراهيم: أنت تعلم أنّ الأصنام لا تنطق.",
+          "page": "8",
+          "origin": "transcription 62"
+        },
+        {
+          "text": "قال إبراهيم: فكيف تعبُدون الأصنام وإنّها لا تضُرّ ولا تنفَع؟",
+          "page": "8",
+          "origin": "transcription 63"
+        },
+        {
+          "text": "وكيف تسألون الأصنام وإنّها لا تنطِق ولا تسمع؟",
+          "page": "8",
+          "origin": "transcription 64 (1/3)"
+        },
+        {
+          "text": "إلّا تفهمون شيئًا؟",
+          "page": "8",
+          "origin": "transcription 64 (2/3)"
+        },
+        {
+          "text": "أفلا تعقلون؟",
+          "page": "8",
+          "origin": "transcription 64 (3/3)"
+        },
+        {
+          "text": "وسكت النّاس وخجِلوا.",
+          "page": "8",
+          "origin": "transcription 65"
+        }
+      ]
+    },
+    {
+      "key": "6",
+      "num": "1.6",
+      "titleAr": "نار باردة",
+      "sentences": [
+        {
+          "text": "نار باردة",
+          "kind": "heading",
+          "page": "8",
+          "origin": "transcription 66"
+        },
+        {
+          "text": "اجتمع النّاس وقالوا: ماذا نفعَل؟",
+          "page": "8",
+          "origin": "transcription 67"
+        },
+        {
+          "text": "إنّ إبراهيم كسر الأصنام وأَهان الآلِهَة!",
+          "page": "8",
+          "origin": "transcription 68"
+        },
+        {
+          "text": "وسأل النّاس: ما عِقاب إبراهيم؟",
+          "page": "8",
+          "origin": "transcription 69 (1/2)"
+        },
+        {
+          "text": "ما جَزاء إبراهيم؟",
+          "page": "8",
+          "origin": "transcription 69 (2/2)"
+        },
+        {
+          "text": "كان الجواب ﴿قَالُوا حَرِّقُوهُ وَانْصُرُوا آلِهَتَكُمْ﴾",
+          "page": "8",
+          "quote": "الأنبياء ٦٨",
+          "origin": "transcription 70"
+        },
+        {
+          "text": "وهٰكَذا كان: أَوقَدوا نارا وأَلْقَوا فيها إبراهيم.",
+          "page": "8",
+          "origin": "transcription 71"
+        },
+        {
+          "text": "ولكنّ الله نصَر إبراهيم وقال للنّار: ﴿يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَىٰ إِبْرَاهِيمَ﴾",
+          "page": "8",
+          "quote": "الأنبياء ٦٩",
+          "origin": "transcription 72"
+        },
+        {
+          "text": "وهكذا كان، كانتِ النّار بَرْدا وسَلاما على إبراهيم ورأى النّاس أنّ النّار لا تضر إبراهيم.",
+          "page": "8",
+          "origin": "transcription 73"
+        },
+        {
+          "text": "ورأى النّاس أنّ إبراهيم مَسْرُور وأنّ إبراهيم سالِم ودُهِش النّاس وتحيّروا.",
+          "page": "8–9",
+          "origin": "transcription 74"
+        }
+      ]
+    },
+    {
+      "key": "7",
+      "num": "1.7",
+      "titleAr": "من ربّي",
+      "sentences": [
+        {
+          "text": "من ربّي",
+          "kind": "heading",
+          "page": "9",
+          "origin": "transcription 75"
+        },
+        {
+          "text": "وذاتَ ليلة رأى كَوْكَبا فقال: هذا ربّي.",
+          "page": "9",
+          "origin": "transcription 76"
+        },
+        {
+          "text": "ولمّا غاب الكوكب قال إبراهيم: لا!",
+          "page": "9",
+          "origin": "transcription 77 (1/2)"
+        },
+        {
+          "text": "هذا ليس بربّي.",
+          "page": "9",
+          "origin": "transcription 77 (2/2)"
+        },
+        {
+          "text": "ورأى إبراهيم القَمَر فقال: هذا ربّي.",
+          "page": "9",
+          "origin": "transcription 78"
+        },
+        {
+          "text": "ولمّا غاب القمر قال إبراهيم: لا!",
+          "page": "9",
+          "origin": "transcription 79 (1/2)"
+        },
+        {
+          "text": "هذا ليس ربّي.",
+          "page": "9",
+          "origin": "transcription 79 (2/2)"
+        },
+        {
+          "text": "وطلعت الشَّمْس فقال إبراهيم: ﴿هَٰذَا رَبِّي هَٰذَا أَكْبَرُ﴾",
+          "page": "9",
+          "quote": "الأنعام ٧٨",
+          "origin": "transcription 80"
+        },
+        {
+          "text": "ولمّا غابت الشَّمْس في اللَّيْل قال إبراهيم: لا!",
+          "page": "9",
+          "origin": "transcription 81 (1/2)"
+        },
+        {
+          "text": "هذا ليس ربّي.",
+          "page": "9",
+          "origin": "transcription 81 (2/2)"
+        },
+        {
+          "text": "إنّ الله حيّ لا يموت.",
+          "page": "9",
+          "origin": "transcription 82 (1/3)"
+        },
+        {
+          "text": "إنّ الله باق لا يغِيب.",
+          "page": "9",
+          "origin": "transcription 82 (2/3)"
+        },
+        {
+          "text": "إنّ الله قويّ لا يغلِبه شيء.",
+          "page": "9",
+          "origin": "transcription 82 (3/3)"
+        },
+        {
+          "text": "والكوكب ضَعِيف يغلِبه الصّبْح.",
+          "page": "9",
+          "origin": "transcription 83"
+        },
+        {
+          "text": "والقمر ضعيف تغلبه الشّمس.",
+          "page": "9",
+          "origin": "transcription 84"
+        },
+        {
+          "text": "والشّمس ضعيفة يغلبها اللّيل ويغلِبها الغَيم.",
+          "page": "9",
+          "origin": "transcription 85"
+        },
+        {
+          "text": "ولا ينصُرني الكَوْكَب لأنّه ضعيف.",
+          "page": "9",
+          "origin": "transcription 86"
+        },
+        {
+          "text": "ولا تنصرني الشّمس لأنّها ضعيفة.",
+          "page": "9",
+          "origin": "transcription 87"
+        },
+        {
+          "text": "وينصرني الله لأنّ الله حيّ لا يمُوت وباقٍ لا يغيب وقويّ لا يغلبه شيء.",
+          "page": "9–10",
+          "origin": "transcription 88"
+        }
+      ]
+    },
+    {
+      "key": "8",
+      "num": "1.8",
+      "titleAr": "ربّي الله",
+      "sentences": [
+        {
+          "text": "ربّي الله",
+          "kind": "heading",
+          "page": "10",
+          "origin": "transcription 89"
+        },
+        {
+          "text": "وعرف إبراهيم أن الله ربّه لأنّ الله حيّ لا يموت، وأن الله باق لا يغيب، وأن الله قويّ لا يغلبه شيء.",
+          "page": "10",
+          "origin": "transcription 90"
+        },
+        {
+          "text": "وعرَف إبراهيم أنّ الله ربّ الكوكب، وأنّ الله رب القمر، وأنّ الله رب الشمس، وأنّ الله ربّ العالمين.",
+          "page": "10",
+          "origin": "transcription 91"
+        },
+        {
+          "text": "وهدى الله إبراهيم وجعله نبيّا وخَلِيلا.",
+          "page": "10",
+          "origin": "transcription 92"
+        },
+        {
+          "text": "وأمر الله إبراهيم أن يّدعُو قَومه ويمنعهم من عبادة الأصنام.",
+          "page": "10",
+          "origin": "transcription 93",
+          "note": "يّدعُو kept as printed (a misprint)."
+        }
+      ]
+    },
+    {
+      "key": "9",
+      "num": "1.9",
+      "titleAr": "دعوة إبراهيم",
+      "sentences": [
+        {
+          "text": "دعوة إبراهيم",
+          "kind": "heading",
+          "page": "10",
+          "origin": "transcription 94"
+        },
+        {
+          "text": "ودعا إبراهيم قومه إلى الله ومنَعهم من عبادة الأصنام.",
+          "page": "10",
+          "origin": "transcription 95"
+        },
+        {
+          "text": "قال إبراهيم لقومه: ما تعبدون؟",
+          "page": "10",
+          "origin": "transcription 96"
+        },
+        {
+          "text": "﴿قَالُوا نَعْبُدُ أَصْنَامًا﴾",
+          "page": "10",
+          "quote": "الشعراء ٧١",
+          "origin": "transcription 97"
+        },
+        {
+          "text": "قال إبراهيم: ﴿هَلْ يَسْمَعُونَكُمْ إِذْ تَدْعُونَ أَوْ يَنْفَعُونَكُمْ أَوْ يَضُرُّونَ قَالُوا بَلْ وَجَدْنَا آبَاءَنَا كَذَٰلِكَ يَفْعَلُونَ﴾",
+          "page": "10",
+          "quote": "الشعراء ٧٢–٧٤",
+          "origin": "transcription 98"
+        },
+        {
+          "text": "قال إبراهيم: فأنا لا أعبد هذه الأصنام، بل أنا عدوّ لهذه الأصنام.",
+          "page": "10",
+          "origin": "transcription 99"
+        },
+        {
+          "text": "أنا أعبد رب العالمين ﴿الَّذِي خَلَقَنِي فَهُوَ يَهْدِينِ وَالَّذِي هُوَ يُطْعِمُنِي وَيَسْقِينِ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ وَالَّذِي يُمِيتُنِي ثُمَّ يُحْيِينِ﴾",
+          "page": "10–11",
+          "quote": "الشعراء ٧٨–٨١",
+          "origin": "transcription 100"
+        },
+        {
+          "text": "وإنّ الأَصْنام لا تخلُق ولا تهْدِي، وإنّها لا تُطعِم أَحَدا ولا تسقِي.",
+          "page": "11",
+          "origin": "transcription 101"
+        },
+        {
+          "text": "وإذا مرِض أحد فهي لا تشفِي، وإنّها لا تُمِيت أحدا ولا تُحْيِي.",
+          "page": "11",
+          "origin": "transcription 102"
+        }
+      ]
+    },
+    {
+      "key": "10",
+      "num": "1.10",
+      "titleAr": "أمام الملِك",
+      "sentences": [
+        {
+          "text": "أمام الملِك",
+          "kind": "heading",
+          "page": "11",
+          "origin": "transcription 103"
+        },
+        {
+          "text": "كان في المدينة ملِك كبير جدّا، وظالم جدّا.",
+          "page": "11",
+          "origin": "transcription 104 (1/2)"
+        },
+        {
+          "text": "وكان النّاس يسجدون للملك.",
+          "page": "11",
+          "origin": "transcription 104 (2/2)"
+        },
+        {
+          "text": "وسمع الملك أنّ إبراهيم يسجد لله ولا يسجد لأحد.",
+          "page": "11",
+          "origin": "transcription 105 (1/2)"
+        },
+        {
+          "text": "فغضب الملك وطلَب إبراهيم وجاء إبراهيم وكان إبراهيم لا يخاف أحدا إلّا الله.",
+          "page": "11",
+          "origin": "transcription 105 (2/2)"
+        },
+        {
+          "text": "قال الملك: من ربّك يا إبراهيم؟",
+          "page": "11",
+          "origin": "transcription 106"
+        },
+        {
+          "text": "قال إبراهيم: ربّي الله.",
+          "page": "11",
+          "origin": "transcription 107"
+        },
+        {
+          "text": "قال الملك: من الله يا إبراهيم؟",
+          "page": "11",
+          "origin": "transcription 108"
+        },
+        {
+          "text": "قال إبراهيم: ﴿الَّذِي يُحْيِي وَيُمِيتُ﴾",
+          "page": "11",
+          "quote": "البقرة ٢٥٨",
+          "origin": "transcription 109"
+        },
+        {
+          "text": "قال الملك: ﴿قَالَ أَنَا أُحْيِي وَأُمِيتُ﴾",
+          "page": "11",
+          "quote": "البقرة ٢٥٨",
+          "origin": "transcription 110"
+        },
+        {
+          "text": "ودعا الملِك رجلا وقتَله ودعا رجلا آخر وترَكه.",
+          "page": "11",
+          "origin": "transcription 111"
+        },
+        {
+          "text": "وقال: أنا أُحيي وأُميت، قتَلتُ رجلا وتركتُ رجلا.",
+          "page": "12",
+          "origin": "transcription 112"
+        },
+        {
+          "text": "وكان الملِك بليدا جدّا، وكَذلك كُلّ مُشْرِك.",
+          "page": "12",
+          "origin": "transcription 113"
+        },
+        {
+          "text": "وأراد إبراهيم أن يّفهم الملك ويفهم قومه، فقال إبراهيم للملك: ﴿فَإِنَّ اللَّهَ يَأْتِي بِالشَّمْسِ مِنَ الْمَشْرِقِ فَأْتِ بِهَا مِنَ الْمَغْرِبِ﴾",
+          "page": "12",
+          "quote": "البقرة ٢٥٨",
+          "origin": "transcription 114",
+          "note": "يّفهم kept as printed (likely a misprint)."
+        },
+        {
+          "text": "فتحيّر الملك وسكت.",
+          "page": "12",
+          "origin": "transcription 115 (1/2)"
+        },
+        {
+          "text": "وخجِل الملك وما وجَد جوابا.",
+          "page": "12",
+          "origin": "transcription 115 (2/2)"
+        }
+      ]
+    },
+    {
+      "key": "11",
+      "num": "1.11",
+      "titleAr": "دعوة الوالد",
+      "sentences": [
+        {
+          "text": "دعوة الوالد",
+          "kind": "heading",
+          "page": "12",
+          "origin": "transcription 116"
+        },
+        {
+          "text": "وأراد إبراهيم أن يدعو والده أيضا، فقال له: ﴿يَا أَبَتِ لِمَ تَعْبُدُ مَا لَا يَسْمَعُ وَلَا يُبْصِرُ وَلَا يُغْنِي عَنْكَ شَيْئًا﴾",
+          "page": "12",
+          "quote": "مريم ٤٢",
+          "origin": "transcription 117"
+        },
+        {
+          "text": "ولِمَ تعبُد ما لا ينفع ولا يضر.",
+          "page": "12",
+          "origin": "transcription 118"
+        },
+        {
+          "text": "﴿يَا أَبَتِ لَا تَعْبُدِ الشَّيْطَانَ﴾",
+          "page": "12",
+          "quote": "مريم ٤٤",
+          "origin": "transcription 119"
+        },
+        {
+          "text": "يا أبتِ!",
+          "page": "12",
+          "origin": "transcription 120 (1/2)"
+        },
+        {
+          "text": "اعبُدِ الرّحمن.",
+          "page": "12",
+          "origin": "transcription 120 (2/2)"
+        },
+        {
+          "text": "وغضِب والد إبراهيم وقال أنا أضرِبك، فاترُكني ولا تقُل شيئا.",
+          "page": "12",
+          "origin": "transcription 121"
+        },
+        {
+          "text": "وكان إبراهيم حليما، فقال لوالده: ﴿سَلَامٌ عَلَيْكَ﴾",
+          "page": "12",
+          "quote": "مريم ٤٧",
+          "origin": "transcription 122"
+        },
+        {
+          "text": "وقال له: أنا أذهَب من هُنا وأدعو ربّي.",
+          "page": "12",
+          "origin": "transcription 123"
+        },
+        {
+          "text": "وتأسّف إبراهيم جدًّا وأراد أن يذهب إلى بلد آخر ويعبُد ربّه ويدعو النّاس إلى الله.",
+          "page": "12",
+          "origin": "transcription 124"
+        }
+      ]
+    },
+    {
+      "key": "12",
+      "num": "1.12",
+      "titleAr": "إلى مكة",
+      "sentences": [
+        {
+          "text": "إلى مكة",
+          "kind": "heading",
+          "page": "13",
+          "origin": "transcription 125"
+        },
+        {
+          "text": "وغضب قوم إبراهيم وغضب الملك وغضب والد إبراهيم.",
+          "page": "13",
+          "origin": "transcription 126"
+        },
+        {
+          "text": "وأراد إبراهيم أن يُسافِر إلى بلد آخر ويعبد فيه الله ويدعو النّاس إلى الله.",
+          "page": "13",
+          "origin": "transcription 127"
+        },
+        {
+          "text": "وخرج إبراهيم من بلده وودّع والده.",
+          "page": "13",
+          "origin": "transcription 128"
+        },
+        {
+          "text": "وقصد إبراهيم مكّة ومعه زَوْجه هاجَر.",
+          "page": "13",
+          "origin": "transcription 129"
+        },
+        {
+          "text": "وكانت مكّة ليس فيها عَشَب ولا شَجَر،",
+          "page": "13",
+          "origin": "transcription 130"
+        },
+        {
+          "text": "وكانت مكّة ليس فيها بِئْر ولا نَهْر.",
+          "page": "13",
+          "origin": "transcription 131"
+        },
+        {
+          "text": "وكانت مكّة ليس فيها حَيَوَان ولا بَشَر.",
+          "page": "13",
+          "origin": "transcription 132"
+        },
+        {
+          "text": "ووصَل إبراهيم إلى مكّة ونزل فيه.",
+          "page": "13",
+          "origin": "transcription 133"
+        },
+        {
+          "text": "وترك إبراهيم زوجه هاجر وولده إسماعيل.",
+          "page": "13",
+          "origin": "transcription 134"
+        },
+        {
+          "text": "ولمّا أراد إبراهيم أن يذهب قالت زوجه هاجر: إلى أين يا سيّدي؟",
+          "page": "13",
+          "origin": "transcription 135"
+        },
+        {
+          "text": "أتترُكني هنا؟",
+          "page": "13",
+          "origin": "transcription 136 (1/3)"
+        },
+        {
+          "text": "أتتركني وليس هنا ماء ولا طعام؟",
+          "page": "13",
+          "origin": "transcription 136 (2/3)"
+        },
+        {
+          "text": "هل أمَرك الله بهذا؟",
+          "page": "13",
+          "origin": "transcription 136 (3/3)"
+        },
+        {
+          "text": "قال إبراهيم: نَعَم.",
+          "page": "13",
+          "origin": "transcription 137"
+        },
+        {
+          "text": "قالت هاجر: إِذًا لا يُضَيِّعُنا.",
+          "page": "13",
+          "origin": "transcription 138"
+        }
+      ]
+    },
+    {
+      "key": "13",
+      "num": "1.13",
+      "titleAr": "بئر زمزم",
+      "sentences": [
+        {
+          "text": "بئر زمزم",
+          "kind": "heading",
+          "page": "14",
+          "origin": "transcription 139"
+        },
+        {
+          "text": "وعطِش إسماعيل مرّة وأرادت أُمّه أن تسقِيه ماء، ولكن أين الماء ومكّة ليس فيها بِئْر، ومكّة ليس فيها نَهْر.",
+          "page": "14",
+          "origin": "transcription 140"
+        },
+        {
+          "text": "وكانت هاجَر تطلب الماء وتجرِي من الصّفا إلى المروة ومن المروة إلى الصّفا.",
+          "page": "14",
+          "origin": "transcription 141"
+        },
+        {
+          "text": "ونصر الله هاجر ونصر إسماعيل فخلق لهما ماء وخرج الماء من الأرض وشرب إسماعيل وشربت هاجر وبقي الماء، فكان بئر زمزم.",
+          "page": "14",
+          "origin": "transcription 142"
+        },
+        {
+          "text": "فبارك الله في زمزم وهذه هي البئر الّتي يشرَب منها النّاس في الحجّ ويأتون بماءِ زمزمَ إلى بَلَدهم.",
+          "page": "14",
+          "origin": "transcription 143"
+        },
+        {
+          "text": "هل شربت ماء زمزم؟",
+          "page": "14",
+          "origin": "transcription 144"
+        }
+      ]
+    },
+    {
+      "key": "14",
+      "num": "1.14",
+      "titleAr": "رؤيا إبراهيم",
+      "sentences": [
+        {
+          "text": "رؤيا إبراهيم",
+          "kind": "heading",
+          "page": "14",
+          "origin": "transcription 145"
+        },
+        {
+          "text": "وعاد إبراهيم إلى مكّة بعد مُدَّة.",
+          "page": "14",
+          "origin": "transcription 146"
+        },
+        {
+          "text": "ولقي إسماعيل ولقي هاجر وفرِح إبراهيم بولده إسماعيل.",
+          "page": "14",
+          "origin": "transcription 147 (1/3)"
+        },
+        {
+          "text": "وكان إسماعيل ولدا صغيرا، يجري ويلعَب ويخرُج مع والده.",
+          "page": "14",
+          "origin": "transcription 147 (2/3)"
+        },
+        {
+          "text": "وكان إبراهيم يُحِبّ إسماعيل جدّا.",
+          "page": "14",
+          "origin": "transcription 147 (3/3)"
+        },
+        {
+          "text": "وذات ليلة رأى إبراهيم في المنام أنّه يذبح إسماعيل.",
+          "page": "15",
+          "origin": "transcription 148 (1/2)"
+        },
+        {
+          "text": "وكان إبراهيم نبيّا صادقا، وكان منامه مناما صادقا وكان إبراهيم خليل الله، فأراد أن يفعل ما أمره الله في المنام.",
+          "page": "15",
+          "origin": "transcription 148 (2/2)"
+        },
+        {
+          "text": "وقال إبراهيم لإسماعيل ﴿إِنِّي أَرَىٰ فِي الْمَنَامِ أَنِّي أَذْبَحُكَ فَانْظُرْ مَاذَا تَرَىٰ قَالَ يَا أَبَتِ افْعَلْ مَا تُؤْمَرُ سَتَجِدُنِي إِنْ شَاءَ اللَّهُ مِنَ الصَّابِرِينَ﴾",
+          "page": "15",
+          "quote": "الصافات ١٠٢",
+          "origin": "transcription 149"
+        },
+        {
+          "text": "وأخذ إبراهيم إسماعيل معه وأخذ سِكِّيْنا.",
+          "page": "15",
+          "origin": "transcription 150"
+        },
+        {
+          "text": "ولمّا بلغ إبراهيم مِنًى أراد أن يذبح إسماعيل.",
+          "page": "15",
+          "origin": "transcription 151"
+        },
+        {
+          "text": "واضْطَجَع إسماعيل على الأرض.",
+          "page": "15",
+          "origin": "transcription 152"
+        },
+        {
+          "text": "وأراد إبراهيم أن يذبح فوضع السّكّين على حُلْقُوم إسماعيل.",
+          "page": "15",
+          "origin": "transcription 153"
+        },
+        {
+          "text": "ولكنّ الله يُحِبّ أن يرى هل يفعَل خليله ما يأمُره، وهل يُحِبّ الله أكثر أو يُحِبّ ابْنه أكثر.",
+          "page": "15",
+          "origin": "transcription 154"
+        },
+        {
+          "text": "ونجَح إبراهيم في الامتحان.",
+          "page": "15",
+          "origin": "transcription 155"
+        },
+        {
+          "text": "فأرسل الله جِبْرَئِيْل بكَبْش من الجنّة، وقال: اذبَح هذا ولا تذبح إسماعيل.",
+          "page": "15",
+          "origin": "transcription 156"
+        },
+        {
+          "text": "وأَحَبّ الله عَمَل إبراهيم فأمر المسلمين بالذَّبْح في عيد الأَضْحَى.",
+          "page": "15",
+          "origin": "transcription 157"
+        },
+        {
+          "text": "صلّى الله على إبراهيم الخليل وسلّم.",
+          "page": "16",
+          "origin": "transcription 158"
+        },
+        {
+          "text": "وصلّى الله على ابنه إسماعيل وسلّم.",
+          "page": "16",
+          "origin": "transcription 159"
+        }
+      ]
+    },
+    {
+      "key": "15",
+      "num": "1.15",
+      "titleAr": "الكعبة",
+      "sentences": [
+        {
+          "text": "الكعبة",
+          "kind": "heading",
+          "page": "16",
+          "origin": "transcription 160"
+        },
+        {
+          "text": "وذهب إبراهيم وعاد بعد ذلك وأراد أن يبْنِي بيتا لله.",
+          "page": "16",
+          "origin": "transcription 161 (1/2)"
+        },
+        {
+          "text": "وكانت البُيُوت كثيرة، وما كان بيت لله يعبدون فيه الله.",
+          "page": "16",
+          "origin": "transcription 161 (2/2)"
+        },
+        {
+          "text": "وأراد إسماعيل أن يبني بيتا لله مع والده.",
+          "page": "16",
+          "origin": "transcription 162"
+        },
+        {
+          "text": "ونقَل إبراهيم وإسماعيل الحجارة من الجِبال.",
+          "page": "16",
+          "origin": "transcription 163"
+        },
+        {
+          "text": "وكان إبراهيم يبني الكعبة بِيَدِه، وكان إسماعيل يبني الكعبة بيده.",
+          "page": "16",
+          "origin": "transcription 164"
+        },
+        {
+          "text": "وكان إبراهيم يذكُر الله ويدعو.",
+          "page": "16",
+          "origin": "transcription 165"
+        },
+        {
+          "text": "وكان إسماعيل يذكر الله ويدعو.",
+          "page": "16",
+          "origin": "transcription 166"
+        },
+        {
+          "text": "﴿رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ﴾",
+          "page": "16",
+          "quote": "البقرة ١٢٧",
+          "origin": "transcription 167"
+        },
+        {
+          "text": "وتقبّل الله من إبراهيم وإسماعيل وبارك في الكعبة.",
+          "page": "16",
+          "origin": "transcription 168 (1/2)"
+        },
+        {
+          "text": "نحن نتوجّه إلى الكَعْبَة في كلّ صلاة.",
+          "page": "16",
+          "origin": "transcription 168 (2/2)"
+        },
+        {
+          "text": "ويُسَافِر المسلمون إلى الكعبة في أيّام الحجّ ويطوفون بالكعبة ويُصَلُّون عِنْدها.",
+          "page": "16",
+          "origin": "transcription 169"
+        },
+        {
+          "text": "بارك الله في الكعبة وتقبّل من إبراهيم وإسماعيل.",
+          "page": "16",
+          "origin": "transcription 170"
+        },
+        {
+          "text": "صلّى الله على إبراهيم وسلّم.",
+          "page": "17",
+          "origin": "transcription 171"
+        },
+        {
+          "text": "وصلّى الله على إسماعيل وسلّم.",
+          "page": "17",
+          "origin": "transcription 172"
+        },
+        {
+          "text": "وصلّى الله على محمد وسلّم.",
+          "page": "17",
+          "origin": "transcription 173"
+        }
+      ]
+    },
+    {
+      "key": "16",
+      "num": "1.16",
+      "titleAr": "بيت المقدس",
+      "sentences": [
+        {
+          "text": "بيت المقدس",
+          "kind": "heading",
+          "page": "17",
+          "origin": "transcription 174"
+        },
+        {
+          "text": "وكان لإبراهيم زَوج أُخْرَى اسمها سَارَة.",
+          "page": "17",
+          "origin": "transcription 175"
+        },
+        {
+          "text": "وكان لإبراهيم ولد آخر من سارة، اسمه إسحاق.",
+          "page": "17",
+          "origin": "transcription 176"
+        },
+        {
+          "text": "وسكن إبراهيم في الشّام وسكن إسحاق.",
+          "page": "17",
+          "origin": "transcription 177"
+        },
+        {
+          "text": "وبنى إسحاق بيتا لله في الشّام كما بنى أبوه وأخوه بيتا لله في مكة.",
+          "page": "17",
+          "origin": "transcription 178"
+        },
+        {
+          "text": "وهذا المسجد الّذي بناه إسحاق في الشّام هو بيت المقدس.",
+          "page": "17",
+          "origin": "transcription 179"
+        },
+        {
+          "text": "وهو المسجد الأَقْصَى الّذي بارَك الله حَوْله وبارك الله في أولاد إسحاق كما بارك في أولاد إسماعيل.",
+          "page": "17",
+          "origin": "transcription 180"
+        },
+        {
+          "text": "وكان فيهم أَنْبِيَاء ومُلُوك.",
+          "page": "17",
+          "origin": "transcription 181"
+        },
+        {
+          "text": "وكان لإسحاق ولد اسمه يعقوب وكان نبيّا.",
+          "page": "17",
+          "origin": "transcription 182"
+        },
+        {
+          "text": "وكان يعقوب له اثنا عَشَرَ ولدا، منهم يوسف بن يعقوب.",
+          "page": "17",
+          "origin": "transcription 183 (1/2)"
+        },
+        {
+          "text": "ويوسف له قِصَّة عجيبة في القرآن.",
+          "page": "17",
+          "origin": "transcription 183 (2/2)"
+        },
+        {
+          "text": "وإليك هذه القصّة.",
+          "page": "17",
+          "origin": "transcription 184"
+        }
+      ]
+    }
+  ]
+}

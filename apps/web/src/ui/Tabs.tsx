@@ -10,6 +10,8 @@ export interface TabItem {
   count?: number;
   /** Render as a link (route tabs). */
   href?: string;
+  /** Router state carried by a route tab's link. */
+  state?: unknown;
 }
 
 type Box = { x: number; y: number; w: number };
@@ -24,11 +26,13 @@ export function Tabs({
   value,
   onChange,
   label,
+  className,
 }: {
   items: TabItem[];
   value: string;
   onChange?: (id: string) => void;
   label: string;
+  className?: string;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<(Box & { moving: boolean }) | null>(null);
@@ -56,7 +60,12 @@ export function Tabs({
   }, [value, label]);
 
   return (
-    <div ref={list} role="tablist" aria-label={label} className={styles.tabs}>
+    <div
+      ref={list}
+      role="tablist"
+      aria-label={label}
+      className={[styles.tabs, className].filter(Boolean).join(' ')}
+    >
       {pill && (
         <span
           aria-hidden="true"
@@ -83,7 +92,7 @@ export function Tabs({
           className: `${styles.tab} m-state m-press`,
         } as const;
         return t.href ? (
-          <Link key={t.id} to={t.href} {...common}>
+          <Link key={t.id} to={t.href} state={t.state} {...common}>
             {body}
           </Link>
         ) : (

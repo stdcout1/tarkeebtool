@@ -87,8 +87,8 @@ Design canvas (private to the user; if you cannot open it, this section is the s
 
 | Route | Screen |
 |---|---|
-| `/` | Redirect to the first book's first unfinished sentence |
-| `/books/:bookSlug/:position` | Editor for one sentence |
+| `/` | The Library: Continue, books, vocab bank, account menu (Book flow page of the canvas; *was a redirect to the first unfinished sentence, changed 2026-11-27*) |
+| `/books/:bookSlug/:position` | Editor for one sentence (`position` runs through the whole book) |
 | `/vocab/isms`, `/vocab/verbs`, `/vocab/particles` | Vocab bank, one tab each |
 
 ### 3b. Editor
@@ -96,7 +96,7 @@ Design canvas (private to the user; if you cannot open it, this section is the s
 **Top bar** (gold toolbar, one row):
 
 - **Left, analysis tools:** Select (V), Split (S), Connect (C), Hidden (H), Phrase (P), Erase (E), then Undo / Redo (Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z). The active tool is the one filled ink button.
-- **Centre, sentence navigation:** ‹ previous · *book title* / "Sentence n of m" · next ›. When the sentence is complete, Next becomes the one filled button.
+- **Centre, sentence navigation:** ‹ previous · *place* / "Sentence n of m ▾" · next ›. The place is the section or chapter ("Qisas 1.4", plus its English title when the book has one), and n of m counts within it. The title opens the **Contents panel** (Contents | Books tabs, chapters › sections › one square per sentence, Library and Vocab bank links; `docs/decisions.md`, "Library, contents and structured books"). When the sentence is complete, Next becomes the one filled button.
 - **Right, labelling tools** (act on the selected part): word-type segmented control اسم / فعل / حرف, Role ▾ menu, Notes, then a Vocab link.
 
 **Sentence card** (paper surface, centred, max 1056px). It grows downward, and each layer appears only once it has content:
@@ -392,7 +392,8 @@ UUID primary keys (`gen_random_uuid()`), plus `created_at` / `updated_at timesta
 
 | Table | Columns |
 |---|---|
-| `books` | `slug` text unique, `title`, `title_ar`, `source`, `license` |
+| `books` | `slug` text unique, `title`, `title_ar`, `short_title`, `author`, `source`, `license`, `sort_order`, `contents` jsonb (outline with position ranges; `docs/book-format.md`) |
+| `reading_positions` | `user_id`, `book_id`, `position`, `updated_at`; PK (user, book): where each learner is in each book |
 | `sentences` | `book_id` → books, `position` int, `text` (fully vocalised), `reference` text null; unique (`book_id`, `position`) |
 | `analyses` | `sentence_id` → sentences **unique**, `graph` jsonb not null (Zod `Analysis`), `schema_version` int, `status` text check in (`not_started`, `in_progress`, `complete`) |
 | `vocab_isms` | `singular`, `sound_plurals` text[] default '{}', `broken_plurals` text[] default '{}', `english`, `root` text[], `note` |

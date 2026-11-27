@@ -84,6 +84,10 @@ export const S = {
   hiddenPopover: { width: 432, caret: 216 },
   /** Settings, opened upwards from the floating gear in the workspace corner. */
   settingsPopover: { width: 336 },
+  /** The Contents panel, under the book title in the toolbar (Book flow frames). */
+  contentsPanel: { width: 576, offset: 12 },
+  /** The Library's account menu, under its round button. */
+  accountMenu: { width: 256 },
 } as const;
 
 /** The editor's geometry (diagram and popovers), under the name the web app uses. */

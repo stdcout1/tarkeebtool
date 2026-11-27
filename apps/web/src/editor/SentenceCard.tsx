@@ -20,7 +20,8 @@ import type { SaveState } from './store.ts';
 
 export interface SentenceCardProps {
   view: View;
-  position: number;
+  /** "Sentence 3": numbered within its section, as the toolbar says. */
+  title: string;
   /** Word being split, shown in the header instead of the status. */
   splitting?: string | null;
   /** Autosave state; omitted for previews, which never save. */
@@ -42,7 +43,7 @@ export interface SentenceCardProps {
 
 export function SentenceCard({
   view,
-  position,
+  title,
   splitting,
   save,
   onExport,
@@ -68,10 +69,10 @@ export function SentenceCard({
 
   return (
     <AppearProvider>
-      <section aria-label="Sentence analysis" className={`${styles.card} m-fade`}>
+      <section aria-label="Sentence analysis" data-leave="" className={`${styles.card} m-fade`}>
         <div className={styles.header}>
           <div className={styles.heading}>
-            <h1 className={styles.title}>Sentence {position}</h1>
+            <h1 className={styles.title}>{title}</h1>
             <span className={styles.meta}>
               {words} {words === 1 ? 'word' : 'words'}
               {parts !== words && ` · ${parts} ${parts === 1 ? 'part' : 'parts'}`}

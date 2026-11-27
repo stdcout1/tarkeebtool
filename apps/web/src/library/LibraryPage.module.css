@@ -1,0 +1,351 @@
+/* The Library (Book flow, frame A). */
+
+.bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--border-thin) solid var(--border-default);
+  background: var(--surface-toolbar);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--hit-target);
+}
+
+.brandAr {
+  font: var(--ar-title);
+}
+
+.brandEn {
+  font: var(--text-body);
+  font-weight: 600;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.vocabLink {
+  text-decoration: none;
+}
+
+.anchor {
+  position: relative;
+}
+
+.round {
+  border-radius: 50%;
+}
+
+.menu {
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  text-align: start;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-sm) var(--space-sm) var(--space-md);
+  border-bottom: var(--border-thin) solid var(--border-subtle);
+}
+
+.username {
+  font: var(--text-small);
+  font-weight: 500;
+}
+
+.signOut {
+  justify-content: flex-start;
+  padding: 0 var(--space-sm);
+}
+
+.main {
+  padding-top: var(--space-2xl);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+  width: 100%;
+  max-width: var(--card-max-width);
+  margin: 0 auto;
+}
+
+/* Sections arrive one stagger apart (Book flow motion, "Library"). */
+.enter {
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.title {
+  margin: 0;
+  font: var(--text-title);
+}
+
+.lede {
+  margin: 0;
+  font: var(--text-body);
+}
+
+.caption {
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.small {
+  font: var(--text-small);
+}
+
+.card {
+  box-sizing: border-box;
+  border: var(--border-thin) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-paper);
+  box-shadow: var(--shadow-card);
+  color: var(--text-ink);
+  text-decoration: none;
+}
+
+/* ---- Continue ---- */
+.continue {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--min-col-wide), 1fr));
+  align-items: center;
+  gap: var(--space-xl);
+  padding: var(--space-xl);
+}
+
+.continueText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.continueAr {
+  font: var(--ar-heading);
+}
+
+.continueEn {
+  font: var(--text-subhead);
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: var(--width-progress-lg);
+  margin-top: var(--space-sm);
+}
+
+.progressText {
+  flex: none;
+  font: var(--text-small);
+  font-weight: 500;
+}
+
+.continueButton {
+  min-height: var(--size-input);
+  margin-top: var(--space-md);
+  padding: 0 var(--space-lg);
+  font: var(--text-body);
+  font-weight: 600;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border-radius: var(--radius-panel);
+  background: var(--fill-subtle);
+}
+
+.previewText {
+  margin: 0;
+  font: var(--ar-body);
+  color: var(--text-ink);
+}
+
+.previewCaption {
+  font: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+/* ---- Books and Vocab bank ---- */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.h2 {
+  margin: 0;
+  font: var(--text-subhead);
+}
+
+.aside {
+  font: var(--text-small);
+}
+
+.bookGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min-col-book)), 1fr));
+  gap: var(--space-lg);
+}
+
+/* A card rises on hover and presses in (Book flow motion, "Book card, vocab tile"). */
+.bookCard,
+.vocabTile {
+  transition:
+    transform var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.bookCard:hover,
+.vocabTile:hover {
+  transform: translateY(var(--lift));
+  box-shadow: var(--shadow-pop);
+}
+
+.bookCard {
+  display: flex;
+  gap: var(--space-lg);
+  height: 100%;
+  padding: var(--space-lg);
+  border-radius: var(--radius-panel);
+}
+
+.cover {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-cover-w);
+  height: var(--size-cover-h);
+  box-sizing: border-box;
+  padding: var(--space-sm);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--fill-subtle);
+  box-shadow: inset 0 0 0 var(--cover-inset) var(--surface-paper);
+}
+
+.coverText {
+  font: var(--ar-chip);
+  text-align: center;
+}
+
+.bookText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.bookTitle {
+  font: var(--text-subhead);
+}
+
+.bookTitleAr {
+  align-self: flex-start;
+  font: var(--ar-title);
+}
+
+.author {
+  font: var(--text-small);
+  color: var(--text-muted);
+}
+
+.bookProgress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: auto;
+  padding-top: var(--space-sm);
+}
+
+.vocabGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min-col-wide)), 1fr));
+  gap: var(--space-lg);
+}
+
+.vocabTile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-panel);
+}
+
+.tileNames {
+  display: flex;
+  flex-direction: column;
+}
+
+.tileAr {
+  align-self: flex-start;
+  font: var(--ar-title);
+}
+
+.tileEn {
+  font: var(--text-small);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tileCount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.count {
+  font: var(--text-title);
+}
+
+.countLabel {
+  font: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookCard:hover,
+  .vocabTile:hover {
+    transform: none;
+  }
+}

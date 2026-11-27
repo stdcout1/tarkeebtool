@@ -1,28 +1,45 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { applyOverlay } from '@tarkeeb/core';
 import { type ReactNode, useEffect, useMemo } from 'react';
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+  ScrollRestoration,
+} from 'react-router';
 import { EditorPage } from '../editor/EditorPage.tsx';
 import { ExamplePreview, FixturePreview } from '../editor/FixturePreview.tsx';
+import { LibraryPage } from '../library/LibraryPage.tsx';
 import { TermsPage } from '../terms/TermsPage.tsx';
 import { Button } from '../ui/Button.tsx';
 import { VocabPage } from '../vocab/VocabPage.tsx';
 import { api, whenSignedOut } from './api.ts';
 import { signedOut, useAccount } from './auth.ts';
 import { queryClient } from './queryClient.ts';
-import { RootRedirect } from './RootRedirect.tsx';
 import shell from './Shell.module.css';
 import { SignInPage } from './SignInPage.tsx';
 
 const router = createBrowserRouter([
-  { path: '/', element: <RootRedirect /> },
-  { path: '/books/:bookSlug/:position', element: <EditorPage /> },
-  { path: '/vocab', element: <Navigate replace to="/vocab/isms" /> },
-  { path: '/vocab/:bank', element: <VocabPage /> },
-  { path: '/terms', element: <TermsPage /> },
-  { path: '/preview/examples/:name', element: <ExamplePreview /> },
-  { path: '/preview/blank', element: <FixturePreview key="blank" mode="blank" /> },
-  { path: '/preview/split', element: <FixturePreview key="split" mode="split" /> },
+  {
+    // A new page opens at its top (the Library is long); Back restores where you were.
+    element: (
+      <>
+        <ScrollRestoration />
+        <Outlet />
+      </>
+    ),
+    children: [
+      { path: '/', element: <LibraryPage /> },
+      { path: '/books/:bookSlug/:position', element: <EditorPage /> },
+      { path: '/vocab', element: <Navigate replace to="/vocab/isms" /> },
+      { path: '/vocab/:bank', element: <VocabPage /> },
+      { path: '/terms', element: <TermsPage /> },
+      { path: '/preview/examples/:name', element: <ExamplePreview /> },
+      { path: '/preview/blank', element: <FixturePreview key="blank" mode="blank" /> },
+      { path: '/preview/split', element: <FixturePreview key="split" mode="split" /> },
+    ],
+  },
 ]);
 
 export function App() {

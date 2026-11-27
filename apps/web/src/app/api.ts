@@ -1,6 +1,7 @@
 import type {
   AnalysisDoc,
   AnalysisStatus,
+  BookContents,
   History,
   IsmEntry,
   LogEntry,
@@ -13,14 +14,34 @@ import type { DiagramNotes, VocabMarks } from '../editor/store.ts';
 export interface BookSummary {
   id: string;
   slug: string;
-  title: string;
+  /** English title, when the book has one (titles are never machine-translated). */
+  title: string | null;
   titleAr: string | null;
+  /** Used in labels ("Qisas 1.4: …"). */
+  shortTitle: string;
+  author: string | null;
+  sortOrder: number;
+  /** Chapters and sections with the positions they span (null on a book imported before). */
+  contents: BookContents | null;
   sentenceCount: number;
+  /** The learner's sentences done (complete) and started (in progress). */
+  doneCount: number;
+  startedCount: number;
   firstUnfinished: number | null;
+  /** Where the learner is in the book (the sentence last opened), and when they were there. */
+  position: number | null;
+  readAt: string | null;
 }
 
 export interface SentenceResponse {
-  book: { id: string; slug: string; title: string; titleAr: string | null };
+  book: {
+    id: string;
+    slug: string;
+    title: string | null;
+    titleAr: string | null;
+    shortTitle: string;
+    contents: BookContents | null;
+  };
   sentence: { id: string; position: number; text: string; reference: string | null };
   total: number;
 }
@@ -129,6 +150,12 @@ export const api = {
   books: () => get<BookSummary[]>('/books'),
   sentence: (slug: string, position: number) =>
     get<SentenceResponse>(`/books/${encodeURIComponent(slug)}/sentences/${position}`),
+  /** The learner's status of every sentence of a book, by position (index 0 = sentence 1). */
+  progress: (slug: string) =>
+    get<{ statuses: AnalysisStatus[] }>(`/books/${encodeURIComponent(slug)}/progress`),
+  /** Remember where the learner is in a book (the Library opens it there). */
+  savePosition: (slug: string, position: number) =>
+    send<{ position: number }>('PUT', `/books/${encodeURIComponent(slug)}/position`, { position }),
   analysis: (sentenceId: string) => get<AnalysisResponse>(`/analyses/${sentenceId}`),
   /** Set one note (an empty one without a highlight is removed); returns all the notes. */
   saveNote: (sentenceId: string, nodeId: string, note: { text: string; highlight: boolean }) =>

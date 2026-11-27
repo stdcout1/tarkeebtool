@@ -8,7 +8,7 @@ const card = (doc: Parameters<typeof makeView>[0]) =>
   render(
     <SentenceCard
       view={makeView(doc)}
-      position={1}
+      title="Sentence 1"
       onExport={async () => {}}
       generated="irab"
       onGenerated={() => {}}

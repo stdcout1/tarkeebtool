@@ -1,7 +1,11 @@
 import type { WordType } from '@tarkeeb/core';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { ContentsPanel } from '../library/ContentsPanel.tsx';
 import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon, type IconName } from '../ui/Icon.tsx';
+import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
+import { isPlainClick, useGoTo } from './goTo.ts';
 import styles from './Toolbar.module.css';
 
 export type Tool = 'select' | 'split' | 'group' | 'relate' | 'implicit' | 'erase';
@@ -28,9 +32,10 @@ export interface ToolbarProps {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  bookTitle: string;
-  position: number;
-  total: number;
+  /** Where the sentence is: "Qisas 1.4" over "Sentence 2 of 17". */
+  place: { label: string; line: string };
+  /** The book in the editor, for the Contents panel; null in previews (no panel). */
+  book: { slug: string; position: number } | null;
   prevHref: string | null;
   nextHref: string | null;
   complete: boolean;
@@ -88,12 +93,7 @@ export function Toolbar(p: ToolbarProps) {
 
       <nav aria-label="Sentences" className={styles.nav}>
         <NavLink href={p.prevHref} label="Previous sentence" icon="prev" primary={false} />
-        <div className={styles.navTitle}>
-          <span className={styles.bookTitle}>{p.bookTitle}</span>
-          <span className={styles.position}>
-            Sentence {p.position} of {p.total}
-          </span>
-        </div>
+        <Place place={p.place} book={p.book} />
         <NavLink href={p.nextHref} label="Next sentence" icon="next" primary={p.complete} />
       </nav>
 
@@ -162,6 +162,61 @@ export function Toolbar(p: ToolbarProps) {
   );
 }
 
+/** The book and sentence, centred in the bar; with a book it opens the Contents panel. */
+function Place({ place, book }: Pick<ToolbarProps, 'place' | 'book'>) {
+  const [open, setOpen] = useState(false);
+  const reduced = useReducedMotion();
+  const panel = usePresence(open, reduced ? 0 : DUR.fast);
+  const button = useRef<HTMLButtonElement>(null);
+  const lines = (
+    <>
+      <span data-leave="" className={styles.bookTitle}>
+        {place.label}
+      </span>
+      <span data-leave="" className={styles.position}>
+        {place.line}
+        {book && (
+          <Icon
+            name="chevronDown"
+            size={14}
+            strokeWidth={2.25}
+            className={styles.chevron}
+            style={{ transform: `rotate(${open ? 180 : 0}deg)` }}
+          />
+        )}
+      </span>
+    </>
+  );
+  if (!book) return <div className={styles.navTitle}>{lines}</div>;
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        className={`${styles.navTitle} ${styles.navButton} m-state`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`Contents: ${place.label}, ${place.line}`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {lines}
+      </button>
+      {panel.mounted && (
+        <ContentsPanel
+          anchor={button.current}
+          slug={book.slug}
+          position={book.position}
+          state={panel.state}
+          onClose={() => {
+            setOpen(false);
+            button.current?.focus();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 function NavLink({
   href,
   label,
@@ -173,6 +228,7 @@ function NavLink({
   icon: IconName;
   primary: boolean;
 }) {
+  const go = useGoTo();
   const glyph = <Icon name={icon} size={20} strokeWidth={2} />;
   if (!href) return <Button variant="toolbar" iconOnly aria-label={label} disabled icon={glyph} />;
   return (
@@ -181,6 +237,12 @@ function NavLink({
       aria-label={label}
       data-next-sentence={icon === 'next' ? '' : undefined}
       className={buttonClass(primary ? 'primary' : 'toolbar', true)}
+      onClick={(e) => {
+        // The old sentence fades out first (Book flow motion, "Go to a sentence").
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        go(href);
+      }}
     >
       {glyph}
     </Link>

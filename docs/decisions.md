@@ -91,7 +91,7 @@ Running log. One line of reasoning per decision. Newest changes at the bottom of
   widths, component sizes, font shorthands) — values taken from the frames so components hard-code
   nothing.
 - **`/preview/sample-1`** renders the golden fixture through the real editor view, for visual checks.
-- **`GET /api/books` returns `firstUnfinished`** so `/` can redirect to the first unfinished sentence.
+- **`GET /api/books` returns `firstUnfinished`** so `/` can redirect to the first unfinished sentence. *(Superseded 2026-11-27: `/` is the Library.)*
 
 ## Editor and vocab bank, from the design canvas (2026-11-20)
 
@@ -276,7 +276,8 @@ is drawn as a part of the word), G32 (English narrative only), G33 (ex06–ex08 
 - **Imports are checked, not trusted** (gap G31): core `checkImportText` rejects presentation
   forms (except ﴾﴿), private-use glyphs, vowel marks with no letter, known PDF damage and
   non-NFC text; the seed fails on any of them.
-- **Qiṣaṣ story 1 is the sample text** (`/` opens it). It was transcribed by hand from the page
+- **Qiṣaṣ story 1 is the sample text** (`/` opens it; *since 2026-11-27 the Library, and the
+  book is `data/books/qisas/`, structured: see "Library, contents and structured books"*). It was transcribed by hand from the page
   images, never from the PDF text layer; one sentence per logical line, titles and subtitles
   included; chapter number, page and verse go in `reference`. The transcription is committed in
   `data/books/qisas-1-ibrahim.json` (moved there from the gitignored `research/books/` at the
@@ -432,6 +433,105 @@ below were chosen, not asked, and can change.
 - **Not done**: password change or reset (no email; for now an admin would set a new hash),
   sign-in rate limiting, deleting an account from the UI (the FK cascades are in place), sharing
   work between learners.
+
+## Library, contents and structured books (user, 2026-11-27)
+
+From the design canvas page "Book flow" (`BookFlow`, `BookMap`, `BookMotion`), built with the
+user's two tweaks (Library in the corner cluster, a Started square state) and their request to
+structure Qiṣaṣ properly and set up a format for importing structured stories.
+
+- **`/` is the Library** (was: a redirect to the sample book's first unfinished sentence). It
+  shows a Continue card, book cards and vocab tiles, and an account menu with Sign out.
+  - **Continue** opens the book read last. A learner who has read nothing sees "Welcome" and
+    "Start here" on the first book.
+  - A **book card** opens the book where the learner was in it, else at sentence 1.
+  - `firstUnfinished` stays in `GET /api/books` but nothing uses it.
+- **Where you are is kept per learner on the server** (`reading_positions`, migration 0007),
+  not in the browser. The editor saves it each time a sentence opens. The migration backfills
+  it from each learner's latest-edited analysis per book.
+- **The toolbar's title opens the Contents panel** (Floating UI, `library/ContentsPanel.tsx`).
+  - **Contents tab:** chapters › sections › one 44px square per sentence. A chapter with no
+    sections and over 60 sentences is listed in runs of 20. There is a filter past 12
+    chapters. The group holding your place opens by itself.
+  - **Books tab:** switches book; when you're viewing another book, a "Continue at… / Start
+    at…" button takes you there.
+  - **Footer:** Library and Vocab bank.
+  - **Squares:** Not started (dashed), **Started** (solid, half tint: user tweak), Done (tint),
+    Where you are (ink ring). Started and Done use the no-case edge: the default border is only
+    2.95:1 on the tint.
+  - The title's max width is `--nav-title-max` (152px), measured so the bar stays one row at
+    1440px.
+- **Numbering is within the smallest group**, as in the prototype. The toolbar and card say
+  "Sentence 3 of 17" in part 1.4. URLs keep the book-wide position (`/books/qisas/38`).
+- **Library button in the corner cluster** (user tweak), before Info and Settings.
+- **Going to a sentence** (‹ ›, a square, Continue at…): the card and the toolbar's place fade
+  out (100ms), then the new sentence fades in. This is `editor/goTo.ts` plus `data-leaving` in
+  `motion.css`. Pages now open scrolled to the top (`ScrollRestoration` in a root layout route).
+- **Vocab "Seen in"** names a place as the editor does ("Qisas 1.4 · Sentence 3").
+- **Vocab and My terms Back** go to the Library when opened from there (router state
+  `{ from: 'library' }`, carried by the bank tabs) or when no sentence has been opened. Otherwise
+  they go back to the last sentence, by its within-part title.
+- **Structured book format `tarkeeb-book/1`** (`docs/book-format.md`;
+  `packages/core/src/books/`). It is book › chapters › sections › sentences, with a chapter
+  allowed in a file of its own so a pipeline can emit one story at a time. JSON Schemas are
+  generated into `docs/book-format/`. Positions come from reading order and are a sentence's
+  identity.
+  - **The importer refuses** to change or drop a position any learner has work on, and writes
+    nothing.
+  - **The seed prunes** books no file names, but only if no one has work in them.
+  - `books` gains `short_title`, `author`, `sort_order` and `contents` (the outline with
+    position ranges).
+  - Old flat files still import.
+  - New commands: `books:check`, `db:import`, `book-schema`.
+- **Qiṣaṣ is now structured by hand, and has a new slug** (`qisas`, was `qisas-1-ibrahim`). It
+  is the book قصص النبيين › Story 1 › a title page and the story's 16 parts, from its own
+  headings.
+  - One sentence per entry: 18 multi-sentence lines are split, giving 207 sentences. Text is
+    unchanged.
+  - The new slug is needed because the split moves every later position, and analyses point at
+    positions.
+  - The original transcription is kept byte for byte in
+    `data/sources/qisas-1/transcription.json` (the OCR ground truth) and is no longer seeded.
+    The seed removes the old book where no one has work in it.
+  - Every split, and the rules, are in `data/sources/qisas-1/CONVERSION.md`.
+  - The author, Nadwī, is from the design and is not checked against an edition.
+- **We never translate titles ourselves** (user, 2026-11-27). A book's English titles are only
+  what the source gives or a person writes. Everything else is left blank: no machine or
+  assistant translations.
+  - The format allows this: a chapter or section needs a `title` (English) or a `titleAr`; the
+    English one is optional.
+  - Qiṣaṣ's title page and 16 parts have no English title for now; the contents shows their
+    Arabic headings.
+  - Labels then name the place by number only: "Qisas 1.4", "Story 1 › Part 1.4". Arabic
+    titles stay out of the English labels.
+  - Qiṣaṣ's book title and its story's title are blank too: the Library, the Books tab and the
+    contents show قصص النبيين and سيّدنا إبراهيم. A book may now have no English title at all
+    (`books.title` nullable, migration 0008); it needs `title`, `titleAr` or both, and is
+    named in labels by `shortTitle` ("Qisas 1.4", "Story 1 › Part 1.4").
+  - **To do:** when learners can enter their own translations (a future feature), those fill the
+    blank titles. Kept: the spec examples' and Practice sentences' own English names (written
+    for Tarkeeb, not translations).
+  - **Transliterations and provenance are recorded in the book files** (user, 2026-11-27).
+    - New format fields: `titleLatin` (the Arabic in Latin letters, kept apart from `title`,
+      which is a translation) on books, chapters and sections; `authorAr`; and `provenance`, a
+      per-field record of where a value came from (`from`, `checked`, `note`).
+    - Qiṣaṣ records:
+      - `titleLatin` "Qiṣaṣ an-Nabiyyīn" and the author "Abul Ḥasan ʿAlī Nadwī", from the
+        design canvas, unchecked. The author carries the registry's note that the attribution
+        is not checked against an edition.
+      - `shortTitle` "Qisas" and the story's `titleLatin` "Sayyiduna Ibrahim", from the source
+        PDF's file name, unchecked.
+    - The app doesn't show `titleLatin`, `authorAr` or `provenance` yet (they aren't stored);
+      the Library still shows the author and labels still use "Qisas".
+- **Spec examples** are a book of five "examples" (one chapter each, titled from the example's
+  `meta.title`), and **Practice sentences** is a book with no chapters. Library order: Qiṣaṣ,
+  Spec examples, Practice.
+- **New tokens:** the title's max width, the open title's tint, the square size and gap, the
+  legend swatch, row heights and indent, the number badge, the Here chip, progress widths and
+  bar heights, the book-grid column, cover sizes and insets, and the hover lift.
+  - Popover geometry lives in core `G` beside the others: `contentsPanel` 576 wide, 12 below
+    its anchor, and `accountMenu` 256 wide.
+  - New icons: library, account, sign out, forward.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 

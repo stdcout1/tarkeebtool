@@ -1,4 +1,4 @@
-import type { AnalysisDoc } from '@tarkeeb/core';
+import type { AnalysisDoc, BookContents } from '@tarkeeb/core';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -72,13 +72,22 @@ export const sessions = pgTable(
   (t) => [index('sessions_user_idx').on(t.userId)],
 );
 
+/** A book, imported from a `tarkeeb-book/1` file (docs/book-format.md) by the seed. */
 export const books = pgTable('books', {
   id: id(),
   slug: text('slug').notNull().unique(),
-  title: text('title').notNull(),
+  /** English title: only as the source gives it or a person wrote it (else null, with title_ar). */
+  title: text('title'),
   titleAr: text('title_ar'),
+  /** Used in labels ("Qisas 1.4: …"); null on books imported before it existed (use title). */
+  shortTitle: text('short_title'),
+  author: text('author'),
   source: text('source'),
   license: text('license'),
+  /** Place in the Library, low first. */
+  sortOrder: integer('sort_order').notNull().default(100),
+  /** Chapters and sections with the positions they span; null on books imported before it. */
+  contents: jsonb('contents').$type<BookContents>(),
   ...timestamps(),
 });
 
@@ -97,6 +106,26 @@ export const sentences = pgTable(
   (t) => [
     unique('sentences_book_position_unique').on(t.bookId, t.position),
     check('sentences_position_positive', sql`${t.position} >= 1`),
+  ],
+);
+
+/**
+ * Where a learner is in each book they have opened: the sentence the editor last showed. The
+ * Library's Continue card and book cards open there.
+ */
+export const readingPositions = pgTable(
+  'reading_positions',
+  {
+    userId: owner(),
+    bookId: uuid('book_id')
+      .notNull()
+      .references(() => books.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.bookId] }),
+    check('reading_positions_position_positive', sql`${t.position} >= 1`),
   ],
 );
 

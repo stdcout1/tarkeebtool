@@ -8,10 +8,11 @@ import {
   type VerbEntry,
 } from '@tarkeeb/core';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { api, type BankSlug, type EntryTypes, type SeenIn, type VocabRecord } from '../app/api.ts';
-import { lastSentence } from '../app/lastSentence.ts';
+import { backTarget } from '../app/lastSentence.ts';
 import shell from '../app/Shell.module.css';
+import { usePlaceOf } from '../library/books.ts';
 import { Appear, AppearProvider } from '../render/appear.tsx';
 import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
@@ -89,7 +90,9 @@ function Bank({ bank }: { bank: BankSlug }) {
   const [selected, setSelected] = useState<string | null>(null);
   const list = useQuery({ queryKey: ['vocab', bank], queryFn: () => api.vocab(bank) });
   const counts = useQuery({ queryKey: ['vocab', 'counts'], queryFn: api.vocabCounts });
-  const back = lastSentence();
+  // The bank tabs carry the router state on, so Back keeps going where it went.
+  const { state: routerState } = useLocation();
+  const back = backTarget(routerState);
   const removal = useDeferredRemove(bank);
   const removing = removal.pending?.id;
   const reduced = useReducedMotion();
@@ -122,12 +125,12 @@ function Bank({ bank }: { bank: BankSlug }) {
   return (
     <>
       <header className={styles.bar}>
-        <Link to={back?.href ?? '/'} className={buttonClass('toolbar', false, styles.back)}>
+        <Link to={back.href} className={buttonClass('toolbar', false, styles.back)}>
           <Icon name="back" />
-          {back ? `Back to sentence ${back.position}` : 'Back to the editor'}
+          {back.label}
         </Link>
         <div className={styles.titleBlock}>
-          <span className={styles.bookTitle}>{back?.bookTitle ?? 'Tarkeeb'}</span>
+          <span className={styles.bookTitle}>{back.bookTitle}</span>
           <h1 className={styles.pageTitle}>Vocab bank</h1>
         </div>
         <div className={styles.tools}>
@@ -163,6 +166,7 @@ function Bank({ bank }: { bank: BankSlug }) {
               labelAr: b.ar,
               count: (counts.data?.[b.id] ?? 0) - (b.id === bank && removing ? 1 : 0),
               href: `/vocab/${b.id}`,
+              state: routerState,
             }))}
           />
           {list.error ? (
@@ -337,14 +341,8 @@ function EntryTable(p: {
                     <td>{dash}</td>
                   )}
                   <td className={styles.seenLink}>
-                    {r.seenIn.length ? (
-                      <Link
-                        to={`/books/${r.seenIn[0]?.bookSlug}/${r.seenIn[0]?.position}`}
-                        onClick={(ev) => ev.stopPropagation()}
-                      >
-                        Sentence {r.seenIn[0]?.position}
-                        {r.seenIn.length > 1 && ` +${r.seenIn.length - 1}`}
-                      </Link>
+                    {r.seenIn[0] ? (
+                      <SeenLink seen={r.seenIn[0]} more={r.seenIn.length - 1} />
                     ) : (
                       dash
                     )}
@@ -619,7 +617,23 @@ function VerbSummary({ verb }: { verb: VerbEntry }) {
   );
 }
 
+/** The table's "Seen in" cell: the first place, named as the editor names it. */
+function SeenLink({ seen, more }: { seen: SeenIn; more: number }) {
+  const place = usePlaceOf()(seen.bookSlug, seen.position);
+  return (
+    <Link
+      to={`/books/${seen.bookSlug}/${seen.position}`}
+      title={`${place.label} · ${place.title}`}
+      onClick={(ev) => ev.stopPropagation()}
+    >
+      {place.title}
+      {more > 0 && ` +${more}`}
+    </Link>
+  );
+}
+
 function SeenInList({ seenIn }: { seenIn: SeenIn[] }) {
+  const placeOf = usePlaceOf();
   if (seenIn.length === 0) return null;
   return (
     <div className={styles.readField}>
@@ -632,7 +646,7 @@ function SeenInList({ seenIn }: { seenIn: SeenIn[] }) {
             className={styles.seen}
           >
             <span className={styles.seenMeta}>
-              {s.bookTitle} · Sentence {s.position}
+              {placeOf(s.bookSlug, s.position).label} · {placeOf(s.bookSlug, s.position).title}
             </span>
             <span lang="ar" dir="rtl" className={styles.seenText}>
               {s.text.split(' ').map((w, i) => (

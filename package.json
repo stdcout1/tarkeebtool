@@ -18,10 +18,13 @@
     "db:generate": "npm run generate -w @tarkeeb/db --",
     "db:migrate": "npm run migrate -w @tarkeeb/db",
     "db:seed": "npm run seed -w @tarkeeb/db",
+    "db:import": "npm run import -w @tarkeeb/db --",
+    "books:check": "npm run check-books -w @tarkeeb/db --",
     "db:studio": "npm run studio -w @tarkeeb/db",
     "registry": "npm run registry -w @tarkeeb/core",
     "bench": "npm run bench -w @tarkeeb/core --",
-    "graph": "npm run graph -w @tarkeeb/core --"
+    "graph": "npm run graph -w @tarkeeb/core --",
+    "book-schema": "npm run book-schema -w @tarkeeb/core"
   },
   "engines": {
     "node": ">=24"

@@ -11,7 +11,7 @@ import {
   vocabParticles,
   vocabVerbs,
 } from '@tarkeeb/db';
-import { and, asc, count, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { type AuthEnv, requireUser } from '../auth/session.ts';
@@ -105,7 +105,8 @@ async function occurrencesFor(db: Database, userId: string, bank: BankSlug, ids:
       position: sentences.position,
       text: sentences.text,
       bookSlug: books.slug,
-      bookTitle: books.title,
+      // The English title; a book with none is named by its short title.
+      bookTitle: sql<string>`coalesce(${books.title}, ${books.shortTitle}, ${books.slug})`,
       graph: analyses.graph,
       startingGraph: startingAnalyses.graph,
     })
@@ -115,7 +116,7 @@ async function occurrencesFor(db: Database, userId: string, bank: BankSlug, ids:
     .leftJoin(analyses, and(eq(analyses.sentenceId, sentences.id), eq(analyses.userId, userId)))
     .leftJoin(startingAnalyses, eq(startingAnalyses.sentenceId, sentences.id))
     .where(and(eq(vocabOccurrences.userId, userId), inArray(fk, ids)))
-    .orderBy(asc(books.title), asc(sentences.position));
+    .orderBy(asc(books.sortOrder), asc(sentences.position));
 
   const out = new Map<string, unknown[]>();
   for (const r of rows) {

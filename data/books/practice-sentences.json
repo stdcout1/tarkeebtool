@@ -1,8 +1,16 @@
 {
+  "$schema": "../../docs/book-format/book.schema.json",
+  "format": "tarkeeb-book/1",
   "slug": "practice-sentences",
   "title": "Practice sentences",
   "titleAr": "جمل للتدريب",
+  "shortTitle": "Practice",
   "source": "Written for Tarkeeb",
   "license": null,
-  "sentences": [{ "position": 1, "text": "ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ", "reference": null }]
+  "order": 30,
+  "sentences": [
+    {
+      "text": "ذَهَبْتُ مِنَ البَيْتِ إِلَى المَسْجِدِ"
+    }
+  ]
 }

@@ -104,8 +104,8 @@ The hand transcription had 14 errors in 13 sentences:
   `يبْنِي`, `كَثيرة`.
 - The printed misprint `يّدعُو`.
 
-They are listed in `qisas-1/gt-corrections.json` and have been applied to
-`data/books/qisas-1-ibrahim.json`. Only places where OCR disagreed were checked. A shared error
+They are listed in `qisas-1/gt-corrections.json` and have been applied to the transcription
+(then `data/books/qisas-1-ibrahim.json`, now `data/sources/qisas-1/transcription.json`). Only places where OCR disagreed were checked. A shared error
 where OCR and the transcription agree would not have been found.
 
 ## Speed and cost on this machine
@@ -133,8 +133,11 @@ nothing about GPU speed, which was not measured. A 2B model should run a page in
 - **Source:** `research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf`. It has 15 pages,
   Word-generated and sparsely vowelled, with Qurʾānic quotations in Uthmani script inside ornate
   brackets. Printed page = PDF page + 2.
-- **Ground truth:** `data/books/qisas-1-ibrahim.json`, 184 sentences typed by hand from the page
-  images (165 prose, 19 with a Qurʾānic quotation).
+- **Ground truth:** `data/sources/qisas-1/transcription.json` (until 2026-11-27
+  `data/books/qisas-1-ibrahim.json`), 184 lines typed by hand from the page images (165 prose,
+  19 with a Qurʾānic quotation). The seeded book is now its structured form,
+  `data/books/qisas/` (`data/sources/qisas-1/CONVERSION.md`); OCR is still scored per line
+  against the transcription.
 - **Systems:**
   - `pdftext`: `pdftotext -layout` per page.
   - `tesseract`: Tesseract 5.5.2, `-l ara --psm 6`, 200 DPI images.
@@ -169,7 +172,7 @@ pdftoppm -r 200 -png "$PDF" $PAGES/p
 for p in $(seq 1 15); do pdftotext -layout -f $p -l $p "$PDF" - > $D/pdftext/page-$(printf %02d $p).txt; done
 for p in $(seq -w 1 15); do tesseract $PAGES/p-$p.png $D/tesseract/page-$p -l ara --psm 6; done
 $VENV/bin/python -I data/ocr/scripts/qari.py NAMAA-Space/Qari-OCR-v0.3-VL-2B-Instruct $PAGES $D/qari-v0.3
-$VENV/bin/python -I data/ocr/scripts/score.py data/books/qisas-1-ibrahim.json $D/scores-adjudicated.json \
+$VENV/bin/python -I data/ocr/scripts/score.py data/sources/qisas-1/transcription.json $D/scores-adjudicated.json \
   $D/pdftext $D/tesseract $D/qari-v0.3
 $VENV/bin/python -I data/ocr/scripts/worddiff.py $D/scores-adjudicated.json qari-v0.3
 npx tsx data/ocr/scripts/importcheck.ts $D/pdftext $D/tesseract $D/qari-v0.3

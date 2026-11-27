@@ -1,6 +1,7 @@
 export * from './advise/advisories.ts';
 export * from './advise/compat.ts';
 export * from './advise/contentModel.ts';
+export * from './books/index.ts';
 export * from './colour/index.ts';
 export * from './diagram/scene.ts';
 export * from './model/create.ts';

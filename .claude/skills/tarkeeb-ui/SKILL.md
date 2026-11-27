@@ -31,8 +31,11 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
 
 ## Routes
 
-`/` → first unfinished sentence · `/books/:bookSlug/:position` editor ·
-`/vocab/isms|verbs|particles` banks · `/terms` My terms.
+`/` → the Library (`library/LibraryPage.tsx`: Continue, books, vocab tiles, account menu) ·
+`/books/:bookSlug/:position` editor (position runs through the whole book) ·
+`/vocab/isms|verbs|particles` banks · `/terms` My terms. Back on the banks and My terms goes to
+the Library when opened from there (router state `{ from: 'library' }`), else to the last
+sentence. Pages open at their top (`ScrollRestoration` in the root layout route).
 
 All of them sit behind the sign-in gate (`app/App.tsx` `SignedIn`, `app/SignInPage.tsx`): signed
 out, any address shows the sign-in card and opens once signed in. Signing in or out goes through
@@ -43,8 +46,11 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
 ## Editor
 
 - **Top bar** (gold, one row at 1440px — it has ~5px to spare). Left: Select V, Split S,
-  Group G, Relate R, Implicit H, Erase E, Undo/Redo. Centre: ‹ prev · book title /
-  "Sentence n of m" · next ›. Right: type segmented control اسم/فعل/حرف, Role ▾, Notes and
+  Group G, Relate R, Implicit H, Erase E, Undo/Redo. Centre: ‹ prev · place / "Sentence n of
+  m ▾" · next ›, numbered within the section; the title (max `--nav-title-max`, measured to keep
+  one row) opens the Contents panel (`library/ContentsPanel.tsx`: Contents | Books, chapters ›
+  sections › squares, Library and Vocab bank). ‹ › and squares fade the card out first
+  (`editor/goTo.ts`). Right: type segmented control اسم/فعل/حرف, Role ▾, Notes and
   Inspector (icon buttons), Vocab link.
 - **Sentence card**: paper, centred, max 1056px, grows downward; a layer appears only
   when it has content: Words → Class → Role → Groups → generated text (I'rab | Tarkib tabs).
@@ -74,7 +80,7 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   group) and readings, advisories with "I mean this" overrides. Every list is from the registry.
 - **Notes card** opens below the sentence card; primary = Save to vocab bank. The part ↔ entry
   link is `vocab_occurrences` (leaf node id), returned with the analysis as `vocab`.
-- **Corner controls** (bottom-left, fixed): Info (modal: steps, keys, colour key) and Settings
+- **Corner controls** (bottom-left, fixed): Library (link to `/`), Info (modal: steps, keys, colour key) and Settings
   (popover above the gear; Suggestions switch, off by default, kept in localStorage — it gates
   the spec's only suggestions: مقدم/مؤخر from word order, shown in the inspector; My terms; and,
   set apart by a rule, the account: username and Sign out).
@@ -105,7 +111,8 @@ opens the inspector. Text widths are measured in the browser (core stays DOM-fre
   Esc cancels the Relate source → closes popovers → clears picks → deselects.
 - Previews (never save): `/preview/blank`, `/preview/split`, `/preview/examples/ex01…ex08`.
 - History: every do/undo/redo is a log entry (`useDoc.unsaved`); autosave sends `{doc, log}`;
-  `loadDoc` restores the stacks from the API's `history`. `/` opens the sample book (Qiṣaṣ).
+  `loadDoc` restores the stacks from the API's `history`. Opening a sentence saves it as the
+  learner's place in the book (`PUT /api/books/:slug/position`).
 
 ## Motion
 

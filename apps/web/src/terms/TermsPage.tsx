@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type CaseSpec, registry, type UserTerm } from '@tarkeeb/core';
 import { type FormEvent, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { api } from '../app/api.ts';
-import { lastSentence } from '../app/lastSentence.ts';
+import { backTarget } from '../app/lastSentence.ts';
 import shell from '../app/Shell.module.css';
 import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
@@ -65,7 +65,7 @@ interface Draft {
 export function TermsPage() {
   const qc = useQueryClient();
   const [params] = useSearchParams();
-  const back = lastSentence();
+  const back = backTarget(useLocation().state);
   const terms = useQuery({ queryKey: ['terms'], queryFn: api.terms });
   const startKind = (params.get('kind') as Kind | null) ?? 'role';
   const [draft, setDraft] = useState<Draft>(() =>
@@ -126,12 +126,12 @@ export function TermsPage() {
   return (
     <>
       <header className={page.bar}>
-        <Link to={back?.href ?? '/'} className={buttonClass('toolbar', false, page.back)}>
+        <Link to={back.href} className={buttonClass('toolbar', false, page.back)}>
           <Icon name="back" />
-          {back ? `Back to sentence ${back.position}` : 'Back to the editor'}
+          {back.label}
         </Link>
         <div className={page.titleBlock}>
-          <span className={page.bookTitle}>{back?.bookTitle ?? 'Tarkeeb'}</span>
+          <span className={page.bookTitle}>{back.bookTitle}</span>
           <h1 className={page.pageTitle}>My terms</h1>
         </div>
         <div className={page.tools} />

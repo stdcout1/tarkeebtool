@@ -12,6 +12,8 @@
     "generate": "drizzle-kit generate",
     "migrate": "drizzle-kit migrate",
     "seed": "tsx src/seed.ts",
+    "import": "tsx src/import.ts",
+    "check-books": "tsx src/check-books.ts",
     "studio": "drizzle-kit studio",
     "reset-test": "tsx src/reset.ts"
   },

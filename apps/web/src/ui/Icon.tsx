@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  ArrowRight,
   Book,
   Brackets,
   Check,
@@ -8,10 +9,13 @@ import {
   ChevronRight,
   ChevronsDownUp,
   ChevronsUpDown,
+  CircleUserRound,
   Download,
   Eraser,
   GitFork,
   Info,
+  Library,
+  LogOut,
   type LucideIcon,
   type LucideProps,
   MousePointer2,
@@ -55,6 +59,10 @@ const icons = {
   download: Download,
   collapse: ChevronsDownUp,
   expand: ChevronsUpDown,
+  library: Library,
+  account: CircleUserRound,
+  signOut: LogOut,
+  forward: ArrowRight,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

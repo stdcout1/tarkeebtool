@@ -1,5 +1,5 @@
 {
-  "about": "Transcription errors found while adjudicating OCR disagreements against 400 DPI page images (BENCHMARK.md). Applied to data/books/qisas-1-ibrahim.json on 2026-11-25; score.py skips a correction whose 'to' text is already in the book.",
+  "about": "Transcription errors found while adjudicating OCR disagreements against 400 DPI page images (BENCHMARK.md). Applied on 2026-11-25 to data/books/qisas-1-ibrahim.json, since moved unchanged to data/sources/qisas-1/transcription.json; score.py skips a correction whose 'to' text is already in the book.",
   "corrections": [
     {
       "position": 4,

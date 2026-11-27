@@ -40,6 +40,8 @@ describe('token contrast (HANDOFF §7)', () => {
       [`${c} text on a highlight`, caseColours[c].text, highlight],
     ]),
     ['ink on a highlight', ink, highlight],
+    // Contents panel: a sentence square's number on its hover tint.
+    ['ink on a hovered square', ink, semantic.borderSubtle],
   ];
 
   const nonTextPairs: [string, string, string][] = [

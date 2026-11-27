@@ -36,8 +36,15 @@ export function FixturePreview({ mode }: { mode: PreviewMode }) {
     return d;
   });
   if (!doc) return <p className={shell.message}>No such example: {name}</p>;
-  const title = mode === 'example' ? `Spec examples · ${name}` : 'Practice sentences';
-  return <EditorView bookTitle={title} position={1} total={1} prevHref={null} nextHref={null} />;
+  const label = mode === 'example' ? `Spec examples · ${name}` : 'Practice sentences';
+  return (
+    <EditorView
+      place={{ label, line: 'Sentence 1 of 1', title: 'Sentence 1' }}
+      book={null}
+      prevHref={null}
+      nextHref={null}
+    />
+  );
 }
 
 /** /preview/examples/:name — remounts per example, so each loads fresh. */

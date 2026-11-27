@@ -301,6 +301,12 @@ tr[data-exit] > td > * {
     background-color var(--dur-fast) var(--ease-standard);
 }
 
+/* Going to another sentence (book flow): the card and the toolbar's place fade out (fast), then
+   the new sentence fades in. editor/goTo.ts sets data-leaving on <html> for that moment. */
+:root[data-leaving] [data-leave] {
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
+}
+
 /* ---------- reduced motion: one switch, at the root ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root {

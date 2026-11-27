@@ -13,7 +13,7 @@ if (!url.pathname.endsWith('_test')) {
 }
 const { db, client } = createDb();
 await db.execute(
-  sql`TRUNCATE users, sessions, analysis_ops, analyses, vocab_occurrences, vocab_isms, vocab_verbs, vocab_particles, user_terms, analysis_notes`,
+  sql`TRUNCATE users, sessions, reading_positions, analysis_ops, analyses, vocab_occurrences, vocab_isms, vocab_verbs, vocab_particles, user_terms, analysis_notes`,
 );
 await client.end();
 console.log(`reset ${url.pathname.slice(1)}`);

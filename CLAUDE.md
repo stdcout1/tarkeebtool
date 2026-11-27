@@ -14,6 +14,8 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 - `npm run dev` — API (:8787) + web (:5173, proxies `/api`); already running under `devenv up`
 - `npm run build` · `npm test` · `npm run lint` (`lint:fix` to apply)
 - `npm run db:generate` → review SQL → `npm run db:migrate` · `db:seed` · `db:studio`
+- Books: `npm run books:check [-- <path>]` (no database) · `npm run db:import -- <path>` (one
+  book) · `npm run book-schema` (regenerate `docs/book-format/*.schema.json`)
 - Single workspace: `npm run test -w @tarkeeb/core`
 - `npm run bench` — the canonical benchmark (core hot paths on the eight spec examples)
 - `npm run graph` — SVG graphs of the grammar registry into `docs/grammar-graph/` (`--embed-fonts`,
@@ -70,7 +72,8 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 
 ## Where things live
 
-- `packages/core` — the tarkīb spec model: compiled grammar registry (`npm run registry` after
+- `packages/core` — the tarkīb spec model (plus `books/`: the book format, its assembly and
+  contents helpers): compiled grammar registry (`npm run registry` after
   editing `docs/tarkib-spec/registry/*.yaml`), analysis document + views, integrity I1–I8, ops
   with inverses, advisories, iʿrāb and tarkīb-narrative projections, bracket diagram scene,
   colour tokens, vocab. Golden data: the eight `docs/tarkib-spec/examples` and the narratives
@@ -80,9 +83,15 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
   but `/health` and `/auth` needs a session (`src/auth/`) and touches only that learner's rows;
   books and sentences are shared. On a database with work from before accounts, the first
   account created takes it over.
-- `apps/web` — Vite + React: `app/` shell, `editor/`, `render/` (SVG), `vocab/`, `ui/`,
-  `styles/tokens.css` (the only place values live).
-- `data/books/` — seed book JSON (a sentence may name a spec example as its starting analysis).
+- `apps/web` — Vite + React: `app/` shell, `library/` (Library page, Contents panel),
+  `editor/`, `render/` (SVG), `vocab/`, `ui/`, `styles/tokens.css` (the only place values live).
+- `data/books/` — the seeded books, in the structured format `tarkeeb-book/1`
+  (`docs/book-format.md`): a `<slug>.json`, or a `<slug>/` folder with `book.json` and one file
+  per chapter (Qiṣaṣ: `data/books/qisas/`). Positions come from reading order and are identity;
+  the importer refuses to move learners' work. A sentence may name a spec example as its
+  starting analysis.
+- `data/sources/` — original transcriptions, kept and not seeded (Qiṣaṣ story 1:
+  `qisas-1/transcription.json`, the OCR ground truth, and `CONVERSION.md`).
 - `data/ocr/` — the OCR experiment on Qiṣaṣ story 1: `OCR.md` (results, verdict, how to rerun),
   `scripts/` (Qari runner, scorer, import check) and `qisas-1/` (raw outputs, scores,
   adjudication, transcription fixes). Its Python env is a throwaway outside devenv (see `OCR.md`).

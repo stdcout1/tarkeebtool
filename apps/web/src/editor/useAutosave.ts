@@ -46,6 +46,7 @@ export function useAutosave(sentenceId: string | null) {
           if (useDoc.getState().doc === sending) setSave({ state: 'saved' });
           qc.setQueryData(['analysis', sentenceId], res);
           void qc.invalidateQueries({ queryKey: ['books'] });
+          void qc.invalidateQueries({ queryKey: ['progress'] });
           void qc.invalidateQueries({ queryKey: ['role-usage'] });
         })
         .catch((e: Error) => setSave({ state: 'error', error: e.message }));

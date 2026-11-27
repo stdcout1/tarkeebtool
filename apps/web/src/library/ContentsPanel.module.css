@@ -1,0 +1,444 @@
+/* Contents panel (Book flow frames A–E). Motion comes from styles/motion.css. */
+
+.panel {
+  z-index: 30;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-width: calc(100vw - 2 * var(--space-md));
+  border: var(--border-thin) solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  box-shadow: var(--shadow-pop);
+  text-align: start;
+}
+
+.panel:focus-visible {
+  outline: none;
+}
+
+.caret {
+  position: absolute;
+  top: calc(var(--border-thin) - var(--caret-height));
+  overflow: visible;
+}
+
+.caret path {
+  fill: var(--surface-paper);
+  stroke: var(--border-subtle);
+  stroke-width: var(--border-thin);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-md) 0;
+}
+
+/* The paper pill needs a tint to sit on. */
+.tabs {
+  padding: var(--space-2xs);
+  border-radius: var(--radius-chip);
+  background: var(--fill-subtle);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-lg) var(--space-md);
+  font: var(--text-small);
+  color: var(--text-muted);
+}
+
+/* ---- the book's header ---- */
+.bookHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 0 var(--space-md) var(--space-md);
+}
+
+.bookTop {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bookAr {
+  align-self: flex-start;
+  font: var(--ar-title);
+}
+
+.bookEn {
+  font: var(--text-small);
+  font-weight: 600;
+}
+
+.progress {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  width: var(--width-progress);
+}
+
+.progressText {
+  font: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.continue {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--hit-target);
+  margin-top: var(--space-xs);
+  padding: 0 var(--space-md);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+}
+
+.filter:focus-within {
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}
+
+.filter input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: var(--text-small);
+  color: var(--text-ink);
+}
+
+/* ---- chapters, sections, runs ---- */
+.list {
+  max-height: var(--size-contents-list);
+  overflow-y: auto;
+  border-bottom: var(--border-thin) solid var(--border-subtle);
+}
+
+.flat {
+  border-top: var(--border-thin) solid var(--border-subtle);
+}
+
+.rowWrap {
+  border-top: var(--border-thin) solid var(--border-subtle);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: var(--text-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.row:hover,
+.row[data-current] {
+  background: var(--fill-subtle);
+}
+
+.chapter {
+  min-height: var(--size-row);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.section {
+  min-height: var(--size-row-sm);
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--row-indent);
+}
+
+.numBadge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-num-badge);
+  height: var(--size-num-badge);
+  box-sizing: border-box;
+  padding: 0 var(--space-xs);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: calc(var(--size-num-badge) / 2);
+  font: var(--text-caption);
+  letter-spacing: 0;
+}
+
+.subNum {
+  flex: none;
+  width: var(--size-chip);
+  font: var(--text-caption);
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ar {
+  align-self: flex-start;
+  font: var(--ar-chip);
+}
+
+.arSm {
+  align-self: flex-start;
+  font: var(--ar-label);
+  font-weight: 700;
+}
+
+.en {
+  font: var(--text-small);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.meta {
+  flex: none;
+  font: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.chip {
+  flex: none;
+  height: var(--size-here-chip);
+  padding: 0 var(--space-sm);
+  border-radius: calc(var(--size-here-chip) / 2);
+  background: var(--ink);
+  font: var(--text-caption);
+  line-height: var(--size-here-chip);
+  letter-spacing: 0;
+  color: var(--text-on-ink);
+}
+
+.chev {
+  flex: none;
+  transition: transform var(--dur-normal) var(--ease-standard);
+}
+
+/* A row's content opens and closes (rows 0fr → 1fr), fading in and out. */
+.acc {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-normal) var(--ease-standard),
+    visibility 0s linear var(--dur-normal);
+}
+
+.acc[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--dur-normal) var(--ease-standard),
+    visibility 0s;
+}
+
+.acc > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.accIn {
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-exit);
+}
+
+.acc[data-open] .accIn {
+  opacity: 1;
+  transition: opacity var(--dur-normal) var(--ease-enter);
+}
+
+/* ---- one square per sentence ---- */
+.squares {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--size-square));
+  gap: var(--gap-square);
+  padding: var(--space-xs) var(--space-md) var(--space-md) var(--row-indent);
+}
+
+.square,
+.swatch {
+  box-sizing: border-box;
+  border: var(--border-control) dashed var(--border-default);
+  background: var(--surface-paper);
+}
+
+.square {
+  width: var(--size-square);
+  height: var(--size-square);
+  border-radius: var(--radius-control);
+  font: var(--text-small);
+  font-weight: 600;
+  color: var(--text-ink);
+  cursor: pointer;
+}
+
+.square:hover {
+  background: var(--border-subtle);
+}
+
+/* Started: a solid edge, half tinted from the bottom; Done: tinted all over. (The darker
+   no-case edge keeps 3:1 against the tint, which the default border does not.) */
+.square[data-status="in_progress"],
+.swatch[data-status="in_progress"],
+.square[data-status="complete"],
+.swatch[data-status="complete"] {
+  border-style: solid;
+  border-color: var(--case-none-edge);
+}
+
+.square[data-status="in_progress"],
+.swatch[data-status="in_progress"] {
+  background: linear-gradient(to top, var(--fill-subtle) 50%, var(--surface-paper) 50%);
+}
+
+.square[data-status="complete"],
+.swatch[data-status="complete"] {
+  background: var(--fill-subtle);
+}
+
+.square[aria-current],
+.swatch[data-here] {
+  border: var(--border-selected) solid var(--selected-ring);
+}
+
+.square[aria-current] {
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  padding: 0 var(--space-md);
+  font: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.swatch {
+  width: var(--size-legend-swatch);
+  height: var(--size-legend-swatch);
+  border-radius: var(--radius-swatch);
+}
+
+/* ---- Books tab ---- */
+.books {
+  display: flex;
+  flex-direction: column;
+}
+
+.hint {
+  margin: 0;
+  padding: 0 var(--space-md) var(--space-sm);
+  font: var(--text-small);
+  color: var(--text-muted);
+}
+
+.bookRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--size-row-book);
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  border-top: var(--border-thin) solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.bookRow:hover,
+.bookRow[data-current] {
+  background: var(--fill-subtle);
+}
+
+.coverSm {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-cover-sm-w);
+  height: var(--size-cover-sm-h);
+  box-sizing: border-box;
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--fill-subtle);
+  box-shadow: inset 0 0 0 var(--cover-inset-sm) var(--surface-paper);
+  font: var(--ar-title);
+}
+
+.bookLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.bookEnSm {
+  font: var(--text-small);
+  font-weight: 600;
+}
+
+/* ---- Library and Vocab bank ---- */
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-top: var(--border-thin) solid var(--border-subtle);
+}
+
+.footerLink {
+  padding: 0 var(--space-sm);
+}

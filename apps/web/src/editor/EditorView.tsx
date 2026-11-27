@@ -42,9 +42,10 @@ import { currentView, redo, undo, useDoc, useHistory, useUi, useView } from './s
 import { TOOLS, Toolbar } from './Toolbar.tsx';
 
 export interface EditorViewProps {
-  bookTitle: string;
-  position: number;
-  total: number;
+  /** Where the sentence is: the toolbar's two lines and the card's title ("Sentence 3"). */
+  place: { label: string; line: string; title: string };
+  /** The book's slug and the sentence's position in it; null in previews. */
+  book: { slug: string; position: number } | null;
   prevHref: string | null;
   nextHref: string | null;
 }
@@ -299,9 +300,8 @@ export function EditorView(p: EditorViewProps) {
         canRedo={canRedo}
         onUndo={doUndo}
         onRedo={doRedo}
-        bookTitle={p.bookTitle}
-        position={p.position}
-        total={p.total}
+        place={p.place}
+        book={p.book}
         prevHref={p.prevHref}
         nextHref={p.nextHref}
         complete={false}
@@ -325,9 +325,9 @@ export function EditorView(p: EditorViewProps) {
       />
       <main className={`${shell.workspace} m-fade`}>
         <SentenceCard
-          key={p.position}
+          key={p.book?.position ?? 0}
           view={view}
-          position={p.position}
+          title={p.place.title}
           splitting={splittingWord?.text}
           save={sentenceId ? ui.save : undefined}
           readingId={readingId}
@@ -337,7 +337,7 @@ export function EditorView(p: EditorViewProps) {
           generated={ui.generated}
           onGenerated={ui.setGenerated}
           onExport={async (kind) => {
-            const name = `sentence-${p.position}`;
+            const name = `sentence-${p.book?.position ?? 1}`;
             if (kind === 'json')
               download(`${name}.json`, `${JSON.stringify(doc, null, 2)}\n`, 'application/json');
             else if (kind === 'svg')
