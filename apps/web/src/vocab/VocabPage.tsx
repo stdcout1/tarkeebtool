@@ -126,9 +126,11 @@ function Bank({ bank }: { bank: BankSlug }) {
   const shown = shownList.map((s) => s.item);
   const exiting = new Set(shownList.filter((s) => s.exiting).map((s) => s.key));
 
-  // Open the first entry by default, as in the frames.
+  // Open the first entry by default, as in the frames, until the learner closes one (Esc or ×):
+  // then the panel stays closed, or closing the first entry would open it again at once.
+  const closedByLearner = useRef(false);
   useEffect(() => {
-    if (selected === null && visible[0]) setSelected(visible[0].id);
+    if (!closedByLearner.current && selected === null && visible[0]) setSelected(visible[0].id);
   }, [visible, selected]);
 
   const current = selected === NEW ? null : (visible.find((r) => r.id === selected) ?? null);
@@ -238,7 +240,10 @@ function Bank({ bank }: { bank: BankSlug }) {
                     key={current?.id ?? NEW}
                     bank={bank}
                     record={current}
-                    onClose={() => setSelected(null)}
+                    onClose={() => {
+                      closedByLearner.current = true;
+                      setSelected(null);
+                    }}
                     onGone={() => {
                       // The entry's own row, else the search.
                       const row = entries().find((el) => el.dataset.entry === current?.id);

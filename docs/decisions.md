@@ -670,6 +670,9 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
 - **Esc in a panel or card leaves a field first, then closes** (inspector, notes, vocab entry, term
   form), and focus goes back to the opener. Why: closing on the first Esc would drop a half-typed
   field (fields commit on blur).
+- **A vocab entry closed with Esc or × stays closed** (the bank still opens its first entry when
+  it loads). Why: it reopened the first entry whenever nothing was selected, so closing the first
+  entry opened it again at once.
 - **Inside a popover, menu or card only Ctrl/⌘ undo and redo reach the editor** (was: undo and
   redo, `u` included). Why: `u` or `x` on a focused card button must not edit the analysis.
 - **A menu opened from a toolbar control gives focus back to it** (Role ▾), not to the cursor.
