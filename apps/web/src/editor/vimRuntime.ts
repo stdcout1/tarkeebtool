@@ -85,14 +85,11 @@ export function moveCursor(to: string | null, motion?: Motion) {
   focusNode(to);
 }
 
-/** A tile or label took focus (Tab, a click): the cursor follows it. */
+/** A tile or label took focus (Tab, a click): the cursor follows it. Only motions extend a
+ * visual range; a click's own effect (Shift/Ctrl adds the node) comes after its focus. */
 export function cursorFollowsFocus(key: string) {
   const ui = useUi.getState();
-  if (ui.selected === key) return;
-  ui.select(key);
-  if (ui.mode === 'visual' && graph) {
-    useUi.setState({ picked: visualPicks(graph, ui.visual, key) });
-  }
+  if (ui.selected !== key) ui.select(key);
 }
 
 // ---------------------------------------------------------------- helpers
@@ -264,18 +261,15 @@ function relateTo(target: string) {
   ui.openPopover({ kind: 'relation', from: ui.pending, to: target });
 }
 
-/** Shift- or Ctrl-click: the node joins (or leaves) the selection, with the cursor's node. */
+/** Shift- or Ctrl-click: the node joins (or leaves) the selection. With nothing selected yet, the
+ * cursor's node is the first member. The selection keeps whatever it already holds (a visual
+ * range included) and stops extending with motions. */
 function addToSelection(key: string) {
   const ui = useUi.getState();
   if (!graph || !isNodeKey(key)) return;
-  let v: Visual = ui.mode === 'visual' ? ui.visual : NO_VISUAL;
   const cursor = ui.selected;
-  if (ui.mode !== 'visual' && ui.picked.length === 0 && isNodeKey(cursor) && cursor !== key) {
-    v = toggleNode(graph, v, null, cursor);
-  } else if (ui.mode !== 'visual') {
-    for (const k of ui.picked) v = toggleNode(graph, v, null, k);
-  }
-  v = { ...toggleNode(graph, v, null, key), anchor: null };
+  const start = ui.picked.length ? ui.picked : isNodeKey(cursor) && cursor !== key ? [cursor] : [];
+  const v = toggleNode(graph, { anchor: null, on: start, off: [] }, null, key);
   ui.select(key);
   useUi.setState({ mode: 'visual', visual: v, picked: visualPicks(graph, v, key) });
 }
@@ -623,9 +617,13 @@ export function runKey(id: KeyId, ctx: KeyContext) {
     case 'redo':
       doUndo(true);
       return;
-    case 'inspector':
-      if (canInspect(view, cursor)) ui.toggleInspector();
+    case 'inspector': {
+      // A hole is inspected through its group.
+      const id =
+        cursor && view && isHole(cursor) ? (graph?.byKey.get(cursor)?.parent ?? null) : cursor;
+      if (canInspect(view, id)) ui.toggleInspector();
       return;
+    }
     case 'notes': {
       const p = view && isNodeKey(cursor) ? partOf(view, cursor) : undefined;
       if (p && bankOf(p)) ui.toggleNotes();
@@ -694,6 +692,10 @@ export function onEditorKey(e: KeyboardEvent, ctx: KeyContext) {
     }
     return;
   }
+  // The cursor is focus: after Esc cleared the selection, a key on a focused node takes it back.
+  const focused =
+    e.target instanceof Element ? e.target.closest('[data-nav]')?.getAttribute('data-nav') : null;
+  if (def.id !== 'escape' && focused && !ui.selected) ui.select(focused);
   // Anything else but Esc stops a pending advance before it acts (Esc decides for itself).
   if (def.id !== 'escape') {
     cancelGroupAdvance();

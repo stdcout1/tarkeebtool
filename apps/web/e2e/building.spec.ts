@@ -9,31 +9,39 @@ const tile = (p: Page, t: string) =>
 const groupLabel = (p: Page, label: RegExp) => host(p).getByRole('button', { name: label });
 const TYPE = { اسم: 'اسم noun', فعل: 'فعل verb', حرف: 'حرف particle' } as const;
 
+const live = (p: Page) => p.locator('[role="dialog"]:not([inert])');
+
 async function label(p: Page, word: string, type: keyof typeof TYPE, role: string) {
   await tile(p, word).click();
-  const d = p.getByRole('dialog');
+  const d = live(p);
   // isVisible() does not wait: let the popover open first, then see which step it is on.
   await expect(d).toBeVisible();
   if (await d.getByRole('button', { name: TYPE[type], exact: true }).isVisible()) {
     await d.getByRole('button', { name: TYPE[type], exact: true }).click();
   }
-  await d.getByRole('button', { name: role, exact: true }).click();
-  await expect(p.getByRole('dialog'))
+  await live(p).getByRole('option', { name: role, exact: true }).click();
+  await expect(live(p))
     .toHaveCount(0, { timeout: 2000 })
     .catch(() => {});
   await p.keyboard.press('Escape');
 }
 
-async function group(p: Page, words: string[], construction: string, role: string | null) {
-  await p.keyboard.press('g');
-  for (const w of words) await tile(p, w).click();
-  await p.keyboard.press('Enter');
-  const d = p.getByRole('dialog', { name: /^Choose the construction of the group/ });
-  await d.getByRole('button', { name: construction, exact: true }).click();
-  const r = p.getByRole('dialog', { name: /^Choose the role of the group/ });
-  if (role) await r.getByRole('button', { name: role, exact: true }).click();
-  else await p.keyboard.press('Escape');
+/** v selects from the first word, l / h extend to the second (whichever side it is), g groups. */
+async function group(p: Page, words: [string, string], construction: string, role: string | null) {
+  await tile(p, words[0]).click(); // a labelled part: the cursor moves there, nothing opens
   await p.keyboard.press('v');
+  await p.keyboard.down('Shift');
+  await tile(p, words[1]).click(); // Shift-click adds a node to the selection
+  await p.keyboard.up('Shift');
+  await p.keyboard.press('g');
+  const d = p.getByRole('dialog', { name: /^Choose the construction of the group/ });
+  await d.getByRole('option', { name: construction, exact: true }).click();
+  const r = p.getByRole('dialog', { name: /^Choose the role of the group/ });
+  if (role) await r.getByRole('option', { name: role, exact: true }).click();
+  else await p.keyboard.press('Escape');
+  // The next group that needs work may open by itself; close it.
+  await p.waitForTimeout(300);
+  if (await live(p).count()) await p.keyboard.press('Escape');
 }
 
 test('split, label, group, relate and imply, then read the tarkīb', async ({ page: p }) => {
@@ -42,13 +50,13 @@ test('split, label, group, relate and imply, then read the tarkīb', async ({ pa
   await p.goto('/preview/blank');
   await expect(p.getByText('Not started')).toBeVisible();
 
-  // Split ذَهَبْتُ (the last letter is preselected; Enter cuts it off).
+  // Split ذَهَبْتُ: S on its type step (the last letter is preselected; Enter cuts it off).
   await tile(p, 'ذَهَبْتُ').click();
   await p.keyboard.press('s');
   await p.keyboard.press('Enter');
   await p.keyboard.press('Escape');
-  await p.keyboard.press('v');
   await expect(tile(p, 'ذَهَبْ')).toBeVisible();
+  await p.keyboard.press('Escape');
 
   await label(p, 'ذَهَبْ', 'فعل', 'فعل');
   await label(p, 'تُ', 'اسم', 'فاعل');
@@ -63,8 +71,8 @@ test('split, label, group, relate and imply, then read the tarkīb', async ({ pa
   await group(p, ['المَسْجِدِ', 'إِلَى'], 'جار ومجرور', 'متعلق');
   await expect(groupLabel(p, /^Group جار ومجرور, متعلق/)).toHaveCount(2);
   await groupLabel(p, /^Group التركيب؟/).click();
-  await p.getByRole('dialog').getByRole('button', { name: 'جملة فعلية', exact: true }).click();
-  await p.getByRole('dialog').getByRole('button', { name: 'جملة ابتدائية', exact: true }).click();
+  await live(p).getByRole('option', { name: 'جملة فعلية', exact: true }).click();
+  await live(p).getByRole('option', { name: 'جملة ابتدائية', exact: true }).click();
   await expect(groupLabel(p, /^Group جملة فعلية خبرية, جملة ابتدائية/)).toBeVisible();
   await expect(p.getByText('Complete', { exact: true })).toBeVisible();
 
@@ -75,39 +83,49 @@ test('split, label, group, relate and imply, then read the tarkīb', async ({ pa
   );
   await p.getByRole('tab', { name: /I'rab/ }).click();
 
-  // Implicit (H): an elided word after إِلَى, then Erase removes it and Undo brings it back.
-  await p.keyboard.press('h');
-  await tile(p, 'المَسْجِدِ').click();
+  // Implied word (o on the cursor): an elided word after المَسْجِدِ; its text typed in the
+  // menu's field, Enter adds it as محذوف. x erases it and u brings it back.
+  await tile(p, 'المَسْجِدِ').focus();
+  await p.keyboard.press('o');
   const imp = p.getByRole('dialog', { name: /^Add an implicit word/ });
-  await imp.getByRole('textbox', { name: /Its text/ }).fill('كائن');
-  await imp.getByRole('button', { name: 'Add' }).click();
+  await expect(imp.getByRole('combobox')).toBeFocused();
+  await p.keyboard.type('كائن');
+  await expect(imp.getByRole('option').first()).toHaveAccessibleName('(كائن) محذوف');
+  await p.keyboard.press('Enter');
   await expect(tile(p, '(كائن)')).toBeVisible();
-  await p.keyboard.press('e');
-  await tile(p, '(كائن)').click();
+  await tile(p, '(كائن)').focus();
+  await p.keyboard.press('x');
   await expect(tile(p, '(كائن)')).toHaveCount(0);
-  await p.keyboard.press('Control+z');
+  await p.keyboard.press('u');
   await expect(tile(p, '(كائن)')).toBeVisible();
 
-  // Relate (R): تُ → ذَهَبْ as مرجع الضمير; the arc is drawn at once.
-  await p.keyboard.press('r');
-  await tile(p, 'تُ').click();
-  await tile(p, 'ذَهَبْ').click();
-  await p
-    .getByRole('dialog', { name: /^Relation from/ })
-    .getByRole('button', { name: 'مرجع الضمير' })
-    .click();
+  // Relate (a): mark تُ, move to ذَهَبْ (l: the neighbour on the right), a again: the relation
+  // menu, search first.
+  await tile(p, 'تُ').focus();
+  await p.keyboard.press('a');
+  await expect(p.getByRole('status').filter({ hasText: 'RELATE' })).toContainText('تُ');
+  await p.keyboard.press('l');
+  await expect(tile(p, 'ذَهَبْ')).toBeFocused();
+  await p.keyboard.press('a');
+  const rel = p.getByRole('dialog', { name: /^Relation from/ });
+  await expect(rel.getByRole('combobox')).toBeFocused();
+  await rel.getByRole('option', { name: 'مرجع الضمير' }).click();
   await expect(host(p).locator('[data-relation]')).toHaveCount(1);
 
-  // Erase a group's label: it is ungrouped; Undo restores it.
-  await p.keyboard.press('e');
+  // The toolbar's Erase is a one-shot verb on the cursor: click a group's label (its menu
+  // opens), then Erase: it is ungrouped, and the tool springs back to Select. Undo restores it.
   await groupLabel(p, /^Group جار ومجرور, متعلق/)
     .first()
     .click();
+  await p.getByRole('button', { name: 'Erase', exact: true }).click();
   await expect(groupLabel(p, /^Group جار ومجرور/)).toHaveCount(1);
+  await expect(p.getByRole('button', { name: 'Select', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await p.keyboard.press('Control+z');
   await expect(groupLabel(p, /^Group جار ومجرور/)).toHaveCount(2);
 
-  await p.keyboard.press('v');
   await p.screenshot({ path: 'test-results/building.png', fullPage: true });
   expect(errors).toEqual([]);
 });
@@ -125,8 +143,8 @@ test('the inspector: class, attributes, position override and an advisory overri
   // Fit is advice: a role the registry doesn't list here is kept, and noted.
   await ins.getByRole('button', { name: 'فاعل' }).first().click();
   const role = p.getByRole('dialog', { name: /role of الطَّالِبُ/ });
-  await role.getByRole('searchbox').fill('mudaf_ilayh');
-  await role.getByRole('button', { name: 'مضاف إليه', exact: true }).click();
+  await role.getByRole('combobox').fill('mudaf_ilayh');
+  await role.getByRole('option', { name: /^مضاف إليه/ }).click();
   await expect(ins.getByText(/does not list مضاف إليه/)).toBeVisible();
   await ins.getByRole('button', { name: 'I mean this' }).first().click();
   await expect(ins.getByText(/Overridden/).first()).toBeVisible();
@@ -138,19 +156,22 @@ test('top-down: a construction first, its slots, then the words that fill them',
 }) => {
   await p.goto('/preview/blank');
   await expect(tile(p, 'مِنَ')).toBeVisible();
-  await p.keyboard.press('g');
+  // The toolbar's Group with nothing picked waits for clicks, then "Group them" (or Enter).
+  await p.getByRole('button', { name: 'Group', exact: true }).click();
   await tile(p, 'مِنَ').click();
   await tile(p, 'البَيْتِ').click();
   await p.keyboard.press('Enter');
   await p
     .getByRole('dialog', { name: /^Choose the construction of the group/ })
-    .getByRole('button', { name: 'جار ومجرور', exact: true })
+    .getByRole('option', { name: 'جار ومجرور', exact: true })
     .click();
   await p.keyboard.press('Escape');
-  await p.keyboard.press('v');
   await p.getByRole('button', { name: 'Inspector' }).click();
   const ins = p.getByRole('region', { name: /^Inspector for/ });
   await ins.getByRole('button', { name: /Add the missing required slots/ }).click();
+  // Close it again: it follows the cursor, and its height would shift the page under the clicks.
+  await p.getByRole('button', { name: 'Inspector', exact: true }).first().click();
+  await expect(ins).toHaveCount(0);
   const hole = (r: string) => host(p).getByRole('button', { name: `Empty slot: ${r}` });
   await expect(hole('حرف جر')).toBeVisible();
   await hole('حرف جر').click();
@@ -166,13 +187,18 @@ test('top-down: a construction first, its slots, then the words that fill them',
 test('a preset builds a standard analysis with its implied words', async ({ page: p }) => {
   await p.goto('/preview/blank');
   await expect(tile(p, 'المَسْجِدِ')).toBeVisible();
-  await p.keyboard.press('g');
-  await tile(p, 'المَسْجِدِ').click();
+  // Space puts the cursor's node in the selection; the hint line offers Preset….
+  await tile(p, 'المَسْجِدِ').focus();
+  await p.keyboard.press('Space');
   await p.getByRole('button', { name: 'Preset…' }).click();
   const d = p.getByRole('dialog', { name: 'Apply a preset to the picked parts' });
-  // Presets needing two parts are disabled for one pick.
-  await expect(d.getByRole('button', { name: 'خبر شبه جملة متعلق بمحذوف (اسم)' })).toBeDisabled();
-  await d.getByRole('button', { name: 'التحذير' }).click();
+  await expect(d.getByRole('combobox')).toBeFocused();
+  // Presets needing two parts can't be picked with one.
+  await expect(d.getByRole('option', { name: 'خبر شبه جملة متعلق بمحذوف (اسم)' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await d.getByRole('option', { name: 'التحذير' }).click();
   await expect(tile(p, '(احذر)')).toBeVisible();
   await expect(host(p).getByRole('button', { name: 'Role for المَسْجِدِ: مفعول به' })).toBeVisible();
   await expect(host(p).getByRole('button', { name: /^Group جملة فعلية/ })).toBeVisible();

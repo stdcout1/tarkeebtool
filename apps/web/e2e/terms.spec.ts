@@ -15,7 +15,7 @@ test('a custom role from My terms appears in the role menu, marked custom', asyn
   const host = p.getByTestId('diagram-host');
   await host.getByRole('button', { name: /^Role for الطَّالِبُ/ }).click();
   const dialog = p.getByRole('dialog');
-  await dialog.getByRole('searchbox').fill('مخصوص');
+  await dialog.getByRole('combobox').fill('مخصوص');
   await dialog.locator('[data-role-chip]').filter({ hasText: 'دور مخصوص' }).click();
   await expect(host.getByRole('button', { name: 'Role for الطَّالِبُ: دور مخصوص' })).toBeVisible();
 

@@ -87,6 +87,16 @@ function keyExists(doc: AnalysisDoc, key: string): boolean {
   return !!doc.nodes[key];
 }
 
+/** What the inspector shows for the cursor: a hole's own group (the slot belongs to it). */
+function inspectable(doc: AnalysisDoc, key: Id | null): Id | null {
+  if (!key?.startsWith('hole:')) return key;
+  const edge = key.slice(5);
+  const group = Object.values(doc.nodes).find(
+    (n) => n.kind === 'composition' && n.children.some((c) => c.id === edge),
+  );
+  return group?.id ?? null;
+}
+
 function cursorKind(view: View, key: Id | null): CursorKind {
   if (!key) return 'none';
   if (key.startsWith('hole:')) return 'hole';
@@ -186,10 +196,11 @@ export function EditorView(p: EditorViewProps) {
   const notes = usePresence(notesOpen, reduced ? 0 : DUR.fast + DUR.normal);
   const notesPart = useRef(selectedPart);
   if (notesOpen) notesPart.current = selectedPart;
-  const inspectorOpen = ui.inspectorOpen && canInspect(view, ui.selected);
+  const inspectId = doc ? inspectable(doc, ui.selected) : null;
+  const inspectorOpen = ui.inspectorOpen && canInspect(view, inspectId);
   const inspector = usePresence(inspectorOpen, reduced ? 0 : DUR.fast + DUR.normal);
-  const inspected = useRef(ui.selected);
-  if (inspectorOpen) inspected.current = ui.selected;
+  const inspected = useRef(inspectId);
+  if (inspectorOpen) inspected.current = inspectId;
   // Every popover plays its exit with its last props (§5d rows 1, 20, 21, 33–35).
   const exitMs = reduced ? 0 : DUR.fast;
   const splitShown = useLinger(split, exitMs);
@@ -201,6 +212,15 @@ export function EditorView(p: EditorViewProps) {
     exitMs,
   );
   const sheet = usePresence(ui.keySheet, reduced ? 0 : DUR.normal);
+  // The page is inert while a modal plays its exit: focus goes back once it is gone.
+  const sheetWasOpen = useRef(false);
+  useEffect(() => {
+    if (sheet.mounted) sheetWasOpen.current = true;
+    else if (sheetWasOpen.current) {
+      sheetWasOpen.current = false;
+      focusHome();
+    }
+  }, [sheet.mounted]);
 
   if (!doc || !view) return null;
 
@@ -306,7 +326,7 @@ export function EditorView(p: EditorViewProps) {
         notesEnabled={!!selectedPart && !!bank}
         onNotes={() => ui.toggleNotes()}
         inspectorOpen={inspectorOpen}
-        inspectorEnabled={canInspect(view, ui.selected)}
+        inspectorEnabled={canInspect(view, inspectId)}
         onInspector={() => ui.toggleInspector()}
       />
       <main className={`${shell.workspace} m-fade`}>
