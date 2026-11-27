@@ -13,6 +13,7 @@ import {
 } from '@tarkeeb/core';
 import { describe, expect, it } from 'vitest';
 import {
+  ALL_LABELLED,
   type Effect,
   type FlowEvent,
   initialFlow,
@@ -153,7 +154,7 @@ describe('label flow (§3b)', () => {
     expect(state.selectedId).toBe(dhahab);
     expect(effects).toContainEqual({
       kind: 'announce',
-      text: 'All parts labelled. Next: group them (G).',
+      text: ALL_LABELLED,
     });
   });
 
@@ -230,6 +231,36 @@ describe('label flow (§3b)', () => {
       { type: 'TOOL', tool: 'group' },
     ]);
     expect(state.popover?.phase).toBe('exit');
+  });
+
+  it('16b · Esc while advancing only cancels the advance: the part stays selected', () => {
+    const a = setType(A, dhahab, 'fiil');
+    const picked = run(a, [
+      { type: 'CLICK_PART', id: dhahab },
+      { type: 'PICK_ROLE', roleId: 'role/fiil' },
+    ]);
+    const after = commitAll(a, picked.effects);
+    const { state, effects } = run(after, [{ type: 'CANCEL_ADVANCE' }], picked.state);
+    expect(kinds(effects)).toEqual(['cancelAdvance']);
+    expect(state.advancing).toBeNull();
+    expect(state.selectedId).toBe(dhahab);
+    expect(run(after, [{ type: 'ADVANCE' }], state).state.popover?.phase).not.toBe('enter');
+  });
+
+  it('keys 1 2 3 on the cursor set the type and open the role step, even with a role', () => {
+    const a = setRole(A, min, 'role/harf_jarr', 'harf');
+    const sel = { ...initialFlow, selectedId: min };
+    const same = run(a, [{ type: 'TOOLBAR_TYPE', wordType: 'harf', open: true }], sel);
+    expect(same.state.popover).toMatchObject({ partId: min, step: 'role', phase: 'enter' });
+    expect(kinds(same.effects)).toEqual(['commit']);
+    // The toolbar's switch with the same type and a role leaves it alone.
+    expect(run(a, [{ type: 'TOOLBAR_TYPE', wordType: 'harf' }], sel).state.popover).toBeNull();
+    const changed = run(A, [{ type: 'TOOLBAR_TYPE', wordType: 'ism', open: true }], {
+      ...initialFlow,
+      selectedId: tu,
+    });
+    expect(changed.state.popover).toMatchObject({ partId: tu, step: 'role' });
+    expect(partType(commitAll(A, changed.effects), tu)).toBe('ism');
   });
 
   it('18 · undo closes the popover at once and keeps a selection that still exists', () => {

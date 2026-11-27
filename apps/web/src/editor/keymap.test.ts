@@ -5,8 +5,8 @@ import {
   hintChar,
   KEYMAP,
   type KeyLike,
-  matchKey,
   type Mode,
+  matchKey,
   SECTIONS,
   whichKeys,
 } from './keymap.ts';

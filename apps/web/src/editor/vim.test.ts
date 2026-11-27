@@ -136,6 +136,8 @@ describe('. repeats the last labelling', () => {
       role: 'role/mutaalliq',
     });
     expect(ops).toHaveLength(2);
-    expect(repeatOps(v1, 'ex01:n1', { kind: 'group', construction: 'cx/jar_majrur', role: null })).toEqual([]);
+    expect(
+      repeatOps(v1, 'ex01:n1', { kind: 'group', construction: 'cx/jar_majrur', role: null }),
+    ).toEqual([]);
   });
 });

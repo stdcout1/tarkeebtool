@@ -12,6 +12,10 @@ const TYPES: { id: WordType; ar: string; en: string; key: string }[] = [
   { id: 'harf', ar: 'حرف', en: 'particle', key: '3' },
 ];
 
+/** Keys by physical key (e.code), so they work with an Arabic layout too. */
+const typeOfKey = (code: string) =>
+  TYPES.find((t) => code === `Digit${t.key}` || code === `Numpad${t.key}`);
+
 const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
 
 /** Type step (§4c): اسم / فعل / حرف, keys 1 2 3, S to split first. */
@@ -41,13 +45,13 @@ export function TypeStep({ view, part, active }: { view: View; part: Part; activ
       className={styles.typeStep}
       onKeyDown={(e) => {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
-        const t = TYPES.find((x) => x.key === e.key);
+        const t = typeOfKey(e.code);
         if (t) {
           e.preventDefault();
           pick(t.id);
           return;
         }
-        if (e.key.toLowerCase() === 's' && canSplit) {
+        if (e.code === 'KeyS' && canSplit) {
           e.preventDefault();
           dispatch({ type: 'SPLIT' });
           return;

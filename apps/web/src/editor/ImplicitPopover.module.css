@@ -67,3 +67,8 @@
   background: var(--fill-subtle);
   border-color: var(--ink);
 }
+
+/* The typed implied word inside an "Add it as" option. */
+.implied {
+  color: var(--text-muted);
+}

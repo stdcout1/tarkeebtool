@@ -10,6 +10,7 @@ import {
 import { G, type Part, partOf, type View } from '@tarkeeb/core';
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../../ui/Button.tsx';
+import { keepTabInside } from '../../ui/focus.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { DUR, usePresence, useReducedMotion } from '../../ui/motion.ts';
 import styles from './LabelPopover.module.css';
@@ -149,6 +150,7 @@ export function LabelPopover({ view: docView }: LabelPopoverProps) {
             e.stopPropagation();
             dispatch({ type: 'CLOSE' });
           }
+          keepTabInside(e, refs.floating.current);
         }}
       >
         <svg

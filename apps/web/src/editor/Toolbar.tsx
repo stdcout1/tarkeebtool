@@ -6,18 +6,25 @@ import { Button, buttonClass } from '../ui/Button.tsx';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { isPlainClick, useGoTo } from './goTo.ts';
+import { ariaKeys, type KeyId, keyDef } from './keymap.ts';
 import styles from './Toolbar.module.css';
 
 export type Tool = 'select' | 'split' | 'group' | 'relate' | 'implicit' | 'erase';
 
-export const TOOLS: { id: Tool; label: string; key: string; icon: IconName }[] = [
-  { id: 'select', label: 'Select', key: 'v', icon: 'select' },
-  { id: 'split', label: 'Split', key: 's', icon: 'split' },
-  { id: 'group', label: 'Group', key: 'g', icon: 'group' },
-  { id: 'relate', label: 'Relate', key: 'r', icon: 'relate' },
-  { id: 'implicit', label: 'Implicit', key: 'h', icon: 'implicit' },
-  { id: 'erase', label: 'Erase', key: 'e', icon: 'erase' },
+/**
+ * The toolbar's tools are one-shot verbs (A · Vim): they act on the cursor or the selection at
+ * once, or wait for one click, then spring back to Select. Their keys come from the keymap.
+ */
+export const TOOLS: { id: Tool; label: string; keys: KeyId[]; icon: IconName }[] = [
+  { id: 'select', label: 'Select', keys: ['escape'], icon: 'select' },
+  { id: 'split', label: 'Split', keys: ['split'], icon: 'split' },
+  { id: 'group', label: 'Group', keys: ['visual', 'group'], icon: 'group' },
+  { id: 'relate', label: 'Relate', keys: ['relate'], icon: 'relate' },
+  { id: 'implicit', label: 'Implicit', keys: ['implied'], icon: 'implicit' },
+  { id: 'erase', label: 'Erase', keys: ['erase'], icon: 'erase' },
 ];
+
+const toolKeys = (t: (typeof TOOLS)[number]) => t.keys.map((k) => keyDef(k).keys[0]).join(' … ');
 
 const WORD_TYPES: { id: WordType; ar: string }[] = [
   { id: 'ism', ar: 'اسم' },
@@ -26,7 +33,10 @@ const WORD_TYPES: { id: WordType; ar: string }[] = [
 ];
 
 export interface ToolbarProps {
+  /** A one-shot tool waiting for its click (Select otherwise). */
   tool: Tool;
+  /** A relate source is marked (keyboard `a` or the Relate tool): Relate shows pressed. */
+  relating?: boolean;
   onTool: (t: Tool) => void;
   canUndo: boolean;
   canRedo: boolean;
@@ -61,9 +71,9 @@ export function Toolbar(p: ToolbarProps) {
           <Button
             key={t.id}
             variant="tool"
-            aria-pressed={p.tool === t.id}
-            aria-keyshortcuts={t.key.toUpperCase()}
-            title={`${t.label} (${t.key.toUpperCase()})`}
+            aria-pressed={p.tool === t.id || (t.id === 'relate' && !!p.relating)}
+            aria-keyshortcuts={t.keys.length === 1 ? ariaKeys(t.keys[0] as KeyId) : undefined}
+            title={`${t.label} (${toolKeys(t)})`}
             icon={<Icon name={t.icon} />}
             onClick={() => p.onTool(t.id)}
           >
@@ -75,7 +85,7 @@ export function Toolbar(p: ToolbarProps) {
           variant="tool"
           iconOnly
           aria-label="Undo"
-          aria-keyshortcuts="Control+Z Meta+Z"
+          aria-keyshortcuts={ariaKeys('undo')}
           disabled={!p.canUndo}
           icon={<Icon name="undo" />}
           onClick={p.onUndo}
@@ -84,7 +94,7 @@ export function Toolbar(p: ToolbarProps) {
           variant="tool"
           iconOnly
           aria-label="Redo"
-          aria-keyshortcuts="Shift+Control+Z Shift+Meta+Z"
+          aria-keyshortcuts={ariaKeys('redo')}
           disabled={!p.canRedo}
           icon={<Icon name="redo" />}
           onClick={p.onRedo}
@@ -132,12 +142,13 @@ export function Toolbar(p: ToolbarProps) {
           variant="toolbar"
           iconOnly
           aria-label="Notes"
+          aria-keyshortcuts={ariaKeys('notes')}
           aria-pressed={p.notesOpen}
           disabled={!p.notesEnabled}
           title={
             hasSelection && !p.notesEnabled
               ? 'Give the part a type first'
-              : 'Notes for the vocab banks'
+              : 'Notes for the vocab banks (M)'
           }
           icon={<Icon name="notes" />}
           onClick={p.onNotes}
@@ -149,7 +160,7 @@ export function Toolbar(p: ToolbarProps) {
           aria-pressed={p.inspectorOpen}
           disabled={!p.inspectorEnabled}
           title="Inspector (I): class, attributes, position, relations, advisories, alternatives"
-          aria-keyshortcuts="I"
+          aria-keyshortcuts={ariaKeys('inspector')}
           icon={<Icon name="inspector" />}
           onClick={p.onInspector}
         />
@@ -235,6 +246,8 @@ function NavLink({
     <Link
       to={href}
       aria-label={label}
+      aria-keyshortcuts={icon === 'next' ? ariaKeys('nextSentence') : ariaKeys('prevSentence')}
+      title={`${label} (${icon === 'next' ? ']' : '['})`}
       data-next-sentence={icon === 'next' ? '' : undefined}
       className={buttonClass(primary ? 'primary' : 'toolbar', true)}
       onClick={(e) => {

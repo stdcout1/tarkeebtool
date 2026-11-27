@@ -1,5 +1,4 @@
 import {
-  docStatus,
   type Id,
   nextUnlabelled,
   type Op,
@@ -54,8 +53,11 @@ export type FlowEvent =
   /** Toolbar Role ▾: the same popover, on the role step (type step if the part has no type). */
   | { type: 'OPEN_ROLE'; id: Id }
   | { type: 'PICK_TYPE'; wordType: WordType }
-  /** The toolbar's type switch, acting on the selected part. */
-  | { type: 'TOOLBAR_TYPE'; wordType: WordType }
+  /** The toolbar's type switch, or keys 1 2 3 on the cursor (`open`: the role step opens even
+   * when the type is unchanged). */
+  | { type: 'TOOLBAR_TYPE'; wordType: WordType; open?: boolean }
+  /** Esc during the auto-advance: only the advance stops (the selection stays). */
+  | { type: 'CANCEL_ADVANCE' }
   | { type: 'BACK' }
   | { type: 'PICK_ROLE'; roleId: string }
   | { type: 'SET_QUERY'; query: string }
@@ -74,7 +76,6 @@ export type Effect =
   | { kind: 'startAdvance' }
   | { kind: 'cancelAdvance' }
   | { kind: 'focusTile'; id: Id }
-  | { kind: 'focusNext' }
   | { kind: 'announce'; text: string };
 
 export interface Result {
@@ -101,6 +102,7 @@ const exiting = (p: LabelPopoverState | null) => (p ? { ...p, phase: 'exit' as c
 
 /** Events that cancel a pending auto-advance (rule 16). */
 const CANCELS = new Set<FlowEvent['type']>([
+  'CANCEL_ADVANCE',
   'CLICK_PART',
   'CLICK_ROLE_CHIP',
   'OPEN_ROLE',
@@ -120,6 +122,9 @@ function wordText(v: View, wordIndex: number): string {
   const b = segs.at(-1)?.span.end ?? 0;
   return v.doc.source.text.slice(a, b);
 }
+
+/** What the live region and the hint line say once every part has a type and a role. */
+export const ALL_LABELLED = 'All parts labelled — v to select a group, then g.';
 
 export function reduce(state: LabelFlowState, ev: FlowEvent, v: View): Result {
   const effects: Effect[] = [];
@@ -173,7 +178,7 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, v: View): Result {
       if (!id || !p) return done(s);
       effects.push({ kind: 'commit', op: (x) => setTypeOp(x, id, ev.wordType) });
       const keepsRole = p.type === ev.wordType && p.role;
-      if (keepsRole) return done(s);
+      if (keepsRole && !ev.open) return done(s);
       // The part needs a role for its new type: continue on the role step.
       const pop = s.popover?.partId === id && isOpen(s) ? s.popover : null;
       return done({
@@ -220,14 +225,15 @@ export function reduce(state: LabelFlowState, ev: FlowEvent, v: View): Result {
       if (next) {
         return done({ ...s, advancing: null, selectedId: next, popover: open(v, next) });
       }
-      if (docStatus(v.doc) === 'complete') {
-        effects.push({ kind: 'announce', text: 'Sentence complete.' });
-        effects.push({ kind: 'focusNext' });
-      } else {
-        effects.push({ kind: 'announce', text: 'All parts labelled. Next: group them (G).' });
-      }
+      // Grouping never opens by itself (A · Vim): the learner picks what to group. A finished
+      // sentence is announced by the editor, which moves focus to Next (EditorView).
+      effects.push({ kind: 'announce', text: ALL_LABELLED });
       return done({ ...s, advancing: null, popover: null, selectedId: from });
     }
+
+    case 'CANCEL_ADVANCE':
+      // Rule 16 already stopped the timer above; nothing else changes.
+      return done(s);
 
     case 'CLOSE': {
       // Rule 10: the selection stays; focus returns to the part.

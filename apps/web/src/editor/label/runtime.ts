@@ -47,19 +47,19 @@ const run = (e: Effect) => {
       return;
     case 'focusTile':
       requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>(`[data-part-id="${CSS.escape(e.id)}"]`)?.focus(),
-      );
-      return;
-    case 'focusNext':
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>('[data-next-sentence]')?.focus(),
+        document.querySelector<HTMLElement>(`[data-nav="${CSS.escape(e.id)}"]`)?.focus(),
       );
       return;
     case 'announce':
-      useFlow.setState((s) => ({ announcement: { text: e.text, n: s.announcement.n + 1 } }));
+      announce(e.text);
       return;
   }
 };
+
+/** Says something in the editor's polite live region. */
+export function announce(text: string) {
+  useFlow.setState((s) => ({ announcement: { text, n: s.announcement.n + 1 } }));
+}
 
 export function dispatch(ev: FlowEvent) {
   const view = currentView();

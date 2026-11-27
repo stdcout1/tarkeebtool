@@ -158,7 +158,10 @@ export const KEYMAP: readonly KeyDef[] = [
   {
     id: 'last',
     keys: ['$'],
-    chords: [{ key: '$', anyShift: true }, { code: ['Digit4'], shift: true }],
+    chords: [
+      { key: '$', anyShift: true },
+      { code: ['Digit4'], shift: true },
+    ],
     label: 'Last part',
     when: 'Anywhere',
     section: 'Move',
@@ -336,7 +339,8 @@ export const KEYMAP: readonly KeyDef[] = [
     id: 'erase',
     keys: ['x'],
     chords: [letter('x')],
-    label: 'Erase: clear a part’s labels, remove an implied word, ungroup, remove a slot or relation',
+    label:
+      'Erase: clear a part’s labels, remove an implied word, ungroup, remove a slot or relation',
     when: 'Undo brings it back',
     section: 'Build',
     modes: ['normal'],
@@ -413,7 +417,10 @@ export const KEYMAP: readonly KeyDef[] = [
   {
     id: 'keys',
     keys: ['?'],
-    chords: [{ key: '?', anyShift: true }, { code: ['Slash'], shift: true }],
+    chords: [
+      { key: '?', anyShift: true },
+      { code: ['Slash'], shift: true },
+    ],
     label: 'This key sheet',
     when: 'Anywhere',
     section: 'View',
@@ -489,14 +496,7 @@ export function hintChar(e: KeyLike): string | null {
 }
 
 /** What the cursor is on, for the which-key line. */
-export type CursorKind =
-  | 'none'
-  | 'part'
-  | 'labelledPart'
-  | 'implicit'
-  | 'group'
-  | 'hole'
-  | 'arc';
+export type CursorKind = 'none' | 'part' | 'labelledPart' | 'implicit' | 'group' | 'hole' | 'arc';
 
 export interface WhichKey {
   keys: readonly string[];
@@ -512,7 +512,10 @@ const w = (id: KeyId, label: string, keys?: readonly string[]): WhichKey => ({
 export function whichKeys(mode: Mode, cursor: CursorKind): WhichKey[] {
   switch (mode) {
     case 'hints':
-      return [{ keys: ['a', 's', 'd'], label: 'type the letters on a node' }, w('escape', 'cancel')];
+      return [
+        { keys: ['a', 's', 'd'], label: 'type the letters on a node' },
+        w('escape', 'cancel'),
+      ];
     case 'visual':
       return [
         { keys: ['h', 'l', 'w', 'b'], label: 'extend' },
@@ -560,7 +563,13 @@ export function whichKeys(mode: Mode, cursor: CursorKind): WhichKey[] {
         keys,
       ];
     case 'implicit':
-      return [w('enter', 'label'), w('role', 'role'), w('erase', 'remove'), w('visual', 'select'), keys];
+      return [
+        w('enter', 'label'),
+        w('role', 'role'),
+        w('erase', 'remove'),
+        w('visual', 'select'),
+        keys,
+      ];
     case 'group':
       return [
         w('enter', 'construction'),

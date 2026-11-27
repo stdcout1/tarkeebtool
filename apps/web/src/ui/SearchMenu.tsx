@@ -58,7 +58,8 @@ export interface SearchMenuProps {
   /** The field's accessible name and placeholder. */
   label: string;
   placeholder: string;
-  /** The field takes focus again whenever this changes (a glide to another node). */
+  /** The field takes focus on mount and whenever this changes (a glide to another node); null
+   * keeps focus where it is. */
   focusKey?: unknown;
   /** Shown when no option matches. */
   empty?: ReactNode;
@@ -102,7 +103,8 @@ export function SearchMenu({
 
   useEffect(() => {
     // Focus moves in at once (preventScroll: the popover is already placed under its node).
-    void focusKey;
+    // A null key means "not now" (the menu is leaving).
+    if (focusKey === null) return;
     input.current?.focus({ preventScroll: true });
   }, [focusKey]);
 
@@ -181,7 +183,13 @@ export function SearchMenu({
       <div id={`${base}-list`} role="listbox" aria-label={label} className={styles.groups}>
         {groups.map((g) =>
           g.options.length === 0 ? null : (
-            <div key={g.id} role="group" aria-labelledby={`${base}-${g.id}`} className={styles.group}>
+            // biome-ignore lint/a11y/useSemanticElements: option groups inside a listbox are role="group" (ARIA); a fieldset may not sit there.
+            <div
+              key={g.id}
+              role="group"
+              aria-labelledby={`${base}-${g.id}`}
+              className={styles.group}
+            >
               <div id={`${base}-${g.id}`} className={styles.groupHead}>
                 {g.head ?? g.name}
               </div>
@@ -199,10 +207,13 @@ export function SearchMenu({
                       key={o.id}
                       id={optionId(index)}
                       role="option"
+                      tabIndex={-1}
                       aria-selected={on}
                       aria-disabled={o.disabled || undefined}
                       aria-label={
-                        o.name !== undefined ? `${o.name}${o.current ? ', current' : ''}` : undefined
+                        o.name !== undefined
+                          ? `${o.name}${o.current ? ', current' : ''}`
+                          : undefined
                       }
                       data-current={o.current ? '' : undefined}
                       title={o.title}

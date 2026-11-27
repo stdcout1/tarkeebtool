@@ -34,6 +34,7 @@ export function Modal({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      aria-modal="true"
       data-motion="modal"
       data-state={state}
       className={styles.modal}

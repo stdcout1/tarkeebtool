@@ -10,6 +10,7 @@ import {
 import { G } from '@tarkeeb/core';
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { Button } from '../../ui/Button.tsx';
+import { keepTabInside } from '../../ui/focus.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import styles from './LabelPopover.module.css';
 
@@ -62,15 +63,19 @@ export function Anchored({
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
+    if (state === 'exit') return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Element;
-      if (refs.floating.current?.contains(t) || t.closest('[data-group-label],[data-part-id]'))
+      if (
+        refs.floating.current?.contains(t) ||
+        t.closest('[data-group-label],[data-part-id],[data-nav]')
+      )
         return;
       close.current();
     };
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
-  }, [refs]);
+  }, [refs, state]);
 
   const above = placement.startsWith('top');
   const caretX = middlewareData.arrow?.x;
@@ -97,6 +102,7 @@ export function Anchored({
             e.stopPropagation();
             onClose();
           }
+          keepTabInside(e, refs.floating.current);
         }}
       >
         <svg

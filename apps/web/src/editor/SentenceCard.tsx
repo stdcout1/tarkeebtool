@@ -37,8 +37,10 @@ export interface SentenceCardProps {
   onGenerated: (g: 'irab' | 'tarkib') => void;
   /** The diagram. */
   children: ReactNode;
-  /** Hint row under the diagram (Start frame). */
+  /** Hint row under the diagram: the keys that apply now (which-key). */
   hint?: ReactNode;
+  /** The cursor's mode pill (A · Vim), in the header. */
+  mode?: ReactNode;
 }
 
 export function SentenceCard({
@@ -55,6 +57,7 @@ export function SentenceCard({
   onGenerated,
   children,
   hint,
+  mode,
 }: SentenceCardProps) {
   const doc = view.doc;
   const status = docStatus(doc);
@@ -79,6 +82,7 @@ export function SentenceCard({
             </span>
           </div>
           <div className={styles.actions}>
+            {mode}
             {save?.state === 'error' ? (
               <span role="alert" className={styles.error}>
                 Not saved: {save.error}

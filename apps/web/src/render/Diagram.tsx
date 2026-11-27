@@ -18,6 +18,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { arcKey, buildNav, holeKey, type NavGraph } from '../editor/nav.ts';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { DUR, useReducedMotion } from '../ui/motion.ts';
@@ -48,24 +49,28 @@ export interface DiagramProps {
   notes?: Readonly<Record<Id, { text: string; highlight: boolean }>>;
   /** Drag a part or group onto a group to move it there (Select tool); absent: no dragging. */
   onMove?: (nodeId: Id, groupId: Id, index: number) => void;
-  /** Selected node: a part or a group. */
+  /** The cursor: a node id, `hole:<edge>` or `rel:<relation>`. It is the diagram's one Tab stop
+   * (roving tabindex); the node it is on carries the selection ring. */
   selected?: Id | null;
-  /** Nodes picked by the Group tool. */
+  /** Nodes in the selection (visual mode, Shift/Ctrl-clicks, the Group tool). */
   picked?: readonly Id[];
   /** First click of the Relate tool. */
   pending?: Id | null;
   /** Leaf ids that are in a vocab bank (the small ink dot). */
   inBank?: ReadonlySet<Id>;
-  onPart?: (id: Id) => void;
+  /** A click on a cursor node (part, group label, hole, relation label). `add`: Shift, Ctrl or ⌘
+   * was held (the node joins the selection). */
+  onNode?: (key: string, mods: { add: boolean }) => void;
+  /** A node took focus (Tab, click): the cursor follows. */
+  onNavFocus?: (key: string) => void;
+  /** The cursor's node graph, after every layout (nav.ts). */
+  onNav?: (g: NavGraph) => void;
+  /** Jump hints on screen (`f`): node key → letters, and the letters typed so far. */
+  hints?: ReadonlyMap<string, string> | null;
+  hintTyped?: string;
   onRoleChip?: (id: Id) => void;
-  /** A group's construction label (opens its popover, or acts for the current tool). */
-  onGroup?: (id: Id) => void;
   /** A group's role label. */
   onGroupRole?: (id: Id) => void;
-  /** A relation arc's label (Erase removes it). */
-  onArc?: (relationId: Id) => void;
-  /** An empty slot (hole) chip: fill it next, or remove it with Erase. */
-  onHole?: (edgeId: Id) => void;
   /** The hole being filled (highlighted). */
   filling?: Id | null;
   /** The alternatives marker on a node reached through a choice. */
@@ -127,12 +132,13 @@ function DiagramBody({
   picked = [],
   pending = null,
   inBank,
-  onPart,
+  onNode,
+  onNavFocus,
+  onNav,
+  hints = null,
+  hintTyped = '',
   onRoleChip,
-  onGroup,
   onGroupRole,
-  onArc,
-  onHole,
   filling = null,
   onChoice,
   onBackground,
@@ -145,6 +151,10 @@ function DiagramBody({
     () => (measure ? layoutScene(doc, measure, view, { relations, collapsed }) : null),
     [doc, measure, view, relations, collapsed],
   );
+  const nav = useMemo(() => (S ? buildNav(S, view) : null), [S, view]);
+  useEffect(() => {
+    if (nav) onNav?.(nav);
+  }, [nav, onNav]);
   const [overlayBottom, setOverlayBottom] = useState(0);
   const reportBottom = useCallback((px: number) => setOverlayBottom(px), []);
   const moving = useRelayout(S);
@@ -168,13 +178,26 @@ function DiagramBody({
     ? G.barY + G.barHeight
     : G.tileY + G.tileHeight;
   const isPicked = (id: Id) => picked.includes(id);
+  // Roving tabindex: the cursor's node is the diagram's one Tab stop (the first part without one).
+  const tabStop = selected && nav?.byKey.has(selected) ? selected : (nav?.order[0] ?? null);
+  const navProps = (key: string) => ({
+    'data-nav': key,
+    tabIndex: key === tabStop ? 0 : -1,
+    onFocus: () => onNavFocus?.(key),
+  });
+  const mods = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => ({
+    add: e.shiftKey || e.ctrlKey || e.metaKey,
+  });
 
   return (
     <div ref={scroller} className={styles.scroller}>
+      {/* biome-ignore lint/a11y/useSemanticElements: a drawing surface whose nodes are one Tab stop, not a form group. */}
       <div
         ref={hostRef}
         className={`${styles.host} m-grow`}
         data-testid="diagram-host"
+        role="group"
+        aria-label="Diagram. Arrow keys or h j k l move; Enter labels; ? lists the keys."
         data-dragging={drag ? '' : undefined}
         style={{ width: S.width, height }}
         {...handlers}
@@ -255,13 +278,14 @@ function DiagramBody({
               key={b.nodeId}
               b={b}
               selected={selected === b.nodeId}
+              cursor={selected}
               picked={isPicked(b.nodeId)}
               pending={pending === b.nodeId}
               open={openGroup === b.nodeId}
-              onGroup={onGroup}
+              onNode={onNode ? (key, e) => onNode(key, mods(e)) : undefined}
+              navProps={navProps}
               onGroupRole={onGroupRole}
               onChoice={onChoice}
-              onHole={onHole}
               onCollapse={onCollapse}
               note={notes?.[b.nodeId]}
               filling={filling}
@@ -270,17 +294,21 @@ function DiagramBody({
 
           {S.arcs.map((a) => {
             const style = { left: a.label.x, top: a.label.y, width: a.label.width };
-            return onArc ? (
+            const key = arcKey(a.relationId);
+            return onNode ? (
               <Appear
                 key={a.relationId}
                 as="button"
                 cls="m-fade"
                 type="button"
                 lang="ar"
-                className={`${styles.arcLabel} m-press`}
+                className={`${styles.arcLabel} m-state m-press`}
                 style={style}
                 data-relation={a.relationId}
-                onClick={() => onArc(a.relationId)}
+                data-cursor={selected === key ? '' : undefined}
+                aria-label={`Relation ${a.label.text}`}
+                {...navProps(key)}
+                onClick={(e: React.MouseEvent) => onNode(key, mods(e))}
               >
                 {a.label.text}
               </Appear>
@@ -315,7 +343,7 @@ function DiagramBody({
           const chipKey = p.roleLabel || 'placeholder';
           // A collapsed group is one tile that acts as its group (label popover, role, tools).
           const folded = p.kind === 'group';
-          const onTile = folded ? onGroup : onPart;
+          const onTile = onNode;
           const onChip = folded ? onGroupRole : onRoleChip;
           return (
             <Appear
@@ -362,13 +390,15 @@ function DiagramBody({
                   : { 'data-part-id': p.nodeId })}
                 aria-haspopup={onTile ? 'dialog' : undefined}
                 aria-expanded={onTile ? (folded ? openGroup : openPart) === p.nodeId : undefined}
-                onClick={onTile ? () => onTile(p.nodeId) : undefined}
+                {...navProps(p.nodeId)}
+                onClick={onTile ? (e) => onTile(p.nodeId, mods(e)) : undefined}
               >
                 {p.text}
               </NewTile>
               {folded && onCollapse && (
                 <button
                   type="button"
+                  tabIndex={-1}
                   className={`${styles.fold} ${styles.unfold} m-state m-press`}
                   style={{ top: G.tileY - 10 }}
                   aria-label={`Expand group ${p.classLabel}`}
@@ -391,6 +421,7 @@ function DiagramBody({
                     as="button"
                     cls={p.roleLabel ? 'm-land' : 'm-rise'}
                     type="button"
+                    tabIndex={-1}
                     className={`${styles.chipButton} m-press`}
                     style={{ top: G.roleY }}
                     aria-label={`Role for ${p.text}: ${p.roleLabel || 'not set'}`}
@@ -428,6 +459,8 @@ function DiagramBody({
 
         {drag && <DragLayer S={S} drag={drag} />}
 
+        {hints && nav && <HintLayer nav={nav} hints={hints} typed={hintTyped} />}
+
         {overlay?.(S, reportBottom)}
 
         <ul className="visually-hidden">
@@ -459,6 +492,7 @@ function AltMarker({
   return (
     <button
       type="button"
+      tabIndex={-1}
       className={`${styles.alt} m-press`}
       style={{ top }}
       title="Has alternative analyses"
@@ -507,29 +541,33 @@ function DragLayer({ S, drag }: { S: Scene; drag: DragState }) {
   );
 }
 
+type ClickMods = { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean };
+
 function BracketLabels({
   b,
   selected,
+  cursor,
   picked,
   pending,
   open,
-  onGroup,
+  onNode,
+  navProps,
   onGroupRole,
   onChoice,
-  onHole,
   onCollapse,
   note,
   filling,
 }: {
   b: Bracket;
   selected: boolean;
+  cursor: string | null;
   picked: boolean;
   pending: boolean;
   open: boolean;
-  onGroup: ((id: Id) => void) | undefined;
+  onNode: ((key: string, e: ClickMods) => void) | undefined;
+  navProps: (key: string) => object;
   onGroupRole: ((id: Id) => void) | undefined;
   onChoice: ((id: Id) => void) | undefined;
-  onHole: ((edgeId: Id) => void) | undefined;
   onCollapse: ((id: Id) => void) | undefined;
   note: { text: string; highlight: boolean } | undefined;
   filling: Id | null;
@@ -548,11 +586,12 @@ function BracketLabels({
     .join(' ');
   return (
     <>
-      {onGroup ? (
+      {onNode ? (
         <button
           type="button"
           lang="ar"
           dir="rtl"
+          {...navProps(b.nodeId)}
           data-group-label={b.nodeId}
           aria-haspopup="dialog"
           aria-expanded={open}
@@ -561,7 +600,7 @@ function BracketLabels({
           className={`${cls} m-state m-press`}
           style={box}
           title={note?.text || undefined}
-          onClick={() => onGroup(b.nodeId)}
+          onClick={(e) => onNode(b.nodeId, e)}
         >
           {b.label.text}
         </button>
@@ -573,6 +612,7 @@ function BracketLabels({
       {onCollapse && (
         <button
           type="button"
+          tabIndex={-1}
           className={`${styles.fold} m-state m-press`}
           style={{ left: b.label.x + b.label.width + 4, top: b.label.y + 2 }}
           aria-label={`Collapse group ${b.label.text}`}
@@ -588,12 +628,14 @@ function BracketLabels({
           type="button"
           lang="ar"
           data-hole={h.edgeId}
+          {...navProps(holeKey(h.edgeId))}
+          data-cursor={cursor === holeKey(h.edgeId) ? '' : undefined}
           aria-pressed={filling === h.edgeId}
           aria-label={`Empty slot: ${h.text}`}
-          title="An empty slot: click it, then the part or group that fills it"
+          title="An empty slot: click it (or Enter), then the part or group that fills it"
           className={`${styles.hole} m-state m-press`}
           style={{ left: h.x, top: h.y, width: h.width }}
-          onClick={() => onHole?.(h.edgeId)}
+          onClick={(e) => onNode?.(holeKey(h.edgeId), e)}
         >
           {h.text}
         </button>
@@ -607,6 +649,7 @@ function BracketLabels({
         (onGroupRole ? (
           <button
             type="button"
+            tabIndex={-1}
             className={`${styles.chipButton} ${styles.groupRole} m-press`}
             style={{ left: b.role.x, top: b.role.y }}
             aria-label={`Role of the group ${b.label.text}: ${b.role.text}`}
@@ -627,6 +670,38 @@ function BracketLabels({
           </span>
         ))}
     </>
+  );
+}
+
+/** Jump hints (`f`): the letters to type, over each node. Labels that no longer match what has
+ * been typed drop out; the typed part is dimmed. They fade in; the Arabic under them never moves. */
+function HintLayer({
+  nav,
+  hints,
+  typed,
+}: {
+  nav: NavGraph;
+  hints: ReadonlyMap<string, string>;
+  typed: string;
+}) {
+  return (
+    <div aria-hidden="true" className={styles.hints}>
+      {nav.nodes.map((n) => {
+        const label = hints.get(n.key);
+        if (!label?.startsWith(typed)) return null;
+        return (
+          <span
+            key={n.key}
+            className={`${styles.hint} m-fade`}
+            data-hint={label}
+            style={{ left: n.x, top: n.y }}
+          >
+            <span className={styles.hintTyped}>{typed}</span>
+            {label.slice(typed.length)}
+          </span>
+        );
+      })}
+    </div>
   );
 }
 

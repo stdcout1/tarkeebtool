@@ -6,14 +6,14 @@ import {
   type ImplicitKind,
   newId,
   partOf,
+  searchTerms,
   type View,
 } from '@tarkeeb/core';
 import { useState } from 'react';
-import { Button } from '../ui/Button.tsx';
-import { Field } from '../ui/Field.tsx';
-import { staggerIndex } from '../ui/motion.ts';
+import { SearchMenu } from '../ui/SearchMenu.tsx';
 import styles from './ImplicitPopover.module.css';
 import { Anchored } from './label/Anchored.tsx';
+import labelStyles from './label/LabelPopover.module.css';
 import { anchorOf } from './label/RelationPopover.tsx';
 import { useDoc, useUi } from './store.ts';
 
@@ -22,10 +22,15 @@ const KINDS: ImplicitKind[] = ['mahdhuf', 'muqaddar', 'mustatir', 'contained'];
 const kindLabel = (k: ImplicitKind) =>
   attributeOf('attr/implicit_kind')?.values?.find((v) => v.id === k)?.ar ?? k;
 
+const PRESETS = hiddenPresets.map((h) => ({ id: h.ar, ar: h.ar, en: h.en }));
+
 /**
  * Implicit tool (spec §13.2 "Add implicit material"): a hidden pronoun (ضمير مستتر), an elided or
  * estimated word (محذوف، مقدر), or a pronoun "inside the verb" (tarkīb's convention), drawn in
- * brackets after the clicked part and placed in its group. Its text is optional (spec §10.1).
+ * brackets after the part and placed in its group. Its text is optional (spec §10.1).
+ *
+ * Search first (labelling flow v2): the field filters the common pronouns and doubles as the
+ * implied word's text, so "كائن" then Enter adds (كائن) as محذوف; 1–9 pick at once.
  */
 export function ImplicitPopover({
   view,
@@ -37,8 +42,7 @@ export function ImplicitPopover({
   state?: 'enter' | 'exit';
 }) {
   const apply = useDoc((s) => s.apply);
-  const [text, setText] = useState('');
-  const [kind, setKind] = useState<ImplicitKind>('mahdhuf');
+  const [query, setQuery] = useState('');
   const part = partOf(view, id);
   const close = () => useUi.getState().closePopover();
   const add = (spec: Parameters<typeof addImplicitOps>[2]) => {
@@ -46,6 +50,45 @@ export function ImplicitPopover({
     close();
   };
   if (!part) return null;
+  const text = query.trim();
+  const presets = searchTerms(PRESETS, text);
+  const chip = `${labelStyles.chip} ${labelStyles.chipNeutral}`;
+  const kinds = KINDS.map((k) => ({
+    id: `kind:${k}`,
+    lang: 'ar',
+    name: text ? `(${text}) ${kindLabel(k)}` : kindLabel(k),
+    className: chip,
+    label: text ? (
+      <>
+        <span className={styles.implied}>({text})</span> {kindLabel(k)}
+      </>
+    ) : (
+      kindLabel(k)
+    ),
+  }));
+  const pronouns = {
+    id: 'mustatir',
+    name: kindLabel('mustatir'),
+    head: <span className={styles.caption}>{kindLabel('mustatir')}</span>,
+    options: presets.map((h) => ({
+      id: `preset:${h.ar}`,
+      label: h.ar,
+      name: h.ar,
+      lang: 'ar',
+      title: h.en,
+      className: chip,
+    })),
+  };
+  const other = {
+    id: 'other',
+    name: text ? 'Add it as' : 'Another implied word (type its text, optional)',
+    head: (
+      <span className={styles.caption}>
+        {text ? 'Add it as' : 'Another implied word · type its text (optional)'}
+      </span>
+    ),
+    options: kinds,
+  };
   return (
     <Anchored
       anchor={anchorOf(view, id)}
@@ -56,63 +99,26 @@ export function ImplicitPopover({
       onClose={close}
       state={state}
     >
-      <fieldset className={styles.presets}>
-        <legend className={styles.caption}>{kindLabel('mustatir')}</legend>
-        <div dir="rtl" className={styles.row} data-stagger="">
-          {hiddenPresets.map((h, i) => (
-            <button
-              key={h.ar}
-              type="button"
-              lang="ar"
-              title={h.en}
-              className={`${styles.preset} m-state m-press`}
-              style={staggerIndex(i)}
-              // biome-ignore lint/a11y/noAutofocus: the popover opens to pick a word; Enter takes هُوَ.
-              autoFocus={i === 0}
-              onClick={() =>
-                add({ implicitKind: 'mustatir', text: h.ar, wordClass: 'class/damir_mustatir' })
-              }
-            >
-              {h.ar}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <form
-        className={styles.other}
-        onSubmit={(e) => {
-          e.preventDefault();
-          add({ implicitKind: kind, ...(text.trim() ? { text: text.trim() } : {}) });
+      <SearchMenu
+        groups={text && presets.length === 0 ? [other] : [pronouns, other]}
+        query={query}
+        onQuery={setQuery}
+        onPick={(pick) => {
+          if (pick.startsWith('preset:')) {
+            add({
+              implicitKind: 'mustatir',
+              text: pick.slice(7),
+              wordClass: 'class/damir_mustatir',
+            });
+          } else {
+            const kind = pick.slice(5) as ImplicitKind;
+            add({ implicitKind: kind, ...(text ? { text } : {}) });
+          }
         }}
-      >
-        <fieldset className={styles.presets}>
-          <legend className={styles.caption}>Another implied word</legend>
-          <div dir="rtl" className={styles.kinds}>
-            {KINDS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                lang="ar"
-                aria-pressed={kind === k}
-                className={`${styles.kind} m-state m-press`}
-                onClick={() => setKind(k)}
-              >
-                {kindLabel(k)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <Field
-          label="Its text (optional)"
-          hint="Shown in brackets, e.g. كائن or أدعو. It has no letters in the text."
-          arabic
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-        <Button type="submit" variant="secondary">
-          Add
-        </Button>
-      </form>
+        label="The implied word"
+        placeholder="هو, or the implied word: كائن، أدعو…"
+        focusKey={state === 'enter' ? id : null}
+      />
     </Anchored>
   );
 }
