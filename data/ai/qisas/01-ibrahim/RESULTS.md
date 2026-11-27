@@ -1,7 +1,8 @@
 # Qiṣaṣ story 1 (Ibrahim) through the AI pipeline
 
-The first run of `npm run books:ai`, side by side with the existing chapter. Nothing in
-`data/books/qisas/` was replaced.
+The first run of `npm run books:ai`, side by side with the existing chapter. **The user then chose
+to replace the existing chapter with it** (2026-11-27): `data/books/qisas/01-ibrahim.json` is now
+this output (see the end of this file).
 
 ```sh
 npm run books:ai -- "research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf" data/books/qisas/01-ibrahim.json --scratch
@@ -14,8 +15,9 @@ python3 -I data/ai/scripts/agreement.py data/ai/qisas/01-ibrahim/text \
 - **Model:** `google/gemini-4-argon` through OpenRouter, served by Google.
 - **Prompts** (sha256, first 12 hex characters): transcribe `280d7b720ae9`, adjudicate
   `f4310c198675`, structure `fbd2fba2aaa7`.
-- **Output:** the scratch book `qisas-ai`, in `book/` here. It was imported into this worktree's
-  database only.
+- **Output:** first the scratch book `qisas-ai` (`--scratch`), imported into this worktree's
+  database only; now `data/books/qisas/01-ibrahim.json`. The scratch book was removed once the
+  chapter replaced the old one (it is in commit `4b1d591`).
 
 ## There is no ground truth
 
@@ -105,3 +107,19 @@ with it, a person should:
 
 Then run the same command without `--scratch`. For a new story: `npm run books:ai -- <pdf>
 data/books/qisas/02-<name>.json`.
+
+## Decision: replaced (user, 2026-11-27)
+
+The user chose to replace the existing chapter with this one, review list still open. The same
+command without `--scratch` wrote `data/books/qisas/01-ibrahim.json` from the cache (no API calls,
+$0) and imported it: 208 sentences, 1 new, 87 changed, 0 removed. The verse after `للملك:` stays a
+sentence of its own: sentence 127 is cut in two, and old positions 128–207 moved to 129–208. The
+87 changed positions are 3, 7, 47, 64, 112, 121 (readings) and 127–207 (the shift).
+
+- **The old chapter** is in git history: `git show 4b1d591:data/books/qisas/01-ibrahim.json`.
+  Its source transcription stays in `data/sources/qisas-1/`.
+- **Databases with learner work:** this worktree's database had no accounts. Elsewhere, the
+  importer refuses the change wherever a learner has work on a sentence that moved or changed
+  (any of the 87 positions above), and rolls back. Seeding such a database
+  means deciding about that work first.
+- **Still to do:** a person works through `review.md` against the page.

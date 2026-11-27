@@ -6,7 +6,7 @@
   "titleLatin": "Qiṣaṣ an-Nabiyyīn",
   "shortTitle": "Qisas",
   "author": "Abul Ḥasan ʿAlī Nadwī",
-  "source": "Story 1 from a 15-page PDF supplied by the user (research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf). Transcribed from the page images by an AI assistant, not by a person, and not proofread by a person (data/sources/qisas-1/transcription.json, kept unchanged); then structured into its parts, one sentence per entry, also by an AI assistant (data/sources/qisas-1/CONVERSION.md).",
+  "source": "Story 1 from a 15-page PDF supplied by the user (research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf), through the AI pipeline (npm run books:ai): AI-transcribed from the page images by google/gemini-4-argon, two independent readings of each page, their disagreements decided by the model on a third look, then split into sentences by the model (a program checked that it only split the text). Not proofread by a person; see data/ai/qisas/01-ibrahim/review.md. It replaced an earlier AI transcription (data/sources/qisas-1/) on 2026-11-27.",
   "license": null,
   "order": 10,
   "names": {

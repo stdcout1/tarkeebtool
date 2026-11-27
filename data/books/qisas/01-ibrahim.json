@@ -20,71 +20,72 @@
           "text": "من كسر الأصنام",
           "kind": "heading",
           "page": "3",
-          "origin": "transcription 1"
+          "origin": "gemini-4-argon p.3 l.1"
         },
         {
           "text": "قصّة سيّدنا إبراهيم",
           "kind": "heading",
           "page": "3",
-          "origin": "transcription 2"
+          "origin": "gemini-4-argon p.3 l.2"
         }
       ]
     },
     {
       "key": "1",
       "num": "1.1",
-      "titleAr": "بائعِ الأَصْنام",
+      "titleAr": "بائِع الأَصْنام",
       "sentences": [
         {
-          "text": "بائعِ الأَصْنام",
+          "text": "بائِع الأَصْنام",
           "kind": "heading",
           "page": "4",
-          "origin": "transcription 3"
+          "origin": "gemini-4-argon p.4 l.1"
         },
         {
           "text": "قَبْل أيّام كَثيرة كثيرة جِدّا.",
           "page": "4",
-          "origin": "transcription 4"
+          "origin": "gemini-4-argon p.4 l.2",
+          "note": "Adverbial phrase printed as a standalone sentence."
         },
         {
           "text": "كان في قَرْيَة رَجُل مَشْهور مشهور جدّا.",
           "page": "4",
-          "origin": "transcription 5"
+          "origin": "gemini-4-argon p.4 l.3"
         },
         {
           "text": "وكان اسْم هذا الرّجل آزَر.",
           "page": "4",
-          "origin": "transcription 6"
+          "origin": "gemini-4-argon p.4 l.4"
         },
         {
-          "text": "وكان آزر يَبيع الأَصْنام.",
+          "text": "وكان آزر يَبيع الأصْنام.",
           "page": "4",
-          "origin": "transcription 7"
+          "origin": "gemini-4-argon p.4 l.5"
         },
         {
           "text": "وكان في هذه القرية بَيت كبير جدّا.",
           "page": "4",
-          "origin": "transcription 8"
+          "origin": "gemini-4-argon p.4 l.6"
         },
         {
           "text": "وكان في هذا البيت أصنام أصنام كثيرة جدّا.",
           "page": "4",
-          "origin": "transcription 9"
+          "origin": "gemini-4-argon p.4 l.7"
         },
         {
           "text": "وكان النّاس يسجُدون لهذه الأصنام.",
           "page": "4",
-          "origin": "transcription 10"
+          "origin": "gemini-4-argon p.4 l.8"
         },
         {
           "text": "وكان آزر يسجد لهذه الأصنام.",
           "page": "4",
-          "origin": "transcription 11"
+          "origin": "gemini-4-argon p.4 l.9"
         },
         {
           "text": "وكان آزر يعبُد هذه الأصنام.",
           "page": "4",
-          "origin": "transcription 12"
+          "origin": "gemini-4-argon p.4 l.10"
         }
       ]
     },
@@ -97,57 +98,57 @@
           "text": "وَلَدُ آزَر",
           "kind": "heading",
           "page": "4",
-          "origin": "transcription 13"
+          "origin": "gemini-4-argon p.4 l.11"
         },
         {
           "text": "وكان آزر له وَلَد رشيد رشيد جدّا.",
           "page": "4",
-          "origin": "transcription 14"
+          "origin": "gemini-4-argon p.4 l.12"
         },
         {
           "text": "وكان اسم هذا الولد إبراهيم.",
           "page": "4",
-          "origin": "transcription 15"
+          "origin": "gemini-4-argon p.4 l.13"
         },
         {
           "text": "وكان إبراهيم يَرَى النّاس يسجدون للأصنام ويرى النّاس يعبدون الأصنام.",
           "page": "4",
-          "origin": "transcription 16"
+          "origin": "gemini-4-argon p.4 l.14"
         },
         {
           "text": "وكان إبراهيم يعرِف أنّ الأصنام حِجارة.",
           "page": "4",
-          "origin": "transcription 17"
+          "origin": "gemini-4-argon p.4 l.15"
         },
         {
           "text": "وكان يعرف أنّ الأصنام لا تتكَلَّم ولا تسمَع.",
           "page": "5",
-          "origin": "transcription 18"
+          "origin": "gemini-4-argon p.5 l.1"
         },
         {
           "text": "وكان يعرف أنّ الأصنام لا تضُرّ ولا تنفَع.",
           "page": "5",
-          "origin": "transcription 19"
+          "origin": "gemini-4-argon p.5 l.2"
         },
         {
           "text": "وكان يرى أنّ الذّباب يجلِس على الأصنام فلا تدفَع.",
           "page": "5",
-          "origin": "transcription 20"
+          "origin": "gemini-4-argon p.5 l.3"
         },
         {
           "text": "وكان يرى الفَأْر يأكُل طَعام الأصنام فلا تمنَع.",
           "page": "5",
-          "origin": "transcription 21"
+          "origin": "gemini-4-argon p.5 l.4"
         },
         {
           "text": "وكان إبراهيم يَقُول في نَفْسه: لماذا يسجد النّاس للأصنام.",
           "page": "5",
-          "origin": "transcription 22"
+          "origin": "gemini-4-argon p.5 l.5"
         },
         {
           "text": "وكان إبراهيم يسأل نفسه: لِماذا يسأل النّاس الأصنَام.",
           "page": "5",
-          "origin": "transcription 23"
+          "origin": "gemini-4-argon p.5 l.6"
         }
       ]
     },
@@ -160,63 +161,63 @@
           "text": "نَصيحَة إبراهيم",
           "kind": "heading",
           "page": "5",
-          "origin": "transcription 24"
+          "origin": "gemini-4-argon p.5 l.7"
         },
         {
           "text": "وكان إبراهيم يقول لِوالده:",
           "page": "5",
-          "origin": "transcription 25",
-          "note": "Introduces the speech in the sentences that follow (maqūl al-qawl)."
+          "origin": "gemini-4-argon p.5 l.8",
+          "note": "Introduces the speech in the following sentences."
         },
         {
           "text": "يا أبي لماذا تعبُد هذه الأصنام؟",
           "page": "5",
-          "origin": "transcription 26"
+          "origin": "gemini-4-argon p.5 l.9"
         },
         {
           "text": "ويا أبي لماذا تسجد لهذه الأصنام؟",
           "page": "5",
-          "origin": "transcription 27"
+          "origin": "gemini-4-argon p.5 l.10"
         },
         {
           "text": "ويا أبي لماذا تسأَل هذه الأصنام؟",
           "page": "5",
-          "origin": "transcription 28"
+          "origin": "gemini-4-argon p.5 l.11"
         },
         {
           "text": "إنّ هذه الأصنام لا تتكلم ولا تسمع!",
           "page": "5",
-          "origin": "transcription 29"
+          "origin": "gemini-4-argon p.5 l.12"
         },
         {
           "text": "وإنّ هذه الأصنام لا تضر ولا تنفع.",
           "page": "5",
-          "origin": "transcription 30"
+          "origin": "gemini-4-argon p.5 l.13"
         },
         {
           "text": "ولأَيِّ شَيْء تضَع لها الطّعام والشّراب.",
           "page": "5",
-          "origin": "transcription 31"
+          "origin": "gemini-4-argon p.5 l.14"
         },
         {
           "text": "وإنّ هذه الأصنام يا أبي لا تأكُل ولا تشرَب.",
           "page": "5",
-          "origin": "transcription 32"
+          "origin": "gemini-4-argon p.5 l.15"
         },
         {
           "text": "وكان آزر يغضَب ولا يفهَم.",
           "page": "5",
-          "origin": "transcription 33"
+          "origin": "gemini-4-argon p.5 l.16"
         },
         {
           "text": "وكان إبراهيم ينصَح لقومه وكان النّاس يغضبون ولا يفهمون.",
           "page": "6",
-          "origin": "transcription 34"
+          "origin": "gemini-4-argon p.6 l.1"
         },
         {
           "text": "قال إبراهيم أنا أكسِر الأصنام إذا ذهب النّاس وحِينَئِذٍ يفهم النّاس.",
           "page": "6",
-          "origin": "transcription 35"
+          "origin": "gemini-4-argon p.6 l.2"
         }
       ]
     },
@@ -229,87 +230,92 @@
           "text": "إبراهيم يكسِر الأصنام",
           "kind": "heading",
           "page": "6",
-          "origin": "transcription 36"
+          "origin": "gemini-4-argon p.6 l.3"
         },
         {
           "text": "وجاء يوم عِيْد ففرح النّاس.",
           "page": "6",
-          "origin": "transcription 37"
+          "origin": "gemini-4-argon p.6 l.4"
         },
         {
           "text": "وخرج النّاس للعيد وخرج الأطْفال.",
           "page": "6",
-          "origin": "transcription 38"
+          "origin": "gemini-4-argon p.6 l.5"
         },
         {
           "text": "وخرج والد إبراهيم وقال لإبراهيم: إلّا تخرُج معنا؟",
           "page": "6",
-          "origin": "transcription 39"
+          "origin": "gemini-4-argon p.6 l.6",
+          "note": "Likely misprint for ألا تخرج (printed إلّا)."
         },
         {
           "text": "قال إبراهيم: أنا سقيم.",
           "page": "6",
-          "origin": "transcription 40"
+          "origin": "gemini-4-argon p.6 l.7"
         },
         {
           "text": "وذهَب النّاس وبقِي إبراهيم في البيت.",
           "page": "6",
-          "origin": "transcription 41"
+          "origin": "gemini-4-argon p.6 l.8"
         },
         {
           "text": "وجاء إبراهيم إلى الأصنام وقال للأصنام: إلّا تتكلمون؟",
           "page": "6",
-          "origin": "transcription 42 (1/2)"
+          "origin": "gemini-4-argon p.6 l.9 (1/2)",
+          "note": "Likely misprint for ألا تتكلمون (printed إلّا)."
         },
         {
           "text": "إلّا تسمعون؟",
           "page": "6",
-          "origin": "transcription 42 (2/2)"
+          "origin": "gemini-4-argon p.6 l.9 (2/2)",
+          "note": "Likely misprint for ألا تسمعون (printed إلّا)."
         },
         {
           "text": "هذا طعام وشراب!",
           "page": "6",
-          "origin": "transcription 43 (1/3)"
+          "origin": "gemini-4-argon p.6 l.10 (1/3)"
         },
         {
           "text": "إلّا تأكلون؟",
           "page": "6",
-          "origin": "transcription 43 (2/3)"
+          "origin": "gemini-4-argon p.6 l.10 (2/3)",
+          "note": "Likely misprint for ألا تأكلون (printed إلّا)."
         },
         {
           "text": "إلّا تشربون؟",
           "page": "6",
-          "origin": "transcription 43 (3/3)"
+          "origin": "gemini-4-argon p.6 l.10 (3/3)",
+          "note": "Likely misprint for ألا تشربون (printed إلّا)."
         },
         {
-          "text": "وسكَتَتِ الأصنام لأنّها حجارة لا تنطق.",
+          "text": "وسكَتتِ الأصنام لأنّها حجارة لا تنطق.",
           "page": "6",
-          "origin": "transcription 44"
+          "origin": "gemini-4-argon p.6 l.11"
         },
         {
           "text": "قال إبراهيم: ﴿مَا لَكُمْ لَا تَنْطِقُونَ﴾",
           "page": "6",
-          "origin": "transcription 45"
+          "origin": "gemini-4-argon p.6 l.12"
         },
         {
           "text": "وسكتت الأصنام وما نطَقت.",
           "page": "6",
-          "origin": "transcription 46"
+          "origin": "gemini-4-argon p.6 l.13"
         },
         {
           "text": "حينئذ غضب إبراهيم وأخذ الفأس.",
           "page": "6",
-          "origin": "transcription 47"
+          "origin": "gemini-4-argon p.6 l.14"
         },
         {
           "text": "وضرب إبراهيم الأصنام وكسر الأصنام.",
           "page": "7",
-          "origin": "transcription 48"
+          "origin": "gemini-4-argon p.7 l.1"
         },
         {
           "text": "وترك إبراهيم الصّنم الأكبر وعلّق الفأس في عُنُقه.",
           "page": "7",
-          "origin": "transcription 49"
+          "origin": "gemini-4-argon p.7 l.2"
         }
       ]
     },
@@ -322,96 +328,97 @@
           "text": "من فعل هذا؟",
           "kind": "heading",
           "page": "7",
-          "origin": "transcription 50"
+          "origin": "gemini-4-argon p.7 l.3"
         },
         {
           "text": "ورجَع النّاس ودخلوا في بيت الأصنام.",
           "page": "7",
-          "origin": "transcription 51"
+          "origin": "gemini-4-argon p.7 l.4"
         },
         {
           "text": "وأراد النّاس أن يسجدوا للأصنام لأنّه يوم عيد.",
           "page": "7",
-          "origin": "transcription 52"
+          "origin": "gemini-4-argon p.7 l.5"
         },
         {
           "text": "ولكن تعجّب النّاس ودُهِشوا.",
           "page": "7",
-          "origin": "transcription 53"
+          "origin": "gemini-4-argon p.7 l.6"
         },
         {
           "text": "وتأسّف النّاس وغضبوا.",
           "page": "7",
-          "origin": "transcription 54"
+          "origin": "gemini-4-argon p.7 l.7"
         },
         {
           "text": "﴿قَالُوا مَنْ فَعَلَ هَٰذَا بِآلِهَتِنَا﴾",
           "page": "7",
           "quote": "الأنبياء ٥٩",
-          "origin": "transcription 55"
+          "origin": "gemini-4-argon p.7 l.8"
         },
         {
           "text": "﴿قَالُوا سَمِعْنَا فَتًى يَذْكُرُهُمْ يُقَالُ لَهُ إِبْرَاهِيمُ﴾",
           "page": "7",
           "quote": "الأنبياء ٦٠",
-          "origin": "transcription 56"
+          "origin": "gemini-4-argon p.7 l.9"
         },
         {
           "text": "﴿قَالُوا أَأَنْتَ فَعَلْتَ هَٰذَا بِآلِهَتِنَا يَا إِبْرَاهِيمُ﴾",
           "page": "7",
           "quote": "الأنبياء ٦٢",
-          "origin": "transcription 57"
+          "origin": "gemini-4-argon p.7 l.10"
         },
         {
           "text": "﴿قَالَ بَلْ فَعَلَهُ كَبِيرُهُمْ هَٰذَا فَاسْأَلُوهُمْ إِنْ كَانُوا يَنْطِقُونَ﴾",
           "page": "7",
           "quote": "الأنبياء ٦٣",
-          "origin": "transcription 58"
+          "origin": "gemini-4-argon p.7 l.11"
         },
         {
           "text": "وكان النّاس يعرِفون أنّ الأصنام حِجارة.",
           "page": "7",
-          "origin": "transcription 59"
+          "origin": "gemini-4-argon p.7 l.12"
         },
         {
           "text": "وكانوا يعرفون أنّ الحجارة لا تسمع ولا تنطِق.",
           "page": "7",
-          "origin": "transcription 60"
+          "origin": "gemini-4-argon p.7 l.13"
         },
         {
-          "text": "وكانوا يعرفون أن الصّنم الأَكْبَر أيضًا حَجَر وأنّ الصّنم الأكبر لا يقدِر أن يمشِي ويتحرّك وأنّ الصّنم الأكبر لا يقدِر أن يكسِر الأصنام.",
+          "text": "وكانوا يعرفون أن الصّنم الأَكْبَرَ أيضًا حَجَر وأنّ الصّنم الأكبر لا يقدِر أن يمشِي ويتحرّك وأنّ الصّنم الأكبر لا يقدِر أن يكسِر الأصنام.",
           "page": "7",
-          "origin": "transcription 61"
+          "origin": "gemini-4-argon p.7 l.14"
         },
         {
           "text": "فقالوا لإبراهيم: أنت تعلم أنّ الأصنام لا تنطق.",
           "page": "8",
-          "origin": "transcription 62"
+          "origin": "gemini-4-argon p.8 l.1"
         },
         {
           "text": "قال إبراهيم: فكيف تعبُدون الأصنام وإنّها لا تضُرّ ولا تنفَع؟",
           "page": "8",
-          "origin": "transcription 63"
+          "origin": "gemini-4-argon p.8 l.2 (1/4)"
         },
         {
           "text": "وكيف تسألون الأصنام وإنّها لا تنطِق ولا تسمع؟",
           "page": "8",
-          "origin": "transcription 64 (1/3)"
+          "origin": "gemini-4-argon p.8 l.2 (2/4)"
         },
         {
           "text": "إلّا تفهمون شيئًا؟",
           "page": "8",
-          "origin": "transcription 64 (2/3)"
+          "origin": "gemini-4-argon p.8 l.2 (3/4)",
+          "note": "Likely misprint for ألا تفهمون (printed إلّا)."
         },
         {
           "text": "أفلا تعقلون؟",
           "page": "8",
-          "origin": "transcription 64 (3/3)"
+          "origin": "gemini-4-argon p.8 l.2 (4/4)"
         },
         {
           "text": "وسكت النّاس وخجِلوا.",
           "page": "8",
-          "origin": "transcription 65"
+          "origin": "gemini-4-argon p.8 l.3"
         }
       ]
     },
@@ -424,54 +431,54 @@
           "text": "نار باردة",
           "kind": "heading",
           "page": "8",
-          "origin": "transcription 66"
+          "origin": "gemini-4-argon p.8 l.4"
         },
         {
           "text": "اجتمع النّاس وقالوا: ماذا نفعَل؟",
           "page": "8",
-          "origin": "transcription 67"
+          "origin": "gemini-4-argon p.8 l.5"
         },
         {
           "text": "إنّ إبراهيم كسر الأصنام وأَهان الآلِهَة!",
           "page": "8",
-          "origin": "transcription 68"
+          "origin": "gemini-4-argon p.8 l.6"
         },
         {
           "text": "وسأل النّاس: ما عِقاب إبراهيم؟",
           "page": "8",
-          "origin": "transcription 69 (1/2)"
+          "origin": "gemini-4-argon p.8 l.7 (1/2)"
         },
         {
           "text": "ما جَزاء إبراهيم؟",
           "page": "8",
-          "origin": "transcription 69 (2/2)"
+          "origin": "gemini-4-argon p.8 l.7 (2/2)"
         },
         {
           "text": "كان الجواب ﴿قَالُوا حَرِّقُوهُ وَانْصُرُوا آلِهَتَكُمْ﴾",
           "page": "8",
           "quote": "الأنبياء ٦٨",
-          "origin": "transcription 70"
+          "origin": "gemini-4-argon p.8 l.8"
         },
         {
           "text": "وهٰكَذا كان: أَوقَدوا نارا وأَلْقَوا فيها إبراهيم.",
           "page": "8",
-          "origin": "transcription 71"
+          "origin": "gemini-4-argon p.8 l.9"
         },
         {
           "text": "ولكنّ الله نصَر إبراهيم وقال للنّار: ﴿يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَىٰ إِبْرَاهِيمَ﴾",
           "page": "8",
           "quote": "الأنبياء ٦٩",
-          "origin": "transcription 72"
+          "origin": "gemini-4-argon p.8 l.10"
         },
         {
           "text": "وهكذا كان، كانتِ النّار بَرْدا وسَلاما على إبراهيم ورأى النّاس أنّ النّار لا تضر إبراهيم.",
           "page": "8",
-          "origin": "transcription 73"
+          "origin": "gemini-4-argon p.8 l.11"
         },
         {
           "text": "ورأى النّاس أنّ إبراهيم مَسْرُور وأنّ إبراهيم سالِم ودُهِش النّاس وتحيّروا.",
           "page": "8–9",
-          "origin": "transcription 74"
+          "origin": "gemini-4-argon p.8 l.12 + p.9 l.1"
         }
       ]
     },
@@ -484,98 +491,98 @@
           "text": "من ربّي",
           "kind": "heading",
           "page": "9",
-          "origin": "transcription 75"
+          "origin": "gemini-4-argon p.9 l.2"
         },
         {
           "text": "وذاتَ ليلة رأى كَوْكَبا فقال: هذا ربّي.",
           "page": "9",
-          "origin": "transcription 76"
+          "origin": "gemini-4-argon p.9 l.3"
         },
         {
           "text": "ولمّا غاب الكوكب قال إبراهيم: لا!",
           "page": "9",
-          "origin": "transcription 77 (1/2)"
+          "origin": "gemini-4-argon p.9 l.4 (1/2)"
         },
         {
           "text": "هذا ليس بربّي.",
           "page": "9",
-          "origin": "transcription 77 (2/2)"
+          "origin": "gemini-4-argon p.9 l.4 (2/2)"
         },
         {
           "text": "ورأى إبراهيم القَمَر فقال: هذا ربّي.",
           "page": "9",
-          "origin": "transcription 78"
+          "origin": "gemini-4-argon p.9 l.5"
         },
         {
           "text": "ولمّا غاب القمر قال إبراهيم: لا!",
           "page": "9",
-          "origin": "transcription 79 (1/2)"
+          "origin": "gemini-4-argon p.9 l.6 (1/2)"
         },
         {
           "text": "هذا ليس ربّي.",
           "page": "9",
-          "origin": "transcription 79 (2/2)"
+          "origin": "gemini-4-argon p.9 l.6 (2/2)"
         },
         {
           "text": "وطلعت الشَّمْس فقال إبراهيم: ﴿هَٰذَا رَبِّي هَٰذَا أَكْبَرُ﴾",
           "page": "9",
           "quote": "الأنعام ٧٨",
-          "origin": "transcription 80"
+          "origin": "gemini-4-argon p.9 l.7"
         },
         {
           "text": "ولمّا غابت الشَّمْس في اللَّيْل قال إبراهيم: لا!",
           "page": "9",
-          "origin": "transcription 81 (1/2)"
+          "origin": "gemini-4-argon p.9 l.8 (1/2)"
         },
         {
           "text": "هذا ليس ربّي.",
           "page": "9",
-          "origin": "transcription 81 (2/2)"
+          "origin": "gemini-4-argon p.9 l.8 (2/2)"
         },
         {
           "text": "إنّ الله حيّ لا يموت.",
           "page": "9",
-          "origin": "transcription 82 (1/3)"
+          "origin": "gemini-4-argon p.9 l.9 (1/3)"
         },
         {
           "text": "إنّ الله باق لا يغِيب.",
           "page": "9",
-          "origin": "transcription 82 (2/3)"
+          "origin": "gemini-4-argon p.9 l.9 (2/3)"
         },
         {
           "text": "إنّ الله قويّ لا يغلِبه شيء.",
           "page": "9",
-          "origin": "transcription 82 (3/3)"
+          "origin": "gemini-4-argon p.9 l.9 (3/3)"
         },
         {
           "text": "والكوكب ضَعِيف يغلِبه الصّبْح.",
           "page": "9",
-          "origin": "transcription 83"
+          "origin": "gemini-4-argon p.9 l.10"
         },
         {
           "text": "والقمر ضعيف تغلبه الشّمس.",
           "page": "9",
-          "origin": "transcription 84"
+          "origin": "gemini-4-argon p.9 l.11"
         },
         {
           "text": "والشّمس ضعيفة يغلبها اللّيل ويغلِبها الغَيم.",
           "page": "9",
-          "origin": "transcription 85"
+          "origin": "gemini-4-argon p.9 l.12"
         },
         {
           "text": "ولا ينصُرني الكَوْكَب لأنّه ضعيف.",
           "page": "9",
-          "origin": "transcription 86"
+          "origin": "gemini-4-argon p.9 l.13"
         },
         {
           "text": "ولا تنصرني الشّمس لأنّها ضعيفة.",
           "page": "9",
-          "origin": "transcription 87"
+          "origin": "gemini-4-argon p.9 l.14"
         },
         {
           "text": "وينصرني الله لأنّ الله حيّ لا يمُوت وباقٍ لا يغيب وقويّ لا يغلبه شيء.",
           "page": "9–10",
-          "origin": "transcription 88"
+          "origin": "gemini-4-argon p.9 l.15 + p.10 l.1"
         }
       ]
     },
@@ -588,28 +595,28 @@
           "text": "ربّي الله",
           "kind": "heading",
           "page": "10",
-          "origin": "transcription 89"
+          "origin": "gemini-4-argon p.10 l.2"
         },
         {
           "text": "وعرف إبراهيم أن الله ربّه لأنّ الله حيّ لا يموت، وأن الله باق لا يغيب، وأن الله قويّ لا يغلبه شيء.",
           "page": "10",
-          "origin": "transcription 90"
+          "origin": "gemini-4-argon p.10 l.3"
         },
         {
           "text": "وعرَف إبراهيم أنّ الله ربّ الكوكب، وأنّ الله رب القمر، وأنّ الله رب الشمس، وأنّ الله ربّ العالمين.",
           "page": "10",
-          "origin": "transcription 91"
+          "origin": "gemini-4-argon p.10 l.4"
         },
         {
           "text": "وهدى الله إبراهيم وجعله نبيّا وخَلِيلا.",
           "page": "10",
-          "origin": "transcription 92"
+          "origin": "gemini-4-argon p.10 l.5"
         },
         {
           "text": "وأمر الله إبراهيم أن يّدعُو قَومه ويمنعهم من عبادة الأصنام.",
           "page": "10",
-          "origin": "transcription 93",
-          "note": "يّدعُو kept as printed (a misprint)."
+          "origin": "gemini-4-argon p.10 l.6",
+          "note": "Likely misprint in يّدعُو (shadda on ي)."
         }
       ]
     },
@@ -622,50 +629,50 @@
           "text": "دعوة إبراهيم",
           "kind": "heading",
           "page": "10",
-          "origin": "transcription 94"
+          "origin": "gemini-4-argon p.10 l.7"
         },
         {
           "text": "ودعا إبراهيم قومه إلى الله ومنَعهم من عبادة الأصنام.",
           "page": "10",
-          "origin": "transcription 95"
+          "origin": "gemini-4-argon p.10 l.8"
         },
         {
           "text": "قال إبراهيم لقومه: ما تعبدون؟",
           "page": "10",
-          "origin": "transcription 96"
+          "origin": "gemini-4-argon p.10 l.9"
         },
         {
           "text": "﴿قَالُوا نَعْبُدُ أَصْنَامًا﴾",
           "page": "10",
           "quote": "الشعراء ٧١",
-          "origin": "transcription 97"
+          "origin": "gemini-4-argon p.10 l.10"
         },
         {
           "text": "قال إبراهيم: ﴿هَلْ يَسْمَعُونَكُمْ إِذْ تَدْعُونَ أَوْ يَنْفَعُونَكُمْ أَوْ يَضُرُّونَ قَالُوا بَلْ وَجَدْنَا آبَاءَنَا كَذَٰلِكَ يَفْعَلُونَ﴾",
           "page": "10",
           "quote": "الشعراء ٧٢–٧٤",
-          "origin": "transcription 98"
+          "origin": "gemini-4-argon p.10 l.11"
         },
         {
           "text": "قال إبراهيم: فأنا لا أعبد هذه الأصنام، بل أنا عدوّ لهذه الأصنام.",
           "page": "10",
-          "origin": "transcription 99"
+          "origin": "gemini-4-argon p.10 l.12"
         },
         {
           "text": "أنا أعبد رب العالمين ﴿الَّذِي خَلَقَنِي فَهُوَ يَهْدِينِ وَالَّذِي هُوَ يُطْعِمُنِي وَيَسْقِينِ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ وَالَّذِي يُمِيتُنِي ثُمَّ يُحْيِينِ﴾",
           "page": "10–11",
           "quote": "الشعراء ٧٨–٨١",
-          "origin": "transcription 100"
+          "origin": "gemini-4-argon p.10 l.13 + p.11 l.1"
         },
         {
-          "text": "وإنّ الأَصْنام لا تخلُق ولا تهْدِي، وإنّها لا تُطعِم أَحَدا ولا تسقِي.",
+          "text": "وإنّ الأصْنام لا تخلُق ولا تهْدِي، وإنّها لا تُطعِم أَحَدا ولا تسقِي.",
           "page": "11",
-          "origin": "transcription 101"
+          "origin": "gemini-4-argon p.11 l.2"
         },
         {
           "text": "وإذا مرِض أحد فهي لا تشفِي، وإنّها لا تُمِيت أحدا ولا تُحْيِي.",
           "page": "11",
-          "origin": "transcription 102"
+          "origin": "gemini-4-argon p.11 l.3"
         }
       ]
     },
@@ -678,86 +685,91 @@
           "text": "أمام الملِك",
           "kind": "heading",
           "page": "11",
-          "origin": "transcription 103"
+          "origin": "gemini-4-argon p.11 l.4"
         },
         {
           "text": "كان في المدينة ملِك كبير جدّا، وظالم جدّا.",
           "page": "11",
-          "origin": "transcription 104 (1/2)"
+          "origin": "gemini-4-argon p.11 l.5 (1/2)"
         },
         {
           "text": "وكان النّاس يسجدون للملك.",
           "page": "11",
-          "origin": "transcription 104 (2/2)"
+          "origin": "gemini-4-argon p.11 l.5 (2/2)"
         },
         {
           "text": "وسمع الملك أنّ إبراهيم يسجد لله ولا يسجد لأحد.",
           "page": "11",
-          "origin": "transcription 105 (1/2)"
+          "origin": "gemini-4-argon p.11 l.6 (1/2)"
         },
         {
           "text": "فغضب الملك وطلَب إبراهيم وجاء إبراهيم وكان إبراهيم لا يخاف أحدا إلّا الله.",
           "page": "11",
-          "origin": "transcription 105 (2/2)"
+          "origin": "gemini-4-argon p.11 l.6 (2/2)"
         },
         {
           "text": "قال الملك: من ربّك يا إبراهيم؟",
           "page": "11",
-          "origin": "transcription 106"
+          "origin": "gemini-4-argon p.11 l.7"
         },
         {
           "text": "قال إبراهيم: ربّي الله.",
           "page": "11",
-          "origin": "transcription 107"
+          "origin": "gemini-4-argon p.11 l.8"
         },
         {
-          "text": "قال الملك: من الله يا إبراهيم؟",
+          "text": "قال الملِك: من الله يا إبراهيم؟",
           "page": "11",
-          "origin": "transcription 108"
+          "origin": "gemini-4-argon p.11 l.9"
         },
         {
           "text": "قال إبراهيم: ﴿الَّذِي يُحْيِي وَيُمِيتُ﴾",
           "page": "11",
           "quote": "البقرة ٢٥٨",
-          "origin": "transcription 109"
+          "origin": "gemini-4-argon p.11 l.10"
         },
         {
           "text": "قال الملك: ﴿قَالَ أَنَا أُحْيِي وَأُمِيتُ﴾",
           "page": "11",
           "quote": "البقرة ٢٥٨",
-          "origin": "transcription 110"
+          "origin": "gemini-4-argon p.11 l.11"
         },
         {
           "text": "ودعا الملِك رجلا وقتَله ودعا رجلا آخر وترَكه.",
           "page": "11",
-          "origin": "transcription 111"
+          "origin": "gemini-4-argon p.11 l.12"
         },
         {
           "text": "وقال: أنا أُحيي وأُميت، قتَلتُ رجلا وتركتُ رجلا.",
           "page": "12",
-          "origin": "transcription 112"
+          "origin": "gemini-4-argon p.12 l.1"
         },
         {
           "text": "وكان الملِك بليدا جدّا، وكَذلك كُلّ مُشْرِك.",
           "page": "12",
-          "origin": "transcription 113"
+          "origin": "gemini-4-argon p.12 l.2"
         },
         {
-          "text": "وأراد إبراهيم أن يّفهم الملك ويفهم قومه، فقال إبراهيم للملك: ﴿فَإِنَّ اللَّهَ يَأْتِي بِالشَّمْسِ مِنَ الْمَشْرِقِ فَأْتِ بِهَا مِنَ الْمَغْرِبِ﴾",
+          "text": "وأراد إبراهيم أن يّفهم الملك ويفهم قومه، فقال إبراهيم للملك:",
+          "page": "12",
+          "origin": "gemini-4-argon p.12 l.3",
+          "note": "Introduces the quotation in the next sentence; likely misprint in يّفهم (shadda on ي)."
+        },
+        {
+          "text": "﴿فَإِنَّ اللَّهَ يَأْتِي بِالشَّمْسِ مِنَ الْمَشْرِقِ فَأْتِ بِهَا مِنَ الْمَغْرِبِ﴾",
           "page": "12",
           "quote": "البقرة ٢٥٨",
-          "origin": "transcription 114",
-          "note": "يّفهم kept as printed (likely a misprint)."
+          "origin": "gemini-4-argon p.12 l.4"
         },
         {
           "text": "فتحيّر الملك وسكت.",
           "page": "12",
-          "origin": "transcription 115 (1/2)"
+          "origin": "gemini-4-argon p.12 l.5 (1/2)"
         },
         {
           "text": "وخجِل الملك وما وجَد جوابا.",
           "page": "12",
-          "origin": "transcription 115 (2/2)"
+          "origin": "gemini-4-argon p.12 l.5 (2/2)"
         }
       ]
     },
@@ -770,55 +782,55 @@
           "text": "دعوة الوالد",
           "kind": "heading",
           "page": "12",
-          "origin": "transcription 116"
+          "origin": "gemini-4-argon p.12 l.6"
         },
         {
           "text": "وأراد إبراهيم أن يدعو والده أيضا، فقال له: ﴿يَا أَبَتِ لِمَ تَعْبُدُ مَا لَا يَسْمَعُ وَلَا يُبْصِرُ وَلَا يُغْنِي عَنْكَ شَيْئًا﴾",
           "page": "12",
           "quote": "مريم ٤٢",
-          "origin": "transcription 117"
+          "origin": "gemini-4-argon p.12 l.7"
         },
         {
           "text": "ولِمَ تعبُد ما لا ينفع ولا يضر.",
           "page": "12",
-          "origin": "transcription 118"
+          "origin": "gemini-4-argon p.12 l.8"
         },
         {
           "text": "﴿يَا أَبَتِ لَا تَعْبُدِ الشَّيْطَانَ﴾",
           "page": "12",
           "quote": "مريم ٤٤",
-          "origin": "transcription 119"
+          "origin": "gemini-4-argon p.12 l.9"
         },
         {
           "text": "يا أبتِ!",
           "page": "12",
-          "origin": "transcription 120 (1/2)"
+          "origin": "gemini-4-argon p.12 l.10 (1/2)"
         },
         {
           "text": "اعبُدِ الرّحمن.",
           "page": "12",
-          "origin": "transcription 120 (2/2)"
+          "origin": "gemini-4-argon p.12 l.10 (2/2)"
         },
         {
           "text": "وغضِب والد إبراهيم وقال أنا أضرِبك، فاترُكني ولا تقُل شيئا.",
           "page": "12",
-          "origin": "transcription 121"
+          "origin": "gemini-4-argon p.12 l.11"
         },
         {
           "text": "وكان إبراهيم حليما، فقال لوالده: ﴿سَلَامٌ عَلَيْكَ﴾",
           "page": "12",
           "quote": "مريم ٤٧",
-          "origin": "transcription 122"
+          "origin": "gemini-4-argon p.12 l.12"
         },
         {
           "text": "وقال له: أنا أذهَب من هُنا وأدعو ربّي.",
           "page": "12",
-          "origin": "transcription 123"
+          "origin": "gemini-4-argon p.12 l.13"
         },
         {
           "text": "وتأسّف إبراهيم جدًّا وأراد أن يذهب إلى بلد آخر ويعبُد ربّه ويدعو النّاس إلى الله.",
           "page": "12",
-          "origin": "transcription 124"
+          "origin": "gemini-4-argon p.12 l.14"
         }
       ]
     },
@@ -831,82 +843,83 @@
           "text": "إلى مكة",
           "kind": "heading",
           "page": "13",
-          "origin": "transcription 125"
+          "origin": "gemini-4-argon p.13 l.1"
         },
         {
           "text": "وغضب قوم إبراهيم وغضب الملك وغضب والد إبراهيم.",
           "page": "13",
-          "origin": "transcription 126"
+          "origin": "gemini-4-argon p.13 l.2"
         },
         {
           "text": "وأراد إبراهيم أن يُسافِر إلى بلد آخر ويعبد فيه الله ويدعو النّاس إلى الله.",
           "page": "13",
-          "origin": "transcription 127"
+          "origin": "gemini-4-argon p.13 l.3"
         },
         {
           "text": "وخرج إبراهيم من بلده وودّع والده.",
           "page": "13",
-          "origin": "transcription 128"
+          "origin": "gemini-4-argon p.13 l.4"
         },
         {
           "text": "وقصد إبراهيم مكّة ومعه زَوْجه هاجَر.",
           "page": "13",
-          "origin": "transcription 129"
+          "origin": "gemini-4-argon p.13 l.5"
         },
         {
           "text": "وكانت مكّة ليس فيها عَشَب ولا شَجَر،",
           "page": "13",
-          "origin": "transcription 130"
+          "origin": "gemini-4-argon p.13 l.6"
         },
         {
           "text": "وكانت مكّة ليس فيها بِئْر ولا نَهْر.",
           "page": "13",
-          "origin": "transcription 131"
+          "origin": "gemini-4-argon p.13 l.7"
         },
         {
           "text": "وكانت مكّة ليس فيها حَيَوَان ولا بَشَر.",
           "page": "13",
-          "origin": "transcription 132"
+          "origin": "gemini-4-argon p.13 l.8"
         },
         {
           "text": "ووصَل إبراهيم إلى مكّة ونزل فيه.",
           "page": "13",
-          "origin": "transcription 133"
+          "origin": "gemini-4-argon p.13 l.9",
+          "note": "Printed فيه (masculine pronoun referring to مكة)."
         },
         {
           "text": "وترك إبراهيم زوجه هاجر وولده إسماعيل.",
           "page": "13",
-          "origin": "transcription 134"
+          "origin": "gemini-4-argon p.13 l.10"
         },
         {
           "text": "ولمّا أراد إبراهيم أن يذهب قالت زوجه هاجر: إلى أين يا سيّدي؟",
           "page": "13",
-          "origin": "transcription 135"
+          "origin": "gemini-4-argon p.13 l.11 (1/4)"
         },
         {
           "text": "أتترُكني هنا؟",
           "page": "13",
-          "origin": "transcription 136 (1/3)"
+          "origin": "gemini-4-argon p.13 l.11 (2/4)"
         },
         {
           "text": "أتتركني وليس هنا ماء ولا طعام؟",
           "page": "13",
-          "origin": "transcription 136 (2/3)"
+          "origin": "gemini-4-argon p.13 l.11 (3/4)"
         },
         {
           "text": "هل أمَرك الله بهذا؟",
           "page": "13",
-          "origin": "transcription 136 (3/3)"
+          "origin": "gemini-4-argon p.13 l.11 (4/4)"
         },
         {
           "text": "قال إبراهيم: نَعَم.",
           "page": "13",
-          "origin": "transcription 137"
+          "origin": "gemini-4-argon p.13 l.12"
         },
         {
           "text": "قالت هاجر: إِذًا لا يُضَيِّعُنا.",
           "page": "13",
-          "origin": "transcription 138"
+          "origin": "gemini-4-argon p.13 l.13"
         }
       ]
     },
@@ -919,32 +932,33 @@
           "text": "بئر زمزم",
           "kind": "heading",
           "page": "14",
-          "origin": "transcription 139"
+          "origin": "gemini-4-argon p.14 l.1"
         },
         {
           "text": "وعطِش إسماعيل مرّة وأرادت أُمّه أن تسقِيه ماء، ولكن أين الماء ومكّة ليس فيها بِئْر، ومكّة ليس فيها نَهْر.",
           "page": "14",
-          "origin": "transcription 140"
+          "origin": "gemini-4-argon p.14 l.2"
         },
         {
           "text": "وكانت هاجَر تطلب الماء وتجرِي من الصّفا إلى المروة ومن المروة إلى الصّفا.",
           "page": "14",
-          "origin": "transcription 141"
+          "origin": "gemini-4-argon p.14 l.3"
         },
         {
           "text": "ونصر الله هاجر ونصر إسماعيل فخلق لهما ماء وخرج الماء من الأرض وشرب إسماعيل وشربت هاجر وبقي الماء، فكان بئر زمزم.",
           "page": "14",
-          "origin": "transcription 142"
+          "origin": "gemini-4-argon p.14 l.4"
         },
         {
-          "text": "فبارك الله في زمزم وهذه هي البئر الّتي يشرَب منها النّاس في الحجّ ويأتون بماءِ زمزمَ إلى بَلَدهم.",
+          "text": "فبارك الله في زمزم وهذه هي البئر التّي يشرَب منها النّاس في الحجّ ويأتون بماءِ زمزمَ إلى بَلَدهم.",
           "page": "14",
-          "origin": "transcription 143"
+          "origin": "gemini-4-argon p.14 l.5",
+          "note": "Likely misprint in التّي (shadda on ت instead of ل)."
         },
         {
           "text": "هل شربت ماء زمزم؟",
           "page": "14",
-          "origin": "transcription 144"
+          "origin": "gemini-4-argon p.14 l.6"
         }
       ]
     },
@@ -957,93 +971,93 @@
           "text": "رؤيا إبراهيم",
           "kind": "heading",
           "page": "14",
-          "origin": "transcription 145"
+          "origin": "gemini-4-argon p.14 l.7"
         },
         {
           "text": "وعاد إبراهيم إلى مكّة بعد مُدَّة.",
           "page": "14",
-          "origin": "transcription 146"
+          "origin": "gemini-4-argon p.14 l.8"
         },
         {
           "text": "ولقي إسماعيل ولقي هاجر وفرِح إبراهيم بولده إسماعيل.",
           "page": "14",
-          "origin": "transcription 147 (1/3)"
+          "origin": "gemini-4-argon p.14 l.9 (1/3)"
         },
         {
           "text": "وكان إسماعيل ولدا صغيرا، يجري ويلعَب ويخرُج مع والده.",
           "page": "14",
-          "origin": "transcription 147 (2/3)"
+          "origin": "gemini-4-argon p.14 l.9 (2/3)"
         },
         {
           "text": "وكان إبراهيم يُحِبّ إسماعيل جدّا.",
           "page": "14",
-          "origin": "transcription 147 (3/3)"
+          "origin": "gemini-4-argon p.14 l.9 (3/3)"
         },
         {
           "text": "وذات ليلة رأى إبراهيم في المنام أنّه يذبح إسماعيل.",
           "page": "15",
-          "origin": "transcription 148 (1/2)"
+          "origin": "gemini-4-argon p.15 l.1 (1/2)"
         },
         {
           "text": "وكان إبراهيم نبيّا صادقا، وكان منامه مناما صادقا وكان إبراهيم خليل الله، فأراد أن يفعل ما أمره الله في المنام.",
           "page": "15",
-          "origin": "transcription 148 (2/2)"
+          "origin": "gemini-4-argon p.15 l.1 (2/2)"
         },
         {
           "text": "وقال إبراهيم لإسماعيل ﴿إِنِّي أَرَىٰ فِي الْمَنَامِ أَنِّي أَذْبَحُكَ فَانْظُرْ مَاذَا تَرَىٰ قَالَ يَا أَبَتِ افْعَلْ مَا تُؤْمَرُ سَتَجِدُنِي إِنْ شَاءَ اللَّهُ مِنَ الصَّابِرِينَ﴾",
           "page": "15",
           "quote": "الصافات ١٠٢",
-          "origin": "transcription 149"
+          "origin": "gemini-4-argon p.15 l.2"
         },
         {
-          "text": "وأخذ إبراهيم إسماعيل معه وأخذ سِكِّيْنا.",
+          "text": "وأخذ إبراهيم إسماعيل معه وأخذ سِكِّينا.",
           "page": "15",
-          "origin": "transcription 150"
+          "origin": "gemini-4-argon p.15 l.3"
         },
         {
           "text": "ولمّا بلغ إبراهيم مِنًى أراد أن يذبح إسماعيل.",
           "page": "15",
-          "origin": "transcription 151"
+          "origin": "gemini-4-argon p.15 l.4"
         },
         {
           "text": "واضْطَجَع إسماعيل على الأرض.",
           "page": "15",
-          "origin": "transcription 152"
+          "origin": "gemini-4-argon p.15 l.5"
         },
         {
           "text": "وأراد إبراهيم أن يذبح فوضع السّكّين على حُلْقُوم إسماعيل.",
           "page": "15",
-          "origin": "transcription 153"
+          "origin": "gemini-4-argon p.15 l.6"
         },
         {
           "text": "ولكنّ الله يُحِبّ أن يرى هل يفعَل خليله ما يأمُره، وهل يُحِبّ الله أكثر أو يُحِبّ ابْنه أكثر.",
           "page": "15",
-          "origin": "transcription 154"
+          "origin": "gemini-4-argon p.15 l.7"
         },
         {
           "text": "ونجَح إبراهيم في الامتحان.",
           "page": "15",
-          "origin": "transcription 155"
+          "origin": "gemini-4-argon p.15 l.8"
         },
         {
-          "text": "فأرسل الله جِبْرَئِيْل بكَبْش من الجنّة، وقال: اذبَح هذا ولا تذبح إسماعيل.",
+          "text": "فأرسل الله جِبْرَئِيل بكَبْش من الجنّة، وقال: اذبَح هذا ولا تذبح إسماعيل.",
           "page": "15",
-          "origin": "transcription 156"
+          "origin": "gemini-4-argon p.15 l.9"
         },
         {
           "text": "وأَحَبّ الله عَمَل إبراهيم فأمر المسلمين بالذَّبْح في عيد الأَضْحَى.",
           "page": "15",
-          "origin": "transcription 157"
+          "origin": "gemini-4-argon p.15 l.10"
         },
         {
           "text": "صلّى الله على إبراهيم الخليل وسلّم.",
           "page": "16",
-          "origin": "transcription 158"
+          "origin": "gemini-4-argon p.16 l.1"
         },
         {
           "text": "وصلّى الله على ابنه إسماعيل وسلّم.",
           "page": "16",
-          "origin": "transcription 159"
+          "origin": "gemini-4-argon p.16 l.2"
         }
       ]
     },
@@ -1056,83 +1070,83 @@
           "text": "الكعبة",
           "kind": "heading",
           "page": "16",
-          "origin": "transcription 160"
+          "origin": "gemini-4-argon p.16 l.3"
         },
         {
           "text": "وذهب إبراهيم وعاد بعد ذلك وأراد أن يبْنِي بيتا لله.",
           "page": "16",
-          "origin": "transcription 161 (1/2)"
+          "origin": "gemini-4-argon p.16 l.4 (1/2)"
         },
         {
           "text": "وكانت البُيُوت كثيرة، وما كان بيت لله يعبدون فيه الله.",
           "page": "16",
-          "origin": "transcription 161 (2/2)"
+          "origin": "gemini-4-argon p.16 l.4 (2/2)"
         },
         {
           "text": "وأراد إسماعيل أن يبني بيتا لله مع والده.",
           "page": "16",
-          "origin": "transcription 162"
+          "origin": "gemini-4-argon p.16 l.5"
         },
         {
           "text": "ونقَل إبراهيم وإسماعيل الحجارة من الجِبال.",
           "page": "16",
-          "origin": "transcription 163"
+          "origin": "gemini-4-argon p.16 l.6"
         },
         {
           "text": "وكان إبراهيم يبني الكعبة بِيَدِه، وكان إسماعيل يبني الكعبة بيده.",
           "page": "16",
-          "origin": "transcription 164"
+          "origin": "gemini-4-argon p.16 l.7"
         },
         {
           "text": "وكان إبراهيم يذكُر الله ويدعو.",
           "page": "16",
-          "origin": "transcription 165"
+          "origin": "gemini-4-argon p.16 l.8"
         },
         {
           "text": "وكان إسماعيل يذكر الله ويدعو.",
           "page": "16",
-          "origin": "transcription 166"
+          "origin": "gemini-4-argon p.16 l.9"
         },
         {
           "text": "﴿رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ﴾",
           "page": "16",
           "quote": "البقرة ١٢٧",
-          "origin": "transcription 167"
+          "origin": "gemini-4-argon p.16 l.10"
         },
         {
           "text": "وتقبّل الله من إبراهيم وإسماعيل وبارك في الكعبة.",
           "page": "16",
-          "origin": "transcription 168 (1/2)"
+          "origin": "gemini-4-argon p.16 l.11 (1/2)"
         },
         {
           "text": "نحن نتوجّه إلى الكَعْبَة في كلّ صلاة.",
           "page": "16",
-          "origin": "transcription 168 (2/2)"
+          "origin": "gemini-4-argon p.16 l.11 (2/2)"
         },
         {
           "text": "ويُسَافِر المسلمون إلى الكعبة في أيّام الحجّ ويطوفون بالكعبة ويُصَلُّون عِنْدها.",
           "page": "16",
-          "origin": "transcription 169"
+          "origin": "gemini-4-argon p.16 l.12"
         },
         {
           "text": "بارك الله في الكعبة وتقبّل من إبراهيم وإسماعيل.",
           "page": "16",
-          "origin": "transcription 170"
+          "origin": "gemini-4-argon p.16 l.13"
         },
         {
           "text": "صلّى الله على إبراهيم وسلّم.",
           "page": "17",
-          "origin": "transcription 171"
+          "origin": "gemini-4-argon p.17 l.1"
         },
         {
           "text": "وصلّى الله على إسماعيل وسلّم.",
           "page": "17",
-          "origin": "transcription 172"
+          "origin": "gemini-4-argon p.17 l.2"
         },
         {
           "text": "وصلّى الله على محمد وسلّم.",
           "page": "17",
-          "origin": "transcription 173"
+          "origin": "gemini-4-argon p.17 l.3"
         }
       ]
     },
@@ -1145,62 +1159,62 @@
           "text": "بيت المقدس",
           "kind": "heading",
           "page": "17",
-          "origin": "transcription 174"
+          "origin": "gemini-4-argon p.17 l.4"
         },
         {
           "text": "وكان لإبراهيم زَوج أُخْرَى اسمها سَارَة.",
           "page": "17",
-          "origin": "transcription 175"
+          "origin": "gemini-4-argon p.17 l.5"
         },
         {
           "text": "وكان لإبراهيم ولد آخر من سارة، اسمه إسحاق.",
           "page": "17",
-          "origin": "transcription 176"
+          "origin": "gemini-4-argon p.17 l.6"
         },
         {
           "text": "وسكن إبراهيم في الشّام وسكن إسحاق.",
           "page": "17",
-          "origin": "transcription 177"
+          "origin": "gemini-4-argon p.17 l.7"
         },
         {
           "text": "وبنى إسحاق بيتا لله في الشّام كما بنى أبوه وأخوه بيتا لله في مكة.",
           "page": "17",
-          "origin": "transcription 178"
+          "origin": "gemini-4-argon p.17 l.8"
         },
         {
           "text": "وهذا المسجد الّذي بناه إسحاق في الشّام هو بيت المقدس.",
           "page": "17",
-          "origin": "transcription 179"
+          "origin": "gemini-4-argon p.17 l.9"
         },
         {
           "text": "وهو المسجد الأَقْصَى الّذي بارَك الله حَوْله وبارك الله في أولاد إسحاق كما بارك في أولاد إسماعيل.",
           "page": "17",
-          "origin": "transcription 180"
+          "origin": "gemini-4-argon p.17 l.10"
         },
         {
           "text": "وكان فيهم أَنْبِيَاء ومُلُوك.",
           "page": "17",
-          "origin": "transcription 181"
+          "origin": "gemini-4-argon p.17 l.11"
         },
         {
           "text": "وكان لإسحاق ولد اسمه يعقوب وكان نبيّا.",
           "page": "17",
-          "origin": "transcription 182"
+          "origin": "gemini-4-argon p.17 l.12"
         },
         {
           "text": "وكان يعقوب له اثنا عَشَرَ ولدا، منهم يوسف بن يعقوب.",
           "page": "17",
-          "origin": "transcription 183 (1/2)"
+          "origin": "gemini-4-argon p.17 l.13 (1/2)"
         },
         {
           "text": "ويوسف له قِصَّة عجيبة في القرآن.",
           "page": "17",
-          "origin": "transcription 183 (2/2)"
+          "origin": "gemini-4-argon p.17 l.13 (2/2)"
         },
         {
           "text": "وإليك هذه القصّة.",
           "page": "17",
-          "origin": "transcription 184"
+          "origin": "gemini-4-argon p.17 l.14"
         }
       ]
     }

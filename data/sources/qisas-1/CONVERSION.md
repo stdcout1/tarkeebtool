@@ -6,9 +6,13 @@
   with chapter, page and verse in a free-text `reference`. It was moved from
   `data/books/qisas-1-ibrahim.json` on 2026-11-27 and is still the OCR scorer's reference
   (`data/ocr/OCR.md`), though nobody has verified it: it is not a ground truth. It is no longer seeded.
-- **Structured** (seeded): `data/books/qisas/book.json` and `data/books/qisas/01-ibrahim.json`,
-  in the book format of `docs/book-format.md`. The conversion was done by an AI assistant on 2026-11-27.
+- **Structured** (seeded until 2026-11-27): `data/books/qisas/01-ibrahim.json`, in the book
+  format of `docs/book-format.md`. The conversion was done by an AI assistant on 2026-11-27.
   A throwaway script laid out the scaffold and checked that every split rejoins to its line.
+- **Replaced** (user, 2026-11-27): the seeded chapter is now the AI pipeline's own reading of the
+  page images (`npm run books:ai`, `data/ai/qisas/01-ibrahim/`), not this conversion. This file
+  describes the old chapter, which is in git history: `git show 4b1d591:data/books/qisas/01-ibrahim.json`.
+  Its positions below are the old ones.
 
 ## What changed, and what didn't
 
@@ -67,7 +71,7 @@ Line in the transcription → position in the book: text.
 
 ## Redoing it
 
-The structured files are now the source of the book. Edit them, not the transcription; run
-`npm run books:check` before seeding. The AI pipeline (`npm run books:ai`, `docs/book-format.md`)
-writes the same format, one story per chapter file; its reading of this story is in
-`data/ai/qisas/01-ibrahim/`. See `docs/book-format.md`.
+The seeded chapter now comes from the AI pipeline (`npm run books:ai`, `docs/book-format.md`),
+which writes the same format, one story per chapter file; its working files and review list are
+in `data/ai/qisas/01-ibrahim/`. To change the text, edit `data/books/qisas/01-ibrahim.json` and
+run `npm run books:check` before seeding; a rerun of the pipeline would overwrite hand edits.

@@ -50,10 +50,10 @@ Both start with `"$schema"` (optional, for editors) and `"format"`.
   "sections": [
     {
       "key": "1", "num": "1.1",
-      "titleAr": "بائعِ الأَصْنام",     // no "title": English only from the source or a person
+      "titleAr": "بائِع الأَصْنام",     // no "title": English only from the source or a person
       "sentences": [
-        { "text": "بائعِ الأَصْنام", "kind": "heading", "page": "4", "origin": "transcription 3" },
-        { "text": "قَبْل أيّام كَثيرة كثيرة جِدّا.", "page": "4", "origin": "transcription 4" }
+        { "text": "بائِع الأَصْنام", "kind": "heading", "page": "4", "origin": "gemini-4-argon p.4 l.1" },
+        { "text": "قَبْل أيّام كَثيرة كثيرة جِدّا.", "page": "4", "origin": "gemini-4-argon p.4 l.2" }
       ]
     }
   ]
@@ -114,7 +114,7 @@ printed line that holds several.
 | `quote` | Where a quotation comes from: `"الأنبياء ٥٩"`. |
 | `reference` | A free-text locator used as is, instead of one built from `page` and `quote`. |
 | `analysis` | A worked analysis to start from: a file in `docs/tarkib-spec/examples`. |
-| `origin` | Provenance: where the entry came from (`"transcription 42 (1/2)"`, `"p. 6 line 3"`). |
+| `origin` | Provenance: where the entry came from (`"gemini-4-argon p.6 l.9 (1/2)"`, `"transcription 42"`). |
 | `note` | An editorial note; not shown to learners. |
 
 Unknown fields are refused, so a typo can't slip through.
@@ -143,7 +143,7 @@ the gitignored `.env`, and poppler from the devenv shell.
 
 ```sh
 npm run books:ai -- <pdf> data/books/<slug>/<NN-name>.json [options]
-npm run books:ai -- "research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf" data/books/qisas/01-ibrahim.json --scratch
+npm run books:ai -- "research/Qisas Story 1 Sayyiduna Ibrahim (AS).pdf" data/books/qisas/01-ibrahim.json
 ```
 
 The second argument is the file to write: a chapter file in a book folder. Its folder names the

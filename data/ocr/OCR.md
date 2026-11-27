@@ -141,9 +141,9 @@ nothing about GPU speed, which was not measured. A 2B model should run a page in
   brackets. Printed page = PDF page + 2.
 - **Ground truth:** `data/sources/qisas-1/transcription.json` (until 2026-11-27
   `data/books/qisas-1-ibrahim.json`), 184 lines transcribed from the page images by an AI assistant (165 prose,
-  19 with a Qurʾānic quotation). The seeded book is now its structured form,
-  `data/books/qisas/` (`data/sources/qisas-1/CONVERSION.md`); OCR is still scored per line
-  against the transcription.
+  19 with a Qurʾānic quotation). The seeded chapter was its structured form until 2026-11-27,
+  and is now the AI pipeline's reading (`data/ai/qisas/01-ibrahim/`); OCR is still scored per
+  line against the transcription.
 - **Systems:**
   - `pdftext`: `pdftotext -layout` per page.
   - `tesseract`: Tesseract 5.5.2, `-l ara --psm 6`, 200 DPI images.

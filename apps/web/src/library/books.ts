@@ -23,7 +23,7 @@ export const openAt = (b: Pick<BookSummary, 'position'>) => b.position ?? 1;
 
 type Counts = Pick<BookSummary, 'doneCount' | 'startedCount' | 'sentenceCount'>;
 
-/** "Not started", "Started", "12 of 207 done", "Complete". */
+/** "Not started", "Started", "12 of 208 done", "Complete". */
 export function statusText(b: Counts) {
   if (b.sentenceCount > 0 && b.doneCount === b.sentenceCount) return 'Complete';
   if (b.doneCount > 0) return `${b.doneCount} of ${b.sentenceCount} done`;

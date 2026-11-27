@@ -295,7 +295,7 @@ describe('the seeded books', () => {
     if (!r.ok) throw new Error(r.issues.map((i) => `${i.path}: ${i.message}`).join('\n'));
     const story = r.book.contents.chapters[0];
     expect(story?.sections).toHaveLength(17);
-    expect(story?.sections[1]?.titleAr).toBe('بائعِ الأَصْنام');
+    expect(story?.sections[1]?.titleAr).toBe('بائِع الأَصْنام');
     // English titles are left blank until a person writes them (user, 2026-11-27).
     expect(r.book.title).toBeNull();
     expect(r.book.titleAr).toBe('قصص النبيين');
@@ -309,7 +309,7 @@ describe('the seeded books', () => {
     // The title page's two lines, then every part's heading as its first sentence.
     const headings = r.book.sentences.filter((x) => x.kind === 'heading').map((x) => x.position);
     expect(headings).toEqual([1, 2, ...(story?.sections.slice(1).map((x) => x.from) ?? [])]);
-    // One sentence per entry: the 184 transcribed lines, with 18 of them split.
-    expect(r.book.sentences).toHaveLength(207);
+    // One sentence per entry: the AI pipeline's 186 paragraphs, split into 208 sentences.
+    expect(r.book.sentences).toHaveLength(208);
   });
 });

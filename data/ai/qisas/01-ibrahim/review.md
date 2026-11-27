@@ -1,4 +1,4 @@
-# Review: data/ai/qisas/01-ibrahim/book/01-ibrahim.json
+# Review: data/books/qisas/01-ibrahim.json
 
 From `Qisas Story 1 Sayyiduna Ibrahim (AS).pdf`, by `google/gemini-4-argon`. Nothing here was checked by a person. Each page was
 read twice, independently; every line the readings disagree on is below, with what the model

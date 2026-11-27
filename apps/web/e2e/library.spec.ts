@@ -34,7 +34,7 @@ test('Library → Qiṣaṣ → contents → another book → Library → vocab 
   const cont = p.getByRole('region', { name: 'Continue reading' });
   await expect(cont.getByText('Start here')).toBeVisible();
   await expect(cont.getByText('قصص النبيين')).toBeVisible();
-  await expect(cont.getByText('0 of 207 sentences done')).toBeVisible();
+  await expect(cont.getByText('0 of 208 sentences done')).toBeVisible();
   for (const title of ['قصص النبيين', 'Spec examples', 'Practice sentences'])
     await expect(p.getByRole('link', { name: new RegExp(title) }).last()).toBeVisible();
   await shot(p, 'library-new');

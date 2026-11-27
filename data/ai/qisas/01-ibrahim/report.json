@@ -6,7 +6,7 @@
     "adjudicate": "f4310c198675",
     "structure": "fbd2fba2aaa7"
   },
-  "output": "data/ai/qisas/01-ibrahim/book/01-ibrahim.json",
+  "output": "data/books/qisas/01-ibrahim.json",
   "pages": [
     {
       "pdfPage": 1,

@@ -568,10 +568,16 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
   - Working files are committed under `data/ai/<slug>/<chapter>/`; page images never are.
 - **`poppler-utils` is in devenv** (asked and approved): `pdftoppm`, `pdfinfo`, `pdftotext`.
   `packages/db` gains `vitest` (same version as the other workspaces) for the pipeline's tests.
-- **Qiṣaṣ story 1 ran side by side**, as the scratch book `qisas-ai` (`--scratch`; under
-  `data/ai/`, not seeded; imported into this branch's worktree database only). Nothing in
-  `data/books/qisas/` was replaced: whether to is the user's call, after `review.md`. Results:
+- **Qiṣaṣ story 1 ran side by side** first, as the scratch book `qisas-ai` (`--scratch`; under
+  `data/ai/`, not seeded; imported into this branch's worktree database only). Results:
   `data/ai/qisas/01-ibrahim/RESULTS.md`.
+- **Then the AI chapter replaced the old one** (user, 2026-11-27), before `review.md` is worked
+  through: `data/books/qisas/01-ibrahim.json` is the pipeline's output, 208 sentences. Why: both
+  texts are AI-made, and wherever they differed and the page was checked, the pipeline matched
+  the page. The verse after `للملك:` stays its own sentence, so positions 128–207 became 129–208
+  (87 positions changed: 3, 7, 47, 64, 112, 121 and 127–207); the importer refuses that on any
+  database where a learner has work on one of them. The old chapter is
+  in git history (`4b1d591`); the scratch book is gone.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
@@ -607,7 +613,7 @@ structure Qiṣaṣ properly and set up a format for importing structured storie
 | G28 مَن الشرطية | Closed in the spec | — |
 | G29 school disputes as flags | As in the registry | Authority-level provenance |
 | G30 paywalled works | — | SPEC §20 items 3–9 |
-| G31 PDF import | AI pipeline `npm run books:ai`: page images only, two Gemini readings per page plus adjudication, completeness checks, a split-only structure check, a review list, then the import check; Qiṣaṣ story 1 run side by side (`data/ai/qisas/01-ibrahim/RESULTS.md`). No text in the repo is verified by a person | A person works through each chapter's `review.md` before its text replaces curated text; a proofreading UI with the page image beside the text; prefer publisher source files |
+| G31 PDF import | AI pipeline `npm run books:ai`: page images only, two Gemini readings per page plus adjudication, completeness checks, a split-only structure check, a review list, then the import check; Qiṣaṣ story 1 made by it and seeded (`data/ai/qisas/01-ibrahim/RESULTS.md`). No text in the repo is verified by a person | A person works through each chapter's `review.md` (story 1's is still open); a proofreading UI with the page image beside the text; prefer publisher source files |
 | G32 Urdu narrative | English only (as narrate.py) | Needs the Urdu Ḥall-e-Tarkīb |
 | G33 copyrighted examples | ex06–ex08 kept out of the seeded books; Qiṣaṣ committed in data/books at the user's request | Rights check before shipping any of them |
 

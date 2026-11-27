@@ -91,7 +91,7 @@ describe('books: Library and contents', () => {
       [...all.map((b) => b.sortOrder)].sort((a, b) => a - b),
     );
     expect(all[0]?.slug).toBe(SLUG);
-    expect(all.find((b) => b.slug === 'qisas')?.sentenceCount).toBe(207);
+    expect(all.find((b) => b.slug === 'qisas')?.sentenceCount).toBe(208);
     const b = await mine();
     expect(b).toMatchObject({ shortTitle: 'Test', sentenceCount: 3, doneCount: 0, position: null });
     expect(b.contents?.chapters[0]?.sections.map((s) => [s.from, s.to])).toEqual([

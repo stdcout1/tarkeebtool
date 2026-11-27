@@ -89,7 +89,7 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
   `editor/`, `render/` (SVG), `vocab/`, `ui/`, `styles/tokens.css` (the only place values live).
 - `data/books/` — the seeded books, in the structured format `tarkeeb-book/1`
   (`docs/book-format.md`): a `<slug>.json`, or a `<slug>/` folder with `book.json` and one file
-  per chapter (Qiṣaṣ: `data/books/qisas/`). Positions come from reading order and are identity;
+  per chapter (Qiṣaṣ: `data/books/qisas/`; story 1 made by the AI pipeline, not proofread). Positions come from reading order and are identity;
   the importer refuses to move learners' work. A sentence may name a spec example as its
   starting analysis.
 - `data/sources/` — original transcriptions, kept and not seeded (Qiṣaṣ story 1:
