@@ -11,7 +11,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "test": "vitest run",
     "registry": "node scripts/build-registry.ts",
-    "bench": "vitest bench --run --reporter=verbose"
+    "bench": "vitest bench --run --reporter=verbose",
+    "graph": "tsx scripts/grammar-graph.ts"
   },
   "dependencies": {
     "immer": "^11.2.10",
@@ -20,6 +21,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "elkjs": "^0.12.2",
+    "tsx": "^4.23.15",
     "vitest": "^5.1.1",
     "yaml": "^2.9.1"
   }

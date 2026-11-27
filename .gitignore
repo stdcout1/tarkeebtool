@@ -37,3 +37,5 @@ CLAUDE.local.md
 .claude/settings.local.json
 # benchmark JSON output (npm run bench -- --reporter=json --outputFile=bench.json)
 bench.json
+# generated SVGs (npm run graph)
+docs/grammar-graph/

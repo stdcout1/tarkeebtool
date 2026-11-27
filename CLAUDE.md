@@ -16,6 +16,8 @@ motion system: `docs/HANDOFF-labelling-flow.md`. Decision log: `docs/decisions.m
 - `npm run db:generate` → review SQL → `npm run db:migrate` · `db:seed` · `db:studio`
 - Single workspace: `npm run test -w @tarkeeb/core`
 - `npm run bench` — the canonical benchmark (core hot paths on the eight spec examples)
+- `npm run graph` — SVG graphs of the grammar registry into `docs/grammar-graph/` (`--embed-fonts`,
+  `--only grammar|overview|constructions`, `--out <dir>`)
 - `workmux add <branch>` — a parallel worktree + tmux window (see "Parallel worktrees")
 - E2E: `npm run e2e -w @tarkeeb/web` — starts its own API (:8788) and web (:5174) on the test
   database (`TEST_DATABASE_URL`, `tarkeebtool_test`; migrated, seeded and emptied first), so it

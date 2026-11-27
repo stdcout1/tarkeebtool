@@ -447,6 +447,20 @@ commit; each phase adds its own line below as it lands.
   }) => bench.compare(…))`, the v5 API) over the eight spec examples — makeView, integrity on
   every view, the diagram scene, advisories, iʿrāb, narrative, and applyOp with integrity checks.
 
+## Grammar graph (user, 2026-11-26)
+
+- **`npm run graph`** (`packages/core/scripts/grammar-graph.ts`) draws the registry as SVG in
+  `docs/grammar-graph/`: `grammar.svg` (construction → role slot → filler → word-class tree),
+  `overview.svg` (constructions → the categories their slots take) and one file per construction.
+  These are generated files and are not committed.
+- Layout is **elkjs 0.12** (devDependency of core, used under EPL-2.0; user's choice). It is pure
+  JS: graphviz is not in devenv, and a hand-rolled layout would tangle ~460 edges.
+- **The drawing is kept acyclic.** Constructions are grouped by the category they fill, and
+  a role that accepts a construction points to a reference node instead of back to it. Each
+  layer then reads as a column, right to left.
+- The script runs under **tsx** (now a devDependency of core). Plain node can't import
+  `registry/index.ts`, because its JSON import has no import attribute.
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·
