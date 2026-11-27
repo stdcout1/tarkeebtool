@@ -61,7 +61,8 @@ Production migrates with drizzle-orm's migrator (`packages/db/src/migrate.ts`,
      workflow doesn't build it again.
 3. **First rollout.** The server can't point at a package that isn't on GitHub yet, so:
    1. Merge into `master` here and push. The workflow fails at the bump step, because server
-      `master` has no `tarkeeb` input yet. This is expected, once.
+      `master` has no `tarkeeb` input yet. This is expected, once. (The first rollout, run
+      27 Nov 2026, predates this check: there the step passed without doing anything.)
    2. In the server clone, on the branch with the tarkeeb commit: run `nix flake update tarkeeb`,
       commit `flake.lock`, merge into `master` and push. The server's workflow deploys.
    3. From then on, every push here deploys itself.

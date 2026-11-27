@@ -91,6 +91,11 @@ jobs:
             git fetch origin master
             git reset --hard origin/master
             nix flake update tarkeeb
+            # `nix flake update` only warns about an input the flake doesn't have.
+            if ! jq -e '.nodes.root.inputs.tarkeeb' flake.lock > /dev/null; then
+              echo "::error::stdcout1/server has no tarkeeb input (apps/tarkeeb.nix, docs/deployment.md)"
+              exit 1
+            fi
             if git diff --quiet flake.lock; then
               echo "The server already points at this commit."
               exit 0
