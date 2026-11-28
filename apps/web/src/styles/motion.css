@@ -6,6 +6,7 @@
   --dur-fast: 100ms; /* exits, selection ring, switch, key selection */
   --dur-normal: 200ms; /* most enters, step changes, chips, lines, tabs */
   --dur-moderate: 300ms; /* label landing, card growth, glide, notes card, modal */
+  --dur-brisk: 150ms; /* phones: the action bar (and later a sheet) sliding away (mobile §5) */
 
   /* easing */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* moving between states */
@@ -143,6 +144,13 @@
   animation: toast-in var(--dur-normal) var(--ease-enter) both;
 }
 [data-motion="toast"][data-state="exit"] {
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
+}
+/* The picking chip on phones (mobile §5 row 50): rises in, fades out. */
+[data-motion="chip"][data-state="enter"] {
+  animation: rise var(--dur-normal) var(--ease-enter) both;
+}
+[data-motion="chip"][data-state="exit"] {
   animation: fade-out var(--dur-fast) var(--ease-exit) both;
 }
 
@@ -314,6 +322,7 @@ tr[data-exit] > td > * {
     --dur-fast: 0ms;
     --dur-normal: 0ms;
     --dur-moderate: 0ms;
+    --dur-brisk: 0ms;
     --stagger: 0ms;
     --advance-pause: 0ms;
   }

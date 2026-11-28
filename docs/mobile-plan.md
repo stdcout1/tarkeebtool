@@ -73,18 +73,28 @@ passing.
 - [x] **1d** `docs/HANDOFF-mobile.md`. The user's answers to its six questions are in its §2a
   (items 6–11).
 
-### Phase 2: Chrome on phones (M) — worktree from `mobile-ui`
+### Phase 2: Chrome on phones (M) — worktree from `mobile-ui` — done (branch `mobile-chrome`)
 
-- **2a** A slim top bar: ‹ · title ▾ (Contents) · › and a ⋯ menu (Notes, Inspector, Relations,
-  readings, Export, Vocab, Library, Info, Settings). The type switch and Role ▾ leave the bar; the
-  sheet does their job.
-- **2b** A bottom action bar in thumb reach: Split · Group · Relate · Implicit · Erase · Undo ·
-  Redo, 48 px targets, still one-shot. It hides under a sheet or the keyboard.
-  `viewport-fit=cover` and safe-area padding arrive with it.
-- **2c** The corner buttons fold into ⋯ on compact.
-- **2d** The card header reflows; outside NORMAL the mode pill becomes a chip above the action bar
-  ("VISUAL (2) · Group · Cancel").
-- **2e** Library, vocab (table → cards), My terms, What's new and sign-in designed at 360 px.
+The phone chrome shows when the screen is compact, or short with touch (`usePhone()`, decisions.md).
+
+- [x] **2a** A slim top bar (`AppBar` in `editor/Toolbar.tsx`; 56 px, 48 on its side): ‹ · title ▾
+  (Contents) · › (filled with a ring when complete) · ⋯ (`editor/MoreMenu.tsx`: Notes, Inspector,
+  Relations, Reading, Export, Vocab bank, Library, How it works, Settings; a popover across the
+  width until phase 4's sheet). The type switch and Role ▾ leave the bar; the sheet does their job.
+- [x] **2b** A bottom action bar in thumb reach (`editor/ActionBar.tsx`): Split · Group · Relate ·
+  Implicit · Erase · Undo · Redo, 56 px buttons, still one-shot (a second tap puts a waiting tool
+  down). It slides away while a menu is open (row 49; `--dur-brisk`). On its side (short + touch) it
+  is a rail at the right edge and stays. `viewport-fit=cover` and safe-area padding arrived with it.
+- [x] **2c** The corner buttons fold into ⋯ on a phone (`CornerControls` draws nothing there;
+  `SettingsPanel` is shared).
+- [x] **2d** The card header reflows (title and counts, then the status; one row on its side); the
+  pill, readings, notes on fit, Relations and Export leave it. Outside NORMAL the pill becomes the
+  chip above the action bar (`ModeChip` in `editor/ModePill.tsx`): "PICKING (2) · Preset… · Cancel
+  · Group them", or the mode's text and Cancel in relate, fill and hints.
+- [x] **2e** Vocab (table → cards, the banks as three segments, an entry opens under its card), My
+  terms (one column, rows stacked), the Library's bar (two rows), What's new and sign-in at 360 px;
+  every tap target on them at least 44 px (`e2e/phone/pages.spec.ts`).
+- [x] The iPad (wide and coarse): the toolbar in two rows (§3e); Role ▾ and the Vocab label go.
 
 ### Phase 3: The diagram at phone width (L, `packages/core`) — worktree from `mobile-ui`
 

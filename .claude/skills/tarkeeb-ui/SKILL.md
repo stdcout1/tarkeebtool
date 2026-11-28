@@ -110,6 +110,11 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
 - **Cards and panels** (inspector, notes, a vocab entry, the term form): `data-own-keys` (no
   editor shortcut fires inside, only Ctrl/⌘ undo/redo); Esc leaves a field, then closes, and focus
   goes back to the opener (`ui/focus.ts` `useOpener` / `giveBack` / `panelEscape`).
+- **On a phone** (`usePhone()`: compact, or short with touch; `docs/HANDOFF-mobile.md` §3a): the
+  toolbar is the app bar (`AppBar` in `Toolbar.tsx`: ‹ · title ▾ · › · ⋯ `MoreMenu.tsx`), the tools
+  are the action bar (`ActionBar.tsx`, a rail at the right edge on its side), the pill is the chip
+  above it (`ModeChip`), and the corner controls are not drawn (they are in ⋯). On a wide touch
+  screen (iPad) the toolbar is two rows.
 - **Corner controls** (bottom-left, fixed): Library (link to `/`), Info (modal: steps, keys, colour key) and Settings
   (popover above the gear; Suggestions switch, off by default, kept in localStorage — it gates
   the spec's only suggestions: مقدم/مؤخر from word order, shown in the inspector; My terms; and,

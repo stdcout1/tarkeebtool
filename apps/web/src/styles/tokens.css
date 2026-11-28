@@ -162,6 +162,18 @@
   /* What's new (2026-11-27; see docs/decisions.md) */
   --measure-prose: 720px; /* a column of running English text */
 
+  /* Phones (docs/HANDOFF-mobile.md §3a, §3d; 2026-11-27) */
+  --size-app-bar: 56px;
+  --size-app-bar-short: 48px; /* on its side */
+  --size-action-bar: 72px; /* the bottom bar's height, and the rail's width on its side */
+  --size-action: 56px; /* one action bar button */
+  --size-action-rail: 46px; /* one rail button */
+  --radius-action: 10px;
+  --size-mode-chip: 56px; /* the picking chip above the action bar */
+  --size-menu-row: 56px; /* a row of the ⋯ menu */
+  --width-progress-sm: 88px; /* the card header's status bar */
+  --ring-gap: 3px; /* Next, complete: a gap in the bar's colour, then the ink ring */
+
   /* type scale: size / line-height */
   --text-caption: 600 12px / 16px var(--font-ui);
   --text-small: 400 14px / 20px var(--font-ui);

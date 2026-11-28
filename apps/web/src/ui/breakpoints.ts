@@ -38,3 +38,22 @@ export function useMedia(query: string): boolean {
 export const useCompact = () => useMedia(MEDIA.compact);
 export const useShort = () => useMedia(MEDIA.short);
 export const useTouch = () => useMedia(MEDIA.touch);
+
+/**
+ * The phone chrome (app bar, action bar, ⋯ menu, picking chip): a compact screen, or a short one
+ * with a finger. A short desktop window with a mouse keeps the toolbar (docs/decisions.md, "Phones
+ * and touch"). Stylesheets write it out as `@media (width < 640px), (height < 500px) and (pointer:
+ * coarse)`.
+ */
+export function usePhone(): boolean {
+  const compact = useCompact();
+  return useRail() || compact;
+}
+
+/** A phone on its side (short, with a finger): the action bar is a rail at the right edge. In CSS:
+ * `@media (height < 500px) and (pointer: coarse)`. */
+export function useRail(): boolean {
+  const short = useShort();
+  const touch = useTouch();
+  return short && touch;
+}

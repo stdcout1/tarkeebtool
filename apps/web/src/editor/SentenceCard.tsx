@@ -39,7 +39,8 @@ export interface SentenceCardProps {
   children: ReactNode;
   /** Hint row under the diagram: the keys that apply now (which-key). */
   hint?: ReactNode;
-  /** The cursor's mode pill (A · Vim), in the header. */
+  /** The cursor's mode pill (A · Vim), in the header. On a phone the header leaves out the pill,
+   * readings, notes on fit, Relations and Export: the chip and ⋯ have them (mobile §3a). */
   mode?: ReactNode;
 }
 
@@ -101,7 +102,7 @@ export function SentenceCard({
               )
             )}
             {readings.length > 0 && onReading && (
-              <label className={styles.reading}>
+              <label className={`${styles.reading} ${styles.wideOnly}`}>
                 <span className="visually-hidden">Reading</span>
                 <select
                   lang="ar"
@@ -120,7 +121,7 @@ export function SentenceCard({
             )}
             {open.length > 0 && (
               <span
-                className={styles.advisories}
+                className={`${styles.advisories} ${styles.wideOnly}`}
                 title="Advisories: the registry's notes on fit. They never block."
               >
                 <Icon name="info" size={16} strokeWidth={2} />
@@ -128,7 +129,12 @@ export function SentenceCard({
               </span>
             )}
             {relations > 0 && onRelations && (
-              <Button variant="secondary" aria-pressed={relationsShown} onClick={onRelations}>
+              <Button
+                variant="secondary"
+                className={styles.wideOnly}
+                aria-pressed={relationsShown}
+                onClick={onRelations}
+              >
                 Relations ({relations})
               </Button>
             )}
@@ -142,7 +148,7 @@ export function SentenceCard({
             ) : (
               <Status status={status} labelled={labelled} total={parts} />
             )}
-            <ExportMenu onExport={onExport} />
+            <ExportMenu onExport={onExport} className={styles.wideOnly} />
           </div>
         </div>
 
@@ -177,7 +183,13 @@ function Status({
   if (status === 'not_started') return <span className={styles.statusText}>Not started</span>;
   return (
     <span className={styles.progress}>
-      {labelled} of {total} parts labelled
+      <span className={styles.wideOnly}>
+        {labelled} of {total} parts labelled
+      </span>
+      {/* Phones: the shorter status of the card header (mobile §3a). */}
+      <span className={styles.phoneOnly}>
+        {labelled} of {total} parts
+      </span>
       <span
         className={styles.track}
         role="progressbar"

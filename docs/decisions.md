@@ -861,8 +861,8 @@ mobile-specific layout".
 - **Text fields are at least 16px on touch**: iOS zooms in on a smaller one when it takes focus.
   Desktop keeps the design's 14px search fields.
 - **`100dvh` for full-height layout**: `100vh` on a phone includes the browser's bars.
-- **`viewport-fit=cover` waits for Phase 2**, when the action bar reaches the screen's bottom edge;
-  until then the browser keeps the page inside the safe area.
+- **`viewport-fit=cover` came with Phase 2's action bar**, which pads by
+  `env(safe-area-inset-bottom)`; the page pads by the side insets (a phone on its side).
 - **Phone e2e**: a `phone` project (Galaxy S8, 360px, Chromium) and an `iphone` project
   (iPhone 14, WebKit) run `e2e/phone/` only; the desktop project skips that folder.
 - **Phases 2 and 3 run in parallel worktrees** branched from `mobile-ui`, not `master`.
@@ -873,6 +873,25 @@ mobile-specific layout".
   start picking, drag to move it into a group (settles the plan's 4f/4g clash). Notes and Inspector
   stay behind ⋯ (no room at 360 px). On its side, a rail and a side sheet. The overview is built
   last and dropped if it doesn't earn its place.
+- **Phase 2, the phone chrome (2026-11-27; the first three answered by the user):**
+  - The app bar, action bar, ⋯ and chip show when the screen is **compact, or short with touch**
+    (`usePhone()`; `useRail()` for the rail). A short desktop window with a mouse keeps the
+    toolbar, so "640 px and up with a mouse looks as today" holds.
+  - The picking chip says **PICKING (n)**, not VISUAL (n): on a phone no one pressed `v`. The
+    desktop pill still says VISUAL.
+  - In **relate, fill and hints** the chip shows the mode's text and Cancel only (Cancel leaves the
+    mode as Esc does): a phone has no Esc.
+  - **A tool waiting for its tap is put down by a second tap** on it in the action bar (nothing
+    picked): the action bar has no Select.
+  - **`--dur-brisk: 150ms`** joins the motion tokens (and `DUR.brisk`) for the action bar sliding
+    away (mobile §5 row 49); phase 4's sheets leave with it too.
+  - Until phase 4's sheet, **⋯ is a popover across the width under the bar**; Reading, Export and
+    Settings open as a page of it, with Back. A row that is on (Notes, Inspector, Relations) ends
+    with a check.
+  - **On touch, the vocab bank's and My terms' searches wait for a tap** (as the menus' do): focused
+    on load, the keyboard would cover the page.
+  - **At phone width the vocab bank opens no entry by itself**; Edit opens one under its card.
+  - Text buttons ("Edit"), form segments and My terms' construction chips are **44 px on touch**.
 
 ## Major versions at init (2026-11-20)
 

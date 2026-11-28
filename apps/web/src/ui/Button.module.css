@@ -86,6 +86,13 @@
   text-underline-offset: var(--space-xs);
 }
 
+/* Touch: a short text button ("Edit") still takes a 44 px wide tap. */
+@media (pointer: coarse) {
+  .text {
+    min-width: var(--hit-target);
+  }
+}
+
 /* Quiet icon button (close, remove) on paper. */
 .ghost {
   background: transparent;

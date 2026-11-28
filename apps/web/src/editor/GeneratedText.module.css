@@ -74,3 +74,10 @@
 .join {
   font-weight: 600;
 }
+
+/* Phones: the card has no side padding (the diagram runs edge to edge), so the text pads itself. */
+@media (width < 640px), (height < 500px) and (pointer: coarse) {
+  .section {
+    padding: var(--space-md) var(--space-md) var(--space-lg);
+  }
+}
