@@ -159,8 +159,8 @@ describe('custom terms (spec §12 user overlays)', async () => {
       for (const kind of Object.keys(kinds))
         expect(values('attr/inflection_kind')(kind), kind).toBe(true);
     }
-    for (const id of Object.keys(irabWords.lead ?? {}))
-      expect(id === 'other' || !!categoryOf(`cat/${id}`), id).toBe(true);
+    for (const id of [...Object.keys(irabWords.lead ?? {}), ...Object.keys(irabWords.dual ?? {})])
+      expect(id === 'other' || !!categoryOf(id) || termKinds.has(id), id).toBe(true);
     for (const p of registry.projections)
       for (const id of Object.keys(p.terms ?? {})) {
         const [term, value] = id.split(':');

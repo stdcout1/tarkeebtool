@@ -20,7 +20,6 @@ import {
   attributeOf,
   categoryOf,
   classAncestry,
-  constructionOf,
   facetOf,
   proseLabel,
   qualifierOf,
@@ -137,32 +136,6 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
         ? (n.text ?? s.t('no_text'))
         : surfaceText(view, n);
 
-  const isWord = (k: ViewChild) => k.node.kind === 'leaf' || k.node.kind === 'implicit';
-  const isVerb = (k: ViewChild) =>
-    k.role === 'role/fiil' ||
-    ((k.node.kind === 'leaf' || k.node.kind === 'implicit') &&
-      rootClass(k.node.wordClass) === 'fiil');
-
-  /**
-   * The word a hidden pronoun is inside: its clause's verb (looking out through the groups the
-   * pronoun heads, as in ذو الحال + حال), else the word beside it (كائن).
-   */
-  const hostOf = (n: Node): Node | undefined => {
-    let beside: ViewChild | undefined;
-    let at = n.id;
-    for (let depth = 0; depth < 8; depth++) {
-      const parent = view.parentOf.get(at)?.parent;
-      if (!parent) break;
-      const others = view.children(parent).filter((k) => k.node.id !== at && isWord(k));
-      const verb = others.find(isVerb);
-      if (verb) return verb.node;
-      if (depth === 0) beside = others.find((k) => !s.silent(k.role));
-      if (constructionOf(parent.construction)?.category === 'cat/jumla') break;
-      at = parent.id;
-    }
-    return beside?.node;
-  };
-
   const kindTerm = (kind: string) => {
     const v = s.value('attr/implicit_kind', kind);
     return term(v.ar, v.en);
@@ -240,7 +213,9 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
       const said = roleTerm(k);
       if (!said) return;
       const hidden = n.implicitKind === 'mustatir' || n.implicitKind === 'contained';
-      const host = hidden ? hostOf(n) : undefined;
+      const inside = hidden ? facts.get(n.id) : undefined;
+      const host =
+        inside?.kind === 'word' && inside.inside ? facts.get(inside.inside)?.node : undefined;
       if (host)
         push(
           'word',

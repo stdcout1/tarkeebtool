@@ -32,6 +32,14 @@ export const DEPLOYS: readonly Deploy[] = [
     changes: [
       {
         kind: 'improved',
+        text: "The i'rab now reads like the i'rab books. A hidden pronoun is said with its verb (والفاعل ضمير مستتر جوازا تقديره «هو»), a نعت or معطوف names what it follows, and a جار ومجرور says what it is attached to, even when that word is omitted.",
+      },
+      {
+        kind: 'improved',
+        text: "The sentences now come after the words, each with its place, its kind (اسمية or فعلية) and whether it is كبرى or صغرى. Pronouns show their place (في محل …) without you marking them as built, and the i'rab ends with the other ways a part can be read.",
+      },
+      {
+        kind: 'improved',
         text: 'The tarkib text now reads like the book Solving Tarkeeb. Every term has its English beside it, for example مضاف (Possessed). A phrase says whose part it becomes, a جار ومجرور says what it is connected with, and a sentence inside a sentence is named before it takes its role.',
       },
       {

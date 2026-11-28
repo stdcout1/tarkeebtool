@@ -109,6 +109,8 @@ export interface Facet extends TermBase {
 }
 
 export interface WordClass extends TermBase {
+  /** Every word of the class and its subclasses is built (مبني). */
+  mabni?: boolean;
   parent?: TermId;
   qac?: string;
   lexgroup?: TermId;

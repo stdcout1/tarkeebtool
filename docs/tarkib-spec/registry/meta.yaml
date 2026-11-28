@@ -113,6 +113,11 @@ sources:
   - id: src/catib
     title: CATiB (Habash & Roth, 2009)
     urls: [https://preview.aclanthology.org/fix_video/P09-2056.pdf]
+  - id: src/jadwal
+    title: الجدول في إعراب القرآن وصرفه وبيانه
+    author_name: محمود صافي
+    use: "wording of the word-by-word i'rab: role, state and sign, hidden pronouns, attachment; the block of sentences and their places after the words"
+    urls: [https://tafsir.app/aljadwal/1/2]
   - id: src/solving_tarkeeb
     title: Solving Tarkeeb (translation of Muhammad Ahsan Nanotwi, Hall-e-Tarkeeb)
     author: auth/nanotwi

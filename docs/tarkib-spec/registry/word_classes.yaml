@@ -8,7 +8,7 @@ classes:
   - {id: class/alam, parent: class/ism, ar: علم, en: proper noun, qac: PN}
   - {id: class/ism_jins, parent: class/ism, ar: اسم جنس, en: common noun}
   - {id: class/sifa, parent: class/ism, ar: صفة, alt: [{ar: وصف}], en: adjective (descriptive), qac: ADJ, note: "The word class. The same word names the role role/naat for the Basrans and in tarkib; a صفة by class can fill other roles (khabar, hal)."}
-  - {id: class/damir, parent: class/ism, ar: ضمير, en: pronoun, qac: PRON}
+  - {id: class/damir, parent: class/ism, ar: ضمير, en: pronoun, qac: PRON, mabni: true}
   - {id: class/damir_munfasil, parent: class/damir, ar: ضمير منفصل, en: independent pronoun}
   - {id: class/damir_muttasil, parent: class/damir, ar: ضمير متصل, en: attached pronoun}
   - {id: class/damir_mustatir, parent: class/damir, ar: ضمير مستتر, en: hidden pronoun, implicit_only: true}
@@ -39,12 +39,12 @@ classes:
 
   # ---------------- fi'l ----------------
   - {id: class/fiil, ar: فعل, en: verb, qac: V}
-  - {id: class/fiil_madi, parent: class/fiil, ar: فعل ماض, en: perfect}
+  - {id: class/fiil_madi, parent: class/fiil, ar: فعل ماض, en: perfect, mabni: true}
   - {id: class/fiil_mudari, parent: class/fiil, ar: فعل مضارع, en: imperfect}
-  - {id: class/fiil_amr, parent: class/fiil, ar: فعل أمر, en: imperative}
+  - {id: class/fiil_amr, parent: class/fiil, ar: فعل أمر, en: imperative, mabni: true}
 
   # ---------------- harf ----------------
-  - {id: class/harf, ar: حرف, en: particle}
+  - {id: class/harf, ar: حرف, en: particle, mabni: true}
   - {id: class/harf_jarr, parent: class/harf, ar: حرف جر, en: preposition, qac: P}
   - {id: class/harf_atf, parent: class/harf, ar: حرف عطف, en: coordinating conjunction, qac: CONJ}
   - {id: class/harf_nida, parent: class/harf, ar: حرف نداء, en: vocative particle, qac: VOC}

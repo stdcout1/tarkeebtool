@@ -16,7 +16,7 @@ import type {
   TermId,
 } from '../model/doc.ts';
 import type { View, ViewChild } from '../model/view.ts';
-import { constructionOf, roleOf } from '../registry/index.ts';
+import { constructionOf, roleOf, rootClass } from '../registry/index.ts';
 
 /** A relation said on the node it starts from. */
 export interface RelationFact {
@@ -51,6 +51,13 @@ export interface WordFacts extends NodeFacts {
   index: number;
   /** Relations that start at this word, in the document's order. */
   relations: RelationFact[];
+  /**
+   * For a hidden pronoun (مستتر): the word it is inside. Its clause's verb, looking out through
+   * the groups the pronoun heads (ذو الحال + حال); else the word beside it (كائن).
+   */
+  inside: Id | undefined;
+  /** The hidden pronouns inside this word, in reading order. */
+  hidden: Id[];
 }
 
 export interface GroupFacts extends NodeFacts {
@@ -60,7 +67,8 @@ export interface GroupFacts extends NodeFacts {
   /** Does the construction name a head slot? A group without one gets its own iʿrāb sentence. */
   headed: boolean;
   members: ViewChild[];
-  /** Reading-order index of the last word under the group (-1 when it has none). */
+  /** Reading-order index of the first and last word under the group (-1 when it has none). */
+  first: number;
   last: number;
   /** A drawn تعلّق starting at the group; `to` is set when it reaches a node of this view. */
   attach: { to: Id | undefined } | undefined;
@@ -106,6 +114,9 @@ export function analysisFacts(view: View): Facts {
   const byId = new Map<Id, WordFacts | GroupFacts>();
   const groups: GroupFacts[] = [];
 
+  /** Reading-order index of the first word under each node visited (-1 when it has none). */
+  const firstOf = new Map<Id, number>();
+
   /** Visits a node; returns the reading-order index of the last word under it. */
   const visit = (
     n: Node,
@@ -118,6 +129,7 @@ export function analysisFacts(view: View): Facts {
     const attachTo = attach.get(n.id)?.to ?? (edge?.role === 'role/mutaalliq' ? of : undefined);
     if (n.kind === 'leaf' || n.kind === 'implicit') {
       const at = index.get(n.id) ?? -1;
+      firstOf.set(n.id, at);
       byId.set(n.id, {
         kind: 'word',
         id: n.id,
@@ -130,6 +142,8 @@ export function analysisFacts(view: View): Facts {
         of,
         attachTo,
         relations: relations.get(n.id) ?? [],
+        inside: undefined,
+        hidden: [],
       });
       return at;
     }
@@ -138,6 +152,7 @@ export function analysisFacts(view: View): Facts {
     const headRole = cx?.head ?? null;
     const members = view.children(n);
     let last = -1;
+    let first = -1;
     const head = headRole ? members.find((m) => m.role === headRole) : undefined;
     for (const c of members) {
       const wanted = roleOf(c.role)?.of;
@@ -150,7 +165,10 @@ export function analysisFacts(view: View): Facts {
           ? visit(c.node, c, carried, [...inner, c.role], whose?.node.id)
           : visit(c.node, c, c, [], whose?.node.id);
       if (below > last) last = below;
+      const start = firstOf.get(c.node.id) ?? -1;
+      if (start >= 0 && (first < 0 || start < first)) first = start;
     }
+    firstOf.set(n.id, first);
     const facts: GroupFacts = {
       kind: 'group',
       id: n.id,
@@ -164,6 +182,7 @@ export function analysisFacts(view: View): Facts {
       category: cx?.category ?? undefined,
       headed: !!headRole,
       members,
+      first,
       last,
       attach: attach.get(n.id),
     };
@@ -172,6 +191,37 @@ export function analysisFacts(view: View): Facts {
     return last;
   };
   for (const r of view.roots) visit(r, undefined, undefined, [], undefined);
+
+  // Hidden pronouns and the words they are inside.
+  const isWord = (k: ViewChild) => k.node.kind === 'leaf' || k.node.kind === 'implicit';
+  const isVerb = (k: ViewChild) =>
+    k.role === 'role/fiil' ||
+    ((k.node.kind === 'leaf' || k.node.kind === 'implicit') &&
+      rootClass(k.node.wordClass) === 'fiil');
+  const isParticle = (k: ViewChild) =>
+    !!k.role && (k.role.startsWith('role/harf_') || k.role.startsWith('role/adat_'));
+  for (const n of order) {
+    if (n.kind !== 'implicit' || (n.implicitKind !== 'mustatir' && n.implicitKind !== 'contained'))
+      continue;
+    let beside: ViewChild | undefined;
+    let host: Node | undefined;
+    let at = n.id;
+    for (let depth = 0; depth < 8 && !host; depth++) {
+      const parent = view.parentOf.get(at)?.parent;
+      if (!parent) break;
+      const others = view.children(parent).filter((k) => k.node.id !== at && isWord(k));
+      host = others.find(isVerb)?.node;
+      if (depth === 0) beside = others.find((k) => !isParticle(k));
+      if (constructionOf(parent.construction)?.category === 'cat/jumla') break;
+      at = parent.id;
+    }
+    const inside = byId.get((host ?? beside?.node)?.id ?? '');
+    const self = byId.get(n.id);
+    if (inside?.kind === 'word' && self?.kind === 'word') {
+      self.inside = inside.id;
+      inside.hidden.push(n.id);
+    }
+  }
 
   return {
     view,

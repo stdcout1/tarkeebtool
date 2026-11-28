@@ -1,0 +1,17 @@
+{
+  "id": "jadwal-word-formulas",
+  "source": {
+    "work": "src/jadwal",
+    "locator": "1:1, 1:5 (tafsir.app/aljadwal)"
+  },
+  "example": "ex01",
+  "same_sentence": false,
+  "note": "Fragments of al-Jadwal's lines on the Fātiḥa, checked on the same roles in ex01. The whole lines name the Qur'anic word, so only the formula is quoted.",
+  "irab": ["مضاف إليه مجرور وعلامة الجر الكسرة"],
+  "gaps": [
+    {
+      "cite": "فعل ماض مبني على السكون لاتصاله بضمير الرفع",
+      "why": "The reason for a bināʾ is not recorded yet (al-Jadwal 2:3); only the bināʾ itself is said."
+    }
+  ]
+}

@@ -702,7 +702,7 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
 | G17 menu ranking | Ranked by use across your saved analyses | Per-construction counts if global ones mislead |
 | G18 one-step predicates | 13 predicates evaluated; governor/school ones skipped | Add predicates as needed |
 | G19 silent when unknown | By design | — |
-| G20 projection wording | Our iʿrāb wording (above); English narrative only | Align with a source; Arabic narrative |
+| G20 projection wording | Both texts follow cited books ("Generated text" below); wording is data in `projections.yaml`; a corpus of cited lines checks it | Close the corpus gaps; an Arabic or Urdu narrative |
 | G21 tarkīb vs QAC heads | Not exported to QAC | Per-construction projection rules for a crosswalk |
 | G22 فاء / parentheticals | فاء labelled, left out of joins | Settle parenthetical attachment |
 | G23 facet authority | Facets editable, no authority shown; deferred (conflicts with hiding schools) | Revisit if schools come back |
@@ -903,6 +903,35 @@ How it was researched and what the books write: `docs/irab-wording-research.md`.
   the reason. Whole analyses stay out of the repo (`corpus-private/`, gitignored, G33).
 - **Not done in stage 3:** an implied verb's tense and word form (the book gives them for أشرع);
   a fresh reading pass over the ARAB1 slides for more of its English terms.
+- **The iʿrāb follows the iʿrāb books' formulas (stage 4)**; rules and examples in SPEC §10.5.
+  This supersedes "The generated iʿrāb wording stays ours for now" above (G20). The reference
+  is al-Jadwal for a word's line and the layout, Qabāwa for a sentence's line, Ibn Hishām for
+  the rules of phrasing. Changes to decided defaults:
+  - *Layout*: words first, then the sentences with their places, then the other ways of
+    analysing a part (was: each sentence's line after its last word). A جار ومجرور or مصدر مؤول
+    still follows its last word.
+  - *A hidden pronoun has no line of its own*: it is said on the word it is inside («والفاعل
+    ضمير مستتر جوازا تقديره «هو»»), as the books write it (user, 2026-11-27). It loses its own
+    coloured dot.
+  - *A state is said only when recorded; «في محل …» only for a word settled as built*: marked
+    so, or of a class that always is (`mabni: true` on pronouns, particles, the past and the
+    imperative). Was: «في محل» only when marked. Demonstratives and relatives are left out
+    because some decline.
+  - *The class is stated where the books state it*: an ordinary noun's class (اسم، علم، مصدر،
+    اسم فاعل…) is left out («(الحمد) مبتدأ مرفوع»); pronouns, ظرف, verbs and particles keep it.
+  - *«وعلامة الرفع»*, al-Jadwal's form, replaces «وعلامة رفعه»; an estimated sign gives its
+    reason and a substitute sign its cause, both from attributes already recorded.
+  - *A follower names what it follows* («نعت لـ«…»», «معطوف على «…»», «خبر المبتدأ «…»»); «وهو
+    منعوت / معطوف عليه» is no longer said of the word followed.
+  - *A جار ومجرور is «والجار والمجرور … متعلقان»*, with «بفعل محذوف تقديره» or «بمحذوف خبر
+    تقديره» for an omitted target; without a drawn تعلق it attaches to the sibling its role is
+    "of" (the verb of its clause).
+  - *A sentence's line* says its type and كبرى or صغرى (`complexityOf`) and cuts a long extent
+    to its first three words.
+  - *Tarkīb-only groupings are not said in the iʿrāb* (قول, نداء, مفسَّر, ذو الحال); مقولة is
+    «مقول القول». A full projection between the two traditions stays future work (G36).
+  - *«لا محل له من الإعراب» on a particle* is said only with a recorded bināʾ, so a beginner's
+    line stays «حرف جر».
 - **`research` in a worktree links to the main checkout** (`scripts/worktree-setup.sh`): workmux
   linked it to the worktree it was started from, and the chain broke when that one was removed.
 

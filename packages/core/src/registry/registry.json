@@ -255,6 +255,15 @@
    ]
   },
   {
+   "id": "src/jadwal",
+   "title": "الجدول في إعراب القرآن وصرفه وبيانه",
+   "author_name": "محمود صافي",
+   "use": "wording of the word-by-word i'rab: role, state and sign, hidden pronouns, attachment; the block of sentences and their places after the words",
+   "urls": [
+    "https://tafsir.app/aljadwal/1/2"
+   ]
+  },
+  {
    "id": "src/solving_tarkeeb",
    "title": "Solving Tarkeeb (translation of Muhammad Ahsan Nanotwi, Hall-e-Tarkeeb)",
    "author": "auth/nanotwi",
@@ -4060,7 +4069,8 @@
    "parent": "class/ism",
    "ar": "ضمير",
    "en": "pronoun",
-   "qac": "PRON"
+   "qac": "PRON",
+   "mabni": true
   },
   {
    "id": "class/damir_munfasil",
@@ -4240,7 +4250,8 @@
    "id": "class/fiil_madi",
    "parent": "class/fiil",
    "ar": "فعل ماض",
-   "en": "perfect"
+   "en": "perfect",
+   "mabni": true
   },
   {
    "id": "class/fiil_mudari",
@@ -4252,12 +4263,14 @@
    "id": "class/fiil_amr",
    "parent": "class/fiil",
    "ar": "فعل أمر",
-   "en": "imperative"
+   "en": "imperative",
+   "mabni": true
   },
   {
    "id": "class/harf",
    "ar": "حرف",
-   "en": "particle"
+   "en": "particle",
+   "mabni": true
   },
   {
    "id": "class/harf_jarr",
@@ -6379,30 +6392,45 @@
    "ar": "الإعراب كلمة كلمة",
    "en": "word-by-word i'rab (Arab-world style)",
    "unit": "leaf",
-   "order": "words in reading order; a group's sentence right after the last of its words",
-   "rule": "a group's role is printed on its head word, found through each construction's `head` (spec Section 10.5); exocentric groups get a group sentence",
+   "order": "words in reading order, a جار ومجرور or مصدر مؤول right after the last of its words; then the sentences and their places, outer before inner; then the other ways of analysing a part",
+   "rule": "a group's role is printed on its head word, found through each construction's `head` (spec Section 10.5); a hidden pronoun is said on the word it is inside; exocentric groups get a sentence of their own",
    "templates": {
     "word": "{label}: {body}",
     "body": "{parts}.",
     "sep": "، ",
     "implicit_label": "({text})",
     "no_text": "∅",
-    "implicit": "{kind}[ {necessity}][ تقديره {text}]",
+    "more": "{text} …",
     "in_place": "في محل {position}",
-    "no_place": "لا محل له من الإعراب",
-    "no_place_clause": "لا محل لها من الإعراب",
-    "placed": "{place} {role}",
-    "murab": "[{role}][ {state}]",
-    "sign": "وعلامة {state_noun} {sign}[ {sign_kind}]",
-    "mabni": "{bina}[ {rest}]",
+    "murab": "{role}[ {state}][ {sign}][ لأنه {niyaba}]",
+    "sign": "وعلامة {state_noun} {sign}[ {sign_kind}][ منع من ظهورها {reason}]",
+    "mabni": "[{bina} ]{place} {role}",
+    "mabni_bare": "[{bina} ]{role}",
+    "particle": "{label}[ {bina} لا محل له من الإعراب]",
+    "verb": "{class}[ {voice}][ {bina}][ {state}][ {sign}]",
+    "implicit": "[{class} ]{kind}[ {necessity}]",
     "inner": "وهو {role}",
-    "attached": "{mutaalliq} بـ«{target}»",
+    "hidden": "و{role} ضمير مستتر[ {necessity}] تقديره «{text}»",
+    "hidden_plain": "وفيه ضمير مستتر[ {necessity}] تقديره «{text}»[ {place} {role}]",
+    "attached": "متعلق بـ«{target}»",
+    "attached_elided": "متعلق بمحذوف[ {role}] تقديره «{target}»",
+    "attached_verb": "متعلق بفعل محذوف تقديره «{target}»",
+    "attached_dual": "متعلقان بـ«{target}»",
+    "attached_dual_elided": "متعلقان بمحذوف[ {role}] تقديره «{target}»",
+    "attached_dual_verb": "متعلقان بفعل محذوف تقديره «{target}»",
     "rel.raabit": "وهو {label}، يعود على «{target}»",
     "rel.aid": "وهو {label}، يعود على «{target}»",
+    "rel.marji": "يعود على «{target}»",
     "rel.dalil": "دلّ عليه «{target}»",
     "rel.other": "و{label} «{target}»",
-    "group": "{lead} «{surface}»[ {attach}][ {rest}].",
-    "unplaced": "{role}، {place}"
+    "group": "{lead} «{surface}»[ {rest}].",
+    "clause_none": "وجملة «{extent}» لا محل لها {role}[، وهي {type}].",
+    "clause_place": "وجملة «{extent}» {place} {role}[، وهي {type}].",
+    "clause_bare": "وجملة «{extent}»[ {role}][، وهي {type}].",
+    "clause_type": "{structure}[ {complexity}]",
+    "alternative": "وهذا الإعراب على «{shown}»، ويجوز: «{others}».",
+    "alternative_plain": "ويجوز: «{others}».",
+    "or": "»، أو «"
    },
    "words": {
     "state": {
@@ -6412,10 +6440,10 @@
      "jazm": "مجزوم"
     },
     "state_noun": {
-     "rafa": "رفعه",
-     "nasb": "نصبه",
-     "jarr": "جره",
-     "jazm": "جزمه"
+     "rafa": "الرفع",
+     "nasb": "النصب",
+     "jarr": "الجر",
+     "jazm": "الجزم"
     },
     "sign_kind": {
      "damma": {
@@ -6436,14 +6464,164 @@
      }
     },
     "lead": {
-     "jumla": "والجملة",
-     "shibh_jumla": "وشبه الجملة",
-     "masdar_muawwal": "والمصدر المؤول",
+     "cx/jar_majrur": "والجار والمجرور",
+     "cat/shibh_jumla": "وشبه الجملة",
+     "cat/masdar_muawwal": "والمصدر المؤول",
      "other": "والمركب"
     },
+    "dual": {
+     "cx/jar_majrur": "yes"
+    },
+    "extent": {
+     "max": "4",
+     "keep": "3"
+    },
     "clause": {
-     "word": "جملة",
-     "article": "ال"
+     "word": "جملة"
+    }
+   },
+   "terms": {
+    "class/ism": {
+     "ar": null
+    },
+    "class/alam": {
+     "ar": null
+    },
+    "class/ism_jins": {
+     "ar": null
+    },
+    "class/sifa": {
+     "ar": null
+    },
+    "class/masdar": {
+     "ar": null
+    },
+    "class/masdar_mimi": {
+     "ar": null
+    },
+    "class/ism_masdar": {
+     "ar": null
+    },
+    "class/ism_fail": {
+     "ar": null
+    },
+    "class/ism_maful": {
+     "ar": null
+    },
+    "class/sifa_mushabbaha": {
+     "ar": null
+    },
+    "class/sighat_mubalagha": {
+     "ar": null
+    },
+    "class/ism_tafdil": {
+     "ar": null
+    },
+    "class/ism_zaman_makan": {
+     "ar": null
+    },
+    "class/ism_ala": {
+     "ar": null
+    },
+    "role/fail": {
+     "def": "الفاعل"
+    },
+    "role/naib_fail": {
+     "def": "نائب الفاعل"
+    },
+    "role/ism_kana": {
+     "def": "اسمها"
+    },
+    "role/ism_kada": {
+     "def": "اسمها"
+    },
+    "role/majrur": {
+     "in_place": "بحرف الجر"
+    },
+    "role/naat": {
+     "of": "{role} لـ«{of}»"
+    },
+    "role/matuf": {
+     "of": "{role} على «{of}»",
+     "of_clause": "معطوفة على جملة «{of}»"
+    },
+    "role/badal": {
+     "of": "{role} من «{of}»"
+    },
+    "role/tawkid": {
+     "of": "{role} لـ«{of}»"
+    },
+    "role/atf_bayan": {
+     "of": "{role} لـ«{of}»"
+    },
+    "role/khabar": {
+     "of": "{role} المبتدأ «{of}»"
+    },
+    "role/jumla_ibtidaiyya": {
+     "adj": "ابتدائية"
+    },
+    "role/jumla_istinafiyya": {
+     "adj": "استئنافية"
+    },
+    "role/jumla_mutarida": {
+     "adj": "اعتراضية"
+    },
+    "role/jumla_tafsiriyya": {
+     "adj": "تفسيرية"
+    },
+    "role/tafsir": {
+     "adj": "تفسيرية"
+    },
+    "role/talil": {
+     "adj": "تعليلية"
+    },
+    "role/maqula": {
+     "ar": "مقول القول"
+    },
+    "role/manut": {
+     "ar": null
+    },
+    "role/matuf_alayh": {
+     "ar": null
+    },
+    "role/mubdal_minh": {
+     "ar": null
+    },
+    "role/muakkad": {
+     "ar": null
+    },
+    "role/mubayyan": {
+     "ar": null
+    },
+    "role/mumayyaz": {
+     "ar": null
+    },
+    "role/qawl": {
+     "ar": null
+    },
+    "role/nida": {
+     "ar": null
+    },
+    "role/mufassar": {
+     "ar": null
+    },
+    "role/muallal": {
+     "ar": null
+    },
+    "role/dhu_al_hal": {
+     "ar": null
+    },
+    "role/amil_wasf": {
+     "ar": null
+    },
+    "attr/niyaba:asma_khamsa": {
+     "ar": "من الأسماء الخمسة"
+    },
+    "attr/niyaba:af_al_khamsa": {
+     "ar": "من الأفعال الخمسة"
+    },
+    "attr/niyaba:muthanna": {
+     "ar": "مثنى"
     }
    },
    "status": "draft"

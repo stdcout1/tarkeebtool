@@ -13,8 +13,12 @@ projections:
     ar: الإعراب كلمة كلمة
     en: word-by-word i'rab (Arab-world style)
     unit: leaf
-    order: "words in reading order; a group's sentence right after the last of its words"
-    rule: "a group's role is printed on its head word, found through each construction's `head` (spec Section 10.5); exocentric groups get a group sentence"
+    order: "words in reading order, a جار ومجرور or مصدر مؤول right after the last of its words; then the sentences and their places, outer before inner; then the other ways of analysing a part"
+    rule: "a group's role is printed on its head word, found through each construction's `head` (spec Section 10.5); a hidden pronoun is said on the word it is inside; exocentric groups get a sentence of their own"
+    # Sources of the wording (short cited lines; see packages/core/test/corpus):
+    #   al-Jadwal fī Iʿrāb al-Qurʾān (Maḥmūd Ṣāfī): the word formulas and the block of sentences.
+    #   Qabāwa, Iʿrāb al-Jumal: what a sentence's line says (extent, place, type, كبرى / صغرى).
+    #   Ibn Hishām, Mughnī ch. 7: words first, then sentences; a bare «مضاف» is no iʿrāb.
     templates:
       # --- a word's line: «label: part، part، part.»
       word: "{label}: {body}"
@@ -22,36 +26,125 @@ projections:
       sep: "، "
       implicit_label: "({text})"
       no_text: "∅"
-      implicit: "{kind}[ {necessity}][ تقديره {text}]"
+      more: "{text} …"
       in_place: "في محل {position}"
-      no_place: "لا محل له من الإعراب"
-      no_place_clause: "لا محل لها من الإعراب"
-      placed: "{place} {role}"
-      murab: "[{role}][ {state}]"
-      sign: "وعلامة {state_noun} {sign}[ {sign_kind}]"
-      mabni: "{bina}[ {rest}]"
+      # al-Jadwal 1:1 «مضاف إليه مجرور وعلامة الجر الكسرة»; 2:2 «…الضمة المقدّرة على الألف منع من
+      # ظهورها التعذّر»; 1:2 «…الياء لأنه ملحق بجمع المذكر السالم».
+      murab: "{role}[ {state}][ {sign}][ لأنه {niyaba}]"
+      sign: "وعلامة {state_noun} {sign}[ {sign_kind}][ منع من ظهورها {reason}]"
+      # al-Jadwal 1:5 «ضمير بارز منفصل مبني على الفتح في محل نصب مفعول به مقدّم».
+      mabni: "[{bina} ]{place} {role}"
+      mabni_bare: "[{bina} ]{role}"
+      # al-Naḥw al-Wāḍiḥ «لم: حرف نفي وجزم مبني على السكون»; al-Mujtabā 1:5 «حرف خطاب لا محل له من
+      # الإعراب». The tail comes with a recorded bināʾ, i.e. when the learner works at that detail.
+      particle: "{label}[ {bina} لا محل له من الإعراب]"
+      # al-Jadwal 2:3 «فعل ماض مبني على السكون»; 1:5 «فعل مضارع مرفوع»; 2:4 «فعل ماض مبني للمجهول».
+      verb: "{class}[ {voice}][ {bina}][ {state}][ {sign}]"
+      implicit: "[{class} ]{kind}[ {necessity}]"
       inner: "وهو {role}"
+      # al-Jadwal 1:5 «والفاعل ضمير مستتر وجوبا تقديره نحن».
+      hidden: "و{role} ضمير مستتر[ {necessity}] تقديره «{text}»"
+      hidden_plain: "وفيه ضمير مستتر[ {necessity}] تقديره «{text}»[ {place} {role}]"
+      # --- attachment (al-Jadwal 2:3 «جار ومجرور متعلق ب (يؤمنون)»; 1:2 «متعلق بمحذوف خبر المبتدأ
+      # تقديره ثابت»; al-Daʿʿās 1:1 «جار ومجرور متعلقان بفعل محذوف تقديره ابتدئ»).
+      attached: "متعلق بـ«{target}»"
+      attached_elided: "متعلق بمحذوف[ {role}] تقديره «{target}»"
+      attached_verb: "متعلق بفعل محذوف تقديره «{target}»"
+      attached_dual: "متعلقان بـ«{target}»"
+      attached_dual_elided: "متعلقان بمحذوف[ {role}] تقديره «{target}»"
+      attached_dual_verb: "متعلقان بفعل محذوف تقديره «{target}»"
       # --- relations, said on the word they start from
-      attached: "{mutaalliq} بـ«{target}»"
       rel.raabit: "وهو {label}، يعود على «{target}»"
       rel.aid: "وهو {label}، يعود على «{target}»"
+      rel.marji: "يعود على «{target}»"
       rel.dalil: "دلّ عليه «{target}»"
       rel.other: "و{label} «{target}»"
       # --- a group's sentence
-      group: "{lead} «{surface}»[ {attach}][ {rest}]."
-      unplaced: "{role}، {place}"
+      group: "{lead} «{surface}»[ {rest}]."
+      # al-Jadwal 1:2 «وجملة: «الحمد لله..» لا محل لها ابتدائية»; 2:4 «وجملة: «يوقنون» في محلّ رفع
+      # خبر المبتدأ (هم)». Qabāwa p. 35: its type, and كبرى or صغرى.
+      clause_none: "وجملة «{extent}» لا محل لها {role}[، وهي {type}]."
+      clause_place: "وجملة «{extent}» {place} {role}[، وهي {type}]."
+      clause_bare: "وجملة «{extent}»[ {role}][، وهي {type}]."
+      clause_type: "{structure}[ {complexity}]"
+      # Qabāwa p. 25: «ولكنّ البصريين جعلوها اسمية…».
+      alternative: "وهذا الإعراب على «{shown}»، ويجوز: «{others}»."
+      alternative_plain: "ويجوز: «{others}»."
+      or: "»، أو «"
     words:
       state: {rafa: مرفوع, nasb: منصوب, jarr: مجرور, jazm: مجزوم}
-      state_noun: {rafa: رفعه, nasb: نصبه, jarr: جره, jazm: جزمه}
+      # al-Jadwal's form («وعلامة الرفع»): it needs no pronoun to agree with the word.
+      state_noun: {rafa: الرفع, nasb: النصب, jarr: الجر, jazm: الجزم}
       # «الظاهرة» agrees with the sign: a vowel is feminine, السكون masculine; a letter takes none.
       sign_kind:
         damma: {zahir: الظاهرة, muqaddar: المقدرة}
         fatha: {zahir: الظاهرة, muqaddar: المقدرة}
         kasra: {zahir: الظاهرة, muqaddar: المقدرة}
         sukun: {zahir: الظاهر, muqaddar: المقدر}
-      lead: {jumla: والجملة, shibh_jumla: وشبه الجملة, masdar_muawwal: والمصدر المؤول, other: والمركب}
-      # After «والجملة», a role named «جملة ابتدائية» is said as «ابتدائية»; «جملة القسم» stays whole.
-      clause: {word: جملة, article: ال}
+      # How a group's sentence begins, by construction, else by category.
+      lead: {cx/jar_majrur: والجار والمجرور, cat/shibh_jumla: وشبه الجملة, cat/masdar_muawwal: والمصدر المؤول, other: والمركب}
+      # Groups spoken of as two («متعلقان»).
+      dual: {cx/jar_majrur: "yes"}
+      # A quoted sentence longer than `max` words is cut to its first `keep` words.
+      extent: {max: "4", keep: "3"}
+      # A clause's role after «والجملة»: one that has two names takes the one that begins with this.
+      clause: {word: جملة}
+    terms:
+      # Classes a book does not state for an ordinary noun («(الحمد) مبتدأ مرفوع»).
+      class/ism: {ar: null}
+      class/alam: {ar: null}
+      class/ism_jins: {ar: null}
+      class/sifa: {ar: null}
+      class/masdar: {ar: null}
+      class/masdar_mimi: {ar: null}
+      class/ism_masdar: {ar: null}
+      class/ism_fail: {ar: null}
+      class/ism_maful: {ar: null}
+      class/sifa_mushabbaha: {ar: null}
+      class/sighat_mubalagha: {ar: null}
+      class/ism_tafdil: {ar: null}
+      class/ism_zaman_makan: {ar: null}
+      class/ism_ala: {ar: null}
+      # The role with the article, for «والفاعل ضمير مستتر…».
+      role/fail: {def: الفاعل}
+      role/naib_fail: {def: نائب الفاعل}
+      role/ism_kana: {def: اسمها}
+      role/ism_kada: {def: اسمها}
+      # A built word after a preposition is «في محل جر بحرف الجر».
+      role/majrur: {in_place: بحرف الجر}
+      # What a follower follows, and whose خبر it is.
+      role/naat: {of: "{role} لـ«{of}»"}
+      # al-Jadwal 1:5: «لا محل لها معطوفة على جملة إياك نعبد».
+      role/matuf: {of: "{role} على «{of}»", of_clause: "معطوفة على جملة «{of}»"}
+      role/badal: {of: "{role} من «{of}»"}
+      role/tawkid: {of: "{role} لـ«{of}»"}
+      role/atf_bayan: {of: "{role} لـ«{of}»"}
+      role/khabar: {of: "{role} المبتدأ «{of}»"}
+      # A sentence with no place is named by an adjective («لا محل لها ابتدائية»).
+      role/jumla_ibtidaiyya: {adj: ابتدائية}
+      role/jumla_istinafiyya: {adj: استئنافية}
+      role/jumla_mutarida: {adj: اعتراضية}
+      role/jumla_tafsiriyya: {adj: تفسيرية}
+      role/tafsir: {adj: تفسيرية}
+      role/talil: {adj: تعليلية}
+      role/maqula: {ar: مقول القول}
+      # What is followed is not said of a word («وهو منعوت»); the follower names it instead.
+      role/manut: {ar: null}
+      role/matuf_alayh: {ar: null}
+      role/mubdal_minh: {ar: null}
+      role/muakkad: {ar: null}
+      role/mubayyan: {ar: null}
+      role/mumayyaz: {ar: null}
+      # Groupings of the tarkīb tradition that Arab iʿrāb does not name (gap G36).
+      role/qawl: {ar: null}
+      role/nida: {ar: null}
+      role/mufassar: {ar: null}
+      role/muallal: {ar: null}
+      role/dhu_al_hal: {ar: null}
+      role/amil_wasf: {ar: null}
+      attr/niyaba:asma_khamsa: {ar: من الأسماء الخمسة}
+      attr/niyaba:af_al_khamsa: {ar: من الأفعال الخمسة}
+      attr/niyaba:muthanna: {ar: مثنى}
     status: draft
   - id: proj/tarkib_narrative_en
     en: tarkib narrative in English (Solving Tarkeeb style)

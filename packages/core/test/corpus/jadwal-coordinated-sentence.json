@@ -1,0 +1,12 @@
+{
+  "id": "jadwal-coordinated-sentence",
+  "source": {
+    "work": "src/jadwal",
+    "locator": "1:5 (tafsir.app/aljadwal)"
+  },
+  "example": "ex07",
+  "same_sentence": false,
+  "note": "From «وجملة: «إياك نستعين..» لا محل لها معطوفة على جملة إياك نعبد»; ex07 coordinates two sentences.",
+  "irab": ["لا محل لها معطوفة على جملة"],
+  "gaps": []
+}

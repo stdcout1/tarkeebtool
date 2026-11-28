@@ -84,3 +84,25 @@ filling and, for the iʿrāb, building the facts.
 Against the budget: on ex08 the narrative is 204 µs (1.9 times baseline), under 0.5 ms and under
 three times baseline. It now builds the facts too and fills several templates per line (a term
 with its gloss, the "of" phrase). The iʿrāb is unchanged from stage 2 (119 µs).
+
+### Stage 4: the i'rab at the i'rab books' formulas
+
+- Commit: the one that adds this section
+- Node v24.22.2, Linux 6.18.35, 2026-11-27
+- Load average at start 1.61 (dev server running; no other benchmark)
+
+| Example | irab mean (µs) | narrative mean (µs) |
+|---|---|---|
+| ex01 | 22.7 | 24.2 |
+| ex02 | 23.0 | 24.5 |
+| ex03 | 137.4 | 134.6 |
+| ex04 | 56.5 | 64.0 |
+| ex05 | 21.7 | 21.9 |
+| ex06 | 40.3 | 51.2 |
+| ex07 | 45.9 | 54.1 |
+| ex08 | 153.7 | 201.9 |
+
+Against the budget: on ex08 the iʿrāb is 154 µs (2.0 times baseline) and the narrative 202 µs
+(1.9 times), both under 0.5 ms and under three times baseline. A first run measured the iʿrāb at
+218 µs under a load of 2.5; computing each group's first word in the same pass as its last, and
+a quieter machine, brought it to 154 µs.

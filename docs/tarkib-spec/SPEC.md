@@ -536,14 +536,19 @@ These are the only hard rules. They protect the data, never the grammar.
 
 ### 10.5 Projecting to word-by-word iʿrāb
 
-Tarkīb labels groups; iʿrāb labels head words. The model projects one into the other through each construction's `head`:
+Classical iʿrāb labels words, not groups. The projection (`packages/core/src/project/irab.ts`, wording in `registry/projections.yaml` under `proj/irab_word`) reads the same tree as the tarkīb and writes it in the formulas of the iʿrāb books: al-Jadwal fī Iʿrāb al-Qurʾān for a word's line and for the layout, Qabāwa for what a sentence's line says, and Ibn Hishām's rules for how an iʿrāb is phrased (*Mughnī* ch. 7).
 
-1. For an edge with role R whose child is a leaf or implicit node, emit "*word*: R", then its class, position, state and sign.
-2. If the child is a composition with a head, R percolates to the head's filler; the other children are emitted with their own roles. For كتابَ النحوِ as object this yields "كتابَ: مفعول به منصوب … وهو مضاف" and "النحوِ: مضاف إليه مجرور".
-3. If the composition is exocentric (a clause, جار ومجرور, مصدر مؤول), emit a group sentence instead: "والجملة … في محل رفع خبر", "شبه الجملة متعلق بـ…" (from `rel/taalluq`), or "والمصدر المؤول … في محل …".
-4. Relations add clauses such as "والرابط الضمير" or "وصاحب الحال …".
+1. **A word carries its group's role.** For an edge with role R whose child is a leaf or implicit node, the word's line says R. If the child is a composition with a head, R percolates to the head's filler and the head's own role follows as «وهو مضاف» (Ibn Hishām: a bare «مضاف» is no iʿrāb): `كِتَابَ: مفعول به منصوب وعلامة النصب الفتحة الظاهرة، وهو مضاف.` What a word is followed by is not said of it; the follower names it: `الرَّحْمَنِ: نعت أول لـ«اللَّهِ».`
+2. **State, sign and bināʾ are said when recorded; a place when the word is settled as built.** «مرفوع» and «وعلامة الرفع الضمة الظاهرة» need the recorded state and sign; an estimated sign adds «منع من ظهورها التعذر», a substitute sign «لأنه ممنوع من الصرف». A word is settled as built when the learner marks it so or when its class always is (pronouns, particles, the past and the imperative: `mabni` in `word_classes.yaml`); it then reads `هِ: ضمير متصل، في محل جر مضاف إليه.` Otherwise the role stands alone. The projection never guesses a sign.
+3. **A hidden pronoun is said on the word it is inside**, with what it refers to: `قَامَ: فعل ماض مبني على الفتح، والفاعل ضمير مستتر جوازا تقديره «هو»، وهو الرابط، يعود على «زَيْدٌ».` An omitted word that is not a hidden pronoun keeps its own line: `(أَشْرَعُ): فعل مضارع مقدر، …`.
+4. **A group with no head gets a sentence of its own.** A جار ومجرور or مصدر مؤول comes right after the last of its words: `والجار والمجرور «مِنَ الْبَيْتِ» متعلقان بـ«يَرْفَعُ».` (from `rel/taalluq`, else the sibling its role is "of"), `… متعلقان بفعل محذوف تقديره «أَشْرَعُ».`, `… متعلقان بمحذوف خبر تقديره «كَائِنٌ».`, or, as the خبر itself, `… في محل رفع خبر المبتدأ «زَيْدٌ».`
+5. **The sentences come after the words** (al-Jadwal's layout; Ibn Hishām: «ثم بعد الكلام على المفردات يتكلم على الجمل ألها محل أم لا»), in reading order, a sentence before the sentences inside it. Each says its extent (cut to its first words when long), its place and role, then its type and كبرى or صغرى (Qabāwa p. 35): `وجملة «قَامَ (هو)» في محل رفع خبر المبتدأ «زَيْدٌ»، وهي فعلية صغرى.`, `وجملة «زَيْدٌ قَامَ (هو)» لا محل لها ابتدائية، وهي اسمية كبرى.`
+6. **Relations add clauses** on the word they start from: the رابط or عائد and what it refers to, the evidence for an elided word («دلّ عليه «…»»), صاحب الحال.
+7. **The other ways of analysing a part** close the text, one line per choice: `وهذا الإعراب على «مبتدأ وخبره جملة فعلية»، ويجوز: «فاعل مقدم».`
 
-The projection is a rendering of the user's analysis, not a new one. The wording is data: `registry/projections.yaml` holds the projection's templates and its tables of connecting words, and the code only chooses which template applies (gap G20).
+The groupings that only the tarkīb tradition names (قول, نداء, مفسَّر, ذو الحال) are not said; the مقولة is «مقول القول» (gap G36). A class is stated where the books state it («ضمير متصل», «ظرف زمان», a verb's tense) and left out for an ordinary noun. The projection is a rendering of the user's analysis, not a new one. The wording is data: `registry/projections.yaml` holds the templates and the tables of connecting words, and the code only chooses which template applies (gap G20). Cited lines from the books are checked in `packages/core/test/corpus/`.
+
+Not said yet: the reason for a bināʾ («لاتصاله بضمير رفع متحرك»), a particle's meaning and effect («حرف نفي وجزم وقلب»), and the governor («مجرور بـ«من»», «مرفوع بالابتداء»); see gap G5.
 
 ### 10.6 Projecting to a tarkīb narrative
 

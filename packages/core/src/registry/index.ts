@@ -92,6 +92,11 @@ export interface WordClass extends TermBase {
   qac?: string;
   lexgroup?: TermId;
   implicit_only?: boolean;
+  /**
+   * Every word of the class (and its subclasses) is built (مبني): pronouns, particles, the past
+   * and the imperative. The iʿrāb then says «في محل …» without the learner recording it.
+   */
+  mabni?: boolean;
 }
 
 export interface Value {
