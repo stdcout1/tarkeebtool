@@ -7,6 +7,7 @@ import { backTarget } from '../app/lastSentence.ts';
 import shell from '../app/Shell.module.css';
 import { ariaKeys } from '../editor/keymap.ts';
 import { Button, buttonClass } from '../ui/Button.tsx';
+import { useTouch } from '../ui/breakpoints.ts';
 import { panelEscape } from '../ui/focus.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { rovingKey, searchFieldKey, useSlashToSearch } from '../ui/roving.ts';
@@ -86,10 +87,13 @@ export function TermsPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const englishRef = useRef<HTMLInputElement>(null);
   const arabicRef = useRef<HTMLInputElement>(null);
-  // Search first; but a new term sent from a menu (its Arabic name filled in) wants its English.
+  // Search first; but a new term sent from a menu (its Arabic name filled in) wants its English. On
+  // touch the search waits for a tap (the phone's keyboard would cover the page).
+  const touch = useTouch();
   useEffect(() => {
-    (params.get('ar') ? englishRef : searchRef).current?.focus({ preventScroll: true });
-  }, [params]);
+    if (params.get('ar')) englishRef.current?.focus({ preventScroll: true });
+    else if (!touch) searchRef.current?.focus({ preventScroll: true });
+  }, [params, touch]);
   useSlashToSearch(searchRef);
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const slug = draft.slug || slugify(draft.en);

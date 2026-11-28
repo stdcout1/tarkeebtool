@@ -6,7 +6,7 @@ import styles from './ExportMenu.module.css';
 
 export type ExportKind = 'json' | 'svg' | 'text' | 'copy';
 
-const ITEMS: { id: ExportKind; label: string; hint: string }[] = [
+export const EXPORTS: { id: ExportKind; label: string; hint: string }[] = [
   { id: 'svg', label: 'Diagram', hint: 'SVG image' },
   { id: 'text', label: 'Generated text', hint: ".txt, i'rab and tarkib" },
   { id: 'copy', label: 'Copy text', hint: 'to the clipboard' },
@@ -16,7 +16,13 @@ const ITEMS: { id: ExportKind; label: string; hint: string }[] = [
 /** Export ▾ in the card header: diagram, generated text (file or clipboard), analysis JSON. Focus
  * goes to the first item when it opens; ↑ ↓ move; Esc or Tab close it and focus goes back to the
  * button; with focus inside, no editor shortcut fires (role="menu"). */
-export function ExportMenu({ onExport }: { onExport: (kind: ExportKind) => Promise<void> }) {
+export function ExportMenu({
+  onExport,
+  className,
+}: {
+  onExport: (kind: ExportKind) => Promise<void>;
+  className?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const reduced = useReducedMotion();
@@ -53,7 +59,7 @@ export function ExportMenu({ onExport }: { onExport: (kind: ExportKind) => Promi
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape and arrow keys for the menu.
     <div
       ref={root}
-      className={styles.root}
+      className={className ? `${styles.root} ${className}` : styles.root}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           e.stopPropagation();
@@ -98,7 +104,7 @@ export function ExportMenu({ onExport }: { onExport: (kind: ExportKind) => Promi
           inert={menu.state === 'exit'}
           className={styles.menu}
         >
-          {ITEMS.map((it) => (
+          {EXPORTS.map((it) => (
             <button
               key={it.id}
               type="button"

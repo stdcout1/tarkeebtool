@@ -151,6 +151,20 @@ function leaveVisual() {
   useUi.setState({ mode: 'normal', visual: NO_VISUAL, picked: [] });
 }
 
+/**
+ * Cancel on the phone's mode chip: leaves hints, fill, relate or picking as Esc would, and a
+ * waiting tool with them; the cursor stays where it is.
+ */
+export function cancelMode() {
+  const ui = useUi.getState();
+  const mode = displayMode(ui);
+  if (mode === 'hints') ui.setVim({ mode: ui.hintReturn, hints: null, hintTyped: '' });
+  else if (mode === 'fill') ui.setFilling(null);
+  else if (mode === 'relate') ui.setPending(null);
+  else if (mode === 'visual') leaveVisual();
+  springBack();
+}
+
 // ---------------------------------------------------------------- the groups' auto-advance
 
 let groupTimer: number | undefined;

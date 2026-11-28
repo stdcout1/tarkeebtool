@@ -1,10 +1,12 @@
 import {
   type AnalysisDoc,
+  advisories,
   docStatus,
   G,
   type Id,
   moveOp,
   newId,
+  openAdvisories,
   partOf,
   progress,
   type Scene,
@@ -16,16 +18,19 @@ import {
   type WordType,
   writtenWords,
 } from '@tarkeeb/core';
-import { type ReactNode, useCallback, useEffect, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
 import shell from '../app/Shell.module.css';
 import { Diagram } from '../render/Diagram.tsx';
 import { exportDiagramSvg } from '../render/exportSvg.ts';
 import { exportText } from '../render/exportText.ts';
 import { Button } from '../ui/Button.tsx';
+import { usePhone, useRail } from '../ui/breakpoints.ts';
 import { Collapse } from '../ui/Collapse.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
 import { DUR, useLinger, usePresence, useReducedMotion } from '../ui/motion.ts';
+import { ActionBar } from './ActionBar.tsx';
 import { CornerControls } from './CornerControls.tsx';
+import type { ExportKind } from './ExportMenu.tsx';
 import { useGoTo } from './goTo.ts';
 import { ImplicitPopover } from './ImplicitPopover.tsx';
 import { canInspect, Inspector } from './Inspector.tsx';
@@ -38,17 +43,18 @@ import { PresetPopover } from './label/PresetPopover.tsx';
 import { RelationPopover } from './label/RelationPopover.tsx';
 import { usePrefetchRoleUsage } from './label/RoleStep.tsx';
 import { announce, dispatch, useFlow } from './label/runtime.ts';
-import { ModePill } from './ModePill.tsx';
+import { ModeChip, ModePill } from './ModePill.tsx';
 import { bankOf, NotesCard } from './NotesCard.tsx';
 import { isTopGroup, nodeNeedsWork } from './nav.ts';
 import cardStyles from './SentenceCard.module.css';
 import { SentenceCard } from './SentenceCard.tsx';
 import { SplitPopover } from './SplitPopover.tsx';
 import { currentView, redo, undo, useDoc, useHistory, useUi, useView } from './store.ts';
-import { Toolbar } from './Toolbar.tsx';
+import { AppBar, type Tool, Toolbar } from './Toolbar.tsx';
 import { displayMode } from './vim.ts';
 import {
   activate,
+  cancelMode,
   cursorFollowsFocus,
   focusHome,
   makeGroup,
@@ -216,6 +222,34 @@ export function EditorView(p: EditorViewProps) {
     exitMs,
   );
   const sheet = usePresence(ui.keySheet, reduced ? 0 : DUR.normal);
+
+  // Phones (docs/HANDOFF-mobile.md §3a): the app bar and ⋯ instead of the toolbar, the action bar,
+  // and the mode chip instead of the pill. A menu open over the diagram slides the bar away (and
+  // the chip with it) for the room (§2a.7, §5 row 49).
+  const phone = usePhone();
+  const rail = useRail();
+  const menuOpen = flowPopover?.phase === 'enter' || !!split || !!ui.popover;
+  const mode = displayMode(ui);
+  const picking = mode === 'visual' || (mode === 'normal' && ui.tool === 'group');
+  const chip = useLinger(
+    phone && !menuOpen && (mode !== 'normal' || picking)
+      ? {
+          mode,
+          picking,
+          count: ui.picked.length,
+          source:
+            ui.pending && doc?.nodes[ui.pending] && view
+              ? surfaceText(view, view.resolve(ui.pending))
+              : null,
+          slot: ui.filling ? fillingRoleOf(doc, ui.filling) : null,
+        }
+      : null,
+    exitMs,
+  );
+  const notesOnFit = useMemo(
+    () => (phone && doc && view ? openAdvisories(advisories(doc, view)).length : 0),
+    [phone, doc, view],
+  );
   // The page is inert while a modal plays its exit: focus goes back once it is gone.
   const sheetWasOpen = useRef(false);
   useEffect(() => {
@@ -275,16 +309,7 @@ export function EditorView(p: EditorViewProps) {
   const pickedNames = ui.picked
     .filter((id) => doc.nodes[id])
     .map((id) => ({ id, name: surfaceText(view, view.resolve(id)) }));
-  const fillingRole = (() => {
-    if (!ui.filling) return null;
-    for (const n of Object.values(doc.nodes)) {
-      if (n.kind !== 'composition') continue;
-      const e = n.children.find((x) => x.id === ui.filling);
-      if (e) return e.role ? termLabel(e.role, TARKIB) : '؟';
-    }
-    return null;
-  })();
-  const mode = displayMode(ui);
+  const fillingRole = ui.filling ? fillingRoleOf(doc, ui.filling) : null;
   const { parts, labelled } = progress(doc);
   const hint = (
     <HintLine
@@ -299,40 +324,116 @@ export function EditorView(p: EditorViewProps) {
     />
   );
   const groupOpen = ui.popover?.kind === 'groupLabel' ? ui.popover.id : null;
+  const onExport = async (kind: ExportKind) => {
+    const name = `sentence-${p.book?.position ?? 1}`;
+    if (kind === 'json')
+      download(`${name}.json`, `${JSON.stringify(doc, null, 2)}\n`, 'application/json');
+    else if (kind === 'svg')
+      download(
+        `${name}.svg`,
+        await exportDiagramSvg(doc, view, {
+          relations: ui.relations,
+          collapsed: ui.collapsed,
+        }),
+        'image/svg+xml',
+      );
+    else if (kind === 'text')
+      download(`${name}.txt`, exportText(doc, view, diagramNotes), 'text/plain;charset=utf-8');
+    else await navigator.clipboard.writeText(exportText(doc, view, diagramNotes));
+  };
+
+  // On a phone the notes and inspector cards open below the sentence: bring the one just opened
+  // into view (phase 5 makes them sheets).
+  const reveal = (panel: string) => {
+    if (!phone) return;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        document.querySelector(`[data-panel="${panel}"]`)?.scrollIntoView({ block: 'start' }),
+      ),
+    );
+  };
+  // The action bar's verbs are the toolbar's; tapping a tool that is still waiting for its tap
+  // (nothing picked) puts it down again, since a phone has no Esc.
+  const onAction = (t: Tool) => {
+    const s = useUi.getState();
+    toolbarTool(s.tool === t && s.picked.length === 0 && !s.pending ? 'select' : t);
+  };
+  const readings = Object.values(doc.readings ?? {}).map((r) => ({ id: r.id, label: r.label }));
 
   return (
     <>
-      <Toolbar
-        tool={ui.tool}
-        relating={!!ui.pending}
-        onTool={toolbarTool}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        onUndo={doUndo}
-        onRedo={doRedo}
-        place={p.place}
-        book={p.book}
-        prevHref={p.prevHref}
-        nextHref={p.nextHref}
-        complete={status === 'complete'}
-        selectedType={selectedPart ? (selectedPart.type ?? undefined) : null}
-        onType={onType}
-        roleOpen={flowPopover?.phase === 'enter' && flowPopover.step === 'role'}
-        onRole={() => {
-          if (!selectedPart) return;
-          const closing = flowPopover?.phase === 'enter' && flowPopover.step === 'role';
-          // Opened from the toolbar: Esc (or a pick) gives focus back to Role ▾.
-          if (!closing) menuOpenedFrom(document.activeElement);
-          dispatch(closing ? { type: 'CLOSE' } : { type: 'OPEN_ROLE', id: selectedPart.id });
-        }}
-        notesOpen={notesOpen}
-        notesEnabled={!!selectedPart && !!bank}
-        onNotes={() => ui.toggleNotes()}
-        inspectorOpen={inspectorOpen}
-        inspectorEnabled={canInspect(view, inspectId)}
-        onInspector={() => ui.toggleInspector()}
-      />
-      <main className={`${shell.workspace} m-fade`}>
+      {phone ? (
+        <AppBar
+          place={p.place}
+          book={p.book}
+          prevHref={p.prevHref}
+          nextHref={p.nextHref}
+          complete={status === 'complete'}
+          more={{
+            notes: {
+              open: notesOpen,
+              enabled: !!selectedPart && !!bank,
+              why: selectedPart ? 'Give the part a type first' : 'Tap a word first',
+              onToggle: () => {
+                if (!notesOpen) reveal('notes');
+                ui.toggleNotes();
+              },
+            },
+            inspector: {
+              open: inspectorOpen,
+              enabled: canInspect(view, inspectId),
+              advisories: notesOnFit,
+              onToggle: () => {
+                if (!inspectorOpen) reveal('inspector');
+                ui.toggleInspector();
+              },
+            },
+            relations: {
+              count: Object.keys(doc.relations).length,
+              shown: ui.relations === 'all',
+              onToggle: ui.toggleAllRelations,
+            },
+            readings: { list: readings, current: readingId },
+            onReading: (id) => useDoc.getState().setReading(id),
+            onExport,
+          }}
+        />
+      ) : (
+        <Toolbar
+          tool={ui.tool}
+          relating={!!ui.pending}
+          onTool={toolbarTool}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          onUndo={doUndo}
+          onRedo={doRedo}
+          place={p.place}
+          book={p.book}
+          prevHref={p.prevHref}
+          nextHref={p.nextHref}
+          complete={status === 'complete'}
+          selectedType={selectedPart ? (selectedPart.type ?? undefined) : null}
+          onType={onType}
+          roleOpen={flowPopover?.phase === 'enter' && flowPopover.step === 'role'}
+          onRole={() => {
+            if (!selectedPart) return;
+            const closing = flowPopover?.phase === 'enter' && flowPopover.step === 'role';
+            // Opened from the toolbar: Esc (or a pick) gives focus back to Role ▾.
+            if (!closing) menuOpenedFrom(document.activeElement);
+            dispatch(closing ? { type: 'CLOSE' } : { type: 'OPEN_ROLE', id: selectedPart.id });
+          }}
+          notesOpen={notesOpen}
+          notesEnabled={!!selectedPart && !!bank}
+          onNotes={() => ui.toggleNotes()}
+          inspectorOpen={inspectorOpen}
+          inspectorEnabled={canInspect(view, inspectId)}
+          onInspector={() => ui.toggleInspector()}
+        />
+      )}
+      <main
+        className={`${shell.workspace} ${shell.editor} m-fade`}
+        data-chip={chip.value ? '' : undefined}
+      >
         <SentenceCard
           key={p.book?.position ?? 0}
           view={view}
@@ -347,33 +448,14 @@ export function EditorView(p: EditorViewProps) {
           onGenerated={ui.setGenerated}
           mode={
             <ModePill
+              className={cardStyles.wideOnly}
               mode={mode}
               count={ui.picked.length}
               source={nameOf(ui.pending)}
               slot={fillingRole}
             />
           }
-          onExport={async (kind) => {
-            const name = `sentence-${p.book?.position ?? 1}`;
-            if (kind === 'json')
-              download(`${name}.json`, `${JSON.stringify(doc, null, 2)}\n`, 'application/json');
-            else if (kind === 'svg')
-              download(
-                `${name}.svg`,
-                await exportDiagramSvg(doc, view, {
-                  relations: ui.relations,
-                  collapsed: ui.collapsed,
-                }),
-                'image/svg+xml',
-              );
-            else if (kind === 'text')
-              download(
-                `${name}.txt`,
-                exportText(doc, view, diagramNotes),
-                'text/plain;charset=utf-8',
-              );
-            else await navigator.clipboard.writeText(exportText(doc, view, diagramNotes));
-          }}
+          onExport={onExport}
           hint={hint}
         >
           <Diagram
@@ -426,12 +508,12 @@ export function EditorView(p: EditorViewProps) {
           />
         </SentenceCard>
         {inspector.mounted && inspected.current && (
-          <Collapse state={inspector.state}>
+          <Collapse state={inspector.state} panel="inspector">
             <Inspector view={view} id={inspected.current} />
           </Collapse>
         )}
         {notes.mounted && notesPart.current && bankOf(notesPart.current) && (
-          <Collapse state={notes.state}>
+          <Collapse state={notes.state} panel="notes">
             <NotesCard
               key={notesPart.current.id}
               part={notesPart.current}
@@ -477,8 +559,41 @@ export function EditorView(p: EditorViewProps) {
         <span key={announcement.n}>{announcement.text}</span>
       </div>
       <CornerControls />
+      {phone && (
+        <ActionBar
+          tool={ui.tool}
+          relating={!!ui.pending}
+          picking={picking}
+          onTool={onAction}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          onUndo={doUndo}
+          onRedo={doRedo}
+          hidden={menuOpen}
+          rail={rail}
+        />
+      )}
+      {chip.value && (
+        <ModeChip
+          {...chip.value}
+          state={chip.state}
+          onCancel={cancelMode}
+          onPreset={() => useUi.getState().openPopover({ kind: 'preset' })}
+          onGroup={() => makeGroup()}
+        />
+      )}
     </>
   );
+}
+
+/** The role a hole waits for (FILL مجرور): its edge's role, or ؟ when it has none yet. */
+function fillingRoleOf(doc: AnalysisDoc | null, edge: Id): string | null {
+  for (const n of Object.values(doc?.nodes ?? {})) {
+    if (n.kind !== 'composition') continue;
+    const e = n.children.find((x) => x.id === edge);
+    if (e) return e.role ? termLabel(e.role, TARKIB) : '؟';
+  }
+  return null;
 }
 
 /**
@@ -557,11 +672,12 @@ function HintLine({
             </span>
           ))}
         </span>
-        <Button variant="primary" onClick={() => makeGroup()}>
+        <Button variant="primary" className={cardStyles.wideOnly} onClick={() => makeGroup()}>
           Group them
         </Button>
         <Button
           variant="secondary"
+          className={cardStyles.wideOnly}
           onClick={() => useUi.getState().openPopover({ kind: 'preset' })}
         >
           Preset…

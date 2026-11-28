@@ -3,7 +3,7 @@ import { MEDIA } from './breakpoints.ts';
 
 // Mirrors styles/motion.css (docs/HANDOFF-labelling-flow.md §5c). motion.test.ts parses
 // motion.css and fails if these drift. Never write a duration anywhere else.
-export const DUR = { instant: 50, fast: 100, normal: 200, moderate: 300 } as const;
+export const DUR = { instant: 50, fast: 100, normal: 200, moderate: 300, brisk: 150 } as const;
 export const STAGGER = 30;
 export const STAGGER_CAP = 4;
 export const ADVANCE_PAUSE = 80;

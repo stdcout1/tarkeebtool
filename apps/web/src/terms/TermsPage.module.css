@@ -82,3 +82,38 @@
   border: 0;
   padding: 0;
 }
+
+/* Touch: a construction chip is a tap target (remove), so it is 44 px tall. */
+@media (pointer: coarse) {
+  .chip {
+    height: var(--hit-target);
+    padding: 0 var(--space-md);
+  }
+}
+
+/* Phone width (mobile §3b, frame MobTerms): the list card, then the form; a term is the Arabic and
+   the English, its id under them, then Edit and Delete. */
+@media (width < 640px) {
+  .list {
+    padding: var(--space-md);
+  }
+
+  .row {
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-md);
+    padding-block: var(--space-sm) 0;
+  }
+
+  .ar {
+    min-width: 0;
+  }
+
+  .en {
+    text-align: end;
+  }
+
+  .id {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+  }
+}

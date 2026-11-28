@@ -17,3 +17,50 @@
   background: var(--surface-paper);
   font: var(--text-body);
 }
+
+/* Phones (mobile §3a): the editor scrolls under the app bar, clear of the action bar (and of the
+   chip above it while it shows); a card opened from ⋯ scrolls in below the bar. */
+@media (width < 640px), (height < 500px) and (pointer: coarse) {
+  .editor {
+    gap: var(--space-sm);
+    min-height: calc(100dvh - var(--size-app-bar));
+    padding: var(--space-sm) var(--space-sm)
+      calc(var(--size-action-bar) + var(--space-lg) + env(safe-area-inset-bottom));
+  }
+
+  .editor[data-chip] {
+    padding-block-end: calc(
+      var(--size-action-bar) +
+      var(--size-mode-chip) +
+      var(--space-sm) +
+      var(--space-lg) +
+      env(safe-area-inset-bottom)
+    );
+  }
+
+  .editor [data-panel] {
+    scroll-margin-block-start: calc(var(--size-app-bar) + var(--space-sm));
+  }
+}
+
+/* On its side: the rail is at the right edge, the chip beside it at the bottom. */
+@media (height < 500px) and (pointer: coarse) {
+  .editor {
+    min-height: calc(100dvh - var(--size-app-bar-short));
+    padding: var(--space-sm) calc(var(--size-action-bar) + var(--space-sm))
+      calc(var(--space-lg) + env(safe-area-inset-bottom)) var(--space-sm);
+  }
+
+  .editor[data-chip] {
+    padding-block-end: calc(
+      var(--size-mode-chip) +
+      var(--space-sm) +
+      var(--space-lg) +
+      env(safe-area-inset-bottom)
+    );
+  }
+
+  .editor [data-panel] {
+    scroll-margin-block-start: calc(var(--size-app-bar-short) + var(--space-sm));
+  }
+}

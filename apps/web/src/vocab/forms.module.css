@@ -188,6 +188,13 @@
   cursor: pointer;
 }
 
+/* Touch: a segment is a 44 px tap (sign-in's two modes, a term's kind, a verb's form). */
+@media (pointer: coarse) {
+  .segment {
+    height: var(--hit-target);
+  }
+}
+
 .segment[aria-pressed="true"] {
   background: var(--ink);
   color: var(--text-on-ink);

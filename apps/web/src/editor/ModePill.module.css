@@ -35,3 +35,83 @@
   font: var(--ar-label);
   font-weight: 700;
 }
+
+/* ---------- the phone's mode chip, above the action bar (mobile §3a, frame F) ---------- */
+.chip {
+  position: fixed;
+  z-index: 26;
+  inset-inline: max(var(--space-sm), env(safe-area-inset-left))
+    max(var(--space-sm), env(safe-area-inset-right));
+  inset-block-end: calc(var(--size-action-bar) + var(--space-sm) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--size-mode-chip);
+  padding: 0 var(--space-xs) 0 calc(var(--space-sm) + var(--space-xs));
+  border-radius: var(--radius-panel);
+  background: var(--ink);
+  color: var(--text-on-ink);
+  box-shadow: var(--shadow-pop);
+}
+
+.chipCaption {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--text-caption);
+  white-space: nowrap;
+}
+
+.chipText {
+  flex: none;
+  min-width: var(--hit-target);
+  min-height: var(--hit-target);
+  padding: 0 var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-action);
+  background: transparent;
+  color: var(--text-on-ink);
+  font: var(--text-small);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
+  cursor: pointer;
+}
+
+.chipGroup {
+  flex: none;
+  min-height: var(--hit-target);
+  padding: 0 calc(var(--space-sm) + var(--space-xs));
+  border: 0;
+  border-radius: var(--radius-action);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  font: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chipText:disabled {
+  color: var(--kbd-on-ink-edge);
+  cursor: default;
+}
+
+.chipGroup:disabled {
+  background: var(--surface-ghost);
+  color: var(--kbd-on-ink-edge);
+  cursor: default;
+}
+
+.chipText:focus-visible,
+.chipGroup:focus-visible {
+  outline-color: var(--text-on-ink);
+}
+
+/* On its side: beside the rail, at the bottom. */
+@media (height < 500px) and (pointer: coarse) {
+  .chip {
+    inset-inline-end: calc(var(--size-action-bar) + var(--space-sm) + env(safe-area-inset-right));
+    inset-block-end: calc(var(--space-sm) + env(safe-area-inset-bottom));
+  }
+}

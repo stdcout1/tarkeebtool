@@ -11,6 +11,7 @@ import {
   ChevronsUpDown,
   CircleUserRound,
   Download,
+  Ellipsis,
   Eraser,
   GitFork,
   Info,
@@ -65,6 +66,7 @@ const icons = {
   signOut: LogOut,
   forward: ArrowRight,
   news: Megaphone,
+  more: Ellipsis,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

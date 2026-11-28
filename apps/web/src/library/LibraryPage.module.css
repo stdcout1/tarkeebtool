@@ -360,3 +360,31 @@
     transform: none;
   }
 }
+
+/* Phone width (mobile §3b): the brand and the account on one row, What's new and Vocab bank as two
+   equal buttons under them. */
+@media (width < 640px) {
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tools {
+    display: contents;
+  }
+
+  .brand {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .tools > :last-child {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .barLink {
+    padding-inline: var(--space-sm);
+  }
+}
