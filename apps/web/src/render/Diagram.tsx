@@ -19,7 +19,7 @@ import {
   useState,
 } from 'react';
 import { arcKey, buildNav, holeKey, type NavGraph } from '../editor/nav.ts';
-import { useCompact, usePhone, useTouch } from '../ui/breakpoints.ts';
+import { usePhone, useTouch } from '../ui/breakpoints.ts';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { DUR, useReducedMotion } from '../ui/motion.ts';
@@ -29,7 +29,6 @@ import { caseStyle } from './caseStyle.ts';
 import styles from './Diagram.module.css';
 import { setOverview, shiftVar } from './follow.ts';
 import { useMeasure } from './measure.ts';
-import { OverviewToggle } from './OverviewToggle.tsx';
 import { useFollow, useLabelsAndEdges, useOverview, useWidth } from './useDiagramScroll.ts';
 import { type DragState, useDragMove } from './useDragMove.ts';
 
@@ -195,9 +194,8 @@ function DiagramBody({
   const { drag, handlers } = useDragMove(S, view, hostRef, onMove);
 
   // Phones and touch follow the cursor and fade the edges (no scrollbar there). The overview's
-  // button is the compact layout's (§4h); on its side the one-row card header (phase 2) takes it.
+  // button is at the card header's end (render/OverviewToggle.tsx, mobile §3a).
   const touch = useTouch();
-  const upright = useCompact();
   const compact = S?.geo.name === 'compact';
   const follows = compact || touch;
   const backTo = useRef<string | null>(null);
@@ -272,11 +270,6 @@ function DiagramBody({
         data-follow={follows ? '' : undefined}
         data-zoom={zoom.phase}
       >
-        {compact && upright && (
-          <div className={styles.tools}>
-            <OverviewToggle />
-          </div>
-        )}
         <div className={styles.view}>
           <div
             ref={scroller}

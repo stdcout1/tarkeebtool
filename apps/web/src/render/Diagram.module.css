@@ -1,13 +1,7 @@
-/* The scroller, its faded edges and (on phones) the overview's button above it. */
+/* The scroller and its faded edges. */
 .frame {
   display: flex;
   flex-direction: column;
-}
-
-/* The overview's button, at the diagram's top end until the compact card header takes it. */
-.tools {
-  display: flex;
-  justify-content: flex-end;
 }
 
 .view {

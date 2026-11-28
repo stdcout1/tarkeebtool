@@ -115,7 +115,7 @@ The phone chrome shows when the screen is compact, or short with touch (`usePhon
 - [x] **3d** Bracket labels stay on screen: a group's labels slide into the part of its bracket
   that shows (`follow.ts` `keepIn`, one CSS custom property per bracket, set in the scroll event).
 - [x] **3e** Faded edges (32 px of paper, on compact and touch). The overview: kept; its button
-  sits above the diagram until the compact card header (phase 2) takes it (`render/OverviewToggle`).
+  (`render/OverviewToggle`) sits at the card header's end, as frame A draws it.
 
 ### Phase 4: Labelling by touch (L) — needs 2 and 3
 

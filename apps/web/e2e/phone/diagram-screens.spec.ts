@@ -7,17 +7,14 @@ import { open } from './routes.ts';
  *   SHOTS=/tmp/shots npm run e2e:phone -w @tarkeeb/web -- screens
  */
 
-const card = (p: Page) => p.getByRole('region', { name: 'Sentence analysis' });
 const host = (p: Page) => p.getByTestId('diagram-host');
 const scroller = (p: Page) => p.locator('[data-diagram-scroller]');
 const settle = (p: Page) => p.waitForTimeout(450); // past every 300 ms move
 
-/** The screen scrolled down to the sentence card (the toolbar above it is phase 2's). */
+/** The screen from the top, as a learner sees it: the app bar, the card, the action bar. */
 async function shot(p: Page, name: string) {
   await settle(p);
-  const box = await card(p).boundingBox();
-  if (!box) throw new Error('no card');
-  await p.evaluate((y) => window.scrollBy(0, y), box.y - 8);
+  await p.evaluate(() => window.scrollTo(0, 0));
   await settle(p);
   await p.screenshot({ path: `${process.env.SHOTS}/diagram-${name}.png` });
 }

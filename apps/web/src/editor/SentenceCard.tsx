@@ -42,6 +42,8 @@ export interface SentenceCardProps {
   /** The cursor's mode pill (A · Vim), in the header. On a phone the header leaves out the pill,
    * readings, notes on fit, Relations and Export: the chip and ⋯ have them (mobile §3a). */
   mode?: ReactNode;
+  /** The overview's button, at the header's end (phones only, mobile §3a). */
+  overview?: ReactNode;
 }
 
 export function SentenceCard({
@@ -59,6 +61,7 @@ export function SentenceCard({
   children,
   hint,
   mode,
+  overview,
 }: SentenceCardProps) {
   const doc = view.doc;
   const status = docStatus(doc);
@@ -150,6 +153,7 @@ export function SentenceCard({
             )}
             <ExportMenu onExport={onExport} className={styles.wideOnly} />
           </div>
+          {overview && <div className={styles.overview}>{overview}</div>}
         </div>
 
         {children}

@@ -23,6 +23,7 @@ import shell from '../app/Shell.module.css';
 import { Diagram } from '../render/Diagram.tsx';
 import { exportDiagramSvg } from '../render/exportSvg.ts';
 import { exportText } from '../render/exportText.ts';
+import { OverviewToggle } from '../render/OverviewToggle.tsx';
 import { Button } from '../ui/Button.tsx';
 import { usePhone, useRail } from '../ui/breakpoints.ts';
 import { Collapse } from '../ui/Collapse.tsx';
@@ -457,6 +458,7 @@ export function EditorView(p: EditorViewProps) {
           }
           onExport={onExport}
           hint={hint}
+          overview={phone ? <OverviewToggle /> : undefined}
         >
           <Diagram
             doc={doc}

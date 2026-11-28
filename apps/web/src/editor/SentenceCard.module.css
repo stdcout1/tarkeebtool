@@ -157,12 +157,29 @@
     border-radius: var(--radius-panel);
   }
 
+  /* Title and counts, then the status; the overview's button at the end (mobile §3a). */
   .header {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    gap: var(--space-xs);
-    padding-inline: var(--space-md);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "heading overview"
+      "actions overview";
+    align-items: start;
+    justify-items: start;
+    gap: var(--space-xs) var(--space-sm);
+    padding-inline: var(--space-md) var(--space-xs);
+  }
+
+  .heading {
+    grid-area: heading;
+  }
+
+  .actions {
+    grid-area: actions;
+  }
+
+  .overview {
+    grid-area: overview;
   }
 
   .title {
@@ -210,7 +227,8 @@
 /* On its side: the header is one 44 px row (mobile §3d). */
 @media (height < 500px) and (pointer: coarse) {
   .header {
-    flex-direction: row;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "heading actions overview";
     align-items: center;
     gap: var(--space-sm);
     min-height: var(--hit-target);

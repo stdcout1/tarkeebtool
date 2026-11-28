@@ -195,6 +195,8 @@ test.describe('with a learner of its own', () => {
     await expect(vsearch).toBeFocused();
     await p.keyboard.type('book');
     const word = p.getByRole('button', { name: 'كِتَاب' });
+    // The bank loads after the page opens: ↓ needs a result to go to.
+    await expect(word).toBeVisible();
     await p.keyboard.press('ArrowDown');
     await expect(word).toBeFocused();
     await p.keyboard.press('Enter');

@@ -4,8 +4,7 @@ import { setOverview, useDiagramView } from './follow.ts';
 
 /**
  * The overview's button (docs/HANDOFF-mobile.md §4h): the whole sentence scaled to the width, and
- * back. Phones only. It sits in the diagram's top corner for now; with the compact card header
- * (phase 2) it moves to the header's end, where frame A draws it.
+ * back. Phones only: the editor puts it at the card header's end, where frame A draws it (§3a).
  */
 export function OverviewToggle() {
   const on = useDiagramView((s) => s.overview);

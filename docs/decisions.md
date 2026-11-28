@@ -909,8 +909,8 @@ mobile-specific layout".
     Role, Groups): its 16 px side margin has no room, and the frames show none.
   - Bracket labels slide into the part of their bracket that shows (3d), at every width, 32 px
     clear of a side that can scroll; the drop line to a slid label moves with it.
-  - The overview's button sits in a row of its own above the diagram until the compact card
-    header (phase 2) takes it: in the diagram's corner it covered the first word's tile.
+  - The overview's button is at the card header's end, as frame A draws it (in the diagram's
+    corner it covered the first word's tile); on its side, at the end of the one-row header.
   - The overview stays, and a tap anywhere in it goes back to the nearest word: a 12-word
     sentence's words are about 8 px wide there, too small to hit, so it works as a map instead.
 
