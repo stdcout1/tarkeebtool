@@ -2,7 +2,7 @@ import {
   type AnalysisDoc,
   type Bracket,
   caseOfPosition,
-  G,
+  GEOMETRY,
   type Id,
   scene as layoutScene,
   type Scene,
@@ -10,15 +10,16 @@ import {
   type View,
 } from '@tarkeeb/core';
 import {
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import { arcKey, buildNav, holeKey, type NavGraph } from '../editor/nav.ts';
+import { useCompact, useShort, useTouch } from '../ui/breakpoints.ts';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { DUR, useReducedMotion } from '../ui/motion.ts';
@@ -26,7 +27,10 @@ import { Tile, type TileProps } from '../ui/Tile.tsx';
 import { Appear, AppearProvider, useAppear } from './appear.tsx';
 import { caseStyle } from './caseStyle.ts';
 import styles from './Diagram.module.css';
+import { setOverview, shiftVar } from './follow.ts';
 import { useMeasure } from './measure.ts';
+import { OverviewToggle } from './OverviewToggle.tsx';
+import { useFollow, useLabelsAndEdges, useOverview, useWidth } from './useDiagramScroll.ts';
 import { type DragState, useDragMove } from './useDragMove.ts';
 
 const ROW_NAMES: Record<Scene['rows'][number]['id'], string> = {
@@ -86,11 +90,11 @@ export interface DiagramProps {
 
 /**
  * Brackets and arcs are hidden while the words move to new places (split, insert, erase and their
- * undo), then fade in at their final positions, so they are never seen stretched (§5e F).
+ * undo), then fade in at their final positions, so they are never seen stretched (§5e F). `key`
+ * holds the words' places; `instant`: they jumped (a resize, the other geometry), nothing glides.
  */
-function useRelayout(s: Scene | null): boolean {
+function useRelayout(key: string, instant: boolean): boolean {
   const reduced = useReducedMotion();
-  const key = s ? s.tiles.map((p) => `${p.nodeId}:${p.x}`).join('|') : '';
   const last = useRef(key);
   const [moving, setMoving] = useState(false);
   useEffect(() => {
@@ -101,24 +105,27 @@ function useRelayout(s: Scene | null): boolean {
     }
     if (key === last.current) return;
     last.current = key;
-    if (reduced) return;
+    if (reduced || instant) return;
     setMoving(true);
     const t = window.setTimeout(() => setMoving(false), DUR.moderate);
     return () => window.clearTimeout(t);
-  }, [key, reduced]);
+  }, [key, reduced, instant]);
   return moving;
 }
 
-/** The tarkīb diagram (spec §15): words, then bracketed groups bottom-up, relation arcs above. */
+/** The tarkīb diagram (spec §15): words, then bracketed groups bottom-up, relation arcs above.
+ * On a phone, upright or on its side, it uses the compact geometry (docs/HANDOFF-mobile.md §3c;
+ * frame M draws it on its side too). */
 export function Diagram(props: DiagramProps) {
-  const measure = useMeasure();
-  // Nothing animates until the first real layout has been shown.
-  return (
-    <AppearProvider ready={measure !== null}>
-      <DiagramBody {...props} measure={measure} />
-    </AppearProvider>
-  );
+  const compact = useCompact();
+  const short = useShort();
+  const measured = useMeasure(compact || short ? 'compact' : 'standard');
+  return <DiagramBody {...props} measured={measured} />;
 }
+
+/** Room the alternatives marker (before a group's label) and its collapse button (after it)
+ * take, for keeping a bracket's labels on screen (3d). */
+const LABEL_SIDE = { before: 24, after: 24 };
 
 function DiagramBody({
   doc,
@@ -145,11 +152,24 @@ function DiagramBody({
   openPart = null,
   openGroup = null,
   overlay,
-  measure,
-}: DiagramProps & { measure: ReturnType<typeof useMeasure> }) {
+  measured,
+}: DiagramProps & { measured: ReturnType<typeof useMeasure> }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  // The scroller's width is the drawing's minimum (3a): a short sentence is centred in what shows.
+  const viewWidth = useWidth(scroller);
   const S = useMemo(
-    () => (measure ? layoutScene(doc, measure, view, { relations, collapsed }) : null),
-    [doc, measure, view, relations, collapsed],
+    () =>
+      measured && viewWidth
+        ? layoutScene(doc, measured.measure, view, {
+            relations,
+            collapsed,
+            geometry: GEOMETRY[measured.size],
+            minWidth: viewWidth,
+          })
+        : null,
+    [doc, measured, view, relations, collapsed, viewWidth],
   );
   const nav = useMemo(() => (S ? buildNav(S, view) : null), [S, view]);
   useEffect(() => {
@@ -157,26 +177,262 @@ function DiagramBody({
   }, [nav, onNav]);
   const [overlayBottom, setOverlayBottom] = useState(0);
   const reportBottom = useCallback((px: number) => setOverlayBottom(px), []);
-  const moving = useRelayout(S);
-  // A sentence wider than the card opens at its first word, on the right (RTL reading order);
-  // a few pixels over (the host is 960 wide, the card slightly less) is not worth a scroll.
-  const scroller = useRef<HTMLDivElement>(null);
-  const hostRef = useRef<HTMLDivElement>(null);
+
+  // The words' places, relative to the drawing's centre: a resize (the minimum width) or the other
+  // geometry set moves them without a relayout, so they jump instead of gliding.
+  const places = S
+    ? `${S.geo.name}|${S.tiles.map((p) => `${p.nodeId}:${p.x - S.width / 2}:${p.width}`).join('|')}`
+    : '';
+  const shape = useRef<{ geo: string; places: string; width: number } | null>(null);
+  const before = shape.current;
+  const instant =
+    !!S &&
+    !!before &&
+    (before.geo !== S.geo.name || (before.places === places && before.width !== S.width));
+  useEffect(() => {
+    if (S) shape.current = { geo: S.geo.name, places, width: S.width };
+  });
+  const moving = useRelayout(places, instant);
   const { drag, handlers } = useDragMove(S, view, hostRef, onMove);
-  const width = S?.width ?? 0;
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    if (el && width && el.scrollWidth > el.clientWidth + 16) el.scrollLeft = el.scrollWidth;
-  }, [width]);
 
-  if (!S) return <div className={styles.scroller} aria-busy="true" />;
+  // Phones and touch follow the cursor and fade the edges (no scrollbar there). The overview's
+  // button is the compact layout's (§4h); on its side the one-row card header (phase 2) takes it.
+  const touch = useTouch();
+  const upright = useCompact();
+  const compact = S?.geo.name === 'compact';
+  const follows = compact || touch;
+  const backTo = useRef<string | null>(null);
+  const { zoom } = useOverview({ scroller, S, nav, selected, viewWidth, backTo });
+  const zoomed = zoom.phase !== 'off';
+  useFollow({
+    scroller,
+    S,
+    nav,
+    selected,
+    docId: doc.id,
+    follows,
+    frozen: zoomed,
+    instant,
+  });
+  useLabelsAndEdges({
+    frame: frameRef,
+    scroller,
+    host: hostRef,
+    S,
+    side: LABEL_SIDE,
+    overview: zoomed,
+  });
 
+  const body = S ? (
+    <DiagramScene
+      S={S}
+      hostRef={hostRef}
+      zoom={zoom}
+      viewWidth={viewWidth}
+      overlayBottom={overlayBottom}
+      reportBottom={reportBottom}
+      moving={moving}
+      instant={instant}
+      drag={drag}
+      handlers={handlers}
+      nav={nav}
+      backTo={backTo}
+      {...{
+        onCollapse,
+        notes,
+        selected,
+        picked,
+        pending,
+        inBank,
+        onNode,
+        onNavFocus,
+        hints,
+        hintTyped,
+        onRoleChip,
+        onGroupRole,
+        filling,
+        onChoice,
+        onBackground,
+        openPart,
+        openGroup,
+        overlay,
+      }}
+    />
+  ) : null;
+  const height = S
+    ? Math.max(S.height, overlayBottom ? overlayBottom + S.geo.bottomPadding : 0)
+    : 0;
+  const k = S ? Math.min(1, viewWidth / S.width) : 1;
+
+  // Nothing animates until the first real layout has been shown (the words mount with it).
+  return (
+    <AppearProvider ready={S !== null}>
+      <div
+        ref={frameRef}
+        className={styles.frame}
+        data-follow={follows ? '' : undefined}
+        data-zoom={zoom.phase}
+      >
+        {compact && upright && (
+          <div className={styles.tools}>
+            <OverviewToggle />
+          </div>
+        )}
+        <div className={styles.view}>
+          <div
+            ref={scroller}
+            className={`${styles.scroller} ${zoomed ? 'm-grow' : ''}`}
+            data-diagram-scroller=""
+            aria-busy={S ? undefined : true}
+            style={
+              zoomed
+                ? {
+                    height: zoom.phase === 'in' ? Math.ceil(height * k) : height,
+                    overflowX: 'hidden',
+                  }
+                : undefined
+            }
+            // The host always grows to fit (popovers included), so the scroller never needs a vertical
+            // offset; one left by focus during a height transition would hide the words.
+            onScroll={(e) => {
+              if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0;
+            }}
+          >
+            {body}
+          </div>
+          {S && follows && (
+            <>
+              <span
+                aria-hidden="true"
+                className={`${styles.fade} ${styles.fadeLeft}`}
+                style={{ width: S.geo.edgeFade }}
+              />
+              <span
+                aria-hidden="true"
+                className={`${styles.fade} ${styles.fadeRight}`}
+                style={{ width: S.geo.edgeFade }}
+              />
+            </>
+          )}
+        </div>
+      </div>
+    </AppearProvider>
+  );
+}
+
+type SceneProps = Omit<
+  DiagramProps,
+  | 'doc'
+  | 'view'
+  | 'relations'
+  | 'collapsed'
+  | 'onMove'
+  | 'onNav'
+  | 'overlay'
+  | 'selected'
+  | 'picked'
+  | 'pending'
+> & {
+  S: Scene;
+  hostRef: React.RefObject<HTMLDivElement | null>;
+  zoom: ReturnType<typeof useOverview>['zoom'];
+  viewWidth: number;
+  overlayBottom: number;
+  reportBottom: (px: number) => void;
+  moving: boolean;
+  instant: boolean;
+  drag: DragState | null;
+  handlers: ReturnType<typeof useDragMove>['handlers'];
+  nav: NavGraph | null;
+  backTo: React.RefObject<string | null>;
+  selected: Id | null;
+  picked: readonly Id[];
+  pending: Id | null;
+  overlay?: DiagramProps['overlay'];
+};
+
+/** The drawing itself, in host coordinates. */
+function DiagramScene({
+  S,
+  hostRef,
+  zoom,
+  viewWidth,
+  overlayBottom,
+  reportBottom,
+  moving,
+  instant,
+  drag,
+  handlers,
+  nav,
+  backTo,
+  onCollapse,
+  notes,
+  selected,
+  picked,
+  pending,
+  inBank,
+  onNode,
+  onNavFocus,
+  hints = null,
+  hintTyped = '',
+  onRoleChip,
+  onGroupRole,
+  filling = null,
+  onChoice,
+  onBackground,
+  openPart = null,
+  openGroup = null,
+  overlay,
+}: SceneProps) {
+  const G = S.geo;
   const height = Math.max(S.height, overlayBottom ? overlayBottom + G.bottomPadding : 0);
   // Columns end at the tile until class/role rows exist, then at the case bar (the label
   // popover anchors to the column, so it rides down as layers are added).
   const columnHeight = S.rows.some((r) => r.id === 'type' || r.id === 'role')
     ? G.barY + G.barHeight
     : G.tileY + G.tileHeight;
+  const zoomed = zoom.phase !== 'off';
+  const k = Math.min(1, viewWidth / S.width);
+  const hostTransform =
+    zoom.phase === 'pre'
+      ? `translateX(${-zoom.left}px)`
+      : zoom.phase === 'in'
+        ? `scale(${k})`
+        : zoom.phase === 'out'
+          ? `translateX(${-zoom.to}px)`
+          : undefined;
+  // Each bracket's labels shift by their own custom property (3d; set by useLabelsAndEdges).
+  const bracketIndex = new Map(S.brackets.map((b, i) => [b.nodeId, i]));
+  const shift = (id: Id) => {
+    const i = bracketIndex.get(id);
+    return i === undefined ? '0px' : `var(${shiftVar(i)}, 0px)`;
+  };
+  // In the overview a tap goes back to full size at that word, the cursor with it. A long sentence's
+  // words are a few pixels wide there, so a tap between them takes the word nearest across.
+  const onZoomedClick = (e: ReactMouseEvent) => {
+    if (zoom.phase !== 'in') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const target = e.target as Element;
+    const host = hostRef.current;
+    const nearest = () => {
+      if (!host || !S.tiles.length) return null;
+      const x = (e.clientX - host.getBoundingClientRect().left) / k;
+      const t = S.tiles.reduce((a, b) => (Math.abs(b.centre - x) < Math.abs(a.centre - x) ? b : a));
+      return host.querySelector<HTMLElement>(`[data-nav="${CSS.escape(t.nodeId)}"]`);
+    };
+    const el =
+      target.closest<HTMLElement>('[data-nav]') ??
+      target.closest('[data-part-column]')?.querySelector<HTMLElement>('[data-nav]') ??
+      nearest();
+    const key = el?.getAttribute('data-nav') ?? null;
+    if (el && key) {
+      el.focus({ preventScroll: true });
+      onNavFocus?.(key);
+    }
+    backTo.current = key;
+    setOverview(false);
+  };
   const isPicked = (id: Id) => picked.includes(id);
   // Roving tabindex: the cursor's node is the diagram's one Tab stop (the first part without one).
   const tabStop = selected && nav?.byKey.has(selected) ? selected : (nav?.order[0] ?? null);
@@ -190,27 +446,23 @@ function DiagramBody({
   });
 
   return (
-    <div
-      ref={scroller}
-      className={styles.scroller}
-      data-diagram-scroller=""
-      // The host always grows to fit (popovers included), so the scroller never needs a vertical
-      // offset; one left by focus during a height transition would hide the words.
-      onScroll={(e) => {
-        if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0;
-      }}
-    >
+    <>
       {/* biome-ignore lint/a11y/useSemanticElements: a drawing surface whose nodes are one Tab stop, not a form group. */}
       <div
         ref={hostRef}
-        className={`${styles.host} m-grow`}
+        className={`${styles.host} m-grow ${zoom.phase === 'in' || zoom.phase === 'out' ? styles.zooming : ''}`}
         data-testid="diagram-host"
         role="group"
         aria-label="Diagram. Arrow keys or h j k l move; Enter labels; ? lists the keys."
         data-dragging={drag ? '' : undefined}
-        style={{ width: S.width, height }}
-        {...handlers}
+        data-compact={G.name === 'compact' ? '' : undefined}
+        data-instant={instant ? '' : undefined}
+        data-overview={zoomed ? '' : undefined}
+        style={{ width: S.width, height, transform: hostTransform }}
+        {...(zoomed ? {} : handlers)}
+        onClickCapture={zoomed ? onZoomedClick : undefined}
         onPointerDown={(e) => {
+          if (zoomed) return;
           if (e.target === e.currentTarget) onBackground?.();
           handlers.onPointerDown(e);
         }}
@@ -231,18 +483,19 @@ function DiagramBody({
           />
         ))}
 
-        {S.rows.map((r) => (
-          <Appear
-            key={r.id}
-            as="div"
-            cls="m-rise"
-            aria-hidden="true"
-            className={styles.rowLabel}
-            style={{ top: r.y }}
-          >
-            {ROW_NAMES[r.id]}
-          </Appear>
-        ))}
+        {G.rowLabels &&
+          S.rows.map((r) => (
+            <Appear
+              key={r.id}
+              as="div"
+              cls="m-rise"
+              aria-hidden="true"
+              className={styles.rowLabel}
+              style={{ top: r.y }}
+            >
+              {ROW_NAMES[r.id]}
+            </Appear>
+          ))}
 
         <div
           key={moving ? 'moving' : 'still'}
@@ -273,7 +526,19 @@ function DiagramBody({
                   />
                 ))}
                 {b.drops.map((d) => (
-                  <line key={d.nodeId} x1={d.x} x2={d.x} y1={d.y1 + 4} y2={d.y2} />
+                  <line
+                    key={d.nodeId}
+                    x1={d.x}
+                    x2={d.x}
+                    y1={d.y1 + 4}
+                    y2={d.y2}
+                    // A drop to a group meets its labels, wherever they slid to (3d).
+                    style={
+                      bracketIndex.has(d.nodeId)
+                        ? { transform: `translateX(${shift(d.nodeId)})` }
+                        : undefined
+                    }
+                  />
                 ))}
               </Appear>
             ))}
@@ -298,6 +563,7 @@ function DiagramBody({
               onCollapse={onCollapse}
               note={notes?.[b.nodeId]}
               filling={filling}
+              shift={shift(b.nodeId)}
             />
           ))}
 
@@ -468,7 +734,7 @@ function DiagramBody({
 
         {drag && <DragLayer S={S} drag={drag} />}
 
-        {hints && nav && <HintLayer nav={nav} hints={hints} typed={hintTyped} />}
+        {hints && nav && <HintLayer nav={nav} hints={hints} typed={hintTyped} shift={shift} />}
 
         {overlay?.(S, reportBottom)}
 
@@ -485,7 +751,7 @@ function DiagramBody({
           ))}
         </ul>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -531,7 +797,7 @@ function DragLayer({ S, drag }: { S: Scene; drag: DragState }) {
               Math.max(target.x2, target.label.x + target.label.width) -
               Math.min(target.x1, target.label.x) +
               16,
-            height: (target.role ?? target.label).y + G.labelHeight - target.y + 32,
+            height: (target.role ?? target.label).y + S.geo.labelHeight - target.y + 32,
           }}
         />
       )}
@@ -566,6 +832,7 @@ function BracketLabels({
   onCollapse,
   note,
   filling,
+  shift,
 }: {
   b: Bracket;
   selected: boolean;
@@ -580,9 +847,12 @@ function BracketLabels({
   onCollapse: ((id: Id) => void) | undefined;
   note: { text: string; highlight: boolean } | undefined;
   filling: Id | null;
+  /** How far the labels slid to stay on screen (a CSS length; 3d). */
+  shift: string;
 }) {
   const c = caseOfPosition(b.position);
-  const box = { left: b.label.x, top: b.label.y, width: b.label.width };
+  const at = (x: number) => `calc(${x}px + ${shift})`;
+  const box = { left: at(b.label.x), top: b.label.y, width: b.label.width };
   const cls = [
     styles.groupLabel,
     b.untyped && styles.groupUntyped,
@@ -602,6 +872,8 @@ function BracketLabels({
           dir="rtl"
           {...navProps(b.nodeId)}
           data-group-label={b.nodeId}
+          data-x1={b.x1}
+          data-x2={b.x2}
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-pressed={selected || picked}
@@ -623,7 +895,7 @@ function BracketLabels({
           type="button"
           tabIndex={-1}
           className={`${styles.fold} m-state m-press`}
-          style={{ left: b.label.x + b.label.width + 4, top: b.label.y + 2 }}
+          style={{ left: at(b.label.x + b.label.width + 4), top: b.label.y + 2 }}
           aria-label={`Collapse group ${b.label.text}`}
           title="Collapse the group into one tile (-)"
           onClick={() => onCollapse(b.nodeId)}
@@ -643,14 +915,14 @@ function BracketLabels({
           aria-label={`Empty slot: ${h.text}`}
           title="An empty slot: click it (or Enter), then the part or group that fills it"
           className={`${styles.hole} m-state m-press`}
-          style={{ left: h.x, top: h.y, width: h.width }}
+          style={{ left: at(h.x), top: h.y, width: h.width }}
           onClick={(e) => onNode?.(holeKey(h.edgeId), e)}
         >
           {h.text}
         </button>
       ))}
       {b.choiceId && (
-        <span className={styles.altSlot} style={{ left: b.label.x - 24, top: b.label.y }}>
+        <span className={styles.altSlot} style={{ left: at(b.label.x - 24), top: b.label.y }}>
           <AltMarker choiceId={b.choiceId} top={0} onChoice={onChoice} />
         </span>
       )}
@@ -660,7 +932,7 @@ function BracketLabels({
             type="button"
             tabIndex={-1}
             className={`${styles.chipButton} ${styles.groupRole} m-press`}
-            style={{ left: b.role.x, top: b.role.y }}
+            style={{ left: at(b.role.x), top: b.role.y }}
             aria-label={`Role of the group ${b.label.text}: ${b.role.text}`}
             onClick={() => onGroupRole(b.nodeId)}
           >
@@ -671,7 +943,7 @@ function BracketLabels({
         ) : (
           <span
             className={`${styles.chipSlot} ${styles.groupRole}`}
-            style={{ left: b.role.x, top: b.role.y }}
+            style={{ left: at(b.role.x), top: b.role.y }}
           >
             <Chip kind="role" case={c}>
               {b.role.text}
@@ -688,10 +960,13 @@ function HintLayer({
   nav,
   hints,
   typed,
+  shift,
 }: {
   nav: NavGraph;
   hints: ReadonlyMap<string, string>;
   typed: string;
+  /** A group label's slide (3d): its hint goes with it. */
+  shift: (id: Id) => string;
 }) {
   return (
     <div aria-hidden="true" className={styles.hints}>
@@ -703,7 +978,10 @@ function HintLayer({
             key={n.key}
             className={`${styles.hint} m-fade`}
             data-hint={label}
-            style={{ left: n.x, top: n.y }}
+            style={{
+              left: n.kind === 'group' && n.nodeId ? `calc(${n.x}px + ${shift(n.nodeId)})` : n.x,
+              top: n.y,
+            }}
           >
             <span className={styles.hintTyped}>{typed}</span>
             {label.slice(typed.length)}

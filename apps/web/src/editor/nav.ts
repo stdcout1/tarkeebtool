@@ -1,4 +1,4 @@
-import { constructionOf, G, type Id, type Scene, type View } from '@tarkeeb/core';
+import { constructionOf, type Id, type Scene, type View } from '@tarkeeb/core';
 
 /**
  * The cursor's world (labelling flow v2 · A · Vim): every node the diagram draws that the cursor
@@ -56,9 +56,9 @@ export function buildNav(S: Scene, view: View): NavGraph {
       nodeId: t.nodeId,
       ref: null,
       x: t.x,
-      y: S.top + G.tileY,
+      y: S.top + S.geo.tileY,
       width: t.width,
-      height: G.tileHeight,
+      height: S.geo.tileHeight,
       cx: t.x + t.width / 2,
     });
   }

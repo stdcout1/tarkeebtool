@@ -40,9 +40,53 @@ export interface Measure {
   label: (text: string) => number;
 }
 
+/**
+ * The diagram's geometry: one set per width (docs/HANDOFF-mobile.md §3c). Tile widths follow
+ * the same formula in both; the text sizes behind `Measure` change with the set (Amiri 40 / 32
+ * on tiles, 20 / 18 on role chips; class chips and group labels stay at 16, the Arabic minimum).
+ */
+export interface Geometry {
+  name: 'standard' | 'compact';
+  sideMargin: number;
+  wordGap: number;
+  partGap: number;
+  minPartWidth: number;
+  tilePadX: number;
+  chipPadX: number;
+  roomPerLetter: number;
+  roomOffset: number;
+  wordTint: { inset: number; top: number; height: number };
+  tileY: number;
+  tileHeight: number;
+  typeY: number;
+  typeHeight: number;
+  roleY: number;
+  roleHeight: number;
+  barY: number;
+  barHeight: number;
+  barInset: number;
+  /** First bracket line below the bars; then one row per step. */
+  bracketTop: number;
+  rowStep: number;
+  tick: number;
+  labelGap: number;
+  labelHeight: number;
+  labelPadX: number;
+  roleLabelGap: number;
+  /** Relation arcs above the words. */
+  arcLevel: number;
+  arcLabelHeight: number;
+  bottomPadding: number;
+  bottomPaddingWordsOnly: number;
+  /** The row captions (Words, Class, Role) at the left; null: not drawn (no room for them). */
+  rowLabels: { words: number; type: number; role: number } | null;
+  /** Paper faded in at a side that can scroll; bracket labels keep this far from that edge. */
+  edgeFade: number;
+}
+
 /** Geometry (8px grid). Tiles keep the editor's existing sizes (HANDOFF §6). */
-export const S = {
-  hostMinWidth: 960,
+const STANDARD: Geometry = {
+  name: 'standard',
   sideMargin: 80,
   wordGap: 48,
   partGap: 8,
@@ -61,7 +105,6 @@ export const S = {
   barY: 192,
   barHeight: 8,
   barInset: 8,
-  /** First bracket line below the bars; then one row per step. */
   bracketTop: 232,
   rowStep: 96,
   tick: 8,
@@ -69,12 +112,41 @@ export const S = {
   labelHeight: 24,
   labelPadX: 12,
   roleLabelGap: 4,
-  /** Relation arcs above the words. */
   arcLevel: 20,
   arcLabelHeight: 20,
   bottomPadding: 24,
   bottomPaddingWordsOnly: 16,
   rowLabels: { words: 48, type: 116, role: 152 },
+  edgeFade: 32,
+};
+
+/** At phone width (`useCompact`): smaller tiles and tighter rows, the same formula (§3c). */
+const COMPACT: Geometry = {
+  ...STANDARD,
+  name: 'compact',
+  sideMargin: 16,
+  wordGap: 32,
+  wordTint: { inset: 8, top: 4, height: 80 },
+  tileY: 12,
+  tileHeight: 64,
+  typeY: 88,
+  roleY: 120,
+  roleHeight: 28,
+  barY: 158,
+  barHeight: 6,
+  bracketTop: 184,
+  rowStep: 88,
+  rowLabels: null,
+};
+
+/** The two geometry sets: `standard` (the default) and `compact` (phones). */
+export const GEOMETRY = { standard: STANDARD, compact: COMPACT } as const;
+
+/** The standard geometry, with the popovers' sizes. */
+export const S = {
+  ...STANDARD,
+  /** An exported drawing (SVG) is at least this wide; the editor's is the scroller's width. */
+  exportMinWidth: 960,
 
   /** Popovers (Labelling and Split frames): width, and caret offset from the popover's left. */
   popoverGap: 16,
@@ -113,8 +185,8 @@ function ancestorsOf(view: View, id: Id): Id[] {
 const ceil8 = (n: number) => Math.ceil(n / 8) * 8;
 const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
 export const letterCount = (text: string) => [...graphemes.segment(text)].length;
-const letterRoom = (text: string) =>
-  Math.max(0, S.roomPerLetter * letterCount(text) - S.roomOffset);
+const letterRoom = (g: Geometry, text: string) =>
+  Math.max(0, g.roomPerLetter * letterCount(text) - g.roomOffset);
 
 export interface Box {
   text: string;
@@ -191,6 +263,8 @@ export interface Arc {
 }
 
 export interface Scene {
+  /** The geometry set it was laid out with: the renderer draws with the same numbers. */
+  geo: Geometry;
   width: number;
   height: number;
   contentBottom: number;
@@ -212,6 +286,13 @@ export interface SceneOptions {
    * inside another collapsed group is covered by the outer one.
    */
   collapsed?: ReadonlySet<Id>;
+  /**
+   * The drawing is at least this wide, the words centred in it: the editor passes its scroller's
+   * width, so a short sentence is never off screen (phase 3a). Default 0: as wide as the words.
+   */
+  minWidth?: number;
+  /** `GEOMETRY.standard` (default) or `GEOMETRY.compact`. */
+  geometry?: Geometry;
 }
 
 /** A construction's diagram label: its template filled from the node's facets. */
@@ -242,6 +323,7 @@ export function scene(
   spec: ViewSpec | View = {},
   opts: SceneOptions = {},
 ): Scene {
+  const geo = opts.geometry ?? STANDARD;
   const view = 'resolve' in spec ? spec : makeView(doc, spec);
   const segs = Object.values(doc.segments).sort((a, b) => a.span.start - b.span.start);
   const segIndex = new Map(segs.map((s, i) => [s.id, i]));
@@ -365,10 +447,10 @@ export function scene(
     const chip = roleLabel || (rolePlaceholder ? ROLE_PLACEHOLDER : '');
     const width = ceil8(
       Math.max(
-        S.minPartWidth,
-        m.sentence(text) + 2 * S.tilePadX + letterRoom(text),
-        chip ? m.roleChip(chip) + 2 * S.chipPadX : 0,
-        classLabel ? m.typeChip(classLabel) + 2 * S.chipPadX : 0,
+        geo.minPartWidth,
+        m.sentence(text) + 2 * geo.tilePadX + letterRoom(geo, text),
+        chip ? m.roleChip(chip) + 2 * geo.chipPadX : 0,
+        classLabel ? m.typeChip(classLabel) + 2 * geo.chipPadX : 0,
       ),
     );
     const position = n ? (positionOf(view, n.id) ?? headPosition.get(n.id)) : undefined;
@@ -394,9 +476,9 @@ export function scene(
     else runs.push([t]);
   }
   const runWidth = (r: typeof tileData) =>
-    r.reduce((n, t) => n + t.width, 0) + S.partGap * (r.length - 1);
+    r.reduce((n, t) => n + t.width, 0) + geo.partGap * (r.length - 1);
   const content =
-    runs.reduce((n, r) => n + runWidth(r), 0) + S.wordGap * Math.max(0, runs.length - 1);
+    runs.reduce((n, r) => n + runWidth(r), 0) + geo.wordGap * Math.max(0, runs.length - 1);
 
   // ---- 3. groups: which to draw, their levels, extents and rows
   const drawn = (n: Node): n is CompositionNode => {
@@ -422,8 +504,9 @@ export function scene(
   const visibleRels = view.relations.filter((r) => showRel(r.type));
 
   // Tile x positions (top offset applied later).
-  const width = Math.max(S.hostMinWidth, content + 2 * S.sideMargin);
-  const right = (width + content) / 2;
+  const width = Math.max(Math.floor(opts.minWidth ?? 0), content + 2 * geo.sideMargin);
+  // Centred, on whole pixels (the scroller's width may be odd).
+  const right = Math.round((width + content) / 2);
   const tiles: Tile[] = [];
   const tints: WordTint[] = [];
   let cursor = right;
@@ -433,10 +516,10 @@ export function scene(
     if (r.length > 1 && !r.every((t) => t.s.implicit)) {
       tints.push({
         wordIndex: r[0]?.s.wordIndex ?? 0,
-        x: left - S.wordTint.inset,
-        y: S.wordTint.top,
-        width: w + 2 * S.wordTint.inset,
-        height: S.wordTint.height,
+        x: left - geo.wordTint.inset,
+        y: geo.wordTint.top,
+        width: w + 2 * geo.wordTint.inset,
+        height: geo.wordTint.height,
       });
     }
     let x = cursor;
@@ -461,9 +544,9 @@ export function scene(
           ...(t.choiceId ? { choiceId: t.choiceId } : {}),
         });
       }
-      x -= S.partGap;
+      x -= geo.partGap;
     }
-    cursor = left - S.wordGap;
+    cursor = left - geo.wordGap;
   }
   const tileOf = new Map(tiles.map((t) => [t.nodeId, t]));
 
@@ -550,8 +633,8 @@ export function scene(
     const text = constructionLabel(g);
     const rt = roleText(view.parentOf.get(g.id)?.child);
     const w = Math.max(
-      ceil8(m.label(text) + 2 * S.labelPadX),
-      rt ? ceil8(m.roleChip(rt) + 2 * S.chipPadX) : 0,
+      ceil8(m.label(text) + 2 * geo.labelPadX),
+      rt ? ceil8(m.roleChip(rt) + 2 * geo.chipPadX) : 0,
     );
     return {
       e,
@@ -575,7 +658,7 @@ export function scene(
     for (const g of gs) {
       const L = labelsOf(g);
       let r = rows.findIndex((row) =>
-        row.every((x) => L.hi + S.labelGap <= x.lo || x.hi + S.labelGap <= L.lo),
+        row.every((x) => L.hi + geo.labelGap <= x.lo || x.hi + geo.labelGap <= L.lo),
       );
       if (r < 0) {
         rows.push([]);
@@ -626,17 +709,17 @@ export function scene(
     arcLevel.set(d.r.id, lv);
   }
   const maxArc = Math.max(0, ...arcLevel.values());
-  const top = maxArc ? maxArc * S.arcLevel + S.arcLabelHeight + S.labelGap : 0;
+  const top = maxArc ? maxArc * geo.arcLevel + geo.arcLabelHeight + geo.labelGap : 0;
 
   // ---- 5. brackets
   const brackets: Bracket[] = [];
   const anchors = new Map<Id, { x: number; y: number }>();
-  for (const t of tiles) anchors.set(t.nodeId, { x: t.centre, y: top + S.barY + S.barHeight });
+  for (const t of tiles) anchors.set(t.nodeId, { x: t.centre, y: top + geo.barY + geo.barHeight });
   const sorted = [...groups].sort((a, b) => (rowOf.get(a.id) ?? 0) - (rowOf.get(b.id) ?? 0));
   for (const g of sorted) {
     const L = labelsOf(g);
     const row = rowOf.get(g.id) ?? 0;
-    const y = top + S.bracketTop + row * S.rowStep;
+    const y = top + geo.bracketTop + row * geo.rowStep;
     // Solid over each member's extent, dashed across gaps between members (§15.3).
     const members = view.children(g).flatMap((c) => {
       const e = extent(c.node);
@@ -659,39 +742,39 @@ export function scene(
       }
     });
     const drops = members.map((mb) => {
-      const a = anchors.get(mb.c.node.id) ?? { x: (mb.x1 + mb.x2) / 2, y: y - S.tick };
+      const a = anchors.get(mb.c.node.id) ?? { x: (mb.x1 + mb.x2) / 2, y: y - geo.tick };
       return { x: a.x, y1: a.y, y2: y, nodeId: mb.c.node.id };
     });
-    const lw = ceil8(m.label(L.text) + 2 * S.labelPadX);
+    const lw = ceil8(m.label(L.text) + 2 * geo.labelPadX);
     const label: Box = {
       text: L.text,
       x: L.centre - lw / 2,
-      y: y + S.labelGap,
+      y: y + geo.labelGap,
       width: lw,
-      height: S.labelHeight,
+      height: geo.labelHeight,
     };
-    const rw = L.rt ? ceil8(m.roleChip(L.rt) + 2 * S.chipPadX) : 0;
+    const rw = L.rt ? ceil8(m.roleChip(L.rt) + 2 * geo.chipPadX) : 0;
     const role: Box | null = L.rt
       ? {
           text: L.rt,
           x: L.centre - rw / 2,
-          y: label.y + S.labelHeight + S.roleLabelGap,
+          y: label.y + geo.labelHeight + geo.roleLabelGap,
           width: rw,
-          height: S.labelHeight,
+          height: geo.labelHeight,
         }
       : null;
-    let hx = label.x - S.labelGap;
+    let hx = label.x - geo.labelGap;
     const holes = g.children
       .filter((e) => e.childId === null)
       .map((e) => {
         const text = e.role ? roleText({ edge: e, role: e.role, qualifiers: [], node: g }) : '؟';
-        const w = ceil8(m.roleChip(text) + 2 * S.chipPadX);
+        const w = ceil8(m.roleChip(text) + 2 * geo.chipPadX);
         hx -= w;
-        const box = { text, x: hx, y: label.y, width: w, height: S.labelHeight, edgeId: e.id };
-        hx -= S.labelGap;
+        const box = { text, x: hx, y: label.y, width: w, height: geo.labelHeight, edgeId: e.id };
+        hx -= geo.labelGap;
         return box;
       });
-    const bottom = (role ?? label).y + S.labelHeight;
+    const bottom = (role ?? label).y + geo.labelHeight;
     anchors.set(g.id, { x: L.centre, y: bottom });
     const parent = view.parentOf.get(g.id);
     brackets.push({
@@ -719,10 +802,10 @@ export function scene(
   // ---- 6. arcs (above the tiles: y grows upward from the tile top)
   const arcs: Arc[] = drafts.map((d) => {
     const lv = arcLevel.get(d.r.id) ?? 1;
-    const y0 = top + S.tileY;
-    const yTop = y0 - lv * S.arcLevel;
+    const y0 = top + geo.tileY;
+    const yTop = y0 - lv * geo.arcLevel;
     const text = relationTypeOf(d.r.type)?.ar ?? termLabel(d.r.type);
-    const lw = ceil8(m.label(d.stub ? `${text} ← ${d.stub}` : text) + 2 * S.labelPadX);
+    const lw = ceil8(m.label(d.stub ? `${text} ← ${d.stub}` : text) + 2 * geo.labelPadX);
     const cx = (d.x1 + d.x2) / 2;
     return {
       relationId: d.r.id,
@@ -731,9 +814,9 @@ export function scene(
       label: {
         text: d.stub ? `${text} ← ${d.stub}` : text,
         x: cx - lw / 2,
-        y: yTop - S.arcLabelHeight / 2 - 4,
+        y: yTop - geo.arcLabelHeight / 2 - 4,
         width: lw,
-        height: S.arcLabelHeight,
+        height: geo.arcLabelHeight,
       },
       ...(d.stub ? { stub: d.stub } : {}),
     };
@@ -743,19 +826,22 @@ export function scene(
   const anyClass = tiles.some((t) => t.classLabel);
   const anyRole = tiles.some((t) => t.roleLabel || t.rolePlaceholder);
   const contentBottom = Math.max(
-    top + S.tileY + S.tileHeight,
-    tints.length ? top + S.wordTint.top + S.wordTint.height : 0,
-    anyClass || anyRole ? top + S.barY + S.barHeight : 0,
-    ...brackets.map((b) => (b.role ?? b.label).y + S.labelHeight),
+    top + geo.tileY + geo.tileHeight,
+    tints.length ? top + geo.wordTint.top + geo.wordTint.height : 0,
+    anyClass || anyRole ? top + geo.barY + geo.barHeight : 0,
+    ...brackets.map((b) => (b.role ?? b.label).y + geo.labelHeight),
   );
-  const rows: Scene['rows'] = [{ id: 'words', y: top + S.rowLabels.words }];
-  if (anyClass) rows.push({ id: 'type', y: top + S.rowLabels.type });
-  if (anyClass || anyRole) rows.push({ id: 'role', y: top + S.rowLabels.role });
-  if (brackets.length) rows.push({ id: 'groups', y: top + S.bracketTop + S.labelGap + 4 });
+  // Without captions (compact) a row's y is its first line: the layers are still listed.
+  const rl = geo.rowLabels ?? { words: geo.tileY, type: geo.typeY, role: geo.roleY };
+  const rows: Scene['rows'] = [{ id: 'words', y: top + rl.words }];
+  if (anyClass) rows.push({ id: 'type', y: top + rl.type });
+  if (anyClass || anyRole) rows.push({ id: 'role', y: top + rl.role });
+  if (brackets.length) rows.push({ id: 'groups', y: top + geo.bracketTop + geo.labelGap + 4 });
   const wordsOnly = !anyClass && !anyRole && !brackets.length;
   return {
+    geo,
     width,
-    height: contentBottom + (wordsOnly ? S.bottomPaddingWordsOnly : S.bottomPadding),
+    height: contentBottom + (wordsOnly ? geo.bottomPaddingWordsOnly : geo.bottomPadding),
     contentBottom,
     top,
     tints: tints.map((t) => ({ ...t, y: t.y + top })),
