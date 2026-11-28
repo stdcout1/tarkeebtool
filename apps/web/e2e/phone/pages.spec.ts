@@ -138,7 +138,10 @@ test('the vocab bank is cards at phone width; Edit opens the entry under its car
     // The banks: three segments.
     const banks = page.getByRole('tablist', { name: 'Vocab banks' });
     await banks.getByRole('tab', { name: /Verbs/ }).click();
-    await expect(page.getByRole('region', { name: 'Verbs' }).getByText('to go')).toBeVisible();
+    // (The desktop specs may have left a "to go" of their own in the bank.)
+    await expect(
+      page.getByRole('region', { name: 'Verbs' }).getByText('to go').first(),
+    ).toBeVisible();
   } finally {
     await unseed(page.request, made);
   }

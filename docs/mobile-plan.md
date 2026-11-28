@@ -104,7 +104,7 @@ The phone chrome shows when the screen is compact, or short with touch (`usePhon
   to the far right.
 - [x] **3b** `GEOMETRY.compact` in core (tile y12 h64, Amiri 32, gaps 32, side margin 16, class
   chip y88, role chip y120 h28, bar y158 h6, brackets from y184 +88, no row captions); the scene
-  carries its geometry (`Scene.geo`). Picked with `useCompact()`, and `useShort()` (frame M draws
+  carries its geometry (`Scene.geo`). Picked with `usePhone()`, as the phone chrome (frame M draws
   it on its side); text measured at the compact
   sizes (tokens `--ar-sentence-compact`, `--ar-chip-compact`); Arabic never under 16 px. The eight
   examples' scene tests run at both sizes.

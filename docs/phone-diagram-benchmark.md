@@ -1,5 +1,7 @@
 # Benchmark: phones, phase 3 (branch `mobile-diagram`)
 
+(The branch's `BENCHMARK.md`; it moved here so the merged branch doesn't carry a per-branch file.)
+
 **Approach.** Phase 3 changes one hot path, `scene()` (`packages/core/src/diagram/scene.ts`): the
 geometry comes from an option (`GEOMETRY.standard` or `.compact`) instead of the module constant,
 the minimum width from `minWidth`, and the scene returns its geometry. The question is only

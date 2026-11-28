@@ -19,7 +19,7 @@ import {
   useState,
 } from 'react';
 import { arcKey, buildNav, holeKey, type NavGraph } from '../editor/nav.ts';
-import { useCompact, useShort, useTouch } from '../ui/breakpoints.ts';
+import { useCompact, usePhone, useTouch } from '../ui/breakpoints.ts';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { DUR, useReducedMotion } from '../ui/motion.ts';
@@ -115,11 +115,10 @@ function useRelayout(key: string, instant: boolean): boolean {
 
 /** The tarkīb diagram (spec §15): words, then bracketed groups bottom-up, relation arcs above.
  * On a phone, upright or on its side, it uses the compact geometry (docs/HANDOFF-mobile.md §3c;
- * frame M draws it on its side too). */
+ * frame M draws it on its side too): `usePhone()`, as the phone chrome, so a short window with a
+ * mouse keeps today's tiles. */
 export function Diagram(props: DiagramProps) {
-  const compact = useCompact();
-  const short = useShort();
-  const measured = useMeasure(compact || short ? 'compact' : 'standard');
+  const measured = useMeasure(usePhone() ? 'compact' : 'standard');
   return <DiagramBody {...props} measured={measured} />;
 }
 

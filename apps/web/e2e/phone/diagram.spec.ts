@@ -49,10 +49,9 @@ test.describe('at 390 px', () => {
       const box = await t.boundingBox();
       expect(await outside(p, t)).toBeLessThan((box?.width ?? 0) / 2);
     }
-    // Every word whole once the drawing fits the scroller. Until the compact card (phase 2)
-    // gives the diagram the card's full width, its 48 px padding leaves 262 px: 44 px too few.
-    if (await scroller(p).evaluate((el) => el.scrollWidth <= el.clientWidth))
-      for (const t of await tiles.all()) expect(await outside(p, t)).toBe(0);
+    // Every word whole: the phone's card gives the diagram its full width (phase 2).
+    expect(await scroller(p).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    for (const t of await tiles.all()) expect(await outside(p, t)).toBe(0);
     // The compact geometry: 64 px tiles.
     expect((await tiles.first().boundingBox())?.height).toBe(64);
   });
@@ -98,7 +97,8 @@ test.describe('at 390 px', () => {
       await p.keyboard.press('Enter');
     }
     await expect(live(p)).toHaveCount(0);
-    await expect(p.getByText('6 of 6 parts labelled')).toBeVisible();
+    // The phone's card header says it short (phase 2).
+    await expect(p.getByText('6 of 6 parts', { exact: true })).toBeVisible();
     await expect.poll(() => cursorOutside(p), { timeout: 1500 }).toBe(0);
   });
 

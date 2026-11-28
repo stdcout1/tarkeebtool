@@ -903,7 +903,8 @@ mobile-specific layout".
     glides with the words (300 ms, in step with `.m-move`), at every width. It replaces the old
     jump to the far right, which hid the first word; a second exception to §5g, since without it
     the words visibly jump.
-  - The compact geometry is used on a phone on its side too (`short`), as frame M draws it: 80 px
+  - The compact geometry is used on a phone on its side too (short with touch, `usePhone()` as the
+    phone chrome; a short window with a mouse keeps today's tiles), as frame M draws it: 80 px
     tiles leave too little of a 390 px tall screen. Compact draws no row captions (Words, Class,
     Role, Groups): its 16 px side margin has no room, and the frames show none.
   - Bracket labels slide into the part of their bracket that shows (3d), at every width, 32 px
