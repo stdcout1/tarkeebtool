@@ -275,7 +275,7 @@ Templates live in JSON, keyed by role (+ case + sign), and are filled from the g
 
 ## 6. Layout rules (`packages/core/src/layout`)
 
-The layout is a pure function from an analysis plus measured text widths to geometry. React only draws the result. All numbers are on the 8px grid, in px, inside a 960px-wide host.
+The layout is a pure function from an analysis plus measured text widths to geometry. React only draws the result. All numbers are on the 8px grid, in px, inside the host: 960px wide in the design frames; since the phone work's phase 3, as wide as its scroller at least, with a compact set on phones (`docs/HANDOFF-mobile.md` §3c).
 
 - Words are placed right-to-left with a 48px gap. Parts of one word sit 8px apart on a shared tint background (radius 20) so they still read as one word.
 - **Per part, vertically:**

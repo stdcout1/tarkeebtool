@@ -8,6 +8,32 @@ export const STAGGER = 30;
 export const STAGGER_CAP = 4;
 export const ADVANCE_PAUSE = 80;
 export const TOAST_HOLD = 5000;
+/** The easing curves' control points (cubic-bezier x1, y1, x2, y2), for motion run from JS. */
+export const EASE = {
+  standard: [0.2, 0, 0, 1],
+  enter: [0, 0, 0.2, 1],
+  exit: [0.3, 0, 1, 0.3],
+  spring: [0.34, 1.56, 0.64, 1],
+} as const satisfies Record<string, readonly [number, number, number, number]>;
+
+/** A CSS cubic-bezier as a function of time (0–1) to progress, solved by bisection. */
+export function cubicBezier([x1, y1, x2, y2]: readonly [number, number, number, number]) {
+  const at = (a: number, b: number, u: number) =>
+    3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u;
+  return (t: number): number => {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    let lo = 0;
+    let hi = 1;
+    let u = t;
+    for (let i = 0; i < 24; i++) {
+      u = (lo + hi) / 2;
+      if (at(x1, x2, u) < t) lo = u;
+      else hi = u;
+    }
+    return at(y1, y2, u);
+  };
+}
 
 const QUERY = MEDIA.reducedMotion;
 const media = () => (typeof matchMedia === 'function' ? matchMedia(QUERY) : null);

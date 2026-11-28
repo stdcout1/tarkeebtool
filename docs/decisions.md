@@ -873,6 +873,26 @@ mobile-specific layout".
   start picking, drag to move it into a group (settles the plan's 4f/4g clash). Notes and Inspector
   stay behind ⋯ (no room at 360 px). On its side, a rail and a side sheet. The overview is built
   last and dropped if it doesn't earn its place.
+- **Phase 3, the diagram at phone width (2026-11-27):**
+  - The drawing is at least as wide as its scroller, not 960 px (`scene` `minWidth`): a short
+    sentence centres in what shows instead of off screen. The SVG export keeps 960
+    (`exportMinWidth`), so exports don't change.
+  - Following (centred, 300 ms) and the faded edges apply on compact **and on touch** (an iPad):
+    neither has a scrollbar to show there is more. A mouse at 640 px and up keeps today's "just
+    into view, at once" (HANDOFF-mobile: nothing changes there).
+  - A relayout (a wider role chip, a split, an undo) keeps the cursor's word still: the scroll
+    glides with the words (300 ms, in step with `.m-move`), at every width. It replaces the old
+    jump to the far right, which hid the first word; a second exception to §5g, since without it
+    the words visibly jump.
+  - The compact geometry is used on a phone on its side too (`short`), as frame M draws it: 80 px
+    tiles leave too little of a 390 px tall screen. Compact draws no row captions (Words, Class,
+    Role, Groups): its 16 px side margin has no room, and the frames show none.
+  - Bracket labels slide into the part of their bracket that shows (3d), at every width, 32 px
+    clear of a side that can scroll; the drop line to a slid label moves with it.
+  - The overview's button sits in a row of its own above the diagram until the compact card
+    header (phase 2) takes it: in the diagram's corner it covered the first word's tile.
+  - The overview stays, and a tap anywhere in it goes back to the nearest word: a 12-word
+    sentence's words are about 8 px wide there, too small to hit, so it works as a map instead.
 
 ## Major versions at init (2026-11-20)
 

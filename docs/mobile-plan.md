@@ -86,19 +86,26 @@ passing.
   ("VISUAL (2) · Group · Cancel").
 - **2e** Library, vocab (table → cards), My terms, What's new and sign-in designed at 360 px.
 
-### Phase 3: The diagram at phone width (L, `packages/core`) — worktree from `mobile-ui`
+### Phase 3: The diagram at phone width (L, `packages/core`) — done (worktree `mobile-diagram`)
 
-- **3a** No more empty diagram: the scene's minimum width is a parameter (the scroller's width),
-  not 960.
-- **3b** A smaller geometry set in core (tile 64, Amiri 32, gaps 32, side margin 16, tighter
-  bracket rows); Arabic never under 16 px; the eight examples' scene tests run at both sizes.
-- **3c** Follow the cursor: every cursor move (tap, `n`, the advance) scrolls it into view, above
-  an open sheet.
-- **3d** Bracket labels stay on screen: a construction or role label is clamped into the visible
-  part of its bracket.
-- **3e** Faded edges show there are more words either side. Then, last: the overview, a toggle
-  that scales the whole diagram to the width; tap a word to zoom back to it. Dropped if it doesn't
-  earn its place in use.
+- [x] **3a** No more empty diagram: the scene's minimum width is a parameter (`minWidth`: the
+  scroller's width), not 960 (the SVG export keeps 960). A sentence opens at its first word (the
+  right end) or centred on the cursor; a relayout keeps the cursor's word still instead of jumping
+  to the far right.
+- [x] **3b** `GEOMETRY.compact` in core (tile y12 h64, Amiri 32, gaps 32, side margin 16, class
+  chip y88, role chip y120 h28, bar y158 h6, brackets from y184 +88, no row captions); the scene
+  carries its geometry (`Scene.geo`). Picked with `useCompact()`, and `useShort()` (frame M draws
+  it on its side); text measured at the compact
+  sizes (tokens `--ar-sentence-compact`, `--ar-chip-compact`); Arabic never under 16 px. The eight
+  examples' scene tests run at both sizes.
+- [x] **3c** Follow the cursor (`render/useDiagramScroll.ts`): every cursor move centres the node,
+  clamped, 300 ms `--ease-standard` (`ui/motion.ts` `EASE`, `cubicBezier`), a jump with reduced
+  motion; on compact and touch. The bottom inset is `useDiagramView.bottomInset`
+  (`setBottomInset`, 0 until phase 4's sheet feeds it): the node is kept 12 px above it.
+- [x] **3d** Bracket labels stay on screen: a group's labels slide into the part of its bracket
+  that shows (`follow.ts` `keepIn`, one CSS custom property per bracket, set in the scroll event).
+- [x] **3e** Faded edges (32 px of paper, on compact and touch). The overview: kept; its button
+  sits above the diagram until the compact card header (phase 2) takes it (`render/OverviewToggle`).
 
 ### Phase 4: Labelling by touch (L) — needs 2 and 3
 

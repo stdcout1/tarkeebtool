@@ -249,7 +249,7 @@ export function EditorView(p: EditorViewProps) {
       (Math.min(...boxes.map((b) => b.x)) + Math.max(...boxes.map((b) => b.x + b.width))) / 2;
     const geo = G.splitPopover;
     const left = clamp(centre - geo.caret, 0, S.width - geo.width);
-    const top = S.top + G.tileY + G.tileHeight + G.popoverGap;
+    const top = S.top + S.geo.tileY + S.geo.tileHeight + G.popoverGap;
     return (
       <SplitPopover
         key={word.wordIndex}

@@ -55,12 +55,16 @@ export const navGraph = () => graph;
 const nodeEl = (key: string) =>
   document.querySelector<HTMLElement>(`[data-nav="${CSS.escape(key)}"]`);
 
-/** The cursor is DOM focus: put focus on the node (it scrolls into view if it must). */
+/** The cursor is DOM focus: put focus on the node. The page brings it into view vertically; the
+ * diagram scrolls itself sideways (it follows the cursor, render/useDiagramScroll.ts). */
 export function focusNode(key: string | null | undefined): boolean {
   const el = key ? nodeEl(key) : null;
   if (!el) return false;
   el.focus({ preventScroll: true });
+  const scroller = el.closest('[data-diagram-scroller]');
+  const left = scroller?.scrollLeft ?? 0;
   el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  if (scroller) scroller.scrollLeft = left;
   return true;
 }
 

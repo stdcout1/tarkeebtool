@@ -31,6 +31,8 @@ import {
   SquareDashed,
   Undo2,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 
 /** App icon names → Lucide icons (https://lucide.dev). Add new icons here, not inline. */
@@ -65,6 +67,8 @@ const icons = {
   signOut: LogOut,
   forward: ArrowRight,
   news: Megaphone,
+  zoomOut: ZoomOut,
+  zoomIn: ZoomIn,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

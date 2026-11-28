@@ -1,10 +1,74 @@
+/* The scroller, its faded edges and (on phones) the overview's button above it. */
+.frame {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The overview's button, at the diagram's top end until the compact card header takes it. */
+.tools {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.view {
+  position: relative;
+}
+
 .scroller {
   overflow-x: auto;
+}
+
+/* Phones and touch: no scrollbar; the faded edges say there is more (docs/HANDOFF-mobile.md §3a). */
+.frame[data-follow] .scroller {
+  scrollbar-width: none;
+}
+
+.frame[data-follow] .scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* Paper fades in at a side that can scroll (§5 row 52). Width from the core geometry. */
+.fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 7;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-normal) var(--ease-standard);
+}
+
+.fadeLeft {
+  left: 0;
+  background: linear-gradient(to right, var(--surface-paper), transparent);
+}
+
+.fadeRight {
+  right: 0;
+  background: linear-gradient(to left, var(--surface-paper), transparent);
+}
+
+.frame[data-more-left] .fadeLeft,
+.frame[data-more-right] .fadeRight {
+  opacity: 1;
 }
 
 .host {
   position: relative;
   margin: 0 auto;
+  transform-origin: 0 0;
+}
+
+/* The overview: the scene scales to the width and back (§5 row 51). */
+.host.zooming {
+  transition:
+    transform var(--dur-moderate) var(--ease-standard),
+    height var(--dur-moderate) var(--ease-standard);
+}
+
+/* A resize or the other geometry set: the words jump to their places instead of gliding. */
+.host[data-instant] :global(.m-move) {
+  transition: none;
 }
 
 .rowLabel {
@@ -331,4 +395,20 @@ button.arcLabel {
 
 .hintTyped {
   color: var(--gold-300);
+}
+
+/* ---------- phones (docs/HANDOFF-mobile.md §3c) ---------- */
+
+/* Phones: the compact sizes (§3c) for the tiles and their chips only (popovers keep theirs). */
+.host[data-compact] .part,
+.host[data-compact] .groupRole {
+  --size-tile: var(--size-tile-compact);
+  --ar-sentence: var(--ar-sentence-compact);
+  --size-chip: var(--size-chip-compact);
+  --ar-chip: var(--ar-chip-compact);
+  --radius-panel: var(--radius-tile-compact);
+}
+
+.host[data-compact] .bar {
+  height: var(--size-bar);
 }

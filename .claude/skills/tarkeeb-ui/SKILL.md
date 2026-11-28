@@ -118,8 +118,11 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
 
 ## Diagram (spec §15; computed in `core/diagram/scene.ts`, drawn by `render/Diagram.tsx`)
 
-960px host, 8px grid. Tile width = ceil8(max(text + 16 + max(0, 16·letters − 40), chips + 16,
-56)). Words right-to-left, 48px gap; parts of one word 8px apart on a shared tint. Per part:
+The host is at least the scroller's width (`scene` `minWidth`; the SVG export: 960), 8px grid.
+On phones: the compact set (`GEOMETRY.compact`, carried as `Scene.geo`; `docs/HANDOFF-mobile.md`
+§3c); on phones and touch the scroller follows the cursor and fades its edges
+(`render/useDiagramScroll.ts`); bracket labels slide into the visible part of their bracket.
+Tile width = ceil8(max(text + 16 + max(0, 16·letters − 40), chips + 16, 56)). Words right-to-left, 48px gap; parts of one word 8px apart on a shared tint. Per part:
 tile y16 h80 · class chip y112 h24 · role chip y144 h32 · bar y192 h8 in the colour of its
 position (a head word shows its group's). Implicit nodes: dashed ghost tiles "(هو)" at their
 anchor. Groups: bracket rows from y232, +96 per row; level = 1 + tallest child, labels that
