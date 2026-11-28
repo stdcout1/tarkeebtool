@@ -1,0 +1,26 @@
+{
+  "id": "nahw-tatbiqi-estimated-sign",
+  "source": {
+    "work": "src/nahw_tatbiqi",
+    "locator": "p. 35 (printed)"
+  },
+  "example": "ex01",
+  "same_sentence": false,
+  "patch": [
+    {
+      "word": 1,
+      "attrs": {
+        "attr/inflection_kind": "muqaddar",
+        "attr/taqdir_reason": "munasaba"
+      }
+    }
+  ],
+  "note": "From «أَبِي: فاعل مرفوع، وعلامة رفعه الضمة المقدرة على ما قبل ياء المتكلم، منع من ظهورها اشتغال المحل بحركة المناسبة، وياء المتكلم مضاف إليه» (on ﴿حتى يأذن لي أبي﴾); checked on ex01's فاعل with its sign recorded as estimated for المناسبة.",
+  "irab": ["فاعل مرفوع", "منع من ظهورها اشتغال المحل بحركة المناسبة"],
+  "gaps": [
+    {
+      "cite": "وعلامة رفعه الضمة المقدرة على ما قبل ياء المتكلم",
+      "why": "We write «وعلامة الرفع» (al-Jadwal's form) where the teaching books write «وعلامة رفعه»; and where an estimated sign sits is not recorded."
+    }
+  ]
+}

@@ -944,6 +944,15 @@ How it was researched and what the books write: `docs/irab-wording-research.md`.
     بـ«مِنْ»», «بالباء»), the جازم or ناصب beside a مضارع with a recorded jazm or naṣb, and a drawn
     `rel/amil` (a word, or an abstract governor: «مرفوع بالابتداء»). Default governors stay
     uncomputed (G5). A drawn governor is no longer printed as a relation of the governing word.
+- **Corpus grown from three scanned books (stage 6).** *Tamrīn al-Ṭullāb* (al-Azharī) and
+  *al-Naḥw al-Taṭbīqī* (Khālid ʿAbd al-ʿAzīz; supplied in place of al-Rājiḥī's *al-Taṭbīq
+  al-Naḥwī*) are registered as sources and cited in `packages/core/test/corpus/`; "Ten Lessons"
+  lesson 1 is a student's exercise sheet with no analysis. A corpus item may now record
+  attributes on an example (`patch`), so formulas no spec example carries (an estimated sign,
+  a jazm) are checked too. No wording changed: the books confirm the formulas in use, and where
+  they differ («وعلامة رفعه», «على آخره», the singular «متعلق», «وفاعله مستتر فيه وجوباً») the
+  difference is logged as a gap, to be decided by the user. A tarkeeb commentary on Qasas
+  al-Nabiyyin was not available and is not used.
 - **`research` in a worktree links to the main checkout** (`scripts/worktree-setup.sh`): workmux
   linked it to the worktree it was started from, and the chain broke when that one was removed.
 

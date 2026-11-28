@@ -213,3 +213,59 @@ Helpful, not blocking (the Arabic formulas are covered online):
 Only if an Urdu narrative is wanted:
 
 6. The Urdu original of *Solving Tarkeeb* (حلّ تركيب), and a *Sharḥ Miʾat ʿĀmil* with حل تراکیب.
+
+## Books added later (2026-11-27, scans supplied by the user)
+
+All three are image scans with no text layer; the pages named were read as images.
+
+**Khālid al-Azharī, تمرين الطلاب في صناعة الإعراب (إعراب الألفية)** (al-Maktaba al-ʿAṣriyya,
+2009; 192 pp.; `research/i3rab-alfiya.pdf`). A word-by-word iʿrāb of every line of the Alfiyya,
+by the author of the rules of phrasing, with his *Muwaṣṣil al-Ṭullāb* in the margin. Read:
+pp. 7-9 (his preface and the first lines). It is running prose, each word in brackets followed
+by its iʿrāb, with morphology and disputes woven in. What it writes:
+
+- A follower names what it follows: «و(الرحمن) نعت لله و(الرحيم) نعت بعد نعت», «و(آله) معطوف
+  على الرسول», «و(المصطفى) نعت للرسول».
+- A role names its partner: «(محمد) فاعل قال», «و(محويه) خبر المبتدأ», «و(هو) مبتدأ و(ابن)
+  خبره».
+- Hidden pronouns, briefly: «وفاعله مستتر فيه وجوباً», «ونائب الفاعل مستتر فيها يعود إلى
+  مقاصد».
+- Estimated signs with place and reason: «مجرور بكسرة مقدرة على الألف منع من ظهورها التعذر»,
+  «منصوب على المفعولية وعلامة نصبه فتحة مقدرة على الباء الموحدة منع من ظهورها اشتغال آخر
+  الكلمة بحركة المناسبة وياء المتكلم في موضع جر بإضافة رب إليها».
+- Attachment in the singular: «(بسم) جار ومجرور متعلق بمحذوف اتفاقاً قدره البصريون ابتدائي
+  والكوفيون أبتدئ», «و(على الرسول) متعلق بمصلياً».
+- His preface repeats the rule of the craft the generator follows: «كقوله الفاء جواب الشرط
+  وإنما هي لمجرد الربط».
+
+**Khālid ʿAbd al-ʿAzīz, النحو التطبيقي** (Dār al-Luʾluʾa, al-Manṣūra; 600 pp.;
+`research/4_5877275935526356182.pdf`). A teaching grammar with model iʿrābs after each rule and
+exercises (page headers: «النحو التطبيقي»). It is not al-Rājiḥī's *al-Taṭbīq al-Naḥwī*, which
+was the book asked for; it does the same job. Read: printed pp. 35-41 (الإعراب التقديري). One
+line per word, the fullest school formula:
+
+- «أَبِي: فاعل مرفوع، وعلامة رفعه الضمة المقدرة على ما قبل ياء المتكلم، منع من ظهورها اشتغال
+  المحل بحركة المناسبة، وياء المتكلم مضاف إليه.»
+- «أَبِي: اسم مجرور باللام، وعلامة جره الكسرة المقدرة…» (the governor of a مجرور, by the
+  letter's name, exactly as the generator now writes it).
+- «تَرْضَى: فعل مضارع منصوب بلَن، وعلامة نصبه الفتحة المقدرة على آخره منع من ظهورها التعذر.»
+- «يَعْفُو: فعل مضارع مرفوع؛ لتجرده من الناصب والجازم، وعلامة رفعه الضمة المقدرة على آخره منع
+  من ظهورها الثقل.»
+
+**"Ten Lessons", lesson 1** (`research/Ten lesson lesson 1.pdf`, 3 pp.). One student's
+handwritten exercise sheet for the ARAB1 course's practice book (Das Sabaq): 14 nominal
+sentences of مبتدأ and خبر («الرجل قويّ», «المرأة قويّة»), gender agreement, and 20 English
+sentences to translate. No analysis; it shows the level the course starts at.
+
+**What the three change.** They confirm the formulas already chosen (followers, «خبر المبتدأ»,
+«اسم مجرور باللام», «منصوب بلن», estimated signs with their reasons). They differ from the
+generator in four ways, each logged as a gap in `packages/core/test/corpus/`:
+
+1. Both teaching books write «وعلامة رفعه»; al-Jadwal writes «وعلامة الرفع», which the
+   generator uses.
+2. Both say where the sign is («على آخره», «على الألف», «على ما قبل ياء المتكلم»); that is not
+   recorded.
+3. al-Azharī and al-Jadwal write «جار ومجرور متعلق» (singular); the generator writes «متعلقان»
+   (Qabāwa, al-Daʿʿās).
+4. al-Azharī's «وفاعله مستتر فيه وجوباً» is shorter than al-Jadwal's «والفاعل ضمير مستتر وجوبا
+   تقديره …», which the generator uses.

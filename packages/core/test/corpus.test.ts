@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { readingOrder } from '../src/model/derive.ts';
+import { makeView } from '../src/model/view.ts';
 import { irab } from '../src/project/irab.ts';
 import { NARRATIVE_PROJECTION, narrative } from '../src/project/narrative.ts';
 import { projectionOf } from '../src/registry/index.ts';
@@ -12,6 +14,8 @@ interface Item {
   example: string;
   reading?: number;
   same_sentence: boolean;
+  /** Attributes to record on a word of the example before projecting (by reading order or text). */
+  patch?: { word?: number; word_text?: string; attrs: Record<string, string> }[];
   narrative?: string[];
   irab?: string[];
   gaps: { cite: string; why: string }[];
@@ -52,6 +56,19 @@ const items: Item[] = dirs.flatMap((dir) =>
 describe('cited lines from the books (test/corpus)', () => {
   for (const item of items) {
     const doc = loadExample(item.example);
+    for (const p of item.patch ?? []) {
+      const leaves = readingOrder(makeView(doc)).filter((n) => n.kind === 'leaf');
+      const leaf =
+        p.word !== undefined
+          ? leaves[p.word]
+          : leaves.find((n) => {
+              const seg = doc.segments[n.segmentId];
+              return seg && doc.source.text.slice(seg.span.start, seg.span.end) === p.word_text;
+            });
+      if (!leaf) throw new Error(`${item.id}: no word to patch`);
+      const node = doc.nodes[leaf.id];
+      if (node?.kind === 'leaf') node.attrs = { ...node.attrs, ...p.attrs };
+    }
     const reading =
       item.reading === undefined ? undefined : Object.values(doc.readings ?? {})[item.reading];
     const spec = reading ? { readingId: reading.id } : {};
@@ -80,8 +97,8 @@ describe('cited lines from the books (test/corpus)', () => {
   it('counts what is covered', () => {
     const cited = items.reduce((n, i) => n + (i.narrative?.length ?? 0) + (i.irab?.length ?? 0), 0);
     const gaps = items.reduce((n, i) => n + i.gaps.length, 0);
-    expect(cited).toBeGreaterThanOrEqual(18);
-    expect(gaps).toBeLessThanOrEqual(10);
+    expect(cited).toBeGreaterThanOrEqual(25);
+    expect(gaps).toBeLessThanOrEqual(18);
   });
 
   it('uses the glosses the table records', () => {

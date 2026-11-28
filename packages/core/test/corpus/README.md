@@ -7,6 +7,9 @@ so the tests can show that the generated text says what the book says (spec §17
 - `example`, `reading`: the spec example the lines are checked against, and the index of the
   reading to project. `same_sentence: false` means the book's sentence is another one with the
   same structure (`note` says which).
+- `patch`: attributes recorded on a word of the example before it is projected (a sign marked
+  as estimated, a jazm), for formulas that no spec example records. `word` counts the written
+  words in reading order from 0; `word_text` names one by its text.
 - `narrative`, `irab`: lines quoted exactly as printed. Each must be matched by one line of the
   generated text: the Arabic words of the cited line, in order, must all appear in that line
   (diacritics, hamza forms, punctuation, quoted words and the English are set aside, because the

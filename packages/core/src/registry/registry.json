@@ -264,6 +264,21 @@
    ]
   },
   {
+   "id": "src/tamrin_tullab",
+   "title": "تمرين الطلاب في صناعة الإعراب (إعراب الألفية)",
+   "author_name": "خالد بن عبد الله الأزهري",
+   "edition": "المكتبة العصرية، صيدا - بيروت، 2009; with his موصل الطلاب إلى قواعد الإعراب in the margin; 192-page scan supplied by the user",
+   "use": "a complete word-by-word i'rab of the Alfiyya by the author of the rules of phrasing: followers named with what they follow, hidden pronouns, estimated signs and their reasons"
+  },
+  {
+   "id": "src/nahw_tatbiqi",
+   "title": "النحو التطبيقي",
+   "author_name": "خالد عبد العزيز",
+   "edition": "دار اللؤلؤة، المنصورة; 600-page scan supplied by the user",
+   "use": "graded model i'rabs for teaching: estimated signs with their reasons, the governor of a مجرور and of a مضارع («اسم مجرور باللام», «منصوب بلن»)",
+   "note": "Not al-Rajihi's al-Tatbiq al-Nahwi, which it was first taken for."
+  },
+  {
    "id": "src/solving_tarkeeb",
    "title": "Solving Tarkeeb (translation of Muhammad Ahsan Nanotwi, Hall-e-Tarkeeb)",
    "author": "auth/nanotwi",

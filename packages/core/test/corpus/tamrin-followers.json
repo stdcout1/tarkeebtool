@@ -1,0 +1,17 @@
+{
+  "id": "tamrin-followers",
+  "source": {
+    "work": "src/tamrin_tullab",
+    "locator": "p. 9"
+  },
+  "example": "ex04",
+  "same_sentence": false,
+  "note": "From «و(آله) معطوف على الرسول والهاء المتصلة به مضاف إليه»; ex04 has a معطوف and the word it follows.",
+  "irab": ["معطوف على"],
+  "gaps": [
+    {
+      "cite": "(محمد) فاعل قال",
+      "why": "al-Azharī names the verb of a فاعل; we say «فاعل» alone (the narrative says whose part a group is)."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "nahw-tatbiqi-mudari",
+  "source": {
+    "work": "src/nahw_tatbiqi",
+    "locator": "pp. 36-37 (printed)"
+  },
+  "example": "ex08",
+  "same_sentence": false,
+  "patch": [
+    {
+      "word_text": "يَنْبُتْ",
+      "attrs": {
+        "attr/inflection_state": "jazm",
+        "attr/irab_sign": "sukun",
+        "attr/inflection_kind": "zahir"
+      }
+    }
+  ],
+  "note": "From «تَرْضَى: فعل مضارع منصوب بلَن، وعلامة نصبه الفتحة المقدرة على آخره منع من ظهورها التعذر» and «فعل مضارع منصوب بأن، وعلامة نصبه الفتحة الظاهرة على آخره»; ex08's يَنْبُتْ after لم, with its jazm recorded, names its particle the same way.",
+  "irab": ["فعل مضارع"],
+  "gaps": [
+    {
+      "cite": "فعل مضارع مرفوع؛ لتجرده من الناصب والجازم",
+      "why": "Why a مضارع is مرفوع is said only if the learner draws that governor (rel/amil from abstract/tajarrud); it is not worked out."
+    },
+    {
+      "cite": "وعلامة نصبه الفتحة الظاهرة على آخره",
+      "why": "We write «وعلامة النصب الفتحة الظاهرة», without «على آخره» and without the pronoun."
+    }
+  ]
+}
