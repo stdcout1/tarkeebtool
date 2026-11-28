@@ -866,6 +866,13 @@ mobile-specific layout".
 - **Phone e2e**: a `phone` project (Galaxy S8, 360px, Chromium) and an `iphone` project
   (iPhone 14, WebKit) run `e2e/phone/` only; the desktop project skips that folder.
 - **Phases 2 and 3 run in parallel worktrees** branched from `mobile-ui`, not `master`.
+- **Phase 1 design, answered by the user (2026-11-27, `docs/HANDOFF-mobile.md` §2a, §8):** Make
+  part goes straight on to the type step, no Done (Split stays there for a third part): 31 taps for
+  the practice sentence, as many as the mouse's clicks. Every menu is a bottom sheet that covers the
+  action bar (room for the diagram beats Undo in reach). Press and hold lifts a word: let go to
+  start picking, drag to move it into a group (settles the plan's 4f/4g clash). Notes and Inspector
+  stay behind ⋯ (no room at 360 px). On its side, a rail and a side sheet. The overview is built
+  last and dropped if it doesn't earn its place.
 
 ## Major versions at init (2026-11-20)
 

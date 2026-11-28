@@ -2,8 +2,9 @@
 
 Branch `mobile-ui` (2026-11-27). Make the whole app, labelling included, work on a phone and with
 touch. Decisions and why: `docs/decisions.md`, "Phones and touch". UI rules: the `tarkeeb-ui`
-skill; motion: `docs/HANDOFF-labelling-flow.md` §5. Each phase is designed on the design canvas
-first (a "Mobile" page), then built, then its "Built" screenshots go back on the canvas.
+skill; motion: `docs/HANDOFF-labelling-flow.md` §5. **The spec for phases 2–5:
+`docs/HANDOFF-mobile.md`**, designed on the canvas's "Phones and touch" page. Each phase ends with
+its "Built" screenshots back on that page.
 
 ## Decided (user, 2026-11-27)
 
@@ -19,7 +20,7 @@ first (a "Mobile" page), then built, then its "Built" screenshots go back on the
 | Name | Query (`ui/breakpoints.ts` `MEDIA`) | Changes |
 |---|---|---|
 | `compact` | `(width < 640px)` | Layout: app bar, bottom action bar, bottom sheets, smaller tiles |
-| `short` | `(height < 500px)` | A phone on its side: the compact chrome |
+| `short` | `(height < 500px)` | A phone on its side: a 48 px bar, the action bar as a rail, sheets docked beside it |
 | `touch` | `(pointer: coarse)` | Behaviour: no key hints, search focused on tap, long-press to drag |
 | `hover` | `(hover: hover)` | Hover styles only here |
 
@@ -61,16 +62,16 @@ passing.
   765 px wide); the Library bar's buttons and the term form's kind picker wrap; vocab and My terms
   search at 16 px on touch. `viewport-fit=cover` moved to phase 2.
 
-### Phase 1: Design on the canvas (M)
+### Phase 1: Design on the canvas (M) — done
 
-- **1a** A "Mobile" page with 390×844 frames: the editor (blank, mid-labelling, VISUAL, complete),
-  the label sheet (type step, role step, search), Contents, Inspector, Notes, vocab, My terms;
-  editor frames at 820×1180 and 844×390.
-- **1b** A tap-only prototype of the practice sentence, counting taps against the desktop's 31
-  clicks.
-- **1c** A mobile motion frame (table below).
-- **1d** `docs/HANDOFF-mobile.md`: layout, components, interaction, and motion rows numbered on
-  from §5d (43+).
+- [x] **1a** The canvas's "Phones and touch" page: the prototype in eleven states at 390×844 (blank,
+  type, split, role, search, picking, a new group, waiting on the sentence, complete, overview, ⋯),
+  Contents, Inspector, Notes, vocab, My terms, an iPad (820×1180) and a phone on its side (844×390).
+- [x] **1b** Prototype A: the practice sentence by touch, with a tap counter: **31 taps** (the
+  desktop: 31 clicks, 49 keys).
+- [x] **1c** "Motion on phones": rows 43–53 and timeline M1.
+- [x] **1d** `docs/HANDOFF-mobile.md`. The user's answers to its six questions are in its §2a
+  (items 6–11).
 
 ### Phase 2: Chrome on phones (M) — worktree from `mobile-ui`
 
@@ -95,8 +96,9 @@ passing.
   an open sheet.
 - **3d** Bracket labels stay on screen: a construction or role label is clamped into the visible
   part of its bracket.
-- **3e** Overview: a toggle that scales the whole diagram to the width for reading; tap a word to
-  zoom back to it. Faded edges show there are more words either side.
+- **3e** Faded edges show there are more words either side. Then, last: the overview, a toggle
+  that scales the whole diagram to the width; tap a word to zoom back to it. Dropped if it doesn't
+  earn its place in use.
 
 ### Phase 4: Labelling by touch (L) — needs 2 and 3
 
@@ -110,13 +112,15 @@ passing.
   view; timeline C stays under 400 ms.
 - **4d** Group, construction, relation, preset and implied-word menus in the same sheet.
 - **4e** Split: the letter keys wrap in the sheet; tap the first letter, then the last, to mark a
-  part (dragging still works).
-- **4f** Picking several words by touch: Group in the action bar, or a long press on a part,
-  starts picking; taps toggle; the chip offers Group them · Preset… · Cancel.
-- **4g** Moving a part: a long press (500 ms) lifts it; otherwise the finger scrolls.
+  part (dragging still works). Make part goes straight on to the type step; Split stays there for
+  a third part.
+- **4f** Picking several words by touch: Group in the action bar, or press and hold a part (let
+  go), starts picking; taps toggle; the chip offers Group them · Preset… · Cancel.
+- **4g** Moving a part: press and hold (500 ms) lifts it, then drag; without the hold the finger
+  scrolls.
 - **4h** The hint line speaks taps on touch ("Tap a dashed word to label it"), from the keymap's
   same conditions.
-- **4i** A phone benchmark in `benchmark.spec.ts`: taps for the practice sentence.
+- **4i** A phone benchmark in `benchmark.spec.ts`: the practice sentence in at most 31 taps.
 
 ### Phase 5: Cards and pages (M)
 
@@ -134,7 +138,7 @@ passing.
 - **6c** "Built" screenshots on the canvas, a "Phones and touch" section in the `tarkeeb-ui`
   skill, decisions.md, and a What's new entry when it reaches `master`.
 
-## Motion additions (designed in 1c)
+## Motion additions (designed in 1c; the full table, rows 43–53: `docs/HANDOFF-mobile.md` §5)
 
 The rules hold: nothing over 300 ms, leaving twice as fast as arriving, the spring only for a role
 chip landing, Arabic letters never move on their own.

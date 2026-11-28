@@ -26,7 +26,8 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
   motion), written out in the stylesheet; `styles/breakpoints.test.ts` rejects any other. Layout
   follows the width, behaviour follows the input (`useCompact`, `useShort`, `useTouch`). Hover
   styles only inside `@media (hover: hover)`. Text fields ≥ 16px on touch (iOS zooms in on a
-  smaller one). Phones and touch: `docs/mobile-plan.md`.
+  smaller one). Phones and touch: `docs/mobile-plan.md`; the spec (sheets, action bar, compact
+  geometry, press and hold, motion rows 43–53): `docs/HANDOFF-mobile.md`.
 - Arabic content: `dir="rtl" lang="ar"`. UI chrome is LTR. Use logical properties
   (`margin-inline-start`, `text-align: start`).
 - Never fake-bold Arabic: Amiri ships a real 700 (`@fontsource/amiri/700.css`).
