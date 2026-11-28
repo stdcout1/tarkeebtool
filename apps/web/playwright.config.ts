@@ -31,11 +31,26 @@ export default defineConfig({
     { name: 'setup', testMatch: /.*\.setup\.ts/ },
     {
       name: 'chromium',
+      testIgnore: /phone\//,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 1320 },
         storageState: LEARNER_STATE,
       },
+      dependencies: ['setup'],
+    },
+    // Phones (docs/mobile-plan.md) run only e2e/phone/: the narrowest common Android width in
+    // Chromium, and an iPhone in WebKit (Safari's engine). `npm run e2e:phone` runs just these.
+    {
+      name: 'phone',
+      testMatch: /phone\/.*\.spec\.ts/,
+      use: { ...devices['Galaxy S8'], storageState: LEARNER_STATE },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'iphone',
+      testMatch: /phone\/.*\.spec\.ts/,
+      use: { ...devices['iPhone 14'], storageState: LEARNER_STATE },
       dependencies: ['setup'],
     },
   ],

@@ -226,10 +226,16 @@ button.arcLabel {
   cursor: pointer;
 }
 
-.fold:hover,
 .fold:focus-visible {
   color: var(--text-ink);
   border-color: var(--text-ink);
+}
+
+@media (hover: hover) {
+  .fold:hover {
+    color: var(--text-ink);
+    border-color: var(--text-ink);
+  }
 }
 
 /* On a collapsed tile: centred on its top edge (the alternatives marker owns the corner). */

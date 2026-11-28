@@ -63,6 +63,13 @@
   font: var(--text-small);
 }
 
+/* iOS zooms in on a field under 16px when it takes focus. */
+@media (pointer: coarse) {
+  .search input {
+    font: var(--text-body);
+  }
+}
+
 .search input:focus-visible {
   outline: none;
   box-shadow: none;

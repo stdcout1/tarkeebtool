@@ -1,0 +1,159 @@
+# Tarkeeb on phones and tablets: the plan
+
+Branch `mobile-ui` (2026-11-27). Make the whole app, labelling included, work on a phone and with
+touch. Decisions and why: `docs/decisions.md`, "Phones and touch". UI rules: the `tarkeeb-ui`
+skill; motion: `docs/HANDOFF-labelling-flow.md` §5. Each phase is designed on the design canvas
+first (a "Mobile" page), then built, then its "Built" screenshots go back on the canvas.
+
+## Decided (user, 2026-11-27)
+
+1. Phones get **full labelling**.
+2. The diagram on a phone **scrolls and follows the cursor**, with smaller tiles and an overview,
+   rather than shrinking to fit.
+3. On touch, a menu's **search field is focused only when tapped**.
+4. Following the cursor **animates the scroll** (300 ms), an exception to §5g.
+5. Phases 2 and 3 run in **parallel worktrees branched from `mobile-ui`**; phase 4 needs both.
+
+## How it responds
+
+| Name | Query (`ui/breakpoints.ts` `MEDIA`) | Changes |
+|---|---|---|
+| `compact` | `(width < 640px)` | Layout: app bar, bottom action bar, bottom sheets, smaller tiles |
+| `short` | `(height < 500px)` | A phone on its side: the compact chrome |
+| `touch` | `(pointer: coarse)` | Behaviour: no key hints, search focused on tap, long-press to drag |
+| `hover` | `(hover: hover)` | Hover styles only here |
+
+Layout follows the width; behaviour follows the input. An iPad (820–1024px, coarse) keeps the wide
+layout and popovers but gets the touch rules. In React: `useCompact()`, `useShort()`, `useTouch()`.
+
+## What broke at phone width (measured 2026-11-27, before phase 0)
+
+- Toolbar wraps to five rows: 265 px of an 844 px screen. On its side, only the tiles show.
+- Diagram: at least 960 px wide (`hostMinWidth`, `core/diagram/scene.ts`) with short sentences
+  centred in it, and it opens scrolled to the far right: a 2-word Qiṣaṣ sentence shows no tiles
+  at 390 px; ex01 shows one word of four. At 820 px, ex03's construction labels sit mid-bracket,
+  out of view.
+- Popovers have fixed widths from core (role 400/456, split 520, implied word 432): the role menu
+  makes the page 543 px wide and the phone zooms out.
+- Keyboard assumptions: search fields focus on open (the phone keyboard covers half the screen on
+  every advance), key chips everywhere, Shift/Ctrl-click to pick several words, drag-to-move fights
+  scrolling.
+- The corner buttons (Library, Info, Settings) are fixed bottom-left over the diagram.
+- Fine already: sign-in, the Library, the Contents panel, the type step (336 px).
+
+## Phases
+
+S/M/L is rough size. Every phase ends with its canvas frames updated and `npm run e2e:phone`
+passing.
+
+### Phase 0: Groundwork (S) — done
+
+- [x] **0a** Decisions logged (decisions.md, "Phones and touch"); HANDOFF §1 and §12.4 updated.
+- [x] **0b** `ui/breakpoints.ts`: `MEDIA` and `useMedia` / `useCompact` / `useShort` /
+  `useTouch`; `styles/breakpoints.test.ts` rejects any `@media` feature not in `MEDIA`.
+  `ui/motion.ts` takes its reduced-motion query from there.
+- [x] **0c** Playwright projects `phone` (Galaxy S8, 360 px, Chromium) and `iphone` (iPhone 14,
+  WebKit) run `e2e/phone/`: no page wider than the screen, no field under 16 px, every page at
+  rest and the sign-in page. `SHOTS=<dir>` screenshots every page at 390×844, 820×1180 and
+  844×390 (`e2e/phone/screens.spec.ts`).
+- [x] **0d** Quick fixes: hover styles under `(hover: hover)`; no tap flash; `touch-action:
+  manipulation` on controls and diagram nodes; `100dvh`; the card header's actions wrap (ex03 was
+  765 px wide); the Library bar's buttons and the term form's kind picker wrap; vocab and My terms
+  search at 16 px on touch. `viewport-fit=cover` moved to phase 2.
+
+### Phase 1: Design on the canvas (M)
+
+- **1a** A "Mobile" page with 390×844 frames: the editor (blank, mid-labelling, VISUAL, complete),
+  the label sheet (type step, role step, search), Contents, Inspector, Notes, vocab, My terms;
+  editor frames at 820×1180 and 844×390.
+- **1b** A tap-only prototype of the practice sentence, counting taps against the desktop's 31
+  clicks.
+- **1c** A mobile motion frame (table below).
+- **1d** `docs/HANDOFF-mobile.md`: layout, components, interaction, and motion rows numbered on
+  from §5d (43+).
+
+### Phase 2: Chrome on phones (M) — worktree from `mobile-ui`
+
+- **2a** A slim top bar: ‹ · title ▾ (Contents) · › and a ⋯ menu (Notes, Inspector, Relations,
+  readings, Export, Vocab, Library, Info, Settings). The type switch and Role ▾ leave the bar; the
+  sheet does their job.
+- **2b** A bottom action bar in thumb reach: Split · Group · Relate · Implicit · Erase · Undo ·
+  Redo, 48 px targets, still one-shot. It hides under a sheet or the keyboard.
+  `viewport-fit=cover` and safe-area padding arrive with it.
+- **2c** The corner buttons fold into ⋯ on compact.
+- **2d** The card header reflows; outside NORMAL the mode pill becomes a chip above the action bar
+  ("VISUAL (2) · Group · Cancel").
+- **2e** Library, vocab (table → cards), My terms, What's new and sign-in designed at 360 px.
+
+### Phase 3: The diagram at phone width (L, `packages/core`) — worktree from `mobile-ui`
+
+- **3a** No more empty diagram: the scene's minimum width is a parameter (the scroller's width),
+  not 960.
+- **3b** A smaller geometry set in core (tile 64, Amiri 32, gaps 32, side margin 16, tighter
+  bracket rows); Arabic never under 16 px; the eight examples' scene tests run at both sizes.
+- **3c** Follow the cursor: every cursor move (tap, `n`, the advance) scrolls it into view, above
+  an open sheet.
+- **3d** Bracket labels stay on screen: a construction or role label is clamped into the visible
+  part of its bracket.
+- **3e** Overview: a toggle that scales the whole diagram to the width for reading; tap a word to
+  zoom back to it. Faded edges show there are more words either side.
+
+### Phase 4: Labelling by touch (L) — needs 2 and 3
+
+- **4a** `ui/Sheet`: a non-modal bottom sheet (the diagram stays tappable, rule 11 of the label
+  flow), handle, swipe down to close, half and full height, the focus rules of `ui/focus.ts`; the
+  phone's Back closes it like Esc. The label menu and the other menus render as a sheet on compact,
+  a popover above.
+- **4b** Type and role steps in the sheet; on touch the search field shows but focuses only on a
+  tap; key chips hidden.
+- **4c** The advance inside the sheet: it stays up, its content swaps, the next part scrolls into
+  view; timeline C stays under 400 ms.
+- **4d** Group, construction, relation, preset and implied-word menus in the same sheet.
+- **4e** Split: the letter keys wrap in the sheet; tap the first letter, then the last, to mark a
+  part (dragging still works).
+- **4f** Picking several words by touch: Group in the action bar, or a long press on a part,
+  starts picking; taps toggle; the chip offers Group them · Preset… · Cancel.
+- **4g** Moving a part: a long press (500 ms) lifts it; otherwise the finger scrolls.
+- **4h** The hint line speaks taps on touch ("Tap a dashed word to label it"), from the keymap's
+  same conditions.
+- **4i** A phone benchmark in `benchmark.spec.ts`: taps for the practice sentence.
+
+### Phase 5: Cards and pages (M)
+
+- **5a** Inspector and Notes: full-height sheets in one column.
+- **5b** Contents: a full-height sheet (the list fills the height instead of stopping at 440 px).
+- **5c** The I'rab | Tarkib tabs side by side; on touch, Info and the `?` sheet show taps first,
+  keys under "With a keyboard".
+- **5d** The keyboard: `visualViewport` keeps the focused field and the sheet above it; the toast
+  sits above the action bar.
+
+### Phase 6: Check and ship (S)
+
+- **6a** VoiceOver and TalkBack through the diagram and the sheets; every target at least 44 px.
+- **6b** Real phones (iOS Safari, Android Chrome); timings with the CPU slowed 4×.
+- **6c** "Built" screenshots on the canvas, a "Phones and touch" section in the `tarkeeb-ui`
+  skill, decisions.md, and a What's new entry when it reaches `master`.
+
+## Motion additions (designed in 1c)
+
+The rules hold: nothing over 300 ms, leaving twice as fast as arriving, the spring only for a role
+chip landing, Arabic letters never move on their own.
+
+| What | Appears | Leaves |
+|---|---|---|
+| Sheet | slides up · 300 · enter | slides down · 150 · exit |
+| Dragging the sheet | follows the finger 1:1 | a flick or past ⅓ closes it (150); else it snaps back (200, standard) |
+| The advance in the sheet | new content fades in · 200 · enter, after the 80 ms pause | old content fades · 100 · exit; the sheet stays put |
+| Following the cursor | scroll · 300 · standard | — |
+| Long-press lift | tile to 1.04 and `--shadow-pop` · 200 · enter | drops as today |
+| Action bar | back up · 200 · enter | slides down · 150 · exit, under a sheet or the keyboard |
+| Overview | scale · 300 · standard | same |
+
+Reduced motion: sheets fade in over 100 ms without sliding; scrolling jumps.
+
+## Checking
+
+- `npm run e2e:phone -w @tarkeeb/web`: the phone checks on Chromium and WebKit.
+- `SHOTS=<dir> npm run e2e:phone -w @tarkeeb/web -- screens`: screenshots (taken in the `phone`
+  project only).
+- `npm test`: includes the media-query check.

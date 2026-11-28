@@ -12,6 +12,24 @@ body {
   margin: 0;
 }
 
+/* Touch: the press feedback is our own (.m-press), not the browser's grey flash. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A tap on a control is a tap: no double-tap zoom there (pinch zoom stays). */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role="button"],
+[data-nav] {
+  touch-action: manipulation;
+}
+
 body {
   font: var(--text-body);
   color: var(--text-ink);

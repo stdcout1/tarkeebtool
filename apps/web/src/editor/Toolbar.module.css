@@ -53,8 +53,10 @@
   cursor: pointer;
 }
 
-.navButton:hover {
-  background: var(--toolbar-control-bg);
+@media (hover: hover) {
+  .navButton:hover {
+    background: var(--toolbar-control-bg);
+  }
 }
 
 .navButton[aria-expanded="true"] {

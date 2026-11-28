@@ -165,6 +165,7 @@
 
 .segmented {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2xs);
   margin: 0;
   padding: var(--space-2xs);

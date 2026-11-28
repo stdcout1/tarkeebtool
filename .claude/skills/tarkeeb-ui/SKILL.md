@@ -21,6 +21,12 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
 - **One filled (ink) primary button per view.** Secondary = outlined `--border-default`.
   Tertiary = underlined text.
 - Hit targets ≥ 44px.
+- **Media queries: only the named ones in `ui/breakpoints.ts`** (`MEDIA`: `compact`
+  `(width < 640px)`, `short` `(height < 500px)`, `touch` `(pointer: coarse)`, `hover`, reduced
+  motion), written out in the stylesheet; `styles/breakpoints.test.ts` rejects any other. Layout
+  follows the width, behaviour follows the input (`useCompact`, `useShort`, `useTouch`). Hover
+  styles only inside `@media (hover: hover)`. Text fields ≥ 16px on touch (iOS zooms in on a
+  smaller one). Phones and touch: `docs/mobile-plan.md`.
 - Arabic content: `dir="rtl" lang="ar"`. UI chrome is LTR. Use logical properties
   (`margin-inline-start`, `text-align: start`).
 - Never fake-bold Arabic: Amiri ships a real 700 (`@fontsource/amiri/700.css`).
@@ -180,4 +186,6 @@ Vitest + Testing Library for components. Playwright for e2e and screenshots (see
 `webapp-testing` skill; this repo uses the Node `@playwright/test` API rather than Python;
 browsers come from devenv).
 E2E covers all eight spec examples (`e2e/examples.spec.ts`) and building an analysis in the UI
-(`e2e/building.spec.ts`).
+(`e2e/building.spec.ts`). Phones: `npm run e2e:phone -w @tarkeeb/web` runs `e2e/phone/` on a
+360px Android (Chromium) and an iPhone (WebKit): no page wider than the screen, no field under
+16px. With `SHOTS=<dir>`, `-- screens` saves every page at 390×844, 820×1180 and 844×390.

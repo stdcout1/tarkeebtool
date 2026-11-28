@@ -31,6 +31,7 @@
 
 .tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
 }
@@ -239,10 +240,12 @@
     box-shadow var(--dur-fast) var(--ease-standard);
 }
 
-.bookCard:hover,
-.vocabTile:hover {
-  transform: translateY(var(--lift));
-  box-shadow: var(--shadow-pop);
+@media (hover: hover) {
+  .bookCard:hover,
+  .vocabTile:hover {
+    transform: translateY(var(--lift));
+    box-shadow: var(--shadow-pop);
+  }
 }
 
 .bookCard {
@@ -351,7 +354,7 @@
   color: var(--text-muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
   .bookCard:hover,
   .vocabTile:hover {
     transform: none;

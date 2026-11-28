@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { MEDIA } from './breakpoints.ts';
 
 // Mirrors styles/motion.css (docs/HANDOFF-labelling-flow.md §5c). motion.test.ts parses
 // motion.css and fails if these drift. Never write a duration anywhere else.
@@ -8,7 +9,7 @@ export const STAGGER_CAP = 4;
 export const ADVANCE_PAUSE = 80;
 export const TOAST_HOLD = 5000;
 
-const QUERY = '(prefers-reduced-motion: reduce)';
+const QUERY = MEDIA.reducedMotion;
 const media = () => (typeof matchMedia === 'function' ? matchMedia(QUERY) : null);
 
 export function useReducedMotion(): boolean {

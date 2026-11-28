@@ -7,7 +7,7 @@ coloured by case and writes the i'rab. It never parses automatically, only sugge
 `schema/model.ts`, `examples/`, `tools/`), with its handoff in `docs/tarkib-spec/HANDOFF.md`.** It wins
 over everything below where they disagree. UI and look: `docs/HANDOFF.md`; the labelling flow and
 motion system: `docs/HANDOFF-labelling-flow.md` (how its v2, the cursor flow, was chosen:
-`docs/labelling-flow-v2.md`). Decision log: `docs/decisions.md`.
+`docs/labelling-flow-v2.md`); phones and touch: `docs/mobile-plan.md`. Decision log: `docs/decisions.md`.
 
 ## Commands (run inside the devenv shell / direnv)
 
@@ -31,7 +31,8 @@ motion system: `docs/HANDOFF-labelling-flow.md` (how its v2, the cursor flow, wa
 - E2E: `npm run e2e -w @tarkeeb/web` — starts its own API (:8788) and web (:5174) on the test
   database (`TEST_DATABASE_URL`, `tarkeebtool_test`; migrated, seeded and emptied first), so it
   never touches your dev data. Browsers come from devenv; keep `@playwright/test` pinned to
-  nixpkgs' version. API tests (`npm test`) also use the test database.
+  nixpkgs' version. API tests (`npm test`) also use the test database. `npm run e2e:phone -w
+  @tarkeeb/web` runs only the phone projects (`e2e/phone/`, Chromium and WebKit).
 
 ## Rules
 

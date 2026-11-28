@@ -834,6 +834,39 @@ see `harf_rada` below).
 - **The registry build now rejects duplicate YAML keys**; two had silently dropped a note
   (`role/munada`) and a source (`cx/jumla_kana`).
 
+## Phones and touch (user, 2026-11-27)
+
+The plan and its phases: `docs/mobile-plan.md`. This lifts HANDOFF §1's "not in scope: a
+mobile-specific layout".
+
+- **Phones get full labelling**, not a read-only view: the flow is already tap, tap, tap.
+- **The diagram on a phone scrolls and follows the cursor**, with smaller tiles and an overview
+  toggle, rather than shrinking to fit: shrunk to a phone's width, harakat become unreadable.
+- **Menus are bottom sheets on phones** (compact width); anchored popovers stay from 640px up.
+- **On touch, a menu's search field shows but takes focus only when tapped**: focused on open, the
+  phone's keyboard would cover half the screen on every advance. "Menus are search first" still
+  holds with a keyboard.
+- **Following the cursor animates the scroll** (300 ms, standard): an instant jump between words
+  loses your place on a phone. An exception to the motion spec's "scrolling never animates" (§5g).
+- **Layout follows the width, touch behaviour follows the input**: `compact` (< 640px) and `short`
+  (< 500px tall, a phone on its side) change the layout; `pointer: coarse` changes behaviour, so an
+  iPad gets touch rules with the wide layout.
+- **Media queries are named in `ui/breakpoints.ts`** (`MEDIA`) and written out in each stylesheet;
+  a test rejects any `@media` feature not listed there. Not `@custom-media`: CSS can't read custom
+  properties in a media query, and `@custom-media` needs two PostCSS packages to reach every CSS
+  module, plus an `npmDepsHash` bump each time they update.
+- **Hover styles only under `(hover: hover)`**: on a phone a tap leaves `:hover` stuck on.
+- **No browser tap flash; no double-tap zoom on controls** (`touch-action: manipulation`; pinch
+  zoom stays): press feedback is our own `.m-press`, and a quick second tap on ‹ › shouldn't zoom.
+- **Text fields are at least 16px on touch**: iOS zooms in on a smaller one when it takes focus.
+  Desktop keeps the design's 14px search fields.
+- **`100dvh` for full-height layout**: `100vh` on a phone includes the browser's bars.
+- **`viewport-fit=cover` waits for Phase 2**, when the action bar reaches the screen's bottom edge;
+  until then the browser keeps the page inside the safe area.
+- **Phone e2e**: a `phone` project (Galaxy S8, 360px, Chromium) and an `iphone` project
+  (iPhone 14, WebKit) run `e2e/phone/` only; the desktop project skips that folder.
+- **Phases 2 and 3 run in parallel worktrees** branched from `mobile-ui`, not `master`.
+
 ## Major versions at init (2026-11-20)
 
 Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vitejs/plugin-react 6 ·

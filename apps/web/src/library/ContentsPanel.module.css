@@ -170,9 +170,14 @@
   cursor: pointer;
 }
 
-.row:hover,
 .row[data-current] {
   background: var(--fill-subtle);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--fill-subtle);
+  }
 }
 
 .chapter {
@@ -315,8 +320,10 @@
   cursor: pointer;
 }
 
-.square:hover {
-  background: var(--border-subtle);
+@media (hover: hover) {
+  .square:hover {
+    background: var(--border-subtle);
+  }
 }
 
 /* Started: a solid edge, half tinted from the bottom; Done: tinted all over. (The darker
@@ -398,9 +405,14 @@
   cursor: pointer;
 }
 
-.bookRow:hover,
 .bookRow[data-current] {
   background: var(--fill-subtle);
+}
+
+@media (hover: hover) {
+  .bookRow:hover {
+    background: var(--fill-subtle);
+  }
 }
 
 .coverSm {
