@@ -5,6 +5,9 @@
  */
 import type { TermId } from '../model/doc.ts';
 import {
+  attributeOf,
+  facetOf,
+  findValue,
   labelOf,
   type Projection,
   projectionOf,
@@ -30,6 +33,15 @@ export interface Style {
   names: (id: TermId | null | undefined) => string[];
   /** Is the role labelled on its word but left out of join sentences? */
   silent: (role: TermId | null) => boolean;
+  /** The projection's English gloss for a term, if it has one. */
+  gloss: (id: TermId | null | undefined) => string | undefined;
+  /** Another form of a term's label that the projection lists (`join`, `adj`…). */
+  form: (id: TermId | null | undefined, name: string) => string | undefined;
+  /** An attribute's or facet's value as this projection says it, with its gloss. */
+  value: (
+    of: TermId,
+    value: string | undefined,
+  ) => { ar: string | undefined; en: string | undefined };
 }
 
 const NO_SLOTS: Slots = {};
@@ -65,6 +77,17 @@ export function styleOf(id: TermId): Style {
       !!role &&
       !!projection.silent?.prefixes.some((p) => role.startsWith(p)) &&
       !projection.silent?.except?.includes(role),
+    gloss: (termId) => (termId ? projection.terms?.[termId]?.en : undefined) ?? undefined,
+    form: (termId, name) => (termId ? projection.terms?.[termId]?.[name] : undefined) ?? undefined,
+    value: (of, value) => {
+      if (!value) return { ar: undefined, en: undefined };
+      const own = projection.terms?.[`${of}:${value}`];
+      const values = (attributeOf(of) ?? facetOf(of))?.values;
+      return {
+        ar: own && 'ar' in own ? (own.ar ?? undefined) : findValue(values, value)?.ar,
+        en: own?.en ?? undefined,
+      };
+    },
   };
   styles.set(id, style);
   return style;

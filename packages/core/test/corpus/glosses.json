@@ -1,0 +1,243 @@
+{
+  "note": "The English gloss the narrative uses for each term, beside the book's and the course's. Where the ARAB1 course has its own term it is used; otherwise Solving Tarkeeb's, with its double uses untangled.",
+  "glosses": [
+    {
+      "term": "role/mubtada",
+      "solving_tarkeeb": "Subject",
+      "arab1": "Subject",
+      "used": "Subject",
+      "cite": "ST p. 17; ARAB1 Pt.2 p. 55"
+    },
+    {
+      "term": "role/khabar",
+      "solving_tarkeeb": "Predicate",
+      "arab1": "Predicate",
+      "used": "Predicate",
+      "cite": "ST p. 17; ARAB1 Pt.2 p. 55"
+    },
+    {
+      "term": "role/fail",
+      "solving_tarkeeb": "Doer",
+      "arab1": "Doer",
+      "used": "Doer",
+      "cite": "ST p. 20; ARAB1 Pt.2 p. 62"
+    },
+    {
+      "term": "role/maful_bih",
+      "solving_tarkeeb": "Object",
+      "arab1": "Object",
+      "used": "Object",
+      "cite": "ST p. 28; ARAB1 Pt.2 p. 62"
+    },
+    {
+      "term": "role/naib_fail",
+      "solving_tarkeeb": "Substitute Doer",
+      "arab1": "deputy-doer",
+      "used": "Deputy Doer",
+      "cite": "ST p. 24; ARAB1 Pt.3 p. 160"
+    },
+    {
+      "term": "role/mudaf",
+      "solving_tarkeeb": "Possession",
+      "arab1": "Possessed",
+      "used": "Possessed",
+      "cite": "ST p. 17; ARAB1 Pt.2 p. 72"
+    },
+    {
+      "term": "role/mudaf_ilayh",
+      "solving_tarkeeb": "Possessor",
+      "arab1": "Possessor",
+      "used": "Possessor",
+      "cite": "ST p. 17; ARAB1 Pt.2 p. 72"
+    },
+    {
+      "term": "role/manut",
+      "solving_tarkeeb": "Described Noun",
+      "arab1": "Noun",
+      "used": "Described Noun",
+      "cite": "ST p. 28; ARAB1 Pt.2 p. 82",
+      "why": "ARAB1's \"Noun\" is also the word for اسم; the book's term keeps the two apart."
+    },
+    {
+      "term": "role/naat",
+      "solving_tarkeeb": "Adjective",
+      "arab1": "Adjective",
+      "used": "Adjective",
+      "cite": "ST p. 28; ARAB1 Pt.2 p. 82"
+    },
+    {
+      "term": "role/harf_jarr",
+      "solving_tarkeeb": "Preposition",
+      "arab1": null,
+      "used": "Preposition",
+      "cite": "ST p. 21"
+    },
+    {
+      "term": "role/majrur",
+      "solving_tarkeeb": "Genitive",
+      "arab1": null,
+      "used": "Genitive",
+      "cite": "ST p. 21"
+    },
+    {
+      "term": "role/mutaalliq",
+      "solving_tarkeeb": "Connection",
+      "arab1": "connecting-phrase",
+      "used": "Connecting Phrase",
+      "cite": "ST p. 21; ARAB1 Pt.3 p. 152",
+      "why": "The book uses Connection for the معطوف too."
+    },
+    {
+      "term": "role/matuf",
+      "solving_tarkeeb": "Connection",
+      "arab1": null,
+      "used": "Coupled",
+      "cite": "ST p. 16",
+      "why": "The book's Connection is kept for the متعلِّق; it calls the معطوف عليه Coupled To."
+    },
+    {
+      "term": "role/matuf_alayh",
+      "solving_tarkeeb": "Coupled To",
+      "arab1": null,
+      "used": "Coupled To",
+      "cite": "ST p. 16"
+    },
+    {
+      "term": "role/hal",
+      "solving_tarkeeb": "Condition",
+      "arab1": "state of doer/object",
+      "used": "State",
+      "cite": "ST p. 7; ARAB1 Pt.3 p. 185",
+      "why": "The book uses Condition for the شرط too."
+    },
+    {
+      "term": "role/dhu_al_hal",
+      "solving_tarkeeb": "Possessor of the Condition",
+      "arab1": null,
+      "used": "Owner of the State",
+      "cite": "ST pp. 7, 128"
+    },
+    {
+      "term": "role/jumlat_shart",
+      "solving_tarkeeb": "Condition",
+      "arab1": null,
+      "used": "Condition",
+      "cite": "ST p. 20"
+    },
+    {
+      "term": "role/jawab_shart",
+      "solving_tarkeeb": "Result",
+      "arab1": null,
+      "used": "Result",
+      "cite": "ST p. 21"
+    },
+    {
+      "term": "role/fiil_naqis",
+      "solving_tarkeeb": "Auxiliary Verb",
+      "arab1": "Imperfect Verb",
+      "used": "Imperfect Verb",
+      "cite": "ST p. 90; ARAB1 Pt.3 p. 167"
+    },
+    {
+      "term": "role/harf_nasikh",
+      "solving_tarkeeb": "Verb Resembling Particle",
+      "arab1": "Particle Resembling a Verb",
+      "used": "Particle Resembling a Verb",
+      "cite": "ST p. 42; ARAB1 Pt.3 p. 170"
+    },
+    {
+      "term": "role/mawsul",
+      "solving_tarkeeb": "Relative Pronoun",
+      "arab1": null,
+      "used": "Relative Pronoun",
+      "cite": "ST p. 24"
+    },
+    {
+      "term": "role/sila",
+      "solving_tarkeeb": "Link",
+      "arab1": null,
+      "used": "Link",
+      "cite": "ST p. 25"
+    },
+    {
+      "term": "role/tamyiz",
+      "solving_tarkeeb": "Clarifying Noun",
+      "arab1": null,
+      "used": "Clarifying Noun",
+      "cite": "ST p. 32"
+    },
+    {
+      "term": "role/mumayyaz",
+      "solving_tarkeeb": "Ambiguous Noun",
+      "arab1": null,
+      "used": "Ambiguous Noun",
+      "cite": "ST p. 32"
+    },
+    {
+      "term": "role/qawl",
+      "solving_tarkeeb": "Statement / Word",
+      "arab1": null,
+      "used": "Saying",
+      "cite": "ST pp. 113, 115",
+      "why": "The book gives two glosses and uses Statement for the مقولة as well."
+    },
+    {
+      "term": "role/maqula",
+      "solving_tarkeeb": "Statement",
+      "arab1": null,
+      "used": "Statement",
+      "cite": "ST p. 115"
+    },
+    {
+      "term": "role/mufassar",
+      "solving_tarkeeb": "Explained Matter",
+      "arab1": null,
+      "used": "Explained Matter",
+      "cite": "ST p. 113"
+    },
+    {
+      "term": "role/tafsir",
+      "solving_tarkeeb": "Explanation",
+      "arab1": null,
+      "used": "Explanation",
+      "cite": "ST p. 113"
+    },
+    {
+      "term": "role/nida",
+      "solving_tarkeeb": "Exclamation",
+      "arab1": null,
+      "used": "Call",
+      "cite": "ST p. 113",
+      "why": "A call, not an exclamation; the book itself explains يا as standing for أدعو (I call)."
+    },
+    {
+      "term": "role/harf_nida",
+      "solving_tarkeeb": "Particle of Exclamation",
+      "arab1": null,
+      "used": "Vocative Particle",
+      "cite": "ST p. 113",
+      "why": "As for نداء."
+    },
+    {
+      "term": "role/jawab_nida",
+      "solving_tarkeeb": "Vocative",
+      "arab1": null,
+      "used": "Vocative",
+      "cite": "ST p. 115"
+    },
+    {
+      "term": "attr/implicit_kind:mahdhuf",
+      "solving_tarkeeb": "Omitted",
+      "arab1": null,
+      "used": "Omitted",
+      "cite": "ST p. 16"
+    },
+    {
+      "term": "attr/implicit_kind:muqaddar",
+      "solving_tarkeeb": "Hidden",
+      "arab1": null,
+      "used": "Hidden",
+      "cite": "ST pp. 6, 12"
+    }
+  ]
+}

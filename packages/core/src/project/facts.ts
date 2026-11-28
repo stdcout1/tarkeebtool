@@ -16,7 +16,7 @@ import type {
   TermId,
 } from '../model/doc.ts';
 import type { View, ViewChild } from '../model/view.ts';
-import { constructionOf } from '../registry/index.ts';
+import { constructionOf, roleOf } from '../registry/index.ts';
 
 /** A relation said on the node it starts from. */
 export interface RelationFact {
@@ -35,6 +35,13 @@ interface NodeFacts {
   inner: TermId[];
   /** Case position (المحل) of the carried edge. */
   position: Position | undefined;
+  /**
+   * The sibling the node's own role is "of": the فعل of a فاعل, the حرف جر of a مجرور (the role's
+   * `of` in the registry), else the head of its group (the منعوت of a نعت, the مضاف of a مضاف إليه).
+   */
+  of: Id | undefined;
+  /** What a متعلِّق is connected with: a drawn تعلّق, else the sibling its role is "of". */
+  attachTo: Id | undefined;
 }
 
 export interface WordFacts extends NodeFacts {
@@ -105,8 +112,10 @@ export function analysisFacts(view: View): Facts {
     edge: ViewChild | undefined,
     carried: ViewChild | undefined,
     inner: TermId[],
+    of: Id | undefined,
   ): number => {
     const position = carried ? positionOf(view, carried.node.id) : undefined;
+    const attachTo = attach.get(n.id)?.to ?? (edge?.role === 'role/mutaalliq' ? of : undefined);
     if (n.kind === 'leaf' || n.kind === 'implicit') {
       const at = index.get(n.id) ?? -1;
       byId.set(n.id, {
@@ -118,6 +127,8 @@ export function analysisFacts(view: View): Facts {
         carried,
         inner,
         position,
+        of,
+        attachTo,
         relations: relations.get(n.id) ?? [],
       });
       return at;
@@ -127,12 +138,17 @@ export function analysisFacts(view: View): Facts {
     const headRole = cx?.head ?? null;
     const members = view.children(n);
     let last = -1;
+    const head = headRole ? members.find((m) => m.role === headRole) : undefined;
     for (const c of members) {
+      const wanted = roleOf(c.role)?.of;
+      const whose =
+        (wanted && members.find((m) => m !== c && m.role && wanted.includes(m.role))) ||
+        (head !== c ? head : undefined);
       // The group's role goes to its head; the head's own role is said after it.
       const below =
         headRole && c.role === headRole && carried
-          ? visit(c.node, c, carried, [...inner, c.role])
-          : visit(c.node, c, c, []);
+          ? visit(c.node, c, carried, [...inner, c.role], whose?.node.id)
+          : visit(c.node, c, c, [], whose?.node.id);
       if (below > last) last = below;
     }
     const facts: GroupFacts = {
@@ -143,6 +159,8 @@ export function analysisFacts(view: View): Facts {
       carried,
       inner,
       position,
+      of,
+      attachTo,
       category: cx?.category ?? undefined,
       headed: !!headRole,
       members,
@@ -153,7 +171,7 @@ export function analysisFacts(view: View): Facts {
     groups.push(facts);
     return last;
   };
-  for (const r of view.roots) visit(r, undefined, undefined, []);
+  for (const r of view.roots) visit(r, undefined, undefined, [], undefined);
 
   return {
     view,

@@ -173,6 +173,24 @@ describe('custom terms (spec §12 user overlays)', async () => {
       }
   });
 
+  it('the narrative glosses every core role, and each `of` names a sibling role', () => {
+    const terms = projectionOf(NARRATIVE_PROJECTION)?.terms ?? {};
+    for (const r of registry.roles) {
+      if ((r as { status?: string }).status === 'core') {
+        const own = terms[r.id];
+        expect(own?.en || (own && 'ar' in own && own.ar === null), r.id).toBeTruthy();
+      }
+      for (const other of r.of ?? []) {
+        const sibling = registry.roles.find((x) => x.id === other);
+        expect(sibling, `${r.id} of ${other}`).toBeDefined();
+        expect(
+          r.parents.some((p) => sibling?.parents.includes(p)),
+          `${r.id} of ${other}: no shared construction`,
+        ).toBe(true);
+      }
+    }
+  });
+
   it('every label can be said in running text: no bracket or second name survives', () => {
     for (const t of [
       ...registry.roles,

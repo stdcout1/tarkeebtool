@@ -42,3 +42,6 @@ CLAUDE.local.md
 bench.json
 # generated SVGs (npm run graph)
 docs/grammar-graph/
+
+# full worked items quoted from copyrighted books, for the corpus test (never committed)
+packages/core/test/corpus-private/

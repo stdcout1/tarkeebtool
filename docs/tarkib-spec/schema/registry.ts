@@ -50,6 +50,8 @@ export interface Acceptance {
 }
 
 export interface Role extends TermBase {
+  /** Sibling roles this role is said to be "of" in generated text (wording, not a governor). */
+  of?: TermId[];
   family: TermId;
   defn?: string;
   case: CaseSpec;
@@ -130,7 +132,7 @@ export interface Projection {
   /** Tables of connecting words, looked up by a value's ID (one level of nesting allowed). */
   words?: Record<string, Record<string, string | Record<string, string>>>;
   /** Per-projection labels: `ar` replaces a term's label (null: not said), `en` glosses it. */
-  terms?: Record<TermId, { ar?: string | null; en?: string }>;
+  terms?: Record<string, Record<string, string | null>>;
 }
 
 export interface RegistryIndexes {

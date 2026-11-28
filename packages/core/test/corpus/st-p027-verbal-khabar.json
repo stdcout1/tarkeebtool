@@ -1,0 +1,15 @@
+{
+  "id": "st-p027-verbal-khabar",
+  "source": {
+    "work": "src/solving_tarkeeb",
+    "locator": "pp. 27-28"
+  },
+  "example": "ex02",
+  "same_sentence": false,
+  "note": "The book's sentence is الأماني تعمي عيون البصائر; ex02 has the same مبتدأ + verbal خبر with a hidden pronoun.",
+  "narrative": [
+    "The ضَمِيْرٌ (Pronoun) inside it, which is \"هِيَ\", is the فَاعِلٌ (Doer).",
+    "The مُبْتَدَأٌ (Subject) and خَبَرٌ (Predicate) join up to become a جُمْلَةٌ إِسْمِيَّةٌ خَبَرِيَّةٌ (Nominal Clause)."
+  ],
+  "gaps": []
+}

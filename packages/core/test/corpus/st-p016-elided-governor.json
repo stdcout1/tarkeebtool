@@ -1,0 +1,16 @@
+{
+  "id": "st-p016-elided-governor",
+  "source": {
+    "work": "src/solving_tarkeeb",
+    "locator": "p. 16"
+  },
+  "example": "ex06",
+  "reading": 2,
+  "same_sentence": false,
+  "note": "The book's sentence is الباب الأول في الأمثال والمواعظ; ex06 under the Basran reading has the same جار ومجرور attached to an omitted كائن that is the خبر.",
+  "narrative": [
+    "The جَرٌّ (Preposition) along with its مَجْرُوْرٌ (Genitive) join up to become مُتَعَلِّقٌ (Connected) with \"ثَابِتٌ\" (Established) or \"كَائِنٌ\" (Existing; being), which is مَحْذُوْفٌ (Omitted).",
+    "\"ثَابِتٌ\" / \"كَائِنٌ\" along with its مُتَعَلِّقٌ (Connection) join up to become the خَبَرٌ (Predicate) of the مُبْتَدَأٌ (Subject)."
+  ],
+  "gaps": []
+}

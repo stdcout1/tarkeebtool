@@ -1,5 +1,6 @@
-زَيْدٌ = مبتدأ (علم).
-قَامَ = فعل ماض.
-The pronoun inside the verb, which is “هو”, is the فاعل.
-The فعل along with its فاعل join up to become the خبر («قَامَ (هو)»).
-The مبتدأ along with its خبر join up to become a جملة اسمية خبرية.
+زَيْدٌ = مبتدأ (Subject).
+قَامَ = فعل ماض (Past-tense verb).
+The ضمير (Pronoun) inside it, which is “هو”, is the فاعل (Doer).
+The فعل (Verb) along with its فاعل (Doer) join up to become a جملة فعلية خبرية (Verbal Clause), which in turn becomes the خبر (Predicate) of the مبتدأ (Subject, which is “زَيْدٌ”).
+The مبتدأ (Subject) along with its خبر (Predicate) join up to become a جملة اسمية خبرية ابتدائية (Nominal Clause).
+There is another way to do the tarkeeb of «زَيْدٌ قَامَ (هو)»: فاعل مقدم.

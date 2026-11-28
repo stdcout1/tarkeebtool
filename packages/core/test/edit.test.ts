@@ -251,7 +251,7 @@ describe('top-down slots (spec §13.2)', () => {
 });
 
 describe('restored forms (gap G6)', () => {
-  it("names a part by its restored form in the i'rab; diagram and narrative keep the written text", async () => {
+  it("names a part by its restored form in the i'rab and the narrative; the diagram keeps the written text", async () => {
     const { irab } = await import('../src/project/irab.ts');
     const { narrative } = await import('../src/project/narrative.ts');
     const { scene } = await import('../src/diagram/scene.ts');
@@ -270,11 +270,8 @@ describe('restored forms (gap G6)', () => {
     const labels = irab(e.doc, v).map((l) => l.label);
     expect(labels).toContain('عَنْ');
     expect(labels).toContain('مَا');
-    expect(
-      narrative(e.doc, v)
-        .map((l) => l.text)
-        .join('\n'),
-    ).not.toContain('عَنْ');
+    // The narrative names words in their own form too, as Solving Tarkeeb does (اِسْمِ, p. 6).
+    expect(narrative(e.doc, v).map((l) => l.text)).toEqual(['عَنْ = حرف.', 'مَا = اسم (Noun).']);
     const m = { sentence: () => 40, typeChip: () => 20, roleChip: () => 20, label: () => 20 };
     expect(
       scene(e.doc, m, v)

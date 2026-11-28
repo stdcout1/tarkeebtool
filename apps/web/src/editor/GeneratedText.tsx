@@ -88,7 +88,7 @@ export function GeneratedText({
               as="li"
               cls="m-line"
               key={key}
-              className={`${styles.line} ${l.kind === 'word' ? '' : styles.join} m-xfade`}
+              className={`${styles.line} ${l.kind === 'join' || l.kind === 'sentence' ? styles.join : ''} m-xfade`}
               {...(exiting ? { 'data-exit': '', 'aria-hidden': true } : {})}
             >
               <Crossfade text={l.text}>

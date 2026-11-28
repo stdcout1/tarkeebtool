@@ -387,6 +387,9 @@
   },
   {
    "id": "role/khabar",
+   "of": [
+    "role/mubtada"
+   ],
    "ar": "خبر",
    "alt": [
     {
@@ -505,6 +508,9 @@
   },
   {
    "id": "role/fail",
+   "of": [
+    "role/fiil"
+   ],
    "ar": "فاعل",
    "en": "agent / subject of a verb",
    "family": "fam/umda",
@@ -559,6 +565,9 @@
   },
   {
    "id": "role/naib_fail",
+   "of": [
+    "role/fiil"
+   ],
    "ar": "نائب فاعل",
    "alt": [
     {
@@ -963,6 +972,9 @@
   },
   {
    "id": "role/maful_bih",
+   "of": [
+    "role/fiil"
+   ],
    "ar": "مفعول به",
    "en": "direct object",
    "family": "fam/fudla",
@@ -1009,6 +1021,9 @@
   },
   {
    "id": "role/maful_mutlaq",
+   "of": [
+    "role/fiil"
+   ],
    "ar": "مفعول مطلق",
    "en": "cognate (absolute) object",
    "family": "fam/fudla",
@@ -1032,6 +1047,9 @@
   },
   {
    "id": "role/maful_fih",
+   "of": [
+    "role/fiil"
+   ],
    "ar": "مفعول فيه",
    "alt": [
     {
@@ -1074,6 +1092,9 @@
   },
   {
    "id": "role/maful_lah",
+   "of": [
+    "role/fiil"
+   ],
    "ar": "مفعول لأجله",
    "alt": [
     {
@@ -1101,6 +1122,9 @@
   },
   {
    "id": "role/maful_maah",
+   "of": [
+    "role/fiil"
+   ],
    "ar": "مفعول معه",
    "en": "comitative object",
    "family": "fam/fudla",
@@ -1265,6 +1289,11 @@
   },
   {
    "id": "role/mutaalliq",
+   "of": [
+    "role/fiil",
+    "role/fiil_naqis",
+    "role/amil_wasf"
+   ],
    "ar": "متعلِّق",
    "alt": [
     {
@@ -1798,6 +1827,9 @@
   },
   {
    "id": "role/majrur",
+   "of": [
+    "role/harf_jarr"
+   ],
    "ar": "اسم مجرور",
    "alt": [
     {
@@ -3060,6 +3092,9 @@
   },
   {
    "id": "role/maqula",
+   "of": [
+    "role/qawl"
+   ],
    "ar": "مقولة",
    "alt": [
     {
@@ -6417,7 +6452,7 @@
    "id": "proj/tarkib_narrative_en",
    "en": "tarkib narrative in English (Solving Tarkeeb style)",
    "unit": "composition",
-   "order": "post-order (children before parents), left to right",
+   "order": "post-order (children before parents), left to right; the other ways of analysing a part are noted at the end",
    "prefer": "school/tarkib",
    "silent": {
     "prefixes": [
@@ -6425,27 +6460,428 @@
      "role/adat_"
     ],
     "except": [
-     "role/harf_nasikh"
+     "role/harf_nasikh",
+     "role/harf_jarr"
     ]
    },
    "templates": {
-    "leaf": "{word} = {label}.",
-    "role_class": "{role} ({class})",
-    "pronoun_inside": "The pronoun inside {host}, which is “{text}”, is the {role}.",
-    "host_verb": "the verb",
+    "term": "{label}[ ({gloss})]",
+    "leaf": "{word} = {term}.",
+    "verb": "{word} = {tense}[ {voice}][ ({gloss})][ in the word form of {sigha}[ ({sigha_gloss})]][, and is the {role}].",
+    "verb_gloss": "[{voice}, ]{tense}",
+    "sigha": "{number}[ {gender}] {person}",
+    "sigha_gloss": "{number}[, {gender}], {person}",
+    "leaf_two": "{word} = {class} and the {role}.",
+    "word_form": "{word} = Word form of {class}.",
+    "pronoun_inside": "The {pronoun} inside {host}, which is “{text}”, is the {role}.",
+    "host_it": "it",
     "host_word": "“{word}”",
-    "implied": "“{text}” (implied) = {role}.",
+    "implied": "“{text}” is the {role}, and is {kind}.",
+    "implied_blank": "The {role} is {kind}.",
     "no_text": "∅",
     "single": "«{surface}» = {role}.",
     "joined": "The {head}[ along with its {rest}]",
+    "joined_word": "{head}[ along with its {rest}]",
     "and": " and ",
-    "join": "{joined} join up to become the {role} («{surface}»).",
-    "sentence": "{joined} join up to become a {name}."
+    "join": "{joined} join up to become the {role}{of}.",
+    "of": " of the {term}",
+    "of_note": "[{gloss}, ]which is “{word}”",
+    "of_word": " of “{word}”",
+    "attach": "{joined} join up to become {role} with “{target}”.",
+    "attach_elided": "{joined} join up to become {role} with “{target}”, which is {kind}.",
+    "attach_none": "{joined} join up to become {role}.",
+    "join_clause": "{joined} join up to become a {clause}, which in turn becomes the {role}{of}.",
+    "sentence": "{joined} join up to become a {name}[ {function}][ ({gloss})].",
+    "alternative": "There is another way to do the tarkeeb of «{surface}»: {labels}.",
+    "or": "; or "
+   },
+   "words": {
+    "sigha_en": {
+     "mufrad": "Singular",
+     "muthanna": "Dual",
+     "plural": "Plural",
+     "mudhakkar": "Masculine",
+     "muannath": "Feminine",
+     "ghaib": "Third-Person",
+     "mukhatab": "Second-Person",
+     "mutakallim": "First-Person"
+    }
+   },
+   "terms": {
+    "role/mubtada": {
+     "en": "Subject"
+    },
+    "role/khabar": {
+     "en": "Predicate"
+    },
+    "role/fiil": {
+     "en": "Verb"
+    },
+    "role/fail": {
+     "en": "Doer"
+    },
+    "role/naib_fail": {
+     "en": "Deputy Doer"
+    },
+    "role/fiil_naqis": {
+     "en": "Imperfect Verb"
+    },
+    "role/ism_kana": {
+     "en": "Noun of كان"
+    },
+    "role/khabar_kana": {
+     "en": "Predicate of كان"
+    },
+    "role/ism_kada": {
+     "en": "Noun of كاد"
+    },
+    "role/khabar_kada": {
+     "en": "Predicate of كاد"
+    },
+    "role/harf_nasikh": {
+     "en": "Particle Resembling a Verb"
+    },
+    "role/ism_inna": {
+     "en": "Noun of إنّ"
+    },
+    "role/khabar_inna": {
+     "en": "Predicate of إنّ"
+    },
+    "role/ism_la": {
+     "en": "Noun of لا"
+    },
+    "role/khabar_la": {
+     "en": "Predicate of لا"
+    },
+    "role/maful_bih": {
+     "en": "Object"
+    },
+    "role/maful_mutlaq": {
+     "en": "Absolute Object"
+    },
+    "role/maful_fih": {
+     "en": "Adverb of Time or Place"
+    },
+    "role/maful_lah": {
+     "en": "Adverb of Reason"
+    },
+    "role/maful_maah": {
+     "en": "Object of Accompaniment"
+    },
+    "role/hal": {
+     "en": "State"
+    },
+    "role/tamyiz": {
+     "en": "Clarifying Noun"
+    },
+    "role/mustathna": {
+     "en": "Excepted Noun"
+    },
+    "role/mutaalliq": {
+     "en": "Connecting Phrase",
+     "attach_en": "Connected"
+    },
+    "role/manut": {
+     "en": "Described Noun"
+    },
+    "role/naat": {
+     "en": "Adjective"
+    },
+    "role/matuf_alayh": {
+     "en": "Coupled To"
+    },
+    "role/harf_atf": {
+     "en": "Coupling Particle"
+    },
+    "role/matuf": {
+     "en": "Coupled"
+    },
+    "role/mubdal_minh": {
+     "en": "Substituted Noun"
+    },
+    "role/badal": {
+     "en": "Substitute"
+    },
+    "role/muakkad": {
+     "en": "Emphasised Noun"
+    },
+    "role/tawkid": {
+     "en": "Emphasis"
+    },
+    "role/mudaf": {
+     "en": "Possessed"
+    },
+    "role/mudaf_ilayh": {
+     "en": "Possessor"
+    },
+    "role/harf_jarr": {
+     "join": "جر",
+     "en": "Preposition"
+    },
+    "role/majrur": {
+     "en": "Genitive"
+    },
+    "role/mumayyaz": {
+     "en": "Ambiguous Noun"
+    },
+    "role/mawsul": {
+     "en": "Relative Pronoun"
+    },
+    "role/sila": {
+     "en": "Link"
+    },
+    "role/harf_masdari": {
+     "en": "Infinitive Particle"
+    },
+    "role/sila_harfiyya": {
+     "en": "Link"
+    },
+    "role/amil_wasf": {
+     "ar": null
+    },
+    "role/adat_shart": {
+     "en": "Particle of Condition"
+    },
+    "role/jumlat_shart": {
+     "en": "Condition"
+    },
+    "role/jawab_shart": {
+     "en": "Result"
+    },
+    "role/harf_rabit": {
+     "en": "Linking Particle"
+    },
+    "role/jumlat_qasam": {
+     "en": "Oath"
+    },
+    "role/harf_qasam": {
+     "en": "Oath Particle"
+    },
+    "role/fiil_qasam": {
+     "en": "Oath Verb"
+    },
+    "role/muqsam_bih": {
+     "en": "Sworn By"
+    },
+    "role/jawab_qasam": {
+     "en": "Answer to the Oath"
+    },
+    "role/harf_nida": {
+     "en": "Vocative Particle"
+    },
+    "role/munada": {
+     "en": "Vocative"
+    },
+    "role/adat_istithna": {
+     "en": "Particle of Exclusion"
+    },
+    "role/adat_hasr": {
+     "en": "Particle of Restriction"
+    },
+    "role/harf_tafsil": {
+     "en": "Particle of Detail"
+    },
+    "role/harf_nafy": {
+     "en": "Negative Particle"
+    },
+    "role/harf_nahy": {
+     "en": "Prohibiting Particle"
+    },
+    "role/harf_amr": {
+     "en": "Particle of Command"
+    },
+    "role/harf_jazim": {
+     "en": "Jussive Particle"
+    },
+    "role/harf_nasib": {
+     "en": "Accusative Particle"
+    },
+    "role/harf_istifham": {
+     "en": "Interrogative Particle"
+    },
+    "role/harf_tawkid": {
+     "en": "Particle of Emphasis"
+    },
+    "role/harf_istiqbal": {
+     "en": "Particle of the Future"
+    },
+    "role/harf_tahqiq": {
+     "en": "Particle of Certainty"
+    },
+    "role/harf_zaid": {
+     "en": "Extra Particle"
+    },
+    "role/harf_kaff": {
+     "en": "Restraining Particle"
+    },
+    "role/harf_istinaf": {
+     "en": "Commencing Particle"
+    },
+    "role/harf_tafsir": {
+     "en": "Particle of Explanation"
+    },
+    "role/harf_talil": {
+     "en": "Particle of Reason"
+    },
+    "role/harf_hal": {
+     "en": "واو of State"
+    },
+    "role/harf_maiyya": {
+     "en": "واو of Accompaniment"
+    },
+    "role/jumla_ibtidaiyya": {
+     "adj": "ابتدائية",
+     "en": "Opening Clause"
+    },
+    "role/jumla_istinafiyya": {
+     "adj": "استئنافية",
+     "en": "Commencing Clause"
+    },
+    "role/jumla_mutarida": {
+     "en": "Parenthetical Clause"
+    },
+    "role/jumla_tafsiriyya": {
+     "en": "Explanatory Clause"
+    },
+    "role/dhu_al_hal": {
+     "en": "Owner of the State"
+    },
+    "role/ism_ishara": {
+     "en": "Demonstrative Pronoun"
+    },
+    "role/mushar_ilayh": {
+     "en": "Object Pointed Out"
+    },
+    "role/qawl": {
+     "en": "Saying"
+    },
+    "role/maqula": {
+     "en": "Statement"
+    },
+    "role/mufassar": {
+     "en": "Explained Matter"
+    },
+    "role/tafsir": {
+     "en": "Explanation"
+    },
+    "role/muallal": {
+     "en": "Warranted Clause"
+    },
+    "role/talil": {
+     "en": "Reason"
+    },
+    "role/nida": {
+     "en": "Call"
+    },
+    "role/jawab_nida": {
+     "en": "Vocative"
+    },
+    "qual/muqaddam": {
+     "en": "Advanced"
+    },
+    "qual/muakhkhar": {
+     "en": "Delayed"
+    },
+    "qual/awwal": {
+     "en": "First"
+    },
+    "qual/thani": {
+     "en": "Second"
+    },
+    "qual/thalith": {
+     "en": "Third"
+    },
+    "class/ism": {
+     "en": "Noun"
+    },
+    "class/damir": {
+     "en": "Pronoun"
+    },
+    "class/damir_muttasil": {
+     "en": "Attached Pronoun"
+    },
+    "class/damir_munfasil": {
+     "en": "Separate Pronoun"
+    },
+    "class/damir_mustatir": {
+     "en": "Hidden Pronoun"
+    },
+    "class/fiil": {
+     "en": "verb"
+    },
+    "class/fiil_madi": {
+     "en": "past-tense verb"
+    },
+    "class/fiil_mudari": {
+     "en": "present-tense verb"
+    },
+    "class/fiil_amr": {
+     "en": "command verb"
+    },
+    "class/sifa": {
+     "en": "Adjective"
+    },
+    "class/sifa_mushabbaha": {
+     "en": "Adjective"
+    },
+    "class/ism_fail": {
+     "en": "Active Participle"
+    },
+    "class/ism_maful": {
+     "en": "Passive Participle"
+    },
+    "class/ism_tafdil": {
+     "en": "Superlative"
+    },
+    "class/masdar": {
+     "en": "Verbal Noun"
+    },
+    "cx/jumla_qasamiyya": {
+     "en": "Oath Sentence"
+    },
+    "cx/murakkab_atfi": {
+     "en": "Conjunctive Sentence"
+    },
+    "facet/structure:fiiliyya": {
+     "en": "Verbal Clause"
+    },
+    "facet/structure:ismiyya": {
+     "en": "Nominal Clause"
+    },
+    "facet/structure:shartiyya": {
+     "ar": "شرطية جزائية",
+     "en": "Conditional Clause"
+    },
+    "facet/structure:zarfiyya": {
+     "en": "Adverbial Clause"
+    },
+    "attr/voice:maalum": {
+     "ar": "معروف",
+     "en": "Active"
+    },
+    "attr/voice:majhul": {
+     "ar": "مجهول",
+     "en": "Passive"
+    },
+    "attr/implicit_kind:mahdhuf": {
+     "en": "Omitted"
+    },
+    "attr/implicit_kind:muqaddar": {
+     "en": "Hidden"
+    },
+    "attr/implicit_kind:mustatir": {
+     "ar": "مستتر",
+     "en": "Hidden"
+    },
+    "attr/implicit_kind:contained": {
+     "ar": "مستتر",
+     "en": "Hidden"
+    }
    },
    "sources": [
     "src/solving_tarkeeb"
    ],
-   "note": "Wording from Solving Tarkeeb pp. 6-8, 20-21 and 37-38. Glosses in that translation are not always consistent (Connection is used for both معطوف and متعلق); the projection uses one gloss per role.",
+   "note": "Wording from Solving Tarkeeb pp. 6-8, 16-17, 20-25, 37-38, 42, 90, 100 and 112-115. The join's trailing surface is kept only where a group has one named part.",
    "status": "draft"
   },
   {

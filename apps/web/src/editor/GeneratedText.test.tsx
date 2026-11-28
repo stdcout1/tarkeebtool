@@ -38,7 +38,7 @@ describe('GeneratedText', () => {
       .getAllByRole('listitem')
       .map((li) => li.textContent?.trim());
     expect(items.at(-1)).toBe(
-      'The فعل along with its فاعل and مفعول به join up to become a جملة فعلية خبرية.',
+      'The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).',
     );
     expect(items).toHaveLength(narrative(doc, view).length);
   });

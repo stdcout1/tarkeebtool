@@ -31,7 +31,7 @@ test('ex01: brackets bottom-up, both generated texts', async ({ page: p }) => {
   await p.getByRole('tab', { name: /Tarkib/ }).click();
   const tarkib = p.getByRole('list', { name: 'Tarkib, bottom-up' });
   await expect(tarkib.locator('li').last()).toHaveText(
-    'The فعل along with its فاعل and مفعول به join up to become a جملة فعلية خبرية.',
+    'The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).',
   );
 });
 

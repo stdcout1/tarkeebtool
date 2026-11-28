@@ -1,16 +1,16 @@
-وَ = حرف استئناف.
-“اذكر” (implied) = فعل.
-The pronoun inside the verb, which is “أنت”, is the فاعل.
-إِذْ = مضاف (ظرف زمان).
-يَرْفَعُ = فعل مضارع.
-إِبْرَاهِيمُ = معطوف عليه (علم).
-وَ = حرف عطف.
-إِسْمَاعِيلُ = معطوف (علم).
-The معطوف عليه along with its معطوف join up to become the فاعل («إِبْرَاهِيمُ وَإِسْمَاعِيلُ»).
-الْقَوَاعِدَ = مفعول به (اسم).
-مِنَ = حرف جر.
-الْبَيْتِ = مجرور (اسم).
-«مِنَ الْبَيْتِ» = متعلِّق.
-The فعل along with its فاعل and مفعول به and متعلِّق join up to become the مضاف إليه («يَرْفَعُ إِبْرَاهِيمُ وَإِسْمَاعِيلُ الْقَوَاعِدَ مِنَ الْبَيْتِ»).
-The مضاف along with its مضاف إليه join up to become the مفعول به («إِذْ يَرْفَعُ إِبْرَاهِيمُ وَإِسْمَاعِيلُ الْقَوَاعِدَ مِنَ الْبَيْتِ»).
-The فعل along with its فاعل and مفعول به join up to become a جملة فعلية إنشائية.
+وَ = حرف استئناف (Commencing Particle).
+“اذكر” is the فعل (Verb), and is محذوف (Omitted).
+The ضمير (Pronoun) inside it, which is “أنت”, is the فاعل (Doer).
+إِذْ = مضاف (Possessed).
+يَرْفَعُ = فعل مضارع (Present-tense verb).
+إِبْرَاهِيمُ = معطوف عليه (Coupled To).
+وَ = حرف عطف (Coupling Particle).
+إِسْمَاعِيلُ = معطوف (Coupled).
+The معطوف عليه (Coupled To) along with its معطوف (Coupled) join up to become the فاعل (Doer) of the فعل (Verb, which is “يَرْفَعُ”).
+الْقَوَاعِدَ = مفعول به (Object).
+مِنَ = حرف جر (Preposition).
+الْبَيْتِ = مجرور (Genitive).
+The جر (Preposition) along with its مجرور (Genitive) join up to become متعلِّق (Connected) with “يَرْفَعُ”.
+The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) and متعلِّق (Connecting Phrase) join up to become a جملة فعلية خبرية (Verbal Clause), which in turn becomes the مضاف إليه (Possessor) of the مضاف (Possessed, which is “إِذْ”).
+The مضاف (Possessed) along with its مضاف إليه (Possessor) join up to become the مفعول به (Object) of the فعل (Verb, which is “اذكر”).
+The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) join up to become a جملة فعلية إنشائية ابتدائية (Verbal Clause).

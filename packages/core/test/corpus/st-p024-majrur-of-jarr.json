@@ -1,0 +1,19 @@
+{
+  "id": "st-p024-majrur-of-jarr",
+  "source": {
+    "work": "src/solving_tarkeeb",
+    "locator": "pp. 24-25"
+  },
+  "example": "ex06",
+  "same_sentence": false,
+  "note": "The book's sentence is السعيد من وعظ بغيره; ex06 has the same إضافة as the مجرور of a حرف جر.",
+  "narrative": [
+    "The مُضَافٌ (Possession) and مُضَافٌ إِلَيْهِ (Possessor) join up to become the مَجْرُوْرٌ (Genitive) of the جَرٌّ (Preposition, which is \"بِ\")."
+  ],
+  "gaps": [
+    {
+      "cite": "The جَرٌّ (Preposition) along with its مَجْرُوْرٌ (Genitive) join up to become مُتَعَلِّقٌ (Connected) with the فِعْلٌ \"وُعِظَ\".",
+      "why": "We name the target by its word only («with “يَرْفَعُ”»), as the book also does on p. 21; here it adds the target's role."
+    }
+  ]
+}

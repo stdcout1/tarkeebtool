@@ -1,0 +1,14 @@
+{
+  "id": "st-p028-idafa-object",
+  "source": {
+    "work": "src/solving_tarkeeb",
+    "locator": "p. 28"
+  },
+  "example": "ex01",
+  "same_sentence": false,
+  "note": "The book's sentence is الأماني تعمي عيون البصائر; the cite is checked on the same structure in ex01.",
+  "narrative": [
+    "مُضَافٌ (Possession) and مُضَافٌ إِلَيْهِ (Possessor) join up to become the مَفْعُوْلٌ بِهِ (Object)."
+  ],
+  "gaps": []
+}

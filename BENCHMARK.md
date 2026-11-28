@@ -63,3 +63,24 @@ latency mean of the two projection tasks per example. The JSON is not committed.
 Against the budget: on ex08 the iʿrāb is 110 µs (1.4 times baseline) and the narrative 153 µs
 (1.4 times), both under 0.5 ms and under three times baseline. The added cost is template
 filling and, for the iʿrāb, building the facts.
+
+### Stage 3: the narrative at Solving Tarkeeb's formulas
+
+- Commit: the one that adds this section
+- Node v24.22.2, Linux 6.18.35, 2026-11-27
+- Load average at start 1.35 (dev server running; no other benchmark)
+
+| Example | irab mean (µs) | narrative mean (µs) |
+|---|---|---|
+| ex01 | 16.6 | 23.4 |
+| ex02 | 17.9 | 24.1 |
+| ex03 | 94.1 | 127.9 |
+| ex04 | 45.9 | 63.0 |
+| ex05 | 14.6 | 20.6 |
+| ex06 | 31.3 | 51.0 |
+| ex07 | 36.3 | 50.1 |
+| ex08 | 118.8 | 203.8 |
+
+Against the budget: on ex08 the narrative is 204 µs (1.9 times baseline), under 0.5 ms and under
+three times baseline. It now builds the facts too and fills several templates per line (a term
+with its gloss, the "of" phrase). The iʿrāb is unchanged from stage 2 (119 µs).

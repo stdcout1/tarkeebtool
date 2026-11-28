@@ -547,17 +547,44 @@ The projection is a rendering of the user's analysis, not a new one. The wording
 
 ### 10.6 Projecting to a tarkīb narrative
 
-*Solving Tarkeeb* writes a tarkīb as prose: every word with its label, then one sentence per join, bottom-up, ending with the sentence label. Each join sentence corresponds to exactly one composition node, its children's roles and the role on its own edge. The narrative is therefore a projection of the stored tree, like the iʿrāb in 10.5. `registry/projections.yaml` declares it, and the app's `packages/core/src/project/narrative.ts` implements it (the Python reference `tools/narrate.py` was retired; the app's projection and its golden files are the reference). It walks the tree in post-order and prefers each term's tarkīb label when the registry has one (جزاء for جواب الشرط, منادى for جواب النداء, موصوف for منعوت). It leaves particles out of the join sentences, as the book does. The end of its output for ex08 matches the book's own last steps on p. 115:
+*Solving Tarkeeb* writes a tarkīb as prose: every word with its label and English gloss, then one sentence per join, bottom-up, ending with the sentence's name. Each join sentence corresponds to exactly one composition node, its children's roles and the role on its own edge. The narrative is therefore a projection of the stored tree, like the iʿrāb in 10.5. `registry/projections.yaml` holds its wording (`proj/tarkib_narrative_en`), and the app's `packages/core/src/project/narrative.ts` implements it; the app's projection and its golden files are the reference (the Python `tools/narrate.py` was retired). It walks the tree in post-order and prefers each term's tarkīb label when the registry has one (جزاء for جواب الشرط, منادى for جواب النداء, موصوف for منعوت).
+
+The formulas, each with the page it follows:
+
+| Formula | Example |
+|---|---|
+| A term with its gloss (p. 17) | `كِتَابَ = مضاف (Possessed).` |
+| A verb by tense, voice and word form, when recorded (pp. 20, 24) | `قَالَ = فعل ماض (Past-tense verb) in the word form of واحد مذكر غائب (Singular, Masculine, Third-Person).` |
+| An attached pronoun's two labels (pp. 37, 112) | `هِ = ضمير متصل (Attached Pronoun) and the مضاف إليه (Possessor).` |
+| The pronoun inside a verb (p. 24) | `The ضمير (Pronoun) inside it, which is “هو”, is the فاعل (Doer).` |
+| An omitted or hidden word (pp. 12, 16) | `“أَشْرَعُ” is the فعل (Verb), and is مقدر (Hidden).` |
+| A join, and whose part it becomes (pp. 6, 24) | `The مضاف (Possessed) along with its مضاف إليه (Possessor) join up to become the مجرور (Genitive) of the جر (Preposition, which is “بِ”).` |
+| A جار ومجرور and what it is connected with (pp. 16, 21) | `The جر (Preposition) along with its مجرور (Genitive) join up to become متعلِّق (Connected) with “كَائِنٌ”, which is محذوف (Omitted).` |
+| A clause that names itself, then takes its role (p. 25) | `… join up to become a جملة فعلية خبرية (Verbal Clause), which in turn becomes the خبر (Predicate) of the مبتدأ (Subject, which is “زَيْدٌ”).` |
+| The sentence's name, with its place in the text (p. 7) | `… join up to become a جملة فعلية إنشائية ابتدائية (Verbal Clause).` |
+| Another way to analyse a part (p. 100) | `There is another way to do the tarkeeb of «زَيْدٌ قَامَ (هو)»: فاعل مقدم.` |
+
+Rules that go with them:
+
+- **Particles** are labelled on their own line and left out of the join sentences, as the book does; the حرف الجر (named جر in its join) and the إنّ-type particle are named.
+- **"Of"**: a role's `of` in `roles.yaml` lists the sibling roles it is said to belong to (the فعل of a فاعل, the حرف جر of a مجرور); a follower belongs to its group's head when that is a single word. This is wording, not a claim about governors (gap G5).
+- **Connection**: a متعلِّق is connected with the target of its drawn تعلّق, else with the sibling its role is "of" (the verb of its clause). A part with no label of its own (the omitted كائن) is named by its word.
+- **Clause names** need a stored structure: «جملة» + the structure + خبرية or إنشائية (the top of the modality tree). The sentence itself adds its role in the text (ابتدائية، استئنافية) when it has one. Without a structure the join says only the role.
+- **Words** are named in their own form (the restored form when one is set, as the book's اِسْمِ for بسم); groups are quoted as written.
+- **Glosses** are the projection's `terms`: the ARAB1 course's English where it has a term, else the book's, with the book's double uses untangled (Condition is the شرط only, Connection the متعلِّق only). `packages/core/test/corpus/glosses.json` lists each choice with its page.
+- **Nothing is guessed.** A verb's voice and word form are said only when recorded; an unlabelled part or group has no line.
+
+The end of its output for ex08 follows the book's own last steps on p. 115:
 
 ```text
-The شرط along with its جزاء join up to become the تفسير («إِنْ لَمْ يَنْبُتْ كُلُّهُ يَنْبُتْ بَعْضُهُ»).
-The مفسَّر along with its تفسير join up to become the تفسير («ازْرَعْ (أَنْتَ) …»).
-The مفسَّر along with its تفسير join up to become the منادى («إِنَّ الْقُلُوبَ مَزَارِعُ …»).
-The نداء along with its منادى join up to become the مقولة («(أَدْعُو) (أَنَا) يَا بُنَيَّ …»).
-The قول along with its مقولة join up to become a جملة فعلية خبرية.
+The شرط (Condition) along with its جزاء (Result) join up to become the تفسير (Explanation).
+The مفسَّر (Explained Matter) along with its تفسير (Explanation) join up to become the تفسير (Explanation).
+The مفسَّر (Explained Matter) along with its تفسير (Explanation) join up to become the منادى (Vocative).
+The نداء (Call) along with its منادى (Vocative) join up to become the مقولة (Statement) of the قول (Saying, which is “قَالَ لُقْمَانُ لِابْنِهِ”).
+The قول (Saying) along with its مقولة (Statement) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).
 ```
 
-An Urdu version needs the wording of the Urdu original (gap G32). The English wording follows the translation and is easy to change, because the templates live in the registry (`proj/tarkib_narrative_en` in `projections.yaml`); another language is another projection entry.
+Lines quoted from the book are checked against the projection in `packages/core/test/corpus/` (a few cited lines per item, never a whole analysis; lines the projection does not say yet are listed there as gaps with the reason). An Urdu version needs the wording of the Urdu original (gap G32); it would be another projection entry with its own templates.
 
 ## 11. Schemas, productions and worked examples
 

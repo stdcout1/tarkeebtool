@@ -1,48 +1,48 @@
-قَالَ = فعل ماض.
-لُقْمَانُ = فاعل (علم).
-لِ = حرف جر.
-ابْنِ = مضاف (اسم).
-هِ = مضاف إليه (ضمير متصل).
-The مضاف along with its مضاف إليه join up to become the مجرور («ابْنِهِ»).
-«لِابْنِهِ» = متعلِّق.
-The فعل along with its فاعل and متعلِّق join up to become the قول («قَالَ لُقْمَانُ لِابْنِهِ»).
-“أَدْعُو” (implied) = فعل.
-The pronoun inside the verb, which is “أَنَا”, is the فاعل.
-يَا = حرف نداء نائب عن فعل محذوف.
-بُنَ = مضاف (اسم).
-يَّ = مضاف إليه (ضمير متصل).
-The مضاف along with its مضاف إليه join up to become the مفعول به («بُنَيَّ»).
-The فعل along with its فاعل and مفعول به join up to become the نداء («(أَدْعُو) (أَنَا) يَا بُنَيَّ»).
-إِنَّ = حرف ناسخ.
-الْقُلُوبَ = اسم إن.
-مَزَارِعُ = خبر إن (اسم).
-The حرف ناسخ along with its اسم إن and خبر إن join up to become the مفسَّر («إِنَّ الْقُلُوبَ مَزَارِعُ»).
-فَ = حرف تفسير.
-ازْرَعْ = فعل أمر.
-The pronoun inside the verb, which is “أَنْتَ”, is the فاعل.
-طِيبَ = مضاف (اسم).
-الْكَلَامِ = مضاف إليه (اسم).
-The مضاف along with its مضاف إليه join up to become the مفعول به («طِيبَ الْكَلَامِ»).
-فِي = حرف جر.
-هَا = مجرور (ضمير متصل).
-«فِيهَا» = متعلِّق.
-The فعل along with its فاعل and مفعول به and متعلِّق join up to become the مفسَّر («ازْرَعْ (أَنْتَ) طِيبَ الْكَلَامِ فِيهَا»).
-فَ = حرف تفسير.
-إِنْ = أداة شرط (حرف شرط).
-لَمْ = حرف جزم.
-يَنْبُتْ = فعل مضارع.
-«لَمْ يَنْبُتْ» = فعل.
-كُلُّ = مضاف (اسم).
-هُ = مضاف إليه (ضمير متصل).
-The مضاف along with its مضاف إليه join up to become the فاعل («كُلُّهُ»).
-The فعل along with its فاعل join up to become the شرط («لَمْ يَنْبُتْ كُلُّهُ»).
-يَنْبُتْ = فعل مضارع.
-بَعْضُ = مضاف (اسم).
-هُ = مضاف إليه (ضمير متصل).
-The مضاف along with its مضاف إليه join up to become the فاعل («بَعْضُهُ»).
-The فعل along with its فاعل join up to become the جزاء («يَنْبُتْ بَعْضُهُ»).
-The شرط along with its جزاء join up to become the تفسير («إِنْ لَمْ يَنْبُتْ كُلُّهُ يَنْبُتْ بَعْضُهُ»).
-The مفسَّر along with its تفسير join up to become the تفسير («ازْرَعْ (أَنْتَ) طِيبَ الْكَلَامِ فِيهَا فَإِنْ لَمْ يَنْبُتْ كُلُّهُ يَنْبُتْ بَعْضُهُ»).
-The مفسَّر along with its تفسير join up to become the منادى («إِنَّ الْقُلُوبَ مَزَارِعُ فَازْرَعْ (أَنْتَ) طِيبَ الْكَلَامِ فِيهَا فَإِنْ لَمْ يَنْبُتْ كُلُّهُ يَنْبُتْ بَعْضُهُ»).
-The نداء along with its منادى join up to become the مقولة («(أَدْعُو) (أَنَا) يَا بُنَيَّ إِنَّ الْقُلُوبَ مَزَارِعُ فَازْرَعْ (أَنْتَ) طِيبَ الْكَلَامِ فِيهَا فَإِنْ لَمْ يَنْبُتْ كُلُّهُ يَنْبُتْ بَعْضُهُ»).
-The قول along with its مقولة join up to become a جملة فعلية خبرية.
+قَالَ = فعل ماض (Past-tense verb) in the word form of واحد مذكر غائب (Singular, Masculine, Third-Person).
+لُقْمَانُ = فاعل (Doer).
+لِ = حرف جر (Preposition).
+ابْنِ = مضاف (Possessed).
+هِ = ضمير متصل (Attached Pronoun) and the مضاف إليه (Possessor).
+The مضاف (Possessed) along with its مضاف إليه (Possessor) join up to become the مجرور (Genitive) of the جر (Preposition, which is “لِ”).
+The جر (Preposition) along with its مجرور (Genitive) join up to become متعلِّق (Connected) with “قَالَ”.
+The فعل (Verb) along with its فاعل (Doer) and متعلِّق (Connecting Phrase) join up to become the قول (Saying).
+“أَدْعُو” is the فعل (Verb), and is مقدر (Hidden).
+The ضمير (Pronoun) inside it, which is “أَنَا”, is the فاعل (Doer).
+يَا = حرف نداء نائب عن فعل محذوف (Vocative Particle).
+بُنَيْ = مضاف (Possessed).
+يَ = ضمير متصل (Attached Pronoun) and the مضاف إليه (Possessor).
+The مضاف (Possessed) along with its مضاف إليه (Possessor) join up to become the مفعول به (Object) of the فعل (Verb, which is “أَدْعُو”).
+The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) join up to become the نداء (Call).
+إِنَّ = حرف ناسخ (Particle Resembling a Verb).
+الْقُلُوبَ = اسم إن (Noun of إنّ).
+مَزَارِعُ = خبر إن (Predicate of إنّ).
+The حرف ناسخ (Particle Resembling a Verb) along with its اسم إن (Noun of إنّ) and خبر إن (Predicate of إنّ) join up to become the مفسَّر (Explained Matter).
+فَ = حرف تفسير (Particle of Explanation).
+ازْرَعْ = فعل أمر (Command verb).
+The ضمير (Pronoun) inside it, which is “أَنْتَ”, is the فاعل (Doer).
+طِيبَ = مضاف (Possessed).
+الْكَلَامِ = مضاف إليه (Possessor).
+The مضاف (Possessed) along with its مضاف إليه (Possessor) join up to become the مفعول به (Object) of the فعل (Verb, which is “ازْرَعْ”).
+فِي = حرف جر (Preposition).
+هَا = ضمير متصل (Attached Pronoun) and the مجرور (Genitive).
+The جر (Preposition) along with its مجرور (Genitive) join up to become متعلِّق (Connected) with “ازْرَعْ”.
+The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) and متعلِّق (Connecting Phrase) join up to become the مفسَّر (Explained Matter).
+فَ = حرف تفسير (Particle of Explanation).
+إِنْ = أداة شرط (Particle of Condition).
+لَمْ = حرف جزم (Jussive Particle).
+يَنْبُتْ = فعل مضارع (Present-tense verb).
+«لَمْ يَنْبُتْ» = فعل (Verb).
+كُلُّ = مضاف (Possessed).
+هُ = ضمير متصل (Attached Pronoun) and the مضاف إليه (Possessor).
+The مضاف (Possessed) along with its مضاف إليه (Possessor) join up to become the فاعل (Doer) of the فعل (Verb, which is “لَمْ يَنْبُتْ”).
+The فعل (Verb) along with its فاعل (Doer) join up to become the شرط (Condition).
+يَنْبُتْ = فعل مضارع (Present-tense verb).
+بَعْضُ = مضاف (Possessed).
+هُ = ضمير متصل (Attached Pronoun) and the مضاف إليه (Possessor).
+The مضاف (Possessed) along with its مضاف إليه (Possessor) join up to become the فاعل (Doer) of the فعل (Verb, which is “يَنْبُتْ”).
+The فعل (Verb) along with its فاعل (Doer) join up to become the جزاء (Result).
+The شرط (Condition) along with its جزاء (Result) join up to become the تفسير (Explanation).
+The مفسَّر (Explained Matter) along with its تفسير (Explanation) join up to become the تفسير (Explanation).
+The مفسَّر (Explained Matter) along with its تفسير (Explanation) join up to become the منادى (Vocative).
+The نداء (Call) along with its منادى (Vocative) join up to become the مقولة (Statement) of the قول (Saying, which is “قَالَ لُقْمَانُ لِابْنِهِ”).
+The قول (Saying) along with its مقولة (Statement) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).

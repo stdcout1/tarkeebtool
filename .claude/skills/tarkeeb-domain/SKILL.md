@@ -59,6 +59,8 @@ discontinuous. A word's case **state** (leaf attr) ≠ its **position** (edge, d
 `test/model.test.ts` (examples: I1–I8, byte-stable round trip, validator parity),
 `narrative.test.ts` (golden text, every reading), `ops.test.ts` (random op sequences keep
 integrity; inverse restores; ex01 built bottom-up), `edit.test.ts`, `irab.test.ts`,
-`scene.test.ts`, `registry.test.ts`. `irab.test.ts` and `narrative.test.ts` hold golden text
+`scene.test.ts`, `registry.test.ts`, `corpus.test.ts` (lines quoted from the books in
+`test/corpus/`, with the gaps; add an item when a new source is read). `irab.test.ts` and
+`narrative.test.ts` hold golden text
 for every example and reading (`test/fixtures/{irab,narrative}/`): after an intended wording
 change run `npm run test -w @tarkeeb/core -- -u` and review the diff line by line.

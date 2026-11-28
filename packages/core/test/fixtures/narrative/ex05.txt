@@ -1,5 +1,6 @@
-زَيْدٌ = مبتدأ (علم).
-فِي = حرف جر.
-الدَّارِ = مجرور (اسم).
-«فِي الدَّارِ» = خبر.
-The مبتدأ along with its خبر join up to become a جملة اسمية خبرية.
+زَيْدٌ = مبتدأ (Subject).
+فِي = حرف جر (Preposition).
+الدَّارِ = مجرور (Genitive).
+The جر (Preposition) along with its مجرور (Genitive) join up to become the خبر (Predicate) of the مبتدأ (Subject, which is “زَيْدٌ”).
+The مبتدأ (Subject) along with its خبر (Predicate) join up to become a جملة اسمية خبرية ابتدائية (Nominal Clause).
+There is another way to do the tarkeeb of «فِي الدَّارِ»: متعلق بمحذوف تقديره كائن (الخبر مفرد); or متعلق بمحذوف تقديره استقرّ (الخبر جملة).

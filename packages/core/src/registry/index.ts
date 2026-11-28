@@ -60,6 +60,8 @@ export interface Role extends TermBase {
   implicit?: string[];
   clause_function?: ClauseFunctionSpec | null;
   expects_relation?: TermId;
+  /** Sibling roles this role is said to be "of" in generated text (wording, not a governor). */
+  of?: TermId[];
   governor?: Record<string, string>;
   qac?: string | null;
 }
@@ -106,6 +108,8 @@ export interface Attribute extends TermBase {
   on: 'leaf' | 'edge' | 'node';
   values?: Value[];
   open?: boolean;
+  /** `attr/sigha`: the tarkīb words for a verb's number, gender and person. */
+  label_parts?: Record<string, Record<string, string>>;
 }
 
 export interface Facet extends TermBase {
@@ -146,8 +150,11 @@ export interface Projection {
   /** Slot templates by key, filled by `project/fill.ts`. */
   templates?: Record<string, string>;
   words?: Record<string, WordTable>;
-  /** Per-projection labels: `ar` replaces a term's label (null: not said), `en` glosses it. */
-  terms?: Record<TermId, { ar?: string | null; en?: string }>;
+  /**
+   * Per-projection labels, by term ID or `attr|facet ID:value`: `ar` replaces the label (null:
+   * not said), `en` glosses it; other keys are forms a renderer asks for (`join`, `adj`…).
+   */
+  terms?: Record<string, Record<string, string | null>>;
 }
 
 interface Compiled {

@@ -31,6 +31,14 @@ export const DEPLOYS: readonly Deploy[] = [
     title: "Clearer i'rab and tarkib text",
     changes: [
       {
+        kind: 'improved',
+        text: 'The tarkib text now reads like the book Solving Tarkeeb. Every term has its English beside it, for example مضاف (Possessed). A phrase says whose part it becomes, a جار ومجرور says what it is connected with, and a sentence inside a sentence is named before it takes its role.',
+      },
+      {
+        kind: 'improved',
+        text: "If you record a verb's number, gender and person, the tarkib text gives its word form. It also lists the other ways a part can be analysed.",
+      },
+      {
         kind: 'fixed',
         text: "In the i'rab, quoted speech and other sentences inside a sentence now show the right place (for example في محل نصب), and each phrase's line comes straight after its last word.",
       },

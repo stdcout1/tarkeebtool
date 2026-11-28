@@ -877,6 +877,32 @@ How it was researched and what the books write: `docs/irab-wording-research.md`.
   a registry test checks that each projection has exactly the templates its renderer fills,
   with only the slots it supplies. The narrative still walks the tree itself; it moves onto the
   facts when its fuller formulas need them (stage 3).
+- **The narrative follows Solving Tarkeeb's full formulas (stage 3)**; the list with pages is in
+  SPEC §10.6. Changes to decided defaults:
+  - *Glosses*: every term has an English gloss. The ARAB1 course's term where it has one
+    (Possessed, Deputy Doer, Imperfect Verb, Connecting Phrase), else the book's, with its
+    double uses untangled: Condition is the شرط only (the حال is a State), Connection the
+    متعلِّق only (the معطوف is Coupled); نداء is a Call, not an Exclamation. The table with
+    pages: `packages/core/test/corpus/glosses.json`. ARAB1's terms were taken from the research
+    notes, not from a fresh reading of the slides.
+  - *The class in brackets is gone* («الطَّالِبُ = فاعل (اسم)»): the book never prints it. A
+    verb is named by its tense; an attached pronoun has two labels.
+  - *The narrative names words in their restored form* (was: written text, because narrate.py
+    did): the book writes اِسْمِ for بسم (p. 6). Groups are still quoted as written.
+  - *The حرف الجر is named in its join* («The جر along with its مجرور…»), as the book does; other
+    particles stay out of joins.
+  - *A join no longer ends with its surface in brackets*; it says whose part it becomes («of the
+    فعل (Verb, which is “قَرَأَ”)»). A group with one named part keeps «surface» = role.
+  - *The other ways of analysing a part* are noted at the end, one line per choice, with the
+    alternatives' own labels.
+  - *`Role.of`* (new, `roles.yaml`): the sibling roles a role is said to be "of". Wording only;
+    governors stay uncomputed (G5).
+- **A corpus of cited book lines** (`packages/core/test/corpus/`, spec §17.3/§18): a few lines
+  per item, quoted exactly with the page, each matched by a generated line on its Arabic words
+  in order (the book varies its own English frame). Lines not said yet are kept as gaps with
+  the reason. Whole analyses stay out of the repo (`corpus-private/`, gitignored, G33).
+- **Not done in stage 3:** an implied verb's tense and word form (the book gives them for أشرع);
+  a fresh reading pass over the ARAB1 slides for more of its English terms.
 - **`research` in a worktree links to the main checkout** (`scripts/worktree-setup.sh`): workmux
   linked it to the worktree it was started from, and the chain broke when that one was removed.
 
