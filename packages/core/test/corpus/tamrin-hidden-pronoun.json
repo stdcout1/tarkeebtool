@@ -1,0 +1,12 @@
+{
+  "id": "tamrin-hidden-pronoun",
+  "source": {
+    "work": "src/tamrin_tullab",
+    "locator": "pp. 8-9"
+  },
+  "example": "ex03",
+  "same_sentence": false,
+  "note": "From «و(أحمد) … وفاعله مستتر فيه وجوباً» and «(وأستعين) فعل مضارع … وفاعله مستتر فيه وجوباً»; ex03's أُقْسِمُ has the same obligatory hidden pronoun.",
+  "irab": ["وفاعله مستتر فيه وجوباً"],
+  "gaps": []
+}

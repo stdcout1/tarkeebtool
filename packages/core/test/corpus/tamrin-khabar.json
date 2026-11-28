@@ -8,10 +8,5 @@
   "same_sentence": false,
   "note": "From «و(محويه) خبر المبتدأ» and «و(هو) مبتدأ و(ابن) خبره»; ex02 has a مبتدأ and its خبر.",
   "irab": ["خبر المبتدأ"],
-  "gaps": [
-    {
-      "cite": "وفاعله مستتر فيه وجوباً",
-      "why": "We use al-Jadwal's formula («والفاعل ضمير مستتر وجوبا تقديره «…»»), which names the pronoun; al-Azharī's is shorter and does not."
-    }
-  ]
+  "gaps": []
 }

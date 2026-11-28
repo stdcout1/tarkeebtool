@@ -953,6 +953,20 @@ How it was researched and what the books write: `docs/irab-wording-research.md`.
   they differ («وعلامة رفعه», «على آخره», the singular «متعلق», «وفاعله مستتر فيه وجوباً») the
   difference is logged as a gap, to be decided by the user. A tarkeeb commentary on Qasas
   al-Nabiyyin was not available and is not used.
+- **Four wording choices after the new books (user, 2026-11-28).**
+  - *«وعلامة رفعه»* replaces «وعلامة الرفع» (was al-Jadwal's form): both teaching books and
+    al-Azharī write the pronoun.
+  - *A hidden pronoun takes al-Azharī's short form*: «وفاعله مستتر فيه وجوبا» (was al-Jadwal's
+    «والفاعل ضمير مستتر وجوبا تقديره «…»»). The pronoun itself is no longer named in the iʿrāb;
+    the narrative still names it. A hidden pronoun whose role has no such form keeps «وفيه ضمير
+    مستتر … تقديره «…»».
+  - *«والجار والمجرور … متعلقان» stays plural* (al-Azharī and al-Jadwal use the singular).
+  - **TODO: record where a sign sits, then say it.** The books say «الظاهرة على آخره», «المقدرة
+    على الألف», «على ما قبل ياء المتكلم». Add a leaf attribute for the sign's place (a closed
+    list: على آخره، على الألف، على الواو، على الياء، على ما قبل ياء المتكلم; offered in the
+    Inspector beside the sign), then extend the iʿrāb's `sign` template with it and decide what
+    the tarkīb narrative says of it, if anything. Three corpus gaps close with it
+    (`nahw-tatbiqi-estimated-sign`, `nahw-tatbiqi-mudari`, `tamrin-estimated-sign`).
 - **`research` in a worktree links to the main checkout** (`scripts/worktree-setup.sh`): workmux
   linked it to the worktree it was started from, and the chain broke when that one was removed.
 

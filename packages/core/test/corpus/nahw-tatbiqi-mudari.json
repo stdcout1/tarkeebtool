@@ -25,7 +25,7 @@
     },
     {
       "cite": "وعلامة نصبه الفتحة الظاهرة على آخره",
-      "why": "We write «وعلامة النصب الفتحة الظاهرة», without «على آخره» and without the pronoun."
+      "why": "Where the sign sits («على آخره») is not recorded yet (TODO in docs/decisions.md); the rest is said («وعلامة نصبه الفتحة الظاهرة»)."
     }
   ]
 }

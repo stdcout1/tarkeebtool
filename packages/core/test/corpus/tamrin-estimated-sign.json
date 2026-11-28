@@ -20,7 +20,7 @@
   "gaps": [
     {
       "cite": "مجرور بكسرة مقدرة على الألف",
-      "why": "The letter an estimated sign is on («على الألف») is not recorded; and we write «مجرور وعلامة الجر الكسرة المقدرة», not the short «مجرور بكسرة مقدرة»."
+      "why": "The letter an estimated sign is on («على الألف») is not recorded yet (TODO in docs/decisions.md); and we write «مجرور وعلامة جره الكسرة المقدرة», not the short «مجرور بكسرة مقدرة»."
     }
   ]
 }

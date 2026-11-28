@@ -1,0 +1,12 @@
+{
+  "id": "nahw-tatbiqi-sign",
+  "source": {
+    "work": "src/nahw_tatbiqi",
+    "locator": "pp. 35, 37 (printed)"
+  },
+  "example": "ex01",
+  "same_sentence": false,
+  "note": "From «أَبِي: اسم مجرور باللام، وعلامة جره الكسرة المقدرة…» and «فعل مضارع منصوب بأن، وعلامة نصبه الفتحة الظاهرة على آخره»; ex01 records a visible كسرة and فتحة.",
+  "irab": ["وعلامة جره الكسرة", "وعلامة نصبه الفتحة الظاهرة"],
+  "gaps": []
+}

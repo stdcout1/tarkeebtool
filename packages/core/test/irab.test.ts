@@ -34,9 +34,9 @@ describe("word-by-word i'rab (spec §10.5)", () => {
   it('ex01: role, state and sign as the books write them; the head word carries its group’s role', () => {
     expect(text('ex01')).toEqual([
       'قَرَأَ: فعل ماض مبني على الفتح.',
-      'الطَّالِبُ: فاعل مرفوع وعلامة الرفع الضمة الظاهرة.',
-      'كِتَابَ: مفعول به منصوب وعلامة النصب الفتحة الظاهرة، وهو مضاف.',
-      'النَّحْوِ: مضاف إليه مجرور وعلامة الجر الكسرة الظاهرة.',
+      'الطَّالِبُ: فاعل مرفوع وعلامة رفعه الضمة الظاهرة.',
+      'كِتَابَ: مفعول به منصوب وعلامة نصبه الفتحة الظاهرة، وهو مضاف.',
+      'النَّحْوِ: مضاف إليه مجرور وعلامة جره الكسرة الظاهرة.',
       'وجملة «قَرَأَ الطَّالِبُ كِتَابَ النَّحْوِ» لا محل لها ابتدائية، وهي فعلية.',
     ]);
   });
@@ -45,13 +45,13 @@ describe("word-by-word i'rab (spec §10.5)", () => {
     const doc = loadExample('ex02');
     const [basran, kufan] = Object.values(doc.readings ?? {});
     expect(text('ex02', basran?.id)).toEqual([
-      'زَيْدٌ: مبتدأ مرفوع وعلامة الرفع الضمة.',
-      'قَامَ: فعل ماض مبني على الفتح، والفاعل ضمير مستتر جوازا تقديره «هو»، وهو الرابط، يعود على «زَيْدٌ».',
+      'زَيْدٌ: مبتدأ مرفوع وعلامة رفعه الضمة.',
+      'قَامَ: فعل ماض مبني على الفتح، وفاعله مستتر فيه جوازا، وهو الرابط، يعود على «زَيْدٌ».',
       'وجملة «زَيْدٌ قَامَ (هو)» لا محل لها ابتدائية، وهي اسمية كبرى.',
       'وجملة «قَامَ (هو)» في محل رفع خبر المبتدأ «زَيْدٌ»، وهي فعلية صغرى.',
       'وهذا الإعراب على «مبتدأ وخبره جملة فعلية»، ويجوز: «فاعل مقدم».',
     ]);
-    expect(text('ex02', kufan?.id)[0]).toBe('زَيْدٌ: فاعل مقدم مرفوع وعلامة الرفع الضمة.');
+    expect(text('ex02', kufan?.id)[0]).toBe('زَيْدٌ: فاعل مقدم مرفوع وعلامة رفعه الضمة.');
   });
 
   it('says a state and a sign only when they are recorded', () => {
@@ -72,12 +72,12 @@ describe("word-by-word i'rab (spec §10.5)", () => {
   it('an estimated sign gives its reason; a substitute sign gives its cause', () => {
     expect(
       ex01With(1, { 'attr/inflection_kind': 'muqaddar', 'attr/taqdir_reason': 'taadhdhur' }),
-    ).toBe('الطَّالِبُ: فاعل مرفوع وعلامة الرفع الضمة المقدرة منع من ظهورها التعذر.');
+    ).toBe('الطَّالِبُ: فاعل مرفوع وعلامة رفعه الضمة المقدرة منع من ظهورها التعذر.');
     expect(ex01With(1, { 'attr/irab_sign': 'waw', 'attr/niyaba': 'jam_mudhakkar_salim' })).toBe(
-      'الطَّالِبُ: فاعل مرفوع وعلامة الرفع الواو لأنه جمع مذكر سالم.',
+      'الطَّالِبُ: فاعل مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم.',
     );
     expect(ex01With(3, { 'attr/irab_sign': 'fatha', 'attr/niyaba': 'mamnu_min_sarf' })).toBe(
-      'النَّحْوِ: مضاف إليه مجرور وعلامة الجر الفتحة الظاهرة لأنه ممنوع من الصرف.',
+      'النَّحْوِ: مضاف إليه مجرور وعلامة جره الفتحة الظاهرة لأنه ممنوع من الصرف.',
     );
   });
 
@@ -151,7 +151,7 @@ describe("word-by-word i'rab (spec §10.5)", () => {
       'attr/inflection_kind': 'zahir',
     };
     expect(irab(doc).find((l) => l.nodeId === verb.id)?.text).toBe(
-      'يَنْبُتْ: فعل مضارع مجزوم بـ«لَمْ» وعلامة الجزم السكون الظاهر.',
+      'يَنْبُتْ: فعل مضارع مجزوم بـ«لَمْ» وعلامة جزمه السكون الظاهر.',
     );
 
     // rel/amil from the abstract governor الابتداء to ex02's مبتدأ.
@@ -167,10 +167,10 @@ describe("word-by-word i'rab (spec §10.5)", () => {
         to: { node: zayd.id },
       },
     };
-    expect(irab(ex02)[0]?.text).toBe('زَيْدٌ: مبتدأ مرفوع بالابتداء وعلامة الرفع الضمة.');
+    expect(irab(ex02)[0]?.text).toBe('زَيْدٌ: مبتدأ مرفوع بالابتداء وعلامة رفعه الضمة.');
     // A cancelled governor (إلغاء) is not said.
     (ex02.relations.amil1 as { attrs?: Record<string, string> }).attrs = { status: 'ilgha' };
-    expect(irab(ex02)[0]?.text).toBe('زَيْدٌ: مبتدأ مرفوع وعلامة الرفع الضمة.');
+    expect(irab(ex02)[0]?.text).toBe('زَيْدٌ: مبتدأ مرفوع وعلامة رفعه الضمة.');
   });
 
   it('a follower names what it follows; what is followed is not said of the word', () => {
@@ -263,16 +263,14 @@ describe("word-by-word i'rab (spec §10.5)", () => {
         expect(said.has(w.id), `${name} ${w.id}`).toBe(!w.inside);
         if (w.inside) {
           const host = lines.find((l) => l.nodeId === w.inside);
-          expect(host?.text, `${name} ${w.id}`).toContain('ضمير مستتر');
+          expect(host?.text, `${name} ${w.id}`).toContain('مستتر فيه');
         }
       }
       for (const l of lines) expect(l.text.endsWith('.'), `${name}: ${l.text}`).toBe(true);
     }
     // A hidden pronoun with no role of its own form still says its place.
     const kain = withAlternative('ex05', 'كائن');
-    expect(kain.some((l) => l.startsWith('(كائن):') && l.includes('والفاعل ضمير مستتر'))).toBe(
-      true,
-    );
+    expect(kain.some((l) => l.startsWith('(كائن):') && l.includes('وفاعله مستتر فيه'))).toBe(true);
   });
 
   it('never prints a menu label, and leaves the tarkīb-only groupings unsaid', () => {
@@ -293,9 +291,7 @@ describe("word-by-word i'rab (spec §10.5)", () => {
     expect(text('ex03')).toContain('(∅): محذوف، جواب الشرط، دلّ عليه «عَظِيمٌ».');
     const ex07 = loadExample('ex07');
     const now = irab(ex07).map((l) => l.text);
-    expect(now[0]).toBe(
-      '(أَحْمَدُ): فعل مضارع مقدر، دلّ عليه «حَامِدًا»، والفاعل ضمير مستتر وجوبا تقديره «أَنَا».',
-    );
+    expect(now[0]).toBe('(أَحْمَدُ): فعل مضارع مقدر، دلّ عليه «حَامِدًا»، وفاعله مستتر فيه وجوبا.');
     expect(now).toContain('حَامِدًا: حال منصوب.');
     // Analyses saved before the direction was settled drew it from the evidence.
     const old = structuredClone(ex07);

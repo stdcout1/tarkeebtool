@@ -7,6 +7,11 @@
   "example": "ex03",
   "same_sentence": false,
   "note": "From «(نعبد) فعل مضارع مرفوع، والفاعل ضمير مستتر وجوبا تقديره نحن»; ex03's أُقْسِمُ has the same obligatory hidden pronoun.",
-  "irab": ["والفاعل ضمير مستتر وجوبا تقديره"],
-  "gaps": []
+  "irab": [],
+  "gaps": [
+    {
+      "cite": "والفاعل ضمير مستتر وجوبا تقديره",
+      "why": "We use al-Azharī's short form («وفاعله مستتر فيه وجوبا», user's choice 2026-11-28), which does not name the pronoun."
+    }
+  ]
 }

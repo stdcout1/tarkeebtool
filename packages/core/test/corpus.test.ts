@@ -97,8 +97,8 @@ describe('cited lines from the books (test/corpus)', () => {
   it('counts what is covered', () => {
     const cited = items.reduce((n, i) => n + (i.narrative?.length ?? 0) + (i.irab?.length ?? 0), 0);
     const gaps = items.reduce((n, i) => n + i.gaps.length, 0);
-    expect(cited).toBeGreaterThanOrEqual(25);
-    expect(gaps).toBeLessThanOrEqual(18);
+    expect(cited).toBeGreaterThanOrEqual(27);
+    expect(gaps).toBeLessThanOrEqual(19);
   });
 
   it('uses the glosses the table records', () => {

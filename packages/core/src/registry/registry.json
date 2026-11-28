@@ -6459,7 +6459,7 @@
     "gov_named": "ب{label}",
     "implicit": "[{class} ]{kind}[ {necessity}]",
     "inner": "وهو {role}",
-    "hidden": "و{role} ضمير مستتر[ {necessity}] تقديره «{text}»",
+    "hidden": "و{role} مستتر فيه[ {necessity}]",
     "hidden_plain": "وفيه ضمير مستتر[ {necessity}] تقديره «{text}»[ {place} {role}]",
     "attached": "متعلق بـ«{target}»",
     "attached_elided": "متعلق بمحذوف[ {role}] تقديره «{target}»",
@@ -6489,10 +6489,10 @@
      "jazm": "مجزوم"
     },
     "state_noun": {
-     "rafa": "الرفع",
-     "nasb": "النصب",
-     "jarr": "الجر",
-     "jazm": "الجزم"
+     "rafa": "رفعه",
+     "nasb": "نصبه",
+     "jarr": "جره",
+     "jazm": "جزمه"
     },
     "sign_kind": {
      "damma": {
@@ -6573,10 +6573,10 @@
      "ar": null
     },
     "role/fail": {
-     "def": "الفاعل"
+     "def": "فاعله"
     },
     "role/naib_fail": {
-     "def": "نائب الفاعل"
+     "def": "نائب فاعله"
     },
     "role/ism_kana": {
      "def": "اسمها"

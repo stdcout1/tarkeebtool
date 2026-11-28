@@ -7,8 +7,12 @@
   "example": "ex01",
   "same_sentence": false,
   "note": "Fragments of al-Jadwal's lines on the Fātiḥa, checked on the same roles in ex01. The whole lines name the Qur'anic word, so only the formula is quoted.",
-  "irab": ["مضاف إليه مجرور وعلامة الجر الكسرة"],
+  "irab": [],
   "gaps": [
+    {
+      "cite": "مضاف إليه مجرور وعلامة الجر الكسرة",
+      "why": "We write «وعلامة جره», the teaching books' form (user's choice 2026-11-28); al-Jadwal writes «وعلامة الجر»."
+    },
     {
       "cite": "فعل ماض مبني على السكون لاتصاله بضمير الرفع",
       "why": "A reason for a bināʾ can now be recorded and is said (attr/bina_reason), but no spec example records one, and the listed wording is «لاتصاله بضمير رفع متحرك» (Darwish 1:7), not al-Jadwal's (2:3)."

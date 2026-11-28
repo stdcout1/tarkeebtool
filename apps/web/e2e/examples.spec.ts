@@ -26,7 +26,7 @@ test('ex01: brackets bottom-up, both generated texts', async ({ page: p }) => {
   await expect(p.getByText('Complete', { exact: true })).toBeVisible();
   const irab = p.getByRole('list', { name: "I'rab, word by word" });
   await expect(irab.locator('li').nth(2)).toHaveText(
-    'كِتَابَ: مفعول به منصوب وعلامة النصب الفتحة الظاهرة، وهو مضاف.',
+    'كِتَابَ: مفعول به منصوب وعلامة نصبه الفتحة الظاهرة، وهو مضاف.',
   );
   await p.getByRole('tab', { name: /Tarkib/ }).click();
   const tarkib = p.getByRole('list', { name: 'Tarkib, bottom-up' });

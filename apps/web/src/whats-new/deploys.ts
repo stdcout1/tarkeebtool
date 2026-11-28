@@ -40,7 +40,7 @@ export const DEPLOYS: readonly Deploy[] = [
       },
       {
         kind: 'improved',
-        text: "The i'rab now reads like the i'rab books. A hidden pronoun is said with its verb (والفاعل ضمير مستتر جوازا تقديره «هو»), a نعت or معطوف names what it follows, and a جار ومجرور says what it is attached to, even when that word is omitted.",
+        text: "The i'rab now reads like the i'rab books. A hidden pronoun is said with its verb (وفاعله مستتر فيه جوازا), a نعت or معطوف names what it follows, and a جار ومجرور says what it is attached to, even when that word is omitted.",
       },
       {
         kind: 'improved',

@@ -28,7 +28,7 @@ projections:
       no_text: "∅"
       more: "{text} …"
       in_place: "في محل {position}"
-      # al-Jadwal 1:1 «مضاف إليه مجرور وعلامة الجر الكسرة»; 2:2 «…الضمة المقدّرة على الألف منع من
+      # al-Naḥw al-Taṭbīqī p. 35 «فاعل مرفوع، وعلامة رفعه الضمة المقدرة…»; al-Jadwal 2:2 «…الضمة المقدّرة على الألف منع من
       # ظهورها التعذّر»; 1:2 «…الياء لأنه ملحق بجمع المذكر السالم».
       murab: "{role}[ {state}][ {gov}][ {sign}][ لأنه {niyaba}]"
       sign: "وعلامة {state_noun} {sign}[ {sign_kind}][ منع من ظهورها {reason}]"
@@ -49,8 +49,9 @@ projections:
       gov_named: "ب{label}"
       implicit: "[{class} ]{kind}[ {necessity}]"
       inner: "وهو {role}"
-      # al-Jadwal 1:5 «والفاعل ضمير مستتر وجوبا تقديره نحن».
-      hidden: "و{role} ضمير مستتر[ {necessity}] تقديره «{text}»"
+      # Tamrīn al-Ṭullāb pp. 8-9: «وفاعله مستتر فيه وجوباً», «ونائب الفاعل مستتر فيها». The short
+      # form (user, 2026-11-28); al-Jadwal's longer one names the pronoun («…تقديره نحن»).
+      hidden: "و{role} مستتر فيه[ {necessity}]"
       hidden_plain: "وفيه ضمير مستتر[ {necessity}] تقديره «{text}»[ {place} {role}]"
       # --- attachment (al-Jadwal 2:3 «جار ومجرور متعلق ب (يؤمنون)»; 1:2 «متعلق بمحذوف خبر المبتدأ
       # تقديره ثابت»; al-Daʿʿās 1:1 «جار ومجرور متعلقان بفعل محذوف تقديره ابتدئ»).
@@ -80,8 +81,9 @@ projections:
       or: "»، أو «"
     words:
       state: {rafa: مرفوع, nasb: منصوب, jarr: مجرور, jazm: مجزوم}
-      # al-Jadwal's form («وعلامة الرفع»): it needs no pronoun to agree with the word.
-      state_noun: {rafa: الرفع, nasb: النصب, jarr: الجر, jazm: الجزم}
+      # The teaching books' form («وعلامة رفعه»: al-Naḥw al-Taṭbīqī p. 35, al-Naḥw al-Wāḍiḥ, Tamrīn
+      # p. 8); al-Jadwal writes «وعلامة الرفع». The pronoun is the word's: masculine, as a word (لفظ).
+      state_noun: {rafa: رفعه, nasb: نصبه, jarr: جره, jazm: جزمه}
       # «الظاهرة» agrees with the sign: a vowel is feminine, السكون masculine; a letter takes none.
       sign_kind:
         damma: {zahir: الظاهرة, muqaddar: المقدرة}
@@ -112,9 +114,9 @@ projections:
       class/ism_tafdil: {ar: null}
       class/ism_zaman_makan: {ar: null}
       class/ism_ala: {ar: null}
-      # The role with the article, for «والفاعل ضمير مستتر…».
-      role/fail: {def: الفاعل}
-      role/naib_fail: {def: نائب الفاعل}
+      # The role as the word's own, for «وفاعله مستتر فيه…».
+      role/fail: {def: فاعله}
+      role/naib_fail: {def: نائب فاعله}
       role/ism_kana: {def: اسمها}
       role/ism_kada: {def: اسمها}
       # A built word after a preposition is «في محل جر بحرف الجر».
