@@ -10,12 +10,14 @@ import {
   categoryOf,
   facetOf,
   findValue,
+  particleOf,
   projectionOf,
   proseLabel,
   registry,
   slugOf,
   termKinds,
 } from '../src/registry/index.ts';
+import { stripMarks } from '../src/text/arabic.ts';
 
 /** The registry cross-reference checks of tools/validate.py (spec §12.3 step 2). */
 describe('grammar registry', () => {
@@ -39,7 +41,7 @@ describe('grammar registry', () => {
         registry.qualifiers,
         registry.predicates,
       ].map((x) => x.length),
-    ).toEqual([112, 38, 8, 79, 13, 27, 7, 40, 20]);
+    ).toEqual([112, 38, 8, 79, 13, 28, 7, 40, 20]);
   });
 
   it('every content model parses, uses known roles, and has its head as a slot', () => {
@@ -188,6 +190,27 @@ describe('custom terms (spec §12 user overlays)', async () => {
           `${r.id} of ${other}: no shared construction`,
         ).toBe(true);
       }
+    }
+  });
+
+  it('each listed particle is unvowelled, has a known class and role, and is unique under them', () => {
+    const seen = new Set<string>();
+    for (const p of registry.particles) {
+      expect(stripMarks(p.form), p.form).toBe(p.form);
+      expect(stripMarks(p.cite), p.cite).toBe(p.form);
+      expect(p.class || p.role, p.form).toBeTruthy();
+      if (p.class) expect(termKinds.get(p.class), `${p.form} ${p.class}`).toBe('class');
+      if (p.role) expect(termKinds.get(p.role), `${p.form} ${p.role}`).toBe('role');
+      for (const key of [p.class, p.role]) {
+        if (!key) continue;
+        expect(seen.has(`${p.form}|${key}`), `${p.form} ${key}`).toBe(false);
+        seen.add(`${p.form}|${key}`);
+      }
+      // It words the learner's choice: no match without the class or the role.
+      expect(particleOf(p.form, undefined, undefined), p.form).toBeUndefined();
+      expect(particleOf(p.form, p.class, undefined) ?? particleOf(p.form, undefined, p.role)).toBe(
+        p,
+      );
     }
   });
 

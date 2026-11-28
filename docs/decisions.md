@@ -932,6 +932,18 @@ How it was researched and what the books write: `docs/irab-wording-research.md`.
     «مقول القول». A full projection between the two traditions stays future work (G36).
   - *«لا محل له من الإعراب» on a particle* is said only with a recorded bināʾ, so a beginner's
     line stays «حرف جر».
+- **Three additions the model lacked (stage 5).** No stored analysis changes shape.
+  - *`attr/bina_reason`* (new attribute, 27 → 28; open list; offered in the Inspector): why a
+    word is built on its ending, said after the bināʾ. Not said without a recorded bināʾ.
+  - *`registry/particles.yaml`* (new): citation form, letter name and the books' formula for
+    common particles (حروف الجر، لم، لن، إنْ الشرطية، سوف، السين). An entry applies only under
+    the class or role the learner gave the word: it words a choice, it never classifies. Only
+    formulas read in a source this session are listed (al-Jadwal, *Mughnī*); the usual school
+    formula for إنّ («حرف توكيد ونصب») was not verified and is left out.
+  - *Governors are said where the analysis shows them*: the حرف جر of a مجرور («اسم مجرور
+    بـ«مِنْ»», «بالباء»), the جازم or ناصب beside a مضارع with a recorded jazm or naṣb, and a drawn
+    `rel/amil` (a word, or an abstract governor: «مرفوع بالابتداء»). Default governors stay
+    uncomputed (G5). A drawn governor is no longer printed as a relation of the governing word.
 - **`research` in a worktree links to the main checkout** (`scripts/worktree-setup.sh`): workmux
   linked it to the worktree it was started from, and the chain broke when that one was removed.
 

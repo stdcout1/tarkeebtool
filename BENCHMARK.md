@@ -106,3 +106,26 @@ Against the budget: on ex08 the iʿrāb is 154 µs (2.0 times baseline) and the 
 (1.9 times), both under 0.5 ms and under three times baseline. A first run measured the iʿrāb at
 218 µs under a load of 2.5; computing each group's first word in the same pass as its last, and
 a quieter machine, brought it to 154 µs.
+
+### Stage 5: bināʾ reasons, listed particles, governors
+
+- Commit: the one that adds this section
+- Node v24.22.2, Linux 6.18.35, 2026-11-27
+- Load average at start 1.83 (dev server and a just-finished browser test run)
+
+| Example | irab mean (µs) | narrative mean (µs) |
+|---|---|---|
+| ex01 | 23.9 | 25.7 |
+| ex02 | 40.0 | 28.5 |
+| ex03 | 148.1 | 135.3 |
+| ex04 | 65.5 | 66.9 |
+| ex05 | 23.9 | 22.8 |
+| ex06 | 44.3 | 53.1 |
+| ex07 | 48.9 | 54.1 |
+| ex08 | 171.5 | 205.9 |
+
+Against the budget: on ex08 the iʿrāb is 172 µs (2.2 times baseline) and the narrative 206 µs
+(1.9 times), both under 0.5 ms and under three times baseline. The iʿrāb now looks each particle
+up in the list and finds the governor of a مجرور. A run a few minutes earlier, straight after the
+browser tests, measured the unchanged narrative at 292 µs: numbers on this machine move by a
+third with load, so compare runs taken under the same conditions.

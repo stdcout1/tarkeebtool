@@ -22,6 +22,7 @@ import {
   classOf,
   facetOf,
   findValue,
+  particleOf,
   proseLabel,
   qualifierOf,
   relationTypeOf,
@@ -29,6 +30,7 @@ import {
   slugOf,
   termLabel,
 } from '../registry/index.ts';
+import { stripMarks } from '../text/arabic.ts';
 import { analysisFacts, type GroupFacts, type RelationFact, type WordFacts } from './facts.ts';
 import { fill } from './fill.ts';
 import { styleOf } from './wording.ts';
@@ -44,12 +46,14 @@ export const IRAB_TEMPLATES: Record<string, readonly string[]> = {
   no_text: [],
   more: ['text'],
   in_place: ['position'],
-  murab: ['role', 'state', 'sign', 'niyaba'],
+  murab: ['role', 'state', 'gov', 'sign', 'niyaba'],
   sign: ['state_noun', 'sign', 'sign_kind', 'reason'],
-  mabni: ['bina', 'place', 'role'],
-  mabni_bare: ['bina', 'role'],
-  particle: ['label', 'bina'],
-  verb: ['class', 'voice', 'bina', 'state', 'sign'],
+  mabni: ['bina', 'bina_reason', 'place', 'role'],
+  mabni_bare: ['bina', 'bina_reason', 'role'],
+  particle: ['label', 'bina', 'bina_reason'],
+  verb: ['class', 'voice', 'bina', 'bina_reason', 'state', 'gov', 'sign'],
+  gov_word: ['word'],
+  gov_named: ['label'],
   implicit: ['class', 'kind', 'necessity'],
   inner: ['role'],
   hidden: ['role', 'necessity', 'text'],
@@ -187,6 +191,46 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
     return out;
   };
 
+  /** The listed particle for a leaf, by its letters and the class or role the learner gave it. */
+  const particleFor = (n: Node, role: TermId | null | undefined) =>
+    n.kind === 'leaf' ? particleOf(stripMarks(wordText(n)), n.wordClass, role) : undefined;
+
+  /** «بـ«مِنْ»», or «بالباء» for a one-letter particle that the books name. */
+  const governedBy = (id: Id) => {
+    const f = facts.get(id);
+    if (!f) return undefined;
+    const listed = f.kind === 'word' ? particleFor(f.node, f.edge?.role) : undefined;
+    return listed?.name
+      ? s.t('gov_named', { label: listed.name })
+      : s.t('gov_word', { word: listed?.cite ?? quoted(id) });
+  };
+
+  /**
+   * What governs a word, where the analysis shows it: a governor the learner drew (rel/amil: a
+   * word, or an abstract one as in «مرفوع بالابتداء»); the حرف جر of a مجرور; the جازم or ناصب
+   * beside a مضارع whose jazm or naṣb is recorded. Nothing is computed beyond that (gap G5).
+   */
+  const governorOf = (w: WordFacts, state: string | undefined): string | undefined => {
+    const g = w.governor;
+    if (g)
+      return 'abstract' in g
+        ? s.t('gov_named', { label: termLabel(g.abstract) })
+        : governedBy(g.node);
+    if (w.carried?.role === 'role/majrur') {
+      const of = facts.get(w.carried.node.id)?.of;
+      const jarr = of ? facts.get(of) : undefined;
+      return jarr?.kind === 'word' && jarr.edge?.role === 'role/harf_jarr'
+        ? governedBy(jarr.id)
+        : undefined;
+    }
+    const wanted =
+      state === 'jazm' ? 'role/harf_jazim' : state === 'nasb' ? 'role/harf_nasib' : undefined;
+    if (!wanted || rootClass(w.node.wordClass) !== 'fiil') return undefined;
+    const parent = view.parentOf.get(w.id)?.parent;
+    const beside = parent ? view.children(parent).find((k) => k.role === wanted) : undefined;
+    return beside ? governedBy(beside.node.id) : undefined;
+  };
+
   /** Is the word settled as built or declined? Unknown when nothing says. */
   const declension = (n: WordFacts['node']): 'mabni' | 'murab' | undefined => {
     const a = n.attrs ?? {};
@@ -206,6 +250,8 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
     const root = rootClass(n.wordClass);
     const classSaid = s.label(n.wordClass);
     const bina = attrLabel('attr/bina_marker', a['attr/bina_marker']);
+    const binaReason = bina ? attrLabel('attr/bina_reason', a['attr/bina_reason']) : undefined;
+    const particle = n.kind === 'leaf' ? particleFor(n, c?.role) : undefined;
     const state = str('attr/inflection_state');
     const stateWord = state ? s.word('state', state) : undefined;
     const sign =
@@ -236,7 +282,14 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
     if (root === 'harf') {
       // A particle: its role names it («حرف جر»), else its class.
       if (n.kind === 'leaf')
-        parts.push(s.t('particle', { label: role || classSaid || undefined, bina }));
+        parts.push(
+          s.t('particle', {
+            // A listed particle has the books' formula («حرف نفي وقلب وجزم»).
+            label: particle?.irab ? `${particle.irab}${quals(c)}` : role || classSaid || undefined,
+            bina,
+            bina_reason: binaReason,
+          }),
+        );
       else if (role && role !== classSaid) parts.push(role);
     } else if (root === 'fiil') {
       if (n.kind === 'leaf')
@@ -245,7 +298,9 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
             class: classSaid,
             voice: str('attr/voice') === 'majhul' ? valueSaid('attr/voice', 'majhul') : undefined,
             bina,
+            bina_reason: binaReason,
             state: stateWord,
+            gov: stateWord ? governorOf(w, state) : undefined,
             sign,
           }),
         );
@@ -275,10 +330,11 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
             isPlace(w.position) && !attach
               ? s.t('mabni', {
                   bina,
+                  bina_reason: binaReason,
                   place: inPlace(w.position),
                   role: s.form(c.role, 'in_place') ?? phrase,
                 })
-              : s.t('mabni_bare', { bina, role: phrase }),
+              : s.t('mabni_bare', { bina, bina_reason: binaReason, role: phrase }),
           );
         else
           parts.push(
@@ -286,6 +342,8 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
               role: phrase,
               // «اسم مجرور» already says its state.
               state: stateWord && !phrase.endsWith(stateWord) ? stateWord : undefined,
+              // A مجرور names its حرف جر from the tree; any other governor needs the state said.
+              gov: stateWord || c.role === 'role/majrur' ? governorOf(w, state) : undefined,
               sign,
               niyaba: valueSaid('attr/niyaba', a['attr/niyaba']),
             }),

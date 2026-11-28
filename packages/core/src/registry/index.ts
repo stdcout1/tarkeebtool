@@ -162,6 +162,24 @@ export interface Projection {
   terms?: Record<string, Record<string, string | null>>;
 }
 
+/**
+ * A particle the generated iʿrāb can name in full (registry `particles.yaml`). It words a choice
+ * the learner made; it never classifies a word.
+ */
+export interface Particle {
+  /** The particle without diacritics. */
+  form: string;
+  /** Its citation form («مِنْ»). */
+  cite: string;
+  /** A one-letter particle's name («الباء»): «مجرور بالباء». */
+  name?: string;
+  class?: TermId;
+  role?: TermId;
+  /** The books' formula for it («حرف نفي وقلب وجزم»). */
+  irab?: string;
+  source?: TermId;
+}
+
 interface Compiled {
   name: string;
   version: string;
@@ -184,6 +202,7 @@ interface Compiled {
   qualifiers: Qualifier[];
   predicates: TermBase[];
   projections: Projection[];
+  particles: Particle[];
 }
 
 export const registry = compiled as unknown as Compiled;
@@ -220,6 +239,25 @@ export const abstractGovernorOf = (id: TermId) => abstractMap.get(id);
 export const schoolOf = (id: TermId) => schoolMap.get(id);
 export const categoryOf = (id: TermId) => catMap.get(id);
 export const projectionOf = (id: TermId) => registry.projections.find((p) => p.id === id);
+
+const particleMap = new Map<string, Particle[]>();
+for (const p of registry.particles) {
+  const list = particleMap.get(p.form);
+  if (list) list.push(p);
+  else particleMap.set(p.form, [p]);
+}
+/**
+ * The listed particle for a word, by its letters without marks and by the class or role the
+ * learner gave it. Undefined when the learner has not made that choice.
+ */
+export const particleOf = (
+  form: string,
+  wordClass: TermId | null | undefined,
+  role: TermId | null | undefined,
+): Particle | undefined =>
+  particleMap
+    .get(form)
+    ?.find((p) => (!!wordClass && p.class === wordClass) || (!!role && p.role === role));
 
 /** Every registry ID with its kind, for integrity check I1. */
 export const termKinds: ReadonlyMap<TermId, string> = new Map([

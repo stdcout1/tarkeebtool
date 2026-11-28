@@ -58,6 +58,8 @@ export interface WordFacts extends NodeFacts {
   inside: Id | undefined;
   /** The hidden pronouns inside this word, in reading order. */
   hidden: Id[];
+  /** A drawn, active governor (rel/amil): a word of this view, or an abstract one (الابتداء). */
+  governor: { node: Id } | { abstract: TermId } | undefined;
 }
 
 export interface GroupFacts extends NodeFacts {
@@ -92,7 +94,17 @@ export function analysisFacts(view: View): Facts {
   // on the elided word, whichever way it was drawn.
   const relations = new Map<Id, RelationFact[]>();
   const attach = new Map<Id, { to: Id | undefined }>();
+  const governors = new Map<Id, { node: Id } | { abstract: TermId }>();
   for (const rel of view.relations) {
+    if (rel.type === 'rel/amil') {
+      const active = !rel.attrs?.status || rel.attrs.status === 'active';
+      if (active && 'node' in rel.to && !governors.has(rel.to.node)) {
+        if ('abstract' in rel.from) governors.set(rel.to.node, { abstract: rel.from.abstract });
+        else if ('node' in rel.from && doc.nodes[rel.from.node])
+          governors.set(rel.to.node, { node: rel.from.node });
+      }
+      continue; // said on the governed word, not as a relation of the governor
+    }
     if (!('node' in rel.from)) continue;
     const toNode = 'node' in rel.to && doc.nodes[rel.to.node] ? rel.to.node : undefined;
     if (rel.type === 'rel/taalluq' && !attach.has(rel.from.node))
@@ -144,6 +156,7 @@ export function analysisFacts(view: View): Facts {
         relations: relations.get(n.id) ?? [],
         inside: undefined,
         hidden: [],
+        governor: governors.get(n.id),
       });
       return at;
     }

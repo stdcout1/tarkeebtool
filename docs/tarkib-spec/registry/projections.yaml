@@ -30,16 +30,23 @@ projections:
       in_place: "في محل {position}"
       # al-Jadwal 1:1 «مضاف إليه مجرور وعلامة الجر الكسرة»; 2:2 «…الضمة المقدّرة على الألف منع من
       # ظهورها التعذّر»; 1:2 «…الياء لأنه ملحق بجمع المذكر السالم».
-      murab: "{role}[ {state}][ {sign}][ لأنه {niyaba}]"
+      murab: "{role}[ {state}][ {gov}][ {sign}][ لأنه {niyaba}]"
       sign: "وعلامة {state_noun} {sign}[ {sign_kind}][ منع من ظهورها {reason}]"
       # al-Jadwal 1:5 «ضمير بارز منفصل مبني على الفتح في محل نصب مفعول به مقدّم».
-      mabni: "[{bina} ]{place} {role}"
-      mabni_bare: "[{bina} ]{role}"
+      mabni: "[{bina}[ {bina_reason}] ]{place} {role}"
+      mabni_bare: "[{bina}[ {bina_reason}] ]{role}"
       # al-Naḥw al-Wāḍiḥ «لم: حرف نفي وجزم مبني على السكون»; al-Mujtabā 1:5 «حرف خطاب لا محل له من
       # الإعراب». The tail comes with a recorded bināʾ, i.e. when the learner works at that detail.
-      particle: "{label}[ {bina} لا محل له من الإعراب]"
+      particle: "{label}[ {bina}[ {bina_reason}] لا محل له من الإعراب]"
       # al-Jadwal 2:3 «فعل ماض مبني على السكون»; 1:5 «فعل مضارع مرفوع»; 2:4 «فعل ماض مبني للمجهول».
-      verb: "{class}[ {voice}][ {bina}][ {state}][ {sign}]"
+      # Darwish 1:7 «فعل ماض مبني على السكون لاتصاله بضمير رفع متحرك»; al-Naḥw al-Wāḍiḥ «فعل مضارع
+      # مجزوم بلم وعلامة جزمه حذف الواو».
+      verb: "{class}[ {voice}][ {bina}[ {bina_reason}]][ {state}[ {gov}]][ {sign}]"
+      # What governs the word, where the analysis shows it: the حرف جر of a مجرور, the جازم or ناصب
+      # beside a مضارع, or a governor the learner drew (rel/amil: «مرفوع بالابتداء»).
+      gov_word: "بـ«{word}»"
+      # A named governor: «بالابتداء», «بالباء».
+      gov_named: "ب{label}"
       implicit: "[{class} ]{kind}[ {necessity}]"
       inner: "وهو {role}"
       # al-Jadwal 1:5 «والفاعل ضمير مستتر وجوبا تقديره نحن».

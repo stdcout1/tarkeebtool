@@ -137,6 +137,17 @@ export interface Projection {
   terms?: Record<string, Record<string, string | null>>;
 }
 
+/** A particle the generated i'rab can name in full: `registry/particles.yaml`. */
+export interface Particle {
+  form: string;
+  cite: string;
+  name?: string;
+  class?: TermId;
+  role?: TermId;
+  irab?: string;
+  source?: TermId;
+}
+
 export interface RegistryIndexes {
   /** role -> constructions offering it as a slot */
   roleParents: Record<TermId, TermId[]>;
@@ -159,5 +170,6 @@ export interface CompiledRegistry {
   facets: Facet[];
   classes: WordClass[];
   projections: Projection[];
+  particles: Particle[];
   indexes: RegistryIndexes;
 }

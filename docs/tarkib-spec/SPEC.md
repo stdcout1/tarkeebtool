@@ -18,7 +18,7 @@ Nov 25, 2026 · @chungus
 
 ### The recommended design
 
-A multi-layer annotation graph (Section 10). It holds the source text; stand-off segments down to single letters; leaf, implicit, composition and choice nodes; roles on edges; a typed relation layer for government, linking pronouns and similar ties; and readings that select consistent alternatives. A declarative YAML registry (112 roles, 38 constructions, 13 relations, 27 attributes, 7 facets) compiles to versioned JSON and TypeScript types and drives every menu, note and label. Edits are operations with inverses, and incomplete structures keep holes, so analyses can be built bottom-up, top-down or both. The renderer uses its own bottom-up layout with four extra drawing primitives (gapped brackets, relation arcs, ghost implicit nodes, choice markers) and HarfBuzz shaping, so Arabic letters stay joined across colour changes.
+A multi-layer annotation graph (Section 10). It holds the source text; stand-off segments down to single letters; leaf, implicit, composition and choice nodes; roles on edges; a typed relation layer for government, linking pronouns and similar ties; and readings that select consistent alternatives. A declarative YAML registry (112 roles, 38 constructions, 13 relations, 28 attributes, 7 facets) compiles to versioned JSON and TypeScript types and drives every menu, note and label. Edits are operations with inverses, and incomplete structures keep holes, so analyses can be built bottom-up, top-down or both. The renderer uses its own bottom-up layout with four extra drawing primitives (gapped brackets, relation arcs, ghost implicit nodes, choice markers) and HarfBuzz shaping, so Arabic letters stay joined across colour changes.
 
 **MVP:** phases 0–3 of Section 17. The full data model ships in phase 0, so later phases add interface, not migrations.
 
@@ -310,7 +310,7 @@ Tarkīb joins a dependent to the word it describes, and the group takes that wor
 
 ## 6. Attributes and relations
 
-The registry has **27 attributes** and **13 relation types**. The key rule is that the case a word *carries* (on the leaf), the case its role *demands* (on the edge) and the *sign* that shows it are three separate attributes. Traditional iʿrāb depends on them diverging. Full data: `registry/attributes.yaml`, `registry/relations.yaml`.
+The registry has **28 attributes** and **13 relation types**. The key rule is that the case a word *carries* (on the leaf), the case its role *demands* (on the edge) and the *sign* that shows it are three separate attributes. Traditional iʿrāb depends on them diverging. Full data: `registry/attributes.yaml`, `registry/relations.yaml`.
 
 ### Attributes
 
@@ -548,7 +548,11 @@ Classical iʿrāb labels words, not groups. The projection (`packages/core/src/p
 
 The groupings that only the tarkīb tradition names (قول, نداء, مفسَّر, ذو الحال) are not said; the مقولة is «مقول القول» (gap G36). A class is stated where the books state it («ضمير متصل», «ظرف زمان», a verb's tense) and left out for an ordinary noun. The projection is a rendering of the user's analysis, not a new one. The wording is data: `registry/projections.yaml` holds the templates and the tables of connecting words, and the code only chooses which template applies (gap G20). Cited lines from the books are checked in `packages/core/test/corpus/`.
 
-Not said yet: the reason for a bināʾ («لاتصاله بضمير رفع متحرك»), a particle's meaning and effect («حرف نفي وجزم وقلب»), and the governor («مجرور بـ«من»», «مرفوع بالابتداء»); see gap G5.
+8. **A reason for the bināʾ** follows it when recorded (`attr/bina_reason`, an open list): `فعل ماض مبني على السكون لاتصاله بضمير رفع متحرك`.
+9. **A listed particle has the books' formula.** `registry/particles.yaml` gives a particle its citation form and, where the books have one, its formula: `لَمْ: حرف نفي وقلب وجزم.` The entry applies only under the class or role the learner gave the word, so the list words a choice and never makes one (إنْ as a حرف شرط, not إنّ).
+10. **A governor is said where the analysis shows it, and nowhere else**: the حرف جر of a مجرور, in its citation form or by the letter's name (`اسم مجرور بـ«مِنْ»`, `اسم مجرور بالباء`); the جازم or ناصب beside a مضارع whose jazm or naṣb is recorded (`فعل مضارع مجزوم بـ«لَمْ» وعلامة الجزم السكون الظاهر`); a governor the learner drew with `rel/amil`, a word or an abstract one (`مبتدأ مرفوع بالابتداء`), unless it is marked cancelled or suspended. Default governors are still not computed (gap G5).
+
+Not said yet: that a جواب is joined by the فاء («مقترنة بالفاء»), and «مجرور بالإضافة» for a مضاف إليه.
 
 ### 10.6 Projecting to a tarkīb narrative
 
@@ -708,12 +712,13 @@ The registry is **authored as YAML, compiled to versioned JSON, and never edited
 | `constructions.yaml` | Constructions, content models, heads, facet defaults; presets | 38 + 8 presets |
 | `categories.yaml` | Filler categories (مفرد، جملة، شبه جملة…) and class defaults | 7 |
 | `word_classes.yaml` | Word classes with QAC tags; lexical groups | 79 + 9 |
-| `attributes.yaml` | Attributes and value lists | 27 |
+| `attributes.yaml` | Attributes and value lists | 28 |
 | `relations.yaml` | Relation types; abstract governors | 13 + 4 |
 | `facets.yaml` | Classification facets, with authority-tagged values | 7 |
 | `qualifiers.yaml` | Edge qualifiers | 40 |
 | `predicates.yaml` | Condition vocabulary; content-model grammar | 20 predicates |
 | `projections.yaml` | Analysis-to-text projections (iʿrāb, tarkīb narrative), each with its wording: slot templates (`{slot}`; a part in `[…]` is kept only when every slot in it has a value), tables of connecting words, and per-projection label overrides | 3 (one blocked on the Urdu source) |
+| `particles.yaml` | Particles the iʿrāb names in full: citation form, letter name, the books' formula; matched by letters and by the learner's own class or role | 14 |
 
 Every term carries an Arabic label, alternative labels (optionally tagged by school), an English gloss, a status (core / extended / draft), sources, and a `verify` flag when it rests on general knowledge rather than a checked source.
 

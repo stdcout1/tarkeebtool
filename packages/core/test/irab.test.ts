@@ -104,6 +104,75 @@ describe("word-by-word i'rab (spec §10.5)", () => {
     );
   });
 
+  it('a recorded reason follows the bināʾ', () => {
+    expect(
+      ex01With(0, { 'attr/bina_marker': 'sukun', 'attr/bina_reason': 'damir_raf_mutaharrik' }),
+    ).toBe('قَرَأَ: فعل ماض مبني على السكون لاتصاله بضمير رفع متحرك.');
+    // Open list: the learner's own reason is said as written; without a bināʾ it is not said.
+    expect(ex01With(0, { 'attr/bina_reason': 'لسبب آخر' })).toBe(
+      'قَرَأَ: فعل ماض مبني على الفتح لسبب آخر.',
+    );
+    expect(
+      ex01With(0, { 'attr/bina_marker': undefined, 'attr/bina_reason': 'damir_raf_mutaharrik' }),
+    ).toBe('قَرَأَ: فعل ماض.');
+  });
+
+  it('a listed particle has the books’ formula, only under the class or role the learner gave', () => {
+    const ex08 = text('ex08');
+    expect(ex08).toContain('لَمْ: حرف نفي وقلب وجزم.');
+    expect(ex08).toContain('إِنْ: حرف شرط جازم.');
+    // إنّ has the same letters as إنْ but is a حرف ناسخ here: it keeps its role's label.
+    expect(ex08).toContain('إِنَّ: حرف ناسخ.');
+    // An unlisted particle is named by its role.
+    expect(text('ex03')).toContain('لَوْ: أداة شرط.');
+  });
+
+  it('a مجرور names its حرف جر: in citation form, or by the letter’s name', () => {
+    expect(text('ex04')).toContain('الْبَيْتِ: اسم مجرور بـ«مِنْ».');
+    expect(text('ex06')).toContain('اسْمِ: اسم مجرور بالباء، وهو مضاف.');
+    // A built word after a preposition keeps «في محل جر بحرف الجر».
+    expect(text('ex08')).toContain('هَا: ضمير متصل، في محل جر بحرف الجر.');
+  });
+
+  it('a مضارع’s recorded jazm names the جازم beside it; a drawn governor is said with the state', () => {
+    const doc = loadExample('ex08');
+    const view = makeView(doc);
+    const lam = Object.values(doc.nodes).find(
+      (n) => n.kind === 'leaf' && n.wordClass === 'class/harf_jazim',
+    );
+    const group = lam ? view.parentOf.get(lam.id)?.parent : undefined;
+    const verb = group ? view.children(group).find((k) => k.role === 'role/fiil')?.node : undefined;
+    if (verb?.kind !== 'leaf') throw new Error('no verb beside لم');
+    expect(irab(doc).find((l) => l.nodeId === verb.id)?.text).toBe('يَنْبُتْ: فعل مضارع.');
+    verb.attrs = {
+      ...verb.attrs,
+      'attr/inflection_state': 'jazm',
+      'attr/irab_sign': 'sukun',
+      'attr/inflection_kind': 'zahir',
+    };
+    expect(irab(doc).find((l) => l.nodeId === verb.id)?.text).toBe(
+      'يَنْبُتْ: فعل مضارع مجزوم بـ«لَمْ» وعلامة الجزم السكون الظاهر.',
+    );
+
+    // rel/amil from the abstract governor الابتداء to ex02's مبتدأ.
+    const ex02 = loadExample('ex02');
+    const zayd = analysisFacts(makeView(ex02)).words[0];
+    if (!zayd) throw new Error('no word');
+    ex02.relations = {
+      ...ex02.relations,
+      amil1: {
+        id: 'amil1',
+        type: 'rel/amil',
+        from: { abstract: 'abstract/ibtida' },
+        to: { node: zayd.id },
+      },
+    };
+    expect(irab(ex02)[0]?.text).toBe('زَيْدٌ: مبتدأ مرفوع بالابتداء وعلامة الرفع الضمة.');
+    // A cancelled governor (إلغاء) is not said.
+    (ex02.relations.amil1 as { attrs?: Record<string, string> }).attrs = { status: 'ilgha' };
+    expect(irab(ex02)[0]?.text).toBe('زَيْدٌ: مبتدأ مرفوع وعلامة الرفع الضمة.');
+  });
+
   it('a follower names what it follows; what is followed is not said of the word', () => {
     expect(text('ex06')).toContain('الرَّحْمَنِ: نعت أول لـ«اللَّهِ».');
     expect(text('ex04')).toContain('إِسْمَاعِيلُ: معطوف على «إِبْرَاهِيمُ».');

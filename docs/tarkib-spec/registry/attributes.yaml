@@ -71,6 +71,18 @@ attributes:
       - {id: ma_yurfa_bih, ar: مبني على ما يرفع به}
       - {id: ma_yunsab_bih, ar: مبني على ما ينصب به}
       - {id: fath_juzayn, ar: مبني على فتح الجزأين}
+  - id: attr/bina_reason
+    ar: سبب البناء أو التحريك
+    en: why the word is built on this ending, or why its ending is vowelled
+    on: leaf
+    open: true
+    note: "Said after the bināʾ in the i'rab («مبني على السكون لاتصاله بضمير رفع متحرك»). Open: a learner may record another reason."
+    values:
+      - {id: damir_raf_mutaharrik, ar: لاتصاله بضمير رفع متحرك, note: "the past before تُ، نا، نَ (Darwish 1:7)"}
+      - {id: waw_jamaa, ar: لاتصاله بواو الجماعة}
+      - {id: nun_niswa, ar: لاتصاله بنون النسوة}
+      - {id: nun_tawkid, ar: لاتصاله بنون التوكيد}
+      - {id: iltiqa_sakinayn, ar: وحُرِّك لالتقاء الساكنين, note: "a ending on sukūn vowelled before a silent letter: مِنَ البيت"}
   - id: attr/position
     ar: المحل / الموقع الإعرابي
     en: case or mood position demanded by the role

@@ -4905,6 +4905,38 @@
    ]
   },
   {
+   "id": "attr/bina_reason",
+   "ar": "سبب البناء أو التحريك",
+   "en": "why the word is built on this ending, or why its ending is vowelled",
+   "on": "leaf",
+   "open": true,
+   "note": "Said after the bināʾ in the i'rab («مبني على السكون لاتصاله بضمير رفع متحرك»). Open: a learner may record another reason.",
+   "values": [
+    {
+     "id": "damir_raf_mutaharrik",
+     "ar": "لاتصاله بضمير رفع متحرك",
+     "note": "the past before تُ، نا، نَ (Darwish 1:7)"
+    },
+    {
+     "id": "waw_jamaa",
+     "ar": "لاتصاله بواو الجماعة"
+    },
+    {
+     "id": "nun_niswa",
+     "ar": "لاتصاله بنون النسوة"
+    },
+    {
+     "id": "nun_tawkid",
+     "ar": "لاتصاله بنون التوكيد"
+    },
+    {
+     "id": "iltiqa_sakinayn",
+     "ar": "وحُرِّك لالتقاء الساكنين",
+     "note": "a ending on sukūn vowelled before a silent letter: مِنَ البيت"
+    }
+   ]
+  },
+  {
    "id": "attr/position",
    "ar": "المحل / الموقع الإعرابي",
    "en": "case or mood position demanded by the role",
@@ -6402,12 +6434,14 @@
     "no_text": "∅",
     "more": "{text} …",
     "in_place": "في محل {position}",
-    "murab": "{role}[ {state}][ {sign}][ لأنه {niyaba}]",
+    "murab": "{role}[ {state}][ {gov}][ {sign}][ لأنه {niyaba}]",
     "sign": "وعلامة {state_noun} {sign}[ {sign_kind}][ منع من ظهورها {reason}]",
-    "mabni": "[{bina} ]{place} {role}",
-    "mabni_bare": "[{bina} ]{role}",
-    "particle": "{label}[ {bina} لا محل له من الإعراب]",
-    "verb": "{class}[ {voice}][ {bina}][ {state}][ {sign}]",
+    "mabni": "[{bina}[ {bina_reason}] ]{place} {role}",
+    "mabni_bare": "[{bina}[ {bina_reason}] ]{role}",
+    "particle": "{label}[ {bina}[ {bina_reason}] لا محل له من الإعراب]",
+    "verb": "{class}[ {voice}][ {bina}[ {bina_reason}]][ {state}[ {gov}]][ {sign}]",
+    "gov_word": "بـ«{word}»",
+    "gov_named": "ب{label}",
     "implicit": "[{class} ]{kind}[ {necessity}]",
     "inner": "وهو {role}",
     "hidden": "و{role} ضمير مستتر[ {necessity}] تقديره «{text}»",
@@ -7067,6 +7101,106 @@
    "ar": "ترکیب (اردو)",
    "status": "blocked",
    "note": "Needs the Urdu original of Hall-e-Tarkeeb for its wording (gap G32)."
+  }
+ ],
+ "particles": [
+  {
+   "form": "من",
+   "cite": "مِنْ",
+   "class": "class/harf_jarr",
+   "role": "role/harf_jarr"
+  },
+  {
+   "form": "إلى",
+   "cite": "إِلَى",
+   "class": "class/harf_jarr",
+   "role": "role/harf_jarr"
+  },
+  {
+   "form": "عن",
+   "cite": "عَنْ",
+   "class": "class/harf_jarr",
+   "role": "role/harf_jarr"
+  },
+  {
+   "form": "على",
+   "cite": "عَلَى",
+   "class": "class/harf_jarr",
+   "role": "role/harf_jarr"
+  },
+  {
+   "form": "في",
+   "cite": "فِي",
+   "class": "class/harf_jarr",
+   "role": "role/harf_jarr"
+  },
+  {
+   "form": "ب",
+   "cite": "بِ",
+   "name": "الباء",
+   "class": "class/harf_jarr",
+   "role": "role/harf_jarr"
+  },
+  {
+   "form": "ل",
+   "cite": "لِ",
+   "name": "اللام",
+   "class": "class/harf_jarr",
+   "role": "role/harf_jarr"
+  },
+  {
+   "form": "ك",
+   "cite": "كَ",
+   "name": "الكاف",
+   "class": "class/harf_jarr",
+   "role": "role/harf_jarr"
+  },
+  {
+   "form": "حتى",
+   "cite": "حَتَّى",
+   "class": "class/harf_jarr",
+   "role": "role/harf_jarr"
+  },
+  {
+   "form": "لم",
+   "cite": "لَمْ",
+   "class": "class/harf_jazim",
+   "role": "role/harf_jazim",
+   "irab": "حرف نفي وقلب وجزم",
+   "source": "src/jadwal"
+  },
+  {
+   "form": "لن",
+   "cite": "لَنْ",
+   "class": "class/harf_nasib",
+   "role": "role/harf_nasib",
+   "irab": "حرف نفي ونصب",
+   "source": "src/jadwal"
+  },
+  {
+   "form": "إن",
+   "cite": "إِنْ",
+   "class": "class/harf_shart",
+   "role": "role/adat_shart",
+   "irab": "حرف شرط جازم",
+   "source": "src/jadwal"
+  },
+  {
+   "form": "سوف",
+   "cite": "سَوْفَ",
+   "class": "class/harf_istiqbal",
+   "role": "role/harf_istiqbal",
+   "irab": "حرف استقبال",
+   "source": "src/mughni"
+  },
+  {
+   "form": "س",
+   "cite": "سَ",
+   "name": "السين",
+   "class": "class/harf_istiqbal",
+   "role": "role/harf_istiqbal",
+   "irab": "حرف استقبال",
+   "source": "src/mughni"
   }
  ]
 }

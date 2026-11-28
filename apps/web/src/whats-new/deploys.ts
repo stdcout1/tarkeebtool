@@ -31,6 +31,14 @@ export const DEPLOYS: readonly Deploy[] = [
     title: "Clearer i'rab and tarkib text",
     changes: [
       {
+        kind: 'added',
+        text: "The i'rab names the preposition behind a مجرور (اسم مجرور بـ«مِنْ», or بالباء) and gives common particles their full description, for example لم: حرف نفي وقلب وجزم.",
+      },
+      {
+        kind: 'added',
+        text: "In the Inspector you can record why a word is built on its ending (سبب البناء), for example لاتصاله بضمير رفع متحرك, and the i'rab says it. A مضارع with a recorded jazm or naṣb names the particle that caused it.",
+      },
+      {
         kind: 'improved',
         text: "The i'rab now reads like the i'rab books. A hidden pronoun is said with its verb (والفاعل ضمير مستتر جوازا تقديره «هو»), a نعت or معطوف names what it follows, and a جار ومجرور says what it is attached to, even when that word is omitted.",
       },

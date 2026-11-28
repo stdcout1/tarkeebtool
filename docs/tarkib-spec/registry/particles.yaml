@@ -1,0 +1,34 @@
+# Particles the generated i'rab can name in full: a citation form (for «مجرور بـ«مِنْ»») and the
+# formula the i'rab books give the particle («حرف نفي وقلب وجزم»).
+#
+# A word is matched by its letters without marks AND by the class or role the learner gave it,
+# so the list never classifies a word: it only words a choice the learner already made. A
+# particle that is not listed is named by its role or class, as before.
+#
+# Fields
+#   form    the particle without diacritics, as `stripMarks` leaves it
+#   cite    its citation form, vowelled
+#   name    for a one-letter particle, the letter's name: the books say «مجرور بالباء», not «بـ«بِ»»
+#   class   the word class the learner must have given it (or)
+#   role    the role the learner must have given it
+#   irab    the formula; omit it to keep the role's own label
+#   source  where the formula was read
+particles:
+  # حروف الجر. «اللام حرف جر» (al-Naḥw al-Wāḍiḥ); the citation forms are the dictionary's.
+  - {form: من, cite: مِنْ, class: class/harf_jarr, role: role/harf_jarr}
+  - {form: إلى, cite: إِلَى, class: class/harf_jarr, role: role/harf_jarr}
+  - {form: عن, cite: عَنْ, class: class/harf_jarr, role: role/harf_jarr}
+  - {form: على, cite: عَلَى, class: class/harf_jarr, role: role/harf_jarr}
+  - {form: في, cite: فِي, class: class/harf_jarr, role: role/harf_jarr}
+  - {form: ب, cite: بِ, name: الباء, class: class/harf_jarr, role: role/harf_jarr}
+  - {form: ل, cite: لِ, name: اللام, class: class/harf_jarr, role: role/harf_jarr}
+  - {form: ك, cite: كَ, name: الكاف, class: class/harf_jarr, role: role/harf_jarr}
+  - {form: حتى, cite: حَتَّى, class: class/harf_jarr, role: role/harf_jarr}
+  # al-Jadwal 2:24: «(لم) حرف نفي وقلب وجزم … (لن) حرف نفي ونصب».
+  - {form: لم, cite: لَمْ, class: class/harf_jazim, role: role/harf_jazim, irab: حرف نفي وقلب وجزم, source: src/jadwal}
+  - {form: لن, cite: لَنْ, class: class/harf_nasib, role: role/harf_nasib, irab: حرف نفي ونصب, source: src/jadwal}
+  # al-Jadwal 2:23: «(إن) حرف شرط جازم».
+  - {form: إن, cite: إِنْ, class: class/harf_shart, role: role/adat_shart, irab: حرف شرط جازم, source: src/jadwal}
+  # Ibn Hishām, Mughnī ch. 6: «قولهم في السين وسوف حرف تنفيس والأحسن حرف استقبال».
+  - {form: سوف, cite: سَوْفَ, class: class/harf_istiqbal, role: role/harf_istiqbal, irab: حرف استقبال, source: src/mughni}
+  - {form: س, cite: سَ, name: السين, class: class/harf_istiqbal, role: role/harf_istiqbal, irab: حرف استقبال, source: src/mughni}
