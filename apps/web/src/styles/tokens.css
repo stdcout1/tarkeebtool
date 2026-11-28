@@ -173,6 +173,20 @@
   --size-menu-row: 56px; /* a row of the ⋯ menu */
   --width-progress-sm: 88px; /* the card header's status bar */
   --ring-gap: 3px; /* Next, complete: a gap in the bar's colour, then the ink ring */
+  /* The bottom sheet (docs/HANDOFF-mobile.md §4a–4g; phase 4) */
+  --size-sheet-max: 780px; /* a phone's height minus the bar; its height is its content's */
+  --sheet-word-room: 160px; /* a menu's sheet leaves this under the bar for the word it is about */
+  --width-sheet-side: 360px; /* on its side: docked beside the rail */
+  --size-sheet-grip: 24px; /* the drag zone the handle sits in */
+  --size-grip-w: 36px;
+  --size-grip-h: 4px;
+  --shadow-sheet: 0 -8px 24px rgba(42, 26, 11, 0.18), 0 -1px 2px rgba(42, 26, 11, 0.08);
+  --shadow-sheet-side: -8px 0 24px rgba(42, 26, 11, 0.18), -1px 0 2px rgba(42, 26, 11, 0.08);
+  --sheet-scrim: rgba(42, 26, 11, 0.32); /* behind a modal sheet (⋯) */
+  --size-type-option-compact: 80px; /* the type step's buttons in the sheet */
+  --size-split-key-w: 64px; /* one letter key in the split sheet */
+  --size-split-key-h: 72px;
+  --lift-scale: 1.04; /* a word lifted by press and hold (mobile §5 row 48) */
 
   /* The diagram at phone width (docs/HANDOFF-mobile.md §3c; core GEOMETRY.compact) */
   --size-tile-compact: 64px;

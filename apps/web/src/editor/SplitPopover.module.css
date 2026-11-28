@@ -199,3 +199,55 @@
   display: flex;
   gap: var(--space-sm);
 }
+
+/* ---------- in a phone's sheet (docs/HANDOFF-mobile.md §4d, frame C) ---------- */
+
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.sheetBody:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* One 64 × 72 key per letter (Amiri 32), wrapping, in reading order. */
+.keysSheet {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.keysSheet .key {
+  width: var(--size-split-key-w);
+  height: var(--size-split-key-h);
+  border-radius: var(--radius-chip);
+  font: var(--ar-sentence-compact);
+}
+
+/* Selected: a 2.5 px ink edge on gold-100. */
+.keysSheet .on {
+  border-width: var(--border-selected);
+  background: var(--fill-subtle);
+  color: var(--text-ink);
+}
+
+.keysSheet .handleStart,
+.keysSheet .handleEnd {
+  display: none;
+}
+
+.sheetBody > .selected {
+  align-self: center;
+}
+
+.sheetActions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.sheetActions > * {
+  flex: 1 1 0;
+  min-height: var(--size-input);
+}

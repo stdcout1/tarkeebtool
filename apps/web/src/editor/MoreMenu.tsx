@@ -1,14 +1,15 @@
-import { G } from '@tarkeeb/core';
 import { type ComponentProps, type ReactNode, useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { useRail } from '../ui/breakpoints.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
-import { Popover } from '../ui/Popover.tsx';
+import { Sheet, SheetHead } from '../ui/Sheet.tsx';
 import { SettingsPanel } from './CornerControls.tsx';
 import { EXPORTS, type ExportKind } from './ExportMenu.tsx';
 import { InfoModal } from './InfoModal.tsx';
 import { announce } from './label/runtime.ts';
 import styles from './MoreMenu.module.css';
+import { dismissMenus } from './vimRuntime.ts';
 
 export interface MoreMenuProps {
   notes: { open: boolean; enabled: boolean; why: string; onToggle: () => void };
@@ -30,18 +31,18 @@ const TITLES: Record<Exclude<Page, 'main'>, string> = {
 /**
  * ⋯ in the phone's app bar (docs/HANDOFF-mobile.md §2b.2, frame K): everything that left the bar
  * and the corner. Notes, Inspector, Relations, the reading, Export, Vocab bank, Library, How it
- * works and Settings. A popover dropping from the bar for now; phase 4 moves its content into a
- * sheet. Reading, Export and Settings open as a page of the menu, with Back.
+ * works and Settings. A modal sheet with a scrim (§4a); on its side, docked beside the rail.
+ * Reading, Export and Settings open as a page of the sheet, with Back.
  */
 export function MoreMenu(p: MoreMenuProps) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<Page>('main');
   const [info, setInfo] = useState(false);
   const reduced = useReducedMotion();
-  const menu = usePresence(open, reduced ? 0 : DUR.fast);
+  const rail = useRail();
+  const menu = usePresence(open, reduced ? 0 : DUR.brisk);
   const infoP = usePresence(info, reduced ? 0 : DUR.normal);
   const button = useRef<HTMLButtonElement>(null);
-  const track = useRef<HTMLDivElement>(null);
   // The row a page was opened from: Back puts focus on it again.
   const from = useRef<Page | null>(null);
 
@@ -62,12 +63,6 @@ export function MoreMenu(p: MoreMenuProps) {
     const first = root.querySelector<HTMLElement>('button:not([disabled]), [href]');
     (back || first)?.focus({ preventScroll: true });
   }, []);
-
-  const caretX = (() => {
-    const b = button.current?.getBoundingClientRect();
-    const t = track.current?.getBoundingClientRect();
-    return b && t ? b.left + b.width / 2 - t.left : 0;
-  })();
 
   const n = p.relations.count;
   const current = p.readings.list.find((r) => r.id === p.readings.current);
@@ -152,17 +147,6 @@ export function MoreMenu(p: MoreMenuProps) {
 
   const sub = page !== 'main' && (
     <>
-      <div className={styles.pageHead}>
-        <button
-          type="button"
-          aria-label="Back to the menu"
-          className={`${styles.back} m-state m-press`}
-          onClick={() => go('main')}
-        >
-          <Icon name="back" />
-        </button>
-        <h2 className={styles.caption}>{TITLES[page]}</h2>
-      </div>
       {page === 'readings' && (
         <div role="radiogroup" aria-label="Reading" className={styles.list}>
           {[...p.readings.list, { id: '', label: 'Custom choices' }].map((r) => (
@@ -218,10 +202,10 @@ export function MoreMenu(p: MoreMenuProps) {
         aria-haspopup="dialog"
         aria-expanded={open}
         className={`${styles.trigger} m-state m-press`}
-        // Keep the popover's outside-tap from closing it just before this tap reopens it.
-        onPointerDown={(e) => e.stopPropagation()}
         onClick={() => {
           if (!open) {
+            // One sheet at a time: a menu up over the diagram goes first.
+            dismissMenus();
             from.current = null;
             setPage('main');
           }
@@ -230,23 +214,25 @@ export function MoreMenu(p: MoreMenuProps) {
       >
         <Icon name="more" size={24} />
       </button>
-      <div ref={track} className={styles.track}>
-        {menu.mounted && (
-          <Popover
-            state={menu.state}
-            label={page === 'main' ? 'More' : TITLES[page]}
-            top={G.popoverGap}
-            left={0}
-            caretX={caretX}
-            className={styles.popover}
+      {menu.mounted && (
+        <Sheet
+          modal
+          side={rail}
+          state={menu.state}
+          label={page === 'main' ? 'More' : TITLES[page]}
+          onDismiss={close}
+        >
+          <SheetHead
+            kicker={page === 'main' ? 'More' : TITLES[page]}
+            onBack={page === 'main' ? undefined : () => go('main')}
+            backLabel="Back to the menu"
             onClose={close}
-          >
-            <div ref={focusIn} key={page} className={styles.body}>
-              {page === 'main' ? main : sub}
-            </div>
-          </Popover>
-        )}
-      </div>
+          />
+          <div ref={focusIn} key={page} className={styles.body}>
+            {page === 'main' ? main : sub}
+          </div>
+        </Sheet>
+      )}
       {infoP.mounted && (
         <InfoModal
           state={infoP.state}

@@ -6,12 +6,19 @@ export interface SplitWord {
   segments: { text: string }[];
 }
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
 import { staggerIndex } from '../ui/motion.ts';
 import { Popover } from '../ui/Popover.tsx';
+import { SheetContent } from '../ui/Sheet.tsx';
 import styles from './SplitPopover.module.css';
 
 const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
@@ -41,26 +48,31 @@ const partsFrom = (letters: string[], cuts: number[]) => {
 
 export interface SplitPopoverProps {
   word: SplitWord;
-  top: number;
-  left: number;
-  caretX: number;
+  /** Where the popover sits in the diagram (not in a phone's sheet). */
+  top?: number;
+  left?: number;
+  caretX?: number;
   onSplit: (parts: string[]) => void;
   onClose: () => void;
-  onBottom: (px: number) => void;
+  onBottom?: (px: number) => void;
   /** Presence state: the popover plays its exit after closing (§5d row 20). */
   state?: 'enter' | 'exit';
+  /** In a phone's sheet (docs/HANDOFF-mobile.md §4d, frame C): the letter keys wrap, and Make
+   * part goes straight on to the type step of the word's first part (`onClose` after the cut). */
+  sheet?: boolean;
 }
 
 /** Split a word into parts by hand, letter by letter (Split frame). */
 export function SplitPopover({
   word,
-  top,
-  left,
-  caretX,
+  top = 0,
+  left = 0,
+  caretX = 0,
   onSplit,
   onClose,
   onBottom,
   state = 'enter',
+  sheet = false,
 }: SplitPopoverProps) {
   const letters = useMemo(
     () => [...graphemes.segment(word.text)].map((g) => g.segment),
@@ -72,7 +84,11 @@ export function SplitPopover({
   // Selection is anchor..focus (grapheme indices). Starts on the last letter, the usual suffix.
   const [anchor, setAnchor] = useState(n - 1);
   const [focus, setFocus] = useState(n - 1);
-  const dragging = useRef(false);
+  /** A press on a key: a finger's tap decides on release (tap the first letter, then the last);
+   * moving onto another key makes it a drag across the letters, as a mouse's always is. */
+  const press = useRef<{ from: number; finger: boolean; moved: boolean } | null>(null);
+  /** The learner has tapped a letter (the preselected last letter doesn't count). */
+  const tapped = useRef(false);
   const root = useRef<HTMLDivElement>(null);
 
   const from = Math.min(anchor, focus);
@@ -81,19 +97,70 @@ export function SplitPopover({
   const preview = partsFrom(letters, [...cuts, from, to + 1]);
   const selectedText = letters.slice(from, to + 1).join('');
 
+  // A tap on a key (§4d): the first tap marks one letter; a second on another letter makes the
+  // range; a tap on the one marked letter, or a third tap, starts again.
+  const tap = (i: number) => {
+    const single = anchor === focus;
+    if (!tapped.current || !single || anchor === i) {
+      setAnchor(i);
+      setFocus(i);
+    } else {
+      setAnchor(Math.min(anchor, i));
+      setFocus(Math.max(anchor, i));
+    }
+    tapped.current = true;
+  };
+  const tapRef = useRef(tap);
+  tapRef.current = tap;
+
   useEffect(() => {
     root.current?.focus({ preventScroll: true });
     const up = () => {
-      dragging.current = false;
+      const p = press.current;
+      press.current = null;
+      if (p?.finger && !p.moved) tapRef.current(p.from);
+    };
+    const cancel = () => {
+      press.current = null;
     };
     window.addEventListener('pointerup', up);
-    return () => window.removeEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+    return () => {
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+    };
   }, []);
+
+  const onKeyDownPointer = (e: ReactPointerEvent<HTMLButtonElement>, i: number) => {
+    e.preventDefault();
+    const finger = e.pointerType !== 'mouse';
+    // A finger's pointer is held by the key it landed on: let go of it, so the keys it moves
+    // across hear it (a drag across the letters).
+    if (finger && e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    press.current = { from: i, finger, moved: false };
+    if (!finger) {
+      setAnchor(i);
+      setFocus(i);
+    }
+    root.current?.focus({ preventScroll: true });
+  };
+  const onKeyEnter = (i: number) => {
+    const p = press.current;
+    if (!p || i === p.from) return;
+    p.moved = true;
+    tapped.current = true;
+    setAnchor(p.from);
+    setFocus(i);
+  };
 
   const makePart = () => {
     if (newCuts.length === 0) return;
     onSplit(partsFrom(letters, [...cuts, ...newCuts]));
     setMade((m) => [...m, newCuts]);
+    // On a phone there is no Done: straight on to the type of the word's first part (§2a.6).
+    if (sheet) onClose();
   };
 
   /** Merge the last two parts back: undo this session's last cut, else the last boundary. */
@@ -126,6 +193,80 @@ export function SplitPopover({
     }
   };
 
+  const keys = (
+    <div
+      dir="rtl"
+      lang="ar"
+      className={`${styles.keys} ${sheet ? styles.keysSheet : ''}`}
+      data-stagger=""
+    >
+      {letters.map((l, i) => {
+        const on = i >= from && i <= to;
+        const cutBefore = i > 0 && cuts.includes(i);
+        return (
+          <button
+            // biome-ignore lint/suspicious/noArrayIndexKey: letters repeat; position is the identity.
+            key={i}
+            type="button"
+            tabIndex={-1}
+            aria-label={on ? `Selected: ${l}` : l}
+            aria-pressed={on}
+            className={[styles.key, on && styles.on, cutBefore && styles.cut, 'm-state']
+              .filter(Boolean)
+              .join(' ')}
+            style={staggerIndex(i)}
+            onPointerDown={(e) => onKeyDownPointer(e, i)}
+            onPointerEnter={() => onKeyEnter(i)}
+          >
+            {l}
+            {on && i === from && <span aria-hidden="true" className={styles.handleStart} />}
+            {on && i === to && <span aria-hidden="true" className={styles.handleEnd} />}
+          </button>
+        );
+      })}
+    </div>
+  );
+  const selected = (
+    <span className={styles.selected}>
+      Selected:{' '}
+      <bdi lang="ar" className={styles.selectedAr}>
+        {selectedText}
+      </bdi>{' '}
+      · {to - from + 1} {to === from ? 'letter' : 'letters'}
+    </span>
+  );
+
+  if (sheet) {
+    return (
+      <SheetContent
+        label={`Split ${word.text} into parts`}
+        state={state}
+        kicker="Split into parts"
+        title={word.text}
+        onClose={onClose}
+      >
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: keyboard model for the letter keys (Shift+←/→, Enter). */}
+        <div ref={root} tabIndex={-1} className={styles.sheetBody} onKeyDown={onKeyDown}>
+          <p className={styles.hint}>
+            Tap the first letter of a part, then its last. Dragging across the letters works too.
+          </p>
+          {keys}
+          {selected}
+          <div className={styles.sheetActions}>
+            {cuts.length > 0 && (
+              <Button variant="secondary" onClick={undoCut}>
+                Undo cut
+              </Button>
+            )}
+            <Button variant="primary" disabled={newCuts.length === 0} onClick={makePart}>
+              Make part
+            </Button>
+          </div>
+        </div>
+      </SheetContent>
+    );
+  }
+
   return (
     <Popover
       label={`Split ${word.text} into parts`}
@@ -157,45 +298,8 @@ export function SplitPopover({
         </div>
 
         <div className={styles.well}>
-          <div dir="rtl" lang="ar" className={styles.keys} data-stagger="">
-            {letters.map((l, i) => {
-              const on = i >= from && i <= to;
-              const cutBefore = i > 0 && cuts.includes(i);
-              return (
-                <button
-                  // biome-ignore lint/suspicious/noArrayIndexKey: letters repeat; position is the identity.
-                  key={i}
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={on ? `Selected: ${l}` : l}
-                  aria-pressed={on}
-                  className={[styles.key, on && styles.on, cutBefore && styles.cut, 'm-state']
-                    .filter(Boolean)
-                    .join(' ')}
-                  style={staggerIndex(i)}
-                  onPointerDown={(e) => {
-                    e.preventDefault();
-                    dragging.current = true;
-                    setAnchor(i);
-                    setFocus(i);
-                    root.current?.focus({ preventScroll: true });
-                  }}
-                  onPointerEnter={() => dragging.current && setFocus(i)}
-                >
-                  {l}
-                  {on && i === from && <span aria-hidden="true" className={styles.handleStart} />}
-                  {on && i === to && <span aria-hidden="true" className={styles.handleEnd} />}
-                </button>
-              );
-            })}
-          </div>
-          <span className={styles.selected}>
-            Selected:{' '}
-            <bdi lang="ar" className={styles.selectedAr}>
-              {selectedText}
-            </bdi>{' '}
-            · {to - from + 1} {to === from ? 'letter' : 'letters'}
-          </span>
+          {keys}
+          {selected}
         </div>
 
         <div className={styles.row}>

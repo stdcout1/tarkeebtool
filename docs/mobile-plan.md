@@ -117,27 +117,41 @@ The phone chrome shows when the screen is compact, or short with touch (`usePhon
 - [x] **3e** Faded edges (32 px of paper, on compact and touch). The overview: kept; its button
   (`render/OverviewToggle`) sits at the card header's end, as frame A draws it.
 
-### Phase 4: Labelling by touch (L) — needs 2 and 3
+### Phase 4: Labelling by touch (L) — done (worktree `mobile-touch`)
 
-- **4a** `ui/Sheet`: a non-modal bottom sheet (the diagram stays tappable, rule 11 of the label
-  flow), handle, swipe down to close, half and full height, the focus rules of `ui/focus.ts`; the
-  phone's Back closes it like Esc. The label menu and the other menus render as a sheet on compact,
-  a popover above.
-- **4b** Type and role steps in the sheet; on touch the search field shows but focuses only on a
-  tap; key chips hidden.
-- **4c** The advance inside the sheet: it stays up, its content swaps, the next part scrolls into
-  view; timeline C stays under 400 ms.
-- **4d** Group, construction, relation, preset and implied-word menus in the same sheet.
-- **4e** Split: the letter keys wrap in the sheet; tap the first letter, then the last, to mark a
-  part (dragging still works). Make part goes straight on to the type step; Split stays there for
-  a third part.
-- **4f** Picking several words by touch: Group in the action bar, or press and hold a part (let
-  go), starts picking; taps toggle; the chip offers Group them · Preset… · Cancel.
-- **4g** Moving a part: press and hold (500 ms) lifts it, then drag; without the hold the finger
-  scrolls.
-- **4h** The hint line speaks taps on touch ("Tap a dashed word to label it"), from the keymap's
-  same conditions.
-- **4i** A phone benchmark in `benchmark.spec.ts`: the practice sentence in at most 31 taps.
+- [x] **4a** `ui/Sheet.tsx`: `Sheet` (the frame: grip, 1:1 drag that closes past ⅓ or on a flick
+  faster than 0.5 px/ms and else snaps back, the phone's Back through one history entry, a scrim
+  and focus kept inside when modal, docked beside the rail on its side), `SheetHead`, and for the label
+  flow `SheetSlot` + `SheetContent`: the editor keeps one non-modal sheet up and each menu
+  renders its content into it, so a tap on another word or the advance swaps the content in
+  place. The label, group, relation, preset, implied-word and split menus render there under
+  `usePhone()` (`label/Anchored.tsx`, `label/LabelPopover.tsx`, `SplitPopover.tsx`), as popovers
+  everywhere else. Closing: ×, a drag, Back, Esc (no tap-outside on a phone). ⋯ is a modal sheet.
+- [x] **4b** Type and role steps in the sheet (80 px types, Split under them); on touch, at any
+  width, the search field shows but takes focus only on a tap (the menu's dialog takes it), the
+  field is 16 px, and no key chip shows (`ui/Kbd` hides itself on touch; the key lists keep theirs).
+  Constructions are 56 px rows, English then Arabic.
+- [x] **4c** The advance in the sheet: the sheet stays up while the next part (or group) is
+  coming (`flow.advancing`, `flow.groupNext`); the old content stays, fading, holding the height,
+  until the next fades in; the action bar stays away; `setBottomInset` keeps the cursor 12 px
+  above the sheet, which stops 160 px under the bar so the word shows. Measured: the next part's
+  content arrives at about 195 ms and fades in over 200 (designed 180 + 200).
+- [x] **4d** Group, construction, relation, preset and implied-word menus in the same sheet.
+- [x] **4e** Split: letter keys wrap (64 × 72); tap the first letter, then the last (a third tap,
+  or a tap on the one marked letter, starts again); dragging works (the finger's capture is let
+  go); Make part goes straight on to the type step; Split stays there while the part has two or
+  more letters.
+- [x] **4f** Picking by touch: Group in the action bar, or press and hold a word and let go
+  (`vimRuntime.holdToPick`); taps toggle; the chip offers Group them · Preset… · Cancel.
+- [x] **4g** Press and hold (500 ms, 8 px slop) lifts a word (1.04, `--shadow-pop`, a 10 ms
+  vibration); then a drag moves it into a group; without the hold the finger scrolls
+  (`render/useDragMove.ts`). A tap on the diagram's background counts on its click on touch, so a
+  swipe never deselects.
+- [x] **4h** The hint line speaks taps on touch (`keymap.ts` `tapHint`, §4i's table).
+- [x] **4i** `e2e/phone/benchmark.spec.ts`: the practice sentence by taps only, **30 taps** in
+  both phone projects (the design's 31 counted a tap on the last letter, which the split marks
+  already). `e2e/phone/sheet.spec.ts`: the sheet's ways to close, no key chips, 44 px targets with
+  it open, the cursor above it after each advance, split by taps, press and hold, reduced motion.
 
 ### Phase 5: Cards and pages (M)
 

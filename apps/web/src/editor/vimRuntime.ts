@@ -142,6 +142,41 @@ function closeMenus() {
   if (f.popover?.phase === 'enter') dispatch({ type: 'CLOSE' });
 }
 
+/**
+ * A phone's sheet was dragged down or the phone's Back pressed: the menu closes as Esc closes it,
+ * and an advance waiting to open the next one stops (the learner put the sheet away).
+ */
+export function dismissMenus() {
+  cancelGroupAdvance();
+  if (useFlow.getState().advancing) dispatch({ type: 'CANCEL_ADVANCE' });
+  const relating = useUi.getState().popover?.kind === 'relation';
+  closeMenus();
+  if (relating) useUi.getState().endTool();
+  focusHome();
+}
+
+/**
+ * Press and hold on a word, then let go (mobile §4e, §4f): picking starts with it, or it joins
+ * the picks when picking is on already. Taps then add or remove words (the Group tool waiting).
+ */
+export function holdToPick(key: string) {
+  const ui = useUi.getState();
+  if (!isNodeKey(key) || !currentView()?.doc.nodes[key]) return;
+  cancelGroupAdvance();
+  if (ui.mode === 'visual') {
+    if (!ui.picked.includes(key)) addToSelection(key);
+    return;
+  }
+  if (ui.tool !== 'group') {
+    ui.setTool('group');
+    dispatch({ type: 'TOOL', tool: 'group' });
+  }
+  const s = useUi.getState();
+  if (!s.picked.includes(key)) s.togglePick(key);
+  s.select(key);
+  focusNode(key);
+}
+
 /** A one-shot tool has done its job: back to Select. */
 function springBack() {
   const ui = useUi.getState();
@@ -176,6 +211,7 @@ export const groupAdvancing = () => groupTimer !== undefined;
 export function cancelGroupAdvance() {
   window.clearTimeout(groupTimer);
   groupTimer = undefined;
+  if (useFlow.getState().groupNext) useFlow.setState({ groupNext: null });
 }
 
 /** Opens what a node needs: a part's label popover, a group's construction or role, a hole's fill. */
@@ -218,9 +254,15 @@ export function groupLabelled(id: Id) {
     });
   }
   cancelGroupAdvance();
+  // What opens next is known now (a role changes no node's place): a phone's sheet stays up for a
+  // group's menu, and goes down at once for a hole (fill opens no menu) or the sentence.
+  const now = currentView();
+  const coming = graph && now ? nextTodo(graph, now, id, 1, 'inner') : null;
+  if (coming && !isHole(coming)) useFlow.setState({ groupNext: coming });
   const ms = prefersReducedMotion() ? 0 : DUR.fast + ADVANCE_PAUSE;
   groupTimer = window.setTimeout(() => {
     groupTimer = undefined;
+    useFlow.setState({ groupNext: null });
     const v = currentView();
     if (!graph || !v) return;
     const next = nextTodo(graph, v, id, 1, 'inner');

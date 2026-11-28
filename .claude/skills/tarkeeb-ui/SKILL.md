@@ -115,6 +115,22 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   are the action bar (`ActionBar.tsx`, a rail at the right edge on its side), the pill is the chip
   above it (`ModeChip`), and the corner controls are not drawn (they are in ⋯). On a wide touch
   screen (iPad) the toolbar is two rows.
+- **Sheets on a phone** (`ui/Sheet.tsx`, mobile §4a–4g): every menu is a sheet over the action
+  bar (which slides away), one at a time; on its side, docked beside the rail. The label flow's
+  menus share one non-modal sheet: EditorView keeps `Sheet` + `SheetSlot` up while a menu is open
+  or the advance is coming (`flow.advancing`, `flow.groupNext`), and each menu renders
+  `SheetContent` into it under `usePhone()` (`label/Anchored.tsx` does it for the group, relation,
+  preset and implied-word menus; `LabelPopover` and `SplitPopover sheet` for theirs), so content
+  swaps in place. It closes by ×, a drag down, the phone's Back (one history entry) or Esc, never
+  by a tap outside. ⋯ is a modal `Sheet` with `SheetHead`. The sheet's height goes to
+  `setBottomInset` (the cursor stays 12 px above it).
+- **Touch, at any width** (`useTouch()`, mobile §2b.3, §4e–4i): no key chips (`ui/Kbd` hides
+  itself; `keep` for the key lists), menus' search fields wait for a tap (the dialog takes focus),
+  the hint line speaks taps (`keymap.ts` `tapHint`), press and hold (500 ms) lifts a word: let go
+  to start picking (`vimRuntime.holdToPick`), drag to move it (`render/useDragMove.ts`); without
+  the hold the finger scrolls. Outside taps count on their click (`ui/outside.ts`), never on
+  pointerdown, so a swipe closes nothing. Split by taps: the first letter, then the last; on a
+  phone Make part goes straight on to the type step.
 - **Corner controls** (bottom-left, fixed): Library (link to `/`), Info (modal: steps, keys, colour key) and Settings
   (popover above the gear; Suggestions switch, off by default, kept in localStorage — it gates
   the spec's only suggestions: مقدم/مؤخر from word order, shown in the inspector; My terms; and,

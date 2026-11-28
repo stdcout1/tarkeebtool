@@ -52,6 +52,9 @@ export interface DiagramProps {
   notes?: Readonly<Record<Id, { text: string; highlight: boolean }>>;
   /** Drag a part or group onto a group to move it there (Select tool); absent: no dragging. */
   onMove?: (nodeId: Id, groupId: Id, index: number) => void;
+  /** Touch: a part or group held 500 ms and let go (docs/HANDOFF-mobile.md §4f: picking starts).
+   * A finger drags only after that hold; before it, the finger scrolls. */
+  onHold?: (nodeId: Id) => void;
   /** The cursor: a node id, `hole:<edge>` or `rel:<relation>`. It is the diagram's one Tab stop
    * (roving tabindex); the node it is on carries the selection ring. */
   selected?: Id | null;
@@ -132,6 +135,7 @@ function DiagramBody({
   collapsed,
   onCollapse,
   onMove,
+  onHold,
   notes,
   selected = null,
   picked = [],
@@ -191,7 +195,7 @@ function DiagramBody({
     if (S) shape.current = { geo: S.geo.name, places, width: S.width };
   });
   const moving = useRelayout(places, instant);
-  const { drag, handlers } = useDragMove(S, view, hostRef, onMove);
+  const { drag, lifted, handlers } = useDragMove(S, view, hostRef, onMove, onHold);
 
   // Phones and touch follow the cursor and fade the edges (no scrollbar there). The overview's
   // button is at the card header's end (render/OverviewToggle.tsx, mobile §3a).
@@ -231,6 +235,7 @@ function DiagramBody({
       moving={moving}
       instant={instant}
       drag={drag}
+      lifted={lifted}
       handlers={handlers}
       nav={nav}
       backTo={backTo}
@@ -319,6 +324,7 @@ type SceneProps = Omit<
   | 'relations'
   | 'collapsed'
   | 'onMove'
+  | 'onHold'
   | 'onNav'
   | 'overlay'
   | 'selected'
@@ -334,6 +340,8 @@ type SceneProps = Omit<
   moving: boolean;
   instant: boolean;
   drag: DragState | null;
+  /** A word lifted by press and hold (scale and shadow, mobile §5 row 48). */
+  lifted: Id | null;
   handlers: ReturnType<typeof useDragMove>['handlers'];
   nav: NavGraph | null;
   backTo: React.RefObject<string | null>;
@@ -354,6 +362,7 @@ function DiagramScene({
   moving,
   instant,
   drag,
+  lifted,
   handlers,
   nav,
   backTo,
@@ -426,6 +435,7 @@ function DiagramScene({
     setOverview(false);
   };
   const isPicked = (id: Id) => picked.includes(id);
+  const fingerDown = useRef(false);
   // Roving tabindex: the cursor's node is the diagram's one Tab stop (the first part without one).
   const tabStop = selected && nav?.byKey.has(selected) ? selected : (nav?.order[0] ?? null);
   const navProps = (key: string) => ({
@@ -440,6 +450,7 @@ function DiagramScene({
   return (
     <>
       {/* biome-ignore lint/a11y/useSemanticElements: a drawing surface whose nodes are one Tab stop, not a form group. */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: a tap on the background deselects; Esc does it from the keys. */}
       <div
         ref={hostRef}
         className={`${styles.host} m-grow ${zoom.phase === 'in' || zoom.phase === 'out' ? styles.zooming : ''}`}
@@ -452,11 +463,20 @@ function DiagramScene({
         data-overview={zoomed ? '' : undefined}
         style={{ width: S.width, height, transform: hostTransform }}
         {...(zoomed ? {} : handlers)}
-        onClickCapture={zoomed ? onZoomedClick : undefined}
+        onClickCapture={zoomed ? onZoomedClick : handlers.onClickCapture}
         onPointerDown={(e) => {
           if (zoomed) return;
-          if (e.target === e.currentTarget) onBackground?.();
+          // A finger on the background may be starting a scroll: only its tap (click) counts.
+          fingerDown.current = e.pointerType === 'touch';
+          if (e.target === e.currentTarget && !fingerDown.current) onBackground?.();
           handlers.onPointerDown(e);
+        }}
+        onClick={(e) => {
+          if (!zoomed && fingerDown.current && e.target === e.currentTarget) onBackground?.();
+        }}
+        // A long press on a word lifts it: no context menu on the drawing.
+        onContextMenu={(e) => {
+          if (fingerDown.current) e.preventDefault();
         }}
       >
         {S.tints.map((g) => (
@@ -649,12 +669,15 @@ function DiagramScene({
                   p.classLabel,
                   p.roleLabel,
                   notes?.[p.nodeId]?.text && 'has a note',
+                  // Picked for a group: aria-pressed already says so; the name says it too (§4k).
+                  isPicked(p.nodeId) && 'picked',
                 ]
                   .filter(Boolean)
                   .join(', ')}
                 {...(folded
                   ? { 'data-group-label': p.nodeId, 'data-collapsed': '' }
                   : { 'data-part-id': p.nodeId })}
+                data-lifted={lifted === p.nodeId ? '' : undefined}
                 aria-haspopup={onTile ? 'dialog' : undefined}
                 aria-expanded={onTile ? (folded ? openGroup : openPart) === p.nodeId : undefined}
                 {...navProps(p.nodeId)}

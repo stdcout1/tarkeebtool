@@ -41,6 +41,11 @@
   .editor [data-panel] {
     scroll-margin-block-start: calc(var(--size-app-bar) + var(--space-sm));
   }
+
+  /* A sheet is up (mobile §3a): the page can scroll its content clear above the sheet. */
+  .editor[data-sheet-up="bottom"] {
+    padding-block-end: calc(var(--sheet-cover, 0px) + var(--space-lg));
+  }
 }
 
 /* On its side: the rail is at the right edge, the chip beside it at the bottom. */
@@ -62,5 +67,10 @@
 
   .editor [data-panel] {
     scroll-margin-block-start: calc(var(--size-app-bar-short) + var(--space-sm));
+  }
+
+  /* The side sheet docks beside the rail: the diagram keeps the rest (§3d). */
+  .editor[data-sheet-up="side"] {
+    padding-inline-end: calc(var(--size-action-bar) + var(--width-sheet-side) + var(--space-sm));
   }
 }

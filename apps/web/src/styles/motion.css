@@ -6,7 +6,7 @@
   --dur-fast: 100ms; /* exits, selection ring, switch, key selection */
   --dur-normal: 200ms; /* most enters, step changes, chips, lines, tabs */
   --dur-moderate: 300ms; /* label landing, card growth, glide, notes card, modal */
-  --dur-brisk: 150ms; /* phones: the action bar (and later a sheet) sliding away (mobile §5) */
+  --dur-brisk: 150ms; /* phones: the action bar and a sheet sliding away (mobile §5) */
 
   /* easing */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* moving between states */
@@ -152,6 +152,62 @@
 }
 [data-motion="chip"][data-state="exit"] {
   animation: fade-out var(--dur-fast) var(--ease-exit) both;
+}
+
+/* ---------- phones: the sheet (mobile §5 rows 43–46) ---------- */
+@keyframes m-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes m-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+/* On its side the sheet comes from the rail's side (row 43, docked). */
+@keyframes m-sheet-side-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes m-sheet-side-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes m-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+[data-motion="sheet"][data-state="enter"] {
+  animation: m-sheet-in var(--dur-moderate) var(--ease-enter) both;
+}
+[data-motion="sheet"][data-state="exit"] {
+  animation: m-sheet-out var(--dur-brisk) var(--ease-exit) both;
+}
+[data-motion="sheet-side"][data-state="enter"] {
+  animation: m-sheet-side-in var(--dur-moderate) var(--ease-enter) both;
+}
+[data-motion="sheet-side"][data-state="exit"] {
+  animation: m-sheet-side-out var(--dur-brisk) var(--ease-exit) both;
+}
+/* Dragged: the finger (then a transition from where it let go) moves it, not the keyframes. */
+[data-motion^="sheet"][data-drag] {
+  animation: none;
+}
+/* The sheet's content while it is up: the advance swaps it in place (row 45, timeline M1): the
+   old content fades (fast, exit), the new fades in (normal, enter). The first content rides in
+   with the sheet; content leaving with the sheet stays as it is. */
+[data-sheet-content][data-swap][data-state="enter"] {
+  animation: fade-in var(--dur-normal) var(--ease-enter) both;
+}
+[data-sheet-content][data-state="exit"] {
+  animation: m-fade-out var(--dur-fast) var(--ease-exit) both;
+}
+[data-motion^="sheet"][data-state="exit"] [data-sheet-content] {
+  animation: none;
 }
 
 /* ---------- popover steps (dir from the label-flow state) ---------- */
@@ -338,6 +394,10 @@ tr[data-exit] > td > * {
   }
   .m-press:active {
     transform: none;
+  }
+  /* A sheet fades in (the rule above) and goes at once: it never slides (mobile §5). */
+  [data-motion^="sheet"][data-state="exit"] {
+    animation: none;
   }
   .m-tile-in {
     /* biome-ignore lint/complexity/noImportantStyles: as above (§5f). */

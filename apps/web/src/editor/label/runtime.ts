@@ -17,6 +17,9 @@ import {
 interface FlowStore extends Omit<LabelFlowState, 'selectedId'> {
   /** Polite live-region text; `n` changes so the same text is announced again. */
   announcement: { text: string; n: number };
+  /** The group the groups' advance will open next (vimRuntime.groupLabelled), while it waits: a
+   * phone's sheet stays up for it. Null when nothing is pending, or what comes next opens no menu. */
+  groupNext: string | null;
 }
 
 export const useFlow = create<FlowStore>()(() => ({
@@ -24,6 +27,7 @@ export const useFlow = create<FlowStore>()(() => ({
   split: initialFlow.split,
   advancing: initialFlow.advancing,
   announcement: { text: '', n: 0 },
+  groupNext: null,
 }));
 
 let timer: number | undefined;
@@ -94,5 +98,5 @@ export function flushAdvance(): boolean {
 /** A fresh sentence: no popover, no pending advance. */
 export function resetFlow() {
   window.clearTimeout(timer);
-  useFlow.setState({ popover: null, split: null, advancing: null });
+  useFlow.setState({ popover: null, split: null, advancing: null, groupNext: null });
 }

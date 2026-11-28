@@ -6,6 +6,7 @@ import {
   type Id,
   moveOp,
   newId,
+  nextUnlabelled,
   openAdvisories,
   partOf,
   progress,
@@ -18,17 +19,27 @@ import {
   type WordType,
   writtenWords,
 } from '@tarkeeb/core';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import shell from '../app/Shell.module.css';
 import { Diagram } from '../render/Diagram.tsx';
 import { exportDiagramSvg } from '../render/exportSvg.ts';
 import { exportText } from '../render/exportText.ts';
+import { setBottomInset, useDiagramView } from '../render/follow.ts';
 import { OverviewToggle } from '../render/OverviewToggle.tsx';
 import { Button } from '../ui/Button.tsx';
-import { usePhone, useRail } from '../ui/breakpoints.ts';
+import { usePhone, useRail, useTouch } from '../ui/breakpoints.ts';
 import { Collapse } from '../ui/Collapse.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
 import { DUR, useLinger, usePresence, useReducedMotion } from '../ui/motion.ts';
+import { Sheet, SheetSlot } from '../ui/Sheet.tsx';
 import { ActionBar } from './ActionBar.tsx';
 import { CornerControls } from './CornerControls.tsx';
 import type { ExportKind } from './ExportMenu.tsx';
@@ -36,7 +47,7 @@ import { useGoTo } from './goTo.ts';
 import { ImplicitPopover } from './ImplicitPopover.tsx';
 import { canInspect, Inspector } from './Inspector.tsx';
 import { KeySheet } from './KeySheet.tsx';
-import { type CursorKind, whichKeys } from './keymap.ts';
+import { type CursorKind, type MenuUp, tapHint, whichKeys } from './keymap.ts';
 import { GroupPopover } from './label/GroupPopover.tsx';
 import { LabelPopover } from './label/LabelPopover.tsx';
 import { ALL_LABELLED, SENTENCE_NEXT } from './label/labelFlow.ts';
@@ -57,8 +68,11 @@ import {
   activate,
   cancelMode,
   cursorFollowsFocus,
+  dismissMenus,
   focusHome,
+  holdToPick,
   makeGroup,
+  menuOpen as menuIsOpen,
   menuOpenedFrom,
   onEditorKey,
   setNavGraph,
@@ -212,28 +226,52 @@ export function EditorView(p: EditorViewProps) {
   const inspector = usePresence(inspectorOpen, reduced ? 0 : DUR.fast + DUR.normal);
   const inspected = useRef(inspectId);
   if (inspectorOpen) inspected.current = inspectId;
-  // Every popover plays its exit with its last props (§5d rows 1, 20, 21, 33–35).
-  const exitMs = reduced ? 0 : DUR.fast;
+  // Phones (docs/HANDOFF-mobile.md §3a): the app bar and ⋯ instead of the toolbar, the action bar,
+  // and the mode chip instead of the pill. Every menu is a sheet over the action bar (§2a.7,
+  // §5 row 49); it stays up through the advance while another menu is coming (timeline M1).
+  const phone = usePhone();
+  const rail = useRail();
+  const touch = useTouch();
+  const advancing = useFlow((s) => s.advancing);
+  const groupNext = useFlow((s) => s.groupNext);
+  const menuOpen = flowPopover?.phase === 'enter' || !!split || !!ui.popover;
+  const partNext = phone && advancing && view ? nextUnlabelled(view, advancing) : null;
+  const sheetUp = phone && (menuOpen || !!partNext || !!groupNext);
+  const sheet = usePresence(sheetUp, reduced ? 0 : DUR.brisk);
+  // The height the sheet covers: the diagram keeps the cursor 12 px above it (§4h) and the page
+  // can scroll clear of it.
+  const [sheetCover, setSheetCover] = useState(0);
+  const onSheetCover = useCallback((px: number) => {
+    setSheetCover(px);
+    setBottomInset(px);
+  }, []);
+  useEffect(() => () => setBottomInset(0), []);
+  // Every popover plays its exit with its last props (§5d rows 1, 20, 21, 33–35); in a phone's
+  // sheet, for as long as the sheet takes to slide away.
+  const exitMs = reduced ? 0 : phone ? DUR.brisk : DUR.fast;
   const splitShown = useLinger(split, exitMs);
   const implicitShown = useLinger(ui.popover?.kind === 'implicit' ? ui.popover.id : null, exitMs);
-  const groupShown = useLinger(ui.popover?.kind === 'groupLabel' ? ui.popover : null, exitMs);
+  const groupShown = useLinger(
+    ui.popover?.kind === 'groupLabel' ? ui.popover : null,
+    exitMs,
+    !!groupNext && phone,
+  );
   const relationShown = useLinger(ui.popover?.kind === 'relation' ? ui.popover : null, exitMs);
   const presetShown = useLinger(
     ui.popover?.kind === 'preset' ? { picks: ui.picked } : null,
     exitMs,
   );
-  const sheet = usePresence(ui.keySheet, reduced ? 0 : DUR.normal);
+  const keySheet = usePresence(ui.keySheet, reduced ? 0 : DUR.normal);
 
-  // Phones (docs/HANDOFF-mobile.md §3a): the app bar and ⋯ instead of the toolbar, the action bar,
-  // and the mode chip instead of the pill. A menu open over the diagram slides the bar away (and
-  // the chip with it) for the room (§2a.7, §5 row 49).
-  const phone = usePhone();
-  const rail = useRail();
-  const menuOpen = flowPopover?.phase === 'enter' || !!split || !!ui.popover;
   const mode = displayMode(ui);
   const picking = mode === 'visual' || (mode === 'normal' && ui.tool === 'group');
+  const overview = useDiagramView((s) => s.overview);
+  // The overview shows the sentence's shape, not one word's menu: a sheet up goes down for it.
+  useEffect(() => {
+    if (overview && phone && menuIsOpen()) dismissMenus();
+  }, [overview, phone]);
   const chip = useLinger(
-    phone && !menuOpen && (mode !== 'normal' || picking)
+    phone && !sheetUp && (mode !== 'normal' || picking)
       ? {
           mode,
           picking,
@@ -254,12 +292,12 @@ export function EditorView(p: EditorViewProps) {
   // The page is inert while a modal plays its exit: focus goes back once it is gone.
   const sheetWasOpen = useRef(false);
   useEffect(() => {
-    if (sheet.mounted) sheetWasOpen.current = true;
+    if (keySheet.mounted) sheetWasOpen.current = true;
     else if (sheetWasOpen.current) {
       sheetWasOpen.current = false;
       focusHome();
     }
-  }, [sheet.mounted]);
+  }, [keySheet.mounted]);
 
   if (!doc || !view) return null;
 
@@ -276,7 +314,8 @@ export function EditorView(p: EditorViewProps) {
   const words = writtenWords(doc);
   const overlay = (S: Scene, reportBottom: (px: number) => void): ReactNode => {
     const shown = splitShown.value;
-    if (!shown) return null;
+    // On a phone the split is a sheet (below), not a popover in the diagram.
+    if (!shown || phone) return null;
     const word = words.find((w) => w.wordIndex === shown.wordIndex);
     const boxes = S.tiles.filter((t) => t.kind === 'leaf' && t.wordIndex === shown.wordIndex);
     if (!word || boxes.length === 0) return null;
@@ -292,13 +331,31 @@ export function EditorView(p: EditorViewProps) {
         top={top}
         left={left}
         caretX={centre - left}
-        onSplit={(parts) => {
-          const v = currentView();
-          if (v) apply(splitWordOps(v, word.wordIndex, parts, newId));
-          dispatch({ type: 'SPLIT_MADE' });
-        }}
+        onSplit={onSplitParts(word.wordIndex)}
         onClose={() => dispatch({ type: 'SPLIT_CLOSE' })}
         onBottom={reportBottom}
+        state={splitShown.state}
+      />
+    );
+  };
+
+  const onSplitParts = (wordIndex: number) => (parts: string[]) => {
+    const v = currentView();
+    if (v) apply(splitWordOps(v, wordIndex, parts, newId));
+    dispatch({ type: 'SPLIT_MADE' });
+  };
+  // A phone's split sheet (§4d): Make part goes straight on to the type step (SPLIT_CLOSE after
+  // the cut opens the word's first part).
+  const splitWordOf = (wordIndex: number) => {
+    const word = words.find((w) => w.wordIndex === wordIndex);
+    if (!word) return null;
+    return (
+      <SplitPopover
+        key={word.wordIndex}
+        sheet
+        word={{ text: word.text, segments: word.segments.map((s) => ({ text: s.quote.exact })) }}
+        onSplit={onSplitParts(word.wordIndex)}
+        onClose={() => dispatch({ type: 'SPLIT_CLOSE' })}
         state={splitShown.state}
       />
     );
@@ -312,8 +369,44 @@ export function EditorView(p: EditorViewProps) {
     .map((id) => ({ id, name: surfaceText(view, view.resolve(id)) }));
   const fillingRole = ui.filling ? fillingRoleOf(doc, ui.filling) : null;
   const { parts, labelled } = progress(doc);
+  const menuUp: MenuUp =
+    flowPopover?.phase === 'enter'
+      ? flowPopover.step
+      : split
+        ? 'split'
+        : ui.popover?.kind === 'groupLabel'
+          ? ui.popover.step === 'construction'
+            ? 'construction'
+            : 'groupRole'
+          : ui.popover?.kind === 'relation' ||
+              ui.popover?.kind === 'preset' ||
+              ui.popover?.kind === 'implicit'
+            ? ui.popover.kind
+            : null;
+  const typeOf = flowPopover?.phase === 'enter' ? partOf(view, flowPopover.partId) : undefined;
   const hint = (
     <HintLine
+      touch={
+        touch
+          ? tapHint({
+              menu: menuUp,
+              canSplit:
+                typeOf?.node.kind === 'leaf' &&
+                [...new Intl.Segmenter('ar', { granularity: 'grapheme' }).segment(typeOf.text)]
+                  .length >= 2,
+              mode,
+              picking,
+              picks: ui.picked.length,
+              tool: ui.tool,
+              overview,
+              complete: status === 'complete',
+              nothingLabelled: status === 'not_started',
+              allLabelled: parts > 0 && labelled === parts && status !== 'complete',
+              cursor: cursorKind(view, ui.selected),
+            })
+          : null
+      }
+      menuUp={menuUp !== null}
       mode={mode}
       cursor={cursorKind(view, ui.selected)}
       tool={ui.tool}
@@ -434,6 +527,8 @@ export function EditorView(p: EditorViewProps) {
       <main
         className={`${shell.workspace} ${shell.editor} m-fade`}
         data-chip={chip.value ? '' : undefined}
+        data-sheet-up={sheet.mounted ? (rail ? 'side' : 'bottom') : undefined}
+        style={{ '--sheet-cover': `${sheetCover}px` } as CSSProperties}
       >
         <SentenceCard
           key={p.book?.position ?? 0}
@@ -475,6 +570,7 @@ export function EditorView(p: EditorViewProps) {
                   }
                 : undefined
             }
+            onHold={touch ? holdToPick : undefined}
             selected={ui.selected}
             picked={ui.picked}
             pending={ui.pending}
@@ -524,6 +620,12 @@ export function EditorView(p: EditorViewProps) {
           </Collapse>
         )}
       </main>
+      {sheet.mounted && (
+        <Sheet state={sheet.state} side={rail} onDismiss={dismissMenus} onCover={onSheetCover}>
+          <SheetSlot state={sheet.state} />
+        </Sheet>
+      )}
+      {phone && splitShown.value && splitWordOf(splitShown.value.wordIndex)}
       <LabelPopover view={view} />
       {groupShown.value && doc.nodes[groupShown.value.id] && (
         <GroupPopover
@@ -554,8 +656,8 @@ export function EditorView(p: EditorViewProps) {
           state={implicitShown.state}
         />
       )}
-      {sheet.mounted && (
-        <KeySheet state={sheet.state} onClose={() => ui.setVim({ keySheet: false })} />
+      {keySheet.mounted && (
+        <KeySheet state={keySheet.state} onClose={() => ui.setVim({ keySheet: false })} />
       )}
       <div aria-live="polite" className="visually-hidden">
         <span key={announcement.n}>{announcement.text}</span>
@@ -571,7 +673,7 @@ export function EditorView(p: EditorViewProps) {
           canRedo={canRedo}
           onUndo={doUndo}
           onRedo={doRedo}
-          hidden={menuOpen}
+          hidden={sheetUp}
           rail={rail}
         />
       )}
@@ -603,6 +705,8 @@ function fillingRoleOf(doc: AnalysisDoc | null, edge: Id): string | null {
  * table. Waiting states (a hole to fill, a relate source, picks to group) say what comes next.
  */
 function HintLine({
+  touch,
+  menuUp,
   mode,
   cursor,
   tool,
@@ -612,6 +716,10 @@ function HintLine({
   refusal,
   allLabelled,
 }: {
+  /** On touch (any width, mobile §4i): the line in taps, from `tapHint`; null with a keyboard. */
+  touch: string | null;
+  /** A menu is up (its hint comes first). */
+  menuUp: boolean;
   mode: ReturnType<typeof displayMode>;
   cursor: CursorKind;
   tool: string;
@@ -644,6 +752,32 @@ function HintLine({
         That edit would break the analysis's data ({refusal.replace(/^[a-z.]+: /, '')}), so it was
         not made.
       </span>
+    );
+  }
+  if (touch !== null) {
+    if (!menuUp && fillingRole) {
+      return <span>Tap the part or group that fills {ar(fillingRole)}.</span>;
+    }
+    if (!menuUp && pending) return <span>Relate {ar(pending)} to… tap the target.</span>;
+    return (
+      <>
+        <span>{touch}</span>
+        {/* With a wide screen (an iPad) there is no picking chip: its buttons stay here. */}
+        {!menuUp && picked.length > 0 && (
+          <>
+            <Button variant="primary" className={cardStyles.wideOnly} onClick={() => makeGroup()}>
+              Group them
+            </Button>
+            <Button
+              variant="secondary"
+              className={cardStyles.wideOnly}
+              onClick={() => useUi.getState().openPopover({ kind: 'preset' })}
+            >
+              Preset…
+            </Button>
+          </>
+        )}
+      </>
     );
   }
   if (fillingRole) {

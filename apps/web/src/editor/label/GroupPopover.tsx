@@ -11,6 +11,7 @@ import {
   type View,
 } from '@tarkeeb/core';
 import { useMemo } from 'react';
+import { usePhone } from '../../ui/breakpoints.ts';
 import { type SearchGroup, SearchMenu } from '../../ui/SearchMenu.tsx';
 import { useDoc, useUi } from '../store.ts';
 import { groupLabelled } from '../vimRuntime.ts';
@@ -135,6 +136,7 @@ function ConstructionStep({
   onQuery: (q: string) => void;
   onPick: (cx: string | null) => void;
 }) {
+  const phone = usePhone();
   const kids = view.children(node);
   const ranked = useMemo(() => constructionsFor(kids), [kids]);
   const shown = useMemo(() => {
@@ -157,16 +159,27 @@ function ConstructionStep({
 
   // Search results stay one ranked list; the fitting set is grouped by kind.
   const groups: SearchGroup[] = [];
+  // In a phone's sheet a construction is a 56 px row: its English muted at the start, the Arabic
+  // at the end (mobile §4b, frame G); elsewhere a chip, the English in its title.
   const option = (r: (typeof shown)[number]) => ({
     id: r.cx.id,
-    label: labelOf(r.cx),
+    label: phone ? (
+      <>
+        <span className={styles.rowEn}>{r.cx.en}</span>
+        <span lang="ar" className={styles.rowAr}>
+          {labelOf(r.cx)}
+        </span>
+      </>
+    ) : (
+      labelOf(r.cx)
+    ),
     name: labelOf(r.cx),
-    lang: 'ar',
+    lang: phone ? undefined : 'ar',
     title: [r.cx.en, r.missing ? `${r.missing} required part(s) still missing` : '']
       .filter(Boolean)
       .join(' · '),
     current: node.construction === r.cx.id,
-    className: `${styles.chip} ${styles.chipNeutral}`,
+    className: phone ? styles.row : `${styles.chip} ${styles.chipNeutral}`,
     data: { 'data-cx': '' },
   });
   if (query.trim()) {
@@ -198,6 +211,8 @@ function ConstructionStep({
   groups.push({
     id: 'untyped',
     name: 'Untyped group',
+    // In the sheet's rows the option says it; a heading over it would say it twice.
+    head: phone ? <span className="visually-hidden">Untyped group</span> : undefined,
     options: [
       {
         id: 'untyped',
@@ -212,6 +227,8 @@ function ConstructionStep({
   return (
     <SearchMenu
       groups={groups}
+      layout={phone ? 'list' : 'chips'}
+      dir={phone ? 'ltr' : 'rtl'}
       query={query}
       onQuery={onQuery}
       onPick={(cx) => onPick(cx === 'untyped' ? null : cx)}

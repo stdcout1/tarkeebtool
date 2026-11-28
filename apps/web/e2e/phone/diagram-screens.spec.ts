@@ -34,15 +34,16 @@ test('diagram screenshots', async ({ page: p }, info) => {
 
   // 3c: the cursor followed to مِنَ, centred, its menu open.
   await open(p, '/preview/split');
-  await host(p).locator('button[data-part-id]').first().click();
-  await p.keyboard.press('2');
-  await p.keyboard.press('Enter');
-  await p.keyboard.press('1');
-  await p.keyboard.type('fa');
-  await p.keyboard.press('Enter');
-  await expect(p.getByRole('dialog', { name: 'Choose the type of مِنَ' })).toBeVisible();
+  const menu = (name: string) =>
+    p.locator('[role="dialog"]:not([inert])').and(p.getByRole('dialog', { name }));
+  await host(p).locator('button[data-part-id]').first().tap();
+  await menu('Choose the type of ذَهَبْ').getByRole('button', { name: 'فعل verb' }).tap();
+  await menu('Choose the role of ذَهَبْ').getByRole('option', { name: 'فعل', exact: true }).tap();
+  await menu('Choose the type of تُ').getByRole('button', { name: 'اسم noun' }).tap();
+  await menu('Choose the role of تُ').getByRole('option', { name: 'فاعل', exact: true }).tap();
+  await expect(menu('Choose the type of مِنَ')).toBeVisible();
   await shot(p, 'follows-390');
-  await p.keyboard.press('Escape');
+  await menu('Choose the type of مِنَ').getByRole('button', { name: 'Close' }).tap();
 
   // 3d: ex03 scrolled half way: each construction label in the part of its bracket that shows.
   await open(p, '/preview/examples/ex03');

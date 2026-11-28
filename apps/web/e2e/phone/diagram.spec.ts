@@ -71,30 +71,27 @@ test.describe('at 390 px', () => {
 
   test('after each advance the cursor is wholly inside the scroller', async ({ page: p }) => {
     await open(p, '/preview/split');
-    // [part, type digit, role search]: answered by keys, since the menus are still popovers
-    // sized for the desktop (phase 4 turns them into sheets).
+    // [part, type, role]: answered by taps in the sheet (phase 4; on touch its search waits for
+    // a tap, so keys typed would go nowhere).
     const plan: [string, string, string][] = [
-      ['ذَهَبْ', '2', ''],
-      ['تُ', '1', 'fa'],
-      ['مِنَ', '3', 'jar'],
-      ['البَيْتِ', '1', 'maj'],
-      ['إِلَى', '3', 'jar'],
-      ['المَسْجِدِ', '1', 'maj'],
+      ['ذَهَبْ', 'فعل verb', 'فعل'],
+      ['تُ', 'اسم noun', 'فاعل'],
+      ['مِنَ', 'حرف particle', 'حرف جر'],
+      ['البَيْتِ', 'اسم noun', 'مجرور'],
+      ['إِلَى', 'حرف particle', 'حرف جر'],
+      ['المَسْجِدِ', 'اسم noun', 'مجرور'],
     ];
-    await tile(p, 'ذَهَبْ').click();
-    for (const [word, digit, search] of plan) {
-      await expect(
-        live(p).and(p.getByRole('dialog', { name: `Choose the type of ${word}` })),
-      ).toBeVisible();
+    await tile(p, 'ذَهَبْ').tap();
+    for (const [word, type, role] of plan) {
+      const typeStep = live(p).and(p.getByRole('dialog', { name: `Choose the type of ${word}` }));
+      await expect(typeStep).toBeVisible();
       // The scroller has followed the cursor (300 ms) before the learner answers.
       await expect(cursor(p)).toHaveText(word);
       await expect.poll(() => cursorOutside(p), { timeout: 1500 }).toBe(0);
-      await p.keyboard.press(digit);
-      await expect(
-        live(p).and(p.getByRole('dialog', { name: `Choose the role of ${word}` })),
-      ).toBeVisible();
-      if (search) await p.keyboard.type(search);
-      await p.keyboard.press('Enter');
+      await typeStep.getByRole('button', { name: type, exact: true }).tap();
+      const roleStep = live(p).and(p.getByRole('dialog', { name: `Choose the role of ${word}` }));
+      await expect(roleStep).toBeVisible();
+      await roleStep.getByRole('option', { name: role, exact: true }).tap();
     }
     await expect(live(p)).toHaveCount(0);
     // The phone's card header says it short (phase 2).
