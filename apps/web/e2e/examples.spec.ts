@@ -33,6 +33,7 @@ test('ex01: brackets bottom-up, both generated texts', async ({ page: p }) => {
   await expect(tarkib.locator('li').last()).toHaveText(
     'The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).',
   );
+  await p.screenshot({ path: 'test-results/example-ex01-tarkib.png', fullPage: true });
 });
 
 test('ex02: switching the reading swaps the tree; relations draw on request', async ({
