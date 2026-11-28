@@ -26,6 +26,29 @@ export interface Deploy {
 
 export const DEPLOYS: readonly Deploy[] = [
   {
+    id: '2026-11-27-4',
+    date: '2026-11-27',
+    title: "Clearer i'rab and tarkib text",
+    changes: [
+      {
+        kind: 'fixed',
+        text: "In the i'rab, quoted speech and other sentences inside a sentence now show the right place (for example في محل نصب), and each phrase's line comes straight after its last word.",
+      },
+      {
+        kind: 'fixed',
+        text: 'A pronoun that links back now reads «وهو الرابط، يعود على …», and an omitted word says what shows it («دلّ عليه …»).',
+      },
+      {
+        kind: 'fixed',
+        text: 'Both texts use the plain name of each term, without the extra notes from the menus, and a command sentence is named جملة فعلية إنشائية.',
+      },
+      {
+        kind: 'fixed',
+        text: 'The tarkib text no longer shows half-finished lines while you are still labelling.',
+      },
+    ],
+  },
+  {
     id: '2026-11-27-3',
     date: '2026-11-27',
     title: 'Grammar checks',

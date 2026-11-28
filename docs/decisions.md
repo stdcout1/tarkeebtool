@@ -849,6 +849,27 @@ How it was researched and what the books write: `docs/irab-wording-research.md`.
   model writes it. Haskell and a templating library were considered and not taken: both texts are
   computed in the browser on every render, and the wording moves into the registry
   (`projections.yaml`) to be filled by a small slot function.
+- **Bug fixes before any new wording (stage 1).** In the iʿrāb: a group's line takes its
+  position from the edge whose role it carries (ex08's quoted call is «في محل نصب مقولة», was
+  «لا محل لها»); lines follow one reading order shared with the cursor (`readingOrder` in
+  `model/derive.ts`), a group's line right after its last word; «الظاهرة» agrees with the sign
+  (السكون الظاهر; nothing after a letter sign); «والجملة … ابتدائية», not «والجملة … جملة
+  ابتدائية». In the narrative: nothing is printed for a part or group that lacks its role; a
+  hidden pronoun is "inside the verb" only where its clause has a verb, else inside the word
+  beside it; a role is said even when the class name begins with it («صفة (صفة مشبهة)»);
+  qualifiers follow the role without brackets; a sentence with a stored structure is named
+  «جملة» + structure + خبرية or إنشائية (the top of the modality tree), else by its
+  construction's label («جملة القسم»).
+- **Running text uses `proseLabel`** (`registry/index.ts`): a label without the bracketed
+  explanation menus show, and with one name only. A role with two names («فعل الشرط / جملة
+  الشرط») takes the clause's name on a clause line.
+- **`rel/dalil` runs from the elided word to its evidence** (as `relations.yaml` says). ex07 and
+  ex08 and the note on `qual/naib_an_fiil` had it the other way and were corrected. The iʿrāb
+  says it on the elided word («دلّ عليه «…»») whichever way a saved analysis drew it, so nothing
+  stored needs migrating. A رابط or عائد reads «وهو الرابط، يعود على «…»» (was «والرابط «…»»,
+  which named the antecedent as the link).
+- **Follow-up, not done here:** the diagram still labels a command «جملة فعلية أمر»
+  (`constructionLabel` in `diagram/scene.ts`); the diagram is out of this work's scope.
 - **`research` in a worktree links to the main checkout** (`scripts/worktree-setup.sh`): workmux
   linked it to the worktree it was started from, and the chain broke when that one was removed.
 

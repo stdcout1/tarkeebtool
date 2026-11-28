@@ -927,10 +927,10 @@
       "id": "ex08:r47",
       "type": "rel/dalil",
       "from": {
-        "node": "ex08:n6"
+        "node": "ex08:n37"
       },
       "to": {
-        "node": "ex08:n37"
+        "node": "ex08:n6"
       }
     }
   },

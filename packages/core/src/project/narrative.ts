@@ -3,22 +3,27 @@
  * label, then one sentence per join, bottom-up, ending with the sentence label, as in *Solving
  * Tarkeeb*. This projection is the reference; its output for the examples is pinned in
  * test/fixtures/narrative (test/narrative.test.ts). It only reads labels already stored in the
- * analysis and the registry; it adds no analysis.
+ * analysis and the registry; it adds no analysis. A part or group that is not labelled yet has
+ * no line: the text never prints a blank.
  */
 
 import { segmentText, surfaceText } from '../model/derive.ts';
-import type { AnalysisDoc, Node, Segment } from '../model/doc.ts';
-import { makeView, type View, type ViewSpec } from '../model/view.ts';
+import type { AnalysisDoc, CompositionNode, Node, Segment } from '../model/doc.ts';
+import { makeView, type View, type ViewChild, type ViewSpec } from '../model/view.ts';
 import {
+  categoryOf,
   classOf,
   constructionOf,
   facetOf,
   findValue,
   labelOf,
+  proseLabel,
   qualifierOf,
   roleOf,
+  rootClass,
   TARKIB,
   termLabel,
+  valuePath,
 } from '../registry/index.ts';
 
 /** Particles are labelled but left out of join sentences, as in Solving Tarkeeb; إنّ-type stays. */
@@ -27,10 +32,33 @@ const silent = (role: string | null) =>
   (role.startsWith('role/harf_') || role.startsWith('role/adat_')) &&
   role !== 'role/harf_nasikh';
 
+/** A role's tarkīb label as running text (no menu explanation, no second name). */
 const tarkib = (roleId: string | null) => {
   const r = roleOf(roleId);
-  return r ? labelOf(r, TARKIB) : termLabel(roleId, TARKIB);
+  return proseLabel(r ? labelOf(r, TARKIB) : termLabel(roleId, TARKIB));
 };
+
+/**
+ * A sentence's name. With a stored structure: «جملة» + the structure + خبرية or إنشائية (the top
+ * of the modality tree, so a command is «جملة فعلية إنشائية», not «جملة فعلية أمر»). Without
+ * one, the construction's own tarkīb label («جملة القسم»). Empty when neither is known.
+ */
+function sentenceName(n: CompositionNode): string {
+  const f = n.facets ?? {};
+  const structure = f['facet/structure'];
+  if (structure) {
+    const modality = f['facet/modality'];
+    return [
+      categoryOf('cat/jumla')?.ar,
+      findValue(facetOf('facet/structure')?.values, structure)?.ar,
+      modality ? valuePath(facetOf('facet/modality')?.values, modality)[0]?.ar : undefined,
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+  const cx = constructionOf(n.construction);
+  return proseLabel(cx ? labelOf(cx, TARKIB) : termLabel(n.construction, TARKIB));
+}
 
 export interface NarrativeLine {
   text: string;
@@ -51,28 +79,57 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
         ? (n.text ?? '∅')
         : '';
 
+  const isWord = (k: ViewChild) => k.node.kind === 'leaf' || k.node.kind === 'implicit';
+  const isVerb = (k: ViewChild) =>
+    k.role === 'role/fiil' ||
+    ((k.node.kind === 'leaf' || k.node.kind === 'implicit') &&
+      rootClass(k.node.wordClass) === 'fiil');
+
+  /**
+   * Where a hidden pronoun sits: "the verb" when its clause has one (looking out through the
+   * groups the pronoun heads, as in ذو الحال + حال), else the word beside it (كائن).
+   */
+  const hostOf = (n: Node): string | undefined => {
+    let beside: ViewChild | undefined;
+    let at = n.id;
+    for (let depth = 0; depth < 8; depth++) {
+      const parent = view.parentOf.get(at)?.parent;
+      if (!parent) break;
+      const others = view.children(parent).filter((k) => k.node.id !== at && isWord(k));
+      if (others.some(isVerb)) return 'the verb';
+      if (depth === 0) beside = others.find((k) => !silent(k.role));
+      if (constructionOf(parent.construction)?.category === 'cat/jumla') break;
+      at = parent.id;
+    }
+    return beside ? `“${word(beside.node)}”` : undefined;
+  };
+
   const visit = (n: Node, edgeRole: string | null = null) => {
     if (n.kind === 'leaf') {
-      const klass = classOf(n.wordClass)?.ar ?? '';
-      let role = edgeRole ? tarkib(edgeRole) : '';
+      const klass = proseLabel(classOf(n.wordClass)?.ar ?? '');
+      const base = edgeRole ? tarkib(edgeRole) : '';
       const q = edgeQuals.get(n.id);
-      if (q?.length) role += ` (${q.join('، ')})`;
-      const label =
-        !klass || klass === role || role.startsWith(klass)
+      const role = base && q?.length ? `${base} ${q.join(' ')}` : base;
+      const label = !role
+        ? klass
+        : !klass || klass === base || base.startsWith(klass)
           ? role
-          : klass.startsWith(role)
+          : // A verb's class says its role too («فعل ماض»); any other class is added to the role.
+            klass.startsWith(base) && rootClass(n.wordClass) === 'fiil'
             ? klass
             : `${role} (${klass})`;
-      lines.push({ text: `${word(n)} = ${label}.`, nodeId: n.id, kind: 'word' });
+      if (label) lines.push({ text: `${word(n)} = ${label}.`, nodeId: n.id, kind: 'word' });
       return;
     }
     if (n.kind === 'implicit') {
       const role = edgeRole ? tarkib(edgeRole) : '';
+      if (!role) return;
+      const hidden = n.implicitKind === 'mustatir' || n.implicitKind === 'contained';
+      const host = hidden ? hostOf(n) : undefined;
       lines.push({
-        text:
-          n.implicitKind === 'mustatir' || n.implicitKind === 'contained'
-            ? `The pronoun inside the verb, which is “${word(n)}”, is the ${role}.`
-            : `“${word(n)}” (implied) = ${role}.`,
+        text: host
+          ? `The pronoun inside ${host}, which is “${word(n)}”, is the ${role}.`
+          : `“${word(n)}” (implied) = ${role}.`,
         nodeId: n.id,
         kind: 'word',
       });
@@ -83,13 +140,15 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
     for (const k of kids) {
       const q = k.qualifiers.flatMap((id) => {
         const t = qualifierOf(id);
-        return t ? [t.ar] : [];
+        return t ? [proseLabel(t.ar)] : [];
       });
       if (q.length) edgeQuals.set(k.node.id, q);
     }
     for (const k of kids) visit(k.node, k.role);
-    const named = kids.filter((k) => !silent(k.role)).map((k) => tarkib(k.role));
-    if (!named.length) return;
+    const members = kids.filter((k) => !silent(k.role));
+    // No join until every part of the group that is named in it has its role.
+    if (!members.length || members.some((k) => !k.role)) return;
+    const named = members.map((k) => tarkib(k.role));
     const surface = surfaceText(view, n);
     if (named.length === 1 && edgeRole) {
       lines.push({ text: `«${surface}» = ${tarkib(edgeRole)}.`, nodeId: n.id, kind: 'join' });
@@ -104,21 +163,13 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
         kind: 'join',
       });
     } else {
-      const f = n.facets ?? {};
-      const parts = ['facet/structure', 'facet/modality']
-        .filter((k) => k in f)
-        .map((k) => findValue(facetOf(k)?.values, f[k] as string)?.ar);
-      const cx = constructionOf(n.construction);
-      const name = parts.some(Boolean)
-        ? `جملة ${parts.filter(Boolean).join(' ')}`
-        : cx
-          ? labelOf(cx, TARKIB)
-          : termLabel(n.construction, TARKIB);
-      lines.push({
-        text: `${joined} join up to become a ${name}.`,
-        nodeId: n.id,
-        kind: 'sentence',
-      });
+      const name = sentenceName(n);
+      if (name)
+        lines.push({
+          text: `${joined} join up to become a ${name}.`,
+          nodeId: n.id,
+          kind: 'sentence',
+        });
     }
   };
 

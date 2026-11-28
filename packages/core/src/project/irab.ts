@@ -6,7 +6,7 @@
  * (G20: configurable). The projection renders the user's analysis; it adds none.
  */
 
-import { positionOf, segmentWord, surfaceText } from '../model/derive.ts';
+import { positionOf, readingOrder, segmentWord, surfaceText, terminals } from '../model/derive.ts';
 import type { AnalysisDoc, Id, Node, Position, Segment } from '../model/doc.ts';
 import { makeView, type View, type ViewChild, type ViewSpec } from '../model/view.ts';
 import {
@@ -14,6 +14,7 @@ import {
   classOf,
   constructionOf,
   findValue,
+  proseLabel,
   qualifierOf,
   relationTypeOf,
   termLabel,
@@ -26,7 +27,13 @@ const W = {
     string
   >,
   stateNoun: { rafa: 'رفعه', nasb: 'نصبه', jarr: 'جره', jazm: 'جزمه' } as Record<string, string>,
-  kind: { zahir: 'الظاهرة', muqaddar: 'المقدرة' } as Record<string, string>,
+  /** «الظاهرة» agrees with the sign: a vowel is feminine, السكون masculine; a letter takes none. */
+  kind: {
+    damma: { zahir: 'الظاهرة', muqaddar: 'المقدرة' },
+    fatha: { zahir: 'الظاهرة', muqaddar: 'المقدرة' },
+    kasra: { zahir: 'الظاهرة', muqaddar: 'المقدرة' },
+    sukun: { zahir: 'الظاهر', muqaddar: 'المقدر' },
+  } as Record<string, Record<string, string>>,
   inPosition: (p: string) => `في محل ${p}`,
   noPosition: 'لا محل له من الإعراب',
   noPositionClause: 'لا محل لها من الإعراب',
@@ -36,8 +43,16 @@ const W = {
   shibh: 'وشبه الجملة',
   masdar: 'والمصدر المؤول',
   group: 'والمركب',
-  attachedTo: (t: string) => `متعلق بـ«${t}»`,
+  attachedTo: (t: string) => `${termLabel('role/mutaalliq')} بـ«${t}»`,
+  /** A clause's role after «والجملة»: «جملة ابتدائية» is said as «ابتدائية». */
+  clauseWord: 'جملة ',
+  refersTo: (label: string, t: string) => `وهو ${label}، يعود على «${t}»`,
+  shownBy: (t: string) => `دلّ عليه «${t}»`,
+  andRelation: (label: string, t: string) => `و${label} «${t}»`,
 };
+
+/** A term's label as running text (no menu explanation in brackets, no second name). */
+const said = (id: string | null | undefined) => proseLabel(termLabel(id));
 
 export interface IrabLine {
   /** The leaf or implicit node the line describes, or the group for a group sentence. */
@@ -67,30 +82,16 @@ const positionLabel = (p: Position | undefined, clause = false) =>
 
 const quals = (c: ViewChild | undefined) =>
   c?.qualifiers.length
-    ? ` ${c.qualifiers.map((q) => qualifierOf(q)?.ar ?? termLabel(q)).join(' ')}`
+    ? ` ${c.qualifiers.map((q) => proseLabel(qualifierOf(q)?.ar ?? termLabel(q))).join(' ')}`
     : '';
 
 export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
   const view = 'resolve' in spec ? spec : makeView(doc, spec);
-  const order = new Map(
-    Object.values(doc.segments)
-      .sort((a, b) => a.span.start - b.span.start)
-      .map((s, i) => [s.id, i]),
-  );
-
-  /** Where a node sits in reading order (implicit nodes beside their anchor). */
-  const rank = (n: Node): number => {
-    if (n.kind === 'leaf') return order.get(n.segmentId) ?? 0;
-    if (n.kind === 'implicit') {
-      const a = n.anchor ? (order.get(n.anchor.segmentId) ?? 0) : Number.POSITIVE_INFINITY;
-      return a + (n.anchor?.side === 'before' ? -0.5 : 0.5);
-    }
-    if (n.kind === 'composition') {
-      const ranks = view.children(n).map((c) => rank(c.node));
-      return ranks.length ? Math.max(...ranks) + 0.25 : Number.POSITIVE_INFINITY;
-    }
-    return 0;
-  };
+  /** Each word's place in reading order; a group's line follows the last of its words. */
+  const words = readingOrder(view);
+  const index = new Map(words.map((n, i) => [n.id, i]));
+  const lastWord = (n: Node) =>
+    Math.max(-1, ...terminals(view, n).map((t) => index.get(t.id) ?? -1));
 
   /** The role a node receives in i'rab: its own edge's, or (for a head) its group's. */
   const percolated = new Map<Id, { child: ViewChild; inner: string[] }>();
@@ -107,16 +108,18 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
     for (const c of view.children(n)) {
       if (headRole && c.role === headRole && incoming) {
         // The group's role goes to its head; the head's own role is said after it.
-        visit(c.node, incoming, [...inner, termLabel(c.role)]);
+        visit(c.node, incoming, [...inner, said(c.role)]);
       } else visit(c.node, c, []);
     }
     if (!headRole && incoming && n.construction)
-      groupLines.push({ node: n, at: rank(n), line: groupLine(n, incoming) });
+      groupLines.push({ node: n, at: lastWord(n), line: groupLine(n, incoming) });
   };
 
   const groupLine = (n: Extract<Node, { kind: 'composition' }>, edge: ViewChild): IrabLine => {
     const cx = constructionOf(n.construction);
-    const p = positionOf(view, n.id);
+    // The position belongs to the edge whose role the group carries (its own, or the one it
+    // heads), as for words.
+    const p = positionOf(view, edge.node.id);
     const surface = surfaceText(view, n);
     const lead =
       cx?.category === 'cat/jumla'
@@ -133,7 +136,16 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
     if (attach && 'node' in attach.to && doc.nodes[attach.to.node]) {
       parts.push(W.attachedTo(surfaceText(view, view.resolve(attach.to.node))));
     }
-    const role = edge.role ? `${termLabel(edge.role)}${quals(edge)}` : '';
+    // A role with two names («فعل الشرط / جملة الشرط») takes the clause's name on a clause.
+    const names = termLabel(edge.role).split(' / ').map(proseLabel);
+    const name =
+      (lead === W.clause ? names.find((x) => x.startsWith(W.clauseWord)) : undefined) ?? names[0];
+    const named = edge.role && name ? `${name}${quals(edge)}` : '';
+    // «والجملة … جملة ابتدائية» is said once: «والجملة … ابتدائية». «جملة القسم» stays whole.
+    const role =
+      lead === W.clause && named.startsWith(W.clauseWord) && !named.startsWith(`${W.clauseWord}ال`)
+        ? named.slice(W.clauseWord.length)
+        : named;
     const pos = positionLabel(p, cx?.category === 'cat/jumla');
     if (edge.role === 'role/mutaalliq') {
       // A شبه جملة متعلق has no position of its own; the attachment (if drawn) names its head.
@@ -153,8 +165,9 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
       n.kind === 'leaf'
         ? segmentWord(doc, doc.segments[n.segmentId] as Segment)
         : `(${n.text ?? '∅'})`;
-    const cls = classOf(n.wordClass)?.ar;
-    const role = got?.child.role ? `${termLabel(got.child.role)}${quals(got.child)}` : '';
+    const clsLabel = classOf(n.wordClass)?.ar;
+    const cls = clsLabel ? proseLabel(clsLabel) : undefined;
+    const role = got?.child.role ? `${said(got.child.role)}${quals(got.child)}` : '';
     // The position belongs to the edge that attaches the group (or the word itself).
     const p = got ? positionOf(view, got.child.node.id) : undefined;
     const parts: string[] = [];
@@ -176,8 +189,8 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
         : undefined;
     const sign = attrLabel('attr/irab_sign', a['attr/irab_sign']);
     const kind =
-      typeof a['attr/inflection_kind'] === 'string'
-        ? W.kind[a['attr/inflection_kind'] as string]
+      typeof a['attr/inflection_kind'] === 'string' && typeof a['attr/irab_sign'] === 'string'
+        ? W.kind[a['attr/irab_sign']]?.[a['attr/inflection_kind']]
         : undefined;
     const roleShown = role && !(cls?.startsWith(role) && n.kind === 'leaf' && parts.includes(cls));
 
@@ -209,24 +222,36 @@ export function irab(doc: AnalysisDoc, spec: ViewSpec | View = {}): IrabLine[] {
     }
     for (const r of got?.inner ?? []) if (r !== role) parts.push(W.andIs(r));
     for (const rel of view.relations) {
-      if (!('node' in rel.from) || rel.from.node !== n.id || !('node' in rel.to)) continue;
-      const to = doc.nodes[rel.to.node];
-      if (!to) continue;
-      const t = relationTypeOf(rel.type);
+      if (!('node' in rel.from) || !('node' in rel.to)) continue;
+      let from = rel.from.node;
+      let to = rel.to.node;
+      // The evidence for an elided word is said on the elided word, whichever way it was drawn.
+      if (
+        rel.type === 'rel/dalil' &&
+        doc.nodes[to]?.kind === 'implicit' &&
+        doc.nodes[from]?.kind !== 'implicit'
+      )
+        [from, to] = [to, from];
+      if (from !== n.id || !doc.nodes[to]) continue;
       if (rel.type === 'rel/marji') continue; // the antecedent is implied by the رابط/عائد
+      const target = surfaceText(view, view.resolve(to));
+      const label = proseLabel(relationTypeOf(rel.type)?.ar ?? termLabel(rel.type));
       parts.push(
-        `و${t?.ar.split(' ')[0] ?? termLabel(rel.type)} «${surfaceText(view, view.resolve(rel.to.node))}»`,
+        rel.type === 'rel/raabit' || rel.type === 'rel/aid'
+          ? W.refersTo(label, target)
+          : rel.type === 'rel/dalil'
+            ? W.shownBy(target)
+            : rel.type === 'rel/taalluq'
+              ? W.attachedTo(target)
+              : W.andRelation(label, target),
       );
     }
     const body = `${parts.filter(Boolean).join('، ')}.`;
     return { nodeId: n.id, kind: 'word', position: p, label, body, text: `${label}: ${body}` };
   };
 
-  const words = view.reached
-    .filter((n) => n.kind === 'leaf' || n.kind === 'implicit')
-    .map((n) => ({ n, at: rank(n) }));
   const all = [
-    ...words.flatMap(({ n, at }) => {
+    ...words.flatMap((n, at) => {
       const l = wordLine(n);
       return l ? [{ at, depth: 0, line: l }] : [];
     }),

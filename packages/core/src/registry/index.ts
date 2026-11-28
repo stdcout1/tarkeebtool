@@ -238,6 +238,27 @@ export function termLabel(id: TermId | null | undefined, prefer?: TermId): strin
   return t ? labelOf(t, prefer) : isUserTerm(id) ? slugOf(id).replace(/_/g, ' ') : id;
 }
 
+/**
+ * A label as running text says it: without the explanation in brackets that menus show after it
+ * («حرف توكيد (لام التوكيد، نون التوكيد)» → «حرف توكيد») and without a second name after a slash
+ * («فعل الشرط / جملة الشرط» → «فعل الشرط»).
+ */
+export const proseLabel = (label: string) =>
+  label
+    .replace(/\s+\/\s.*$/, '')
+    .replace(/\s*\([^()]*\)\s*$/, '')
+    .trim();
+
+/** The values from the top of a value tree down to `id` (empty when it is not there). */
+export function valuePath(values: Value[] | undefined, id: string): Value[] {
+  for (const v of values ?? []) {
+    if (v.id === id) return [v];
+    const below = valuePath(v.children, id);
+    if (below.length) return [v, ...below];
+  }
+  return [];
+}
+
 /** Finds a value (at any depth) in a facet's or attribute's value tree. */
 export function findValue(values: Value[] | undefined, id: string): Value | undefined {
   for (const v of values ?? []) {

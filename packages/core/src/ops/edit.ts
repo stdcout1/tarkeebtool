@@ -4,7 +4,7 @@
  */
 
 import { cmOrder, cmRequired, contentModel } from '../advise/contentModel.ts';
-import { segmentText } from '../model/derive.ts';
+import { readingOrder, segmentText } from '../model/derive.ts';
 import type {
   AnalysisDoc,
   CompositionNode,
@@ -48,44 +48,26 @@ export interface Part {
 /** Leaves and implicit nodes of the view, in reading order (implicit nodes at their anchor). */
 export function partsInOrder(view: View): Part[] {
   const doc = view.doc;
-  const segs = Object.values(doc.segments).sort((a, b) => a.span.start - b.span.start);
-  const segIndex = new Map(segs.map((s, i) => [s.id, i]));
-  const parts: Part[] = [];
-  view.reached.forEach((n, k) => {
-    if (n.kind !== 'leaf' && n.kind !== 'implicit') return;
+  return readingOrder(view).map((n, order) => {
     const p = view.parentOf.get(n.id);
-    let order: number;
-    let text: string;
-    let wordIndex: number;
-    if (n.kind === 'leaf') {
-      const s = doc.segments[n.segmentId] as Segment;
-      order = segIndex.get(s.id) ?? 0;
-      text = segmentText(doc, s);
-      wordIndex = s.wordIndex;
-    } else {
-      const a = n.anchor ? segIndex.get(n.anchor.segmentId) : undefined;
-      const side = n.anchor?.side ?? 'after';
-      order =
-        a === undefined
-          ? segs.length + k
-          : a + (side === 'before' ? -0.5 : side === 'inside' ? 0.25 : 0.5) + k * 0.001;
-      text = `(${n.text ?? '∅'})`;
-      wordIndex = n.anchor ? (doc.segments[n.anchor.segmentId]?.wordIndex ?? -1) : -1;
-    }
-    parts.push({
+    const s = n.kind === 'leaf' ? (doc.segments[n.segmentId] as Segment) : undefined;
+    return {
       id: n.id,
       node: n,
-      text,
-      wordIndex,
+      text: s ? segmentText(doc, s) : `(${n.kind === 'implicit' ? (n.text ?? '∅') : ''})`,
+      wordIndex: s
+        ? s.wordIndex
+        : n.kind === 'implicit' && n.anchor
+          ? (doc.segments[n.anchor.segmentId]?.wordIndex ?? -1)
+          : -1,
       edge: p?.child.edge,
       parentId: p?.parent.id,
       role: p?.child.role ?? null,
       wordClass: n.wordClass,
       type: rootClass(n.wordClass),
       order,
-    });
+    };
   });
-  return parts.sort((a, b) => a.order - b.order);
 }
 
 export const partOf = (view: View, id: Id) => partsInOrder(view).find((p) => p.id === id);

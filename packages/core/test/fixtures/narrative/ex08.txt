@@ -8,12 +8,12 @@ The مضاف along with its مضاف إليه join up to become the مجرور (
 The فعل along with its فاعل and متعلِّق join up to become the قول («قَالَ لُقْمَانُ لِابْنِهِ»).
 “أَدْعُو” (implied) = فعل.
 The pronoun inside the verb, which is “أَنَا”, is the فاعل.
-يَا = حرف نداء (نائب عن فعل محذوف).
+يَا = حرف نداء نائب عن فعل محذوف.
 بُنَ = مضاف (اسم).
 يَّ = مضاف إليه (ضمير متصل).
 The مضاف along with its مضاف إليه join up to become the مفعول به («بُنَيَّ»).
 The فعل along with its فاعل and مفعول به join up to become the نداء («(أَدْعُو) (أَنَا) يَا بُنَيَّ»).
-إِنَّ = حرف ناسخ (مشبه بالفعل).
+إِنَّ = حرف ناسخ.
 الْقُلُوبَ = اسم إن.
 مَزَارِعُ = خبر إن (اسم).
 The حرف ناسخ along with its اسم إن and خبر إن join up to become the مفسَّر («إِنَّ الْقُلُوبَ مَزَارِعُ»).

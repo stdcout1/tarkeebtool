@@ -3,7 +3,16 @@
  * text of a subtree, the case position of an edge, and كبرى/صغرى.
  */
 import { type CaseSpec, constructionOf, facetOf, findValue, roleOf } from '../registry/index.ts';
-import type { AnalysisDoc, CompositionNode, Id, Node, Position, Segment } from './doc.ts';
+import type {
+  AnalysisDoc,
+  CompositionNode,
+  Id,
+  ImplicitNode,
+  LeafNode,
+  Node,
+  Position,
+  Segment,
+} from './doc.ts';
 import type { View, ViewChild } from './view.ts';
 
 /** Segments in surface order (by offset). */
@@ -29,6 +38,32 @@ export function terminals(view: View, n: Node): Node[] {
   if (n.kind === 'leaf' || n.kind === 'implicit') return [n];
   if (n.kind !== 'composition') return [];
   return view.children(n).flatMap((c) => terminals(view, c.node));
+}
+
+/**
+ * Leaves and implicit nodes of the view in reading order: a leaf at its segment; an implicit
+ * node beside its anchor (before it, inside it, or after it), or at the end when it has none.
+ * Implicit nodes at one place keep the order in which the view reaches them.
+ */
+export function readingOrder(view: View): (LeafNode | ImplicitNode)[] {
+  const segs = Object.values(view.doc.segments).sort((a, b) => a.span.start - b.span.start);
+  const segIndex = new Map(segs.map((s, i) => [s.id, i]));
+  const at: { n: LeafNode | ImplicitNode; order: number }[] = [];
+  view.reached.forEach((n, k) => {
+    if (n.kind === 'leaf') at.push({ n, order: segIndex.get(n.segmentId) ?? 0 });
+    else if (n.kind === 'implicit') {
+      const a = n.anchor ? segIndex.get(n.anchor.segmentId) : undefined;
+      const side = n.anchor?.side ?? 'after';
+      at.push({
+        n,
+        order:
+          a === undefined
+            ? segs.length + k
+            : a + (side === 'before' ? -0.5 : side === 'inside' ? 0.25 : 0.5) + k * 0.001,
+      });
+    }
+  });
+  return at.sort((x, y) => x.order - y.order).map((x) => x.n);
 }
 
 /** Surface indexes (in `segmentsInOrder`) of the leaves under a node. */
