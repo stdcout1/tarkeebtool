@@ -1,5 +1,3 @@
-import amiri400 from '@fontsource/amiri/files/amiri-arabic-400-normal.woff2?url';
-import amiri700 from '@fontsource/amiri/files/amiri-arabic-700-normal.woff2?url';
 import {
   type AnalysisDoc,
   caseOfPosition,
@@ -10,6 +8,7 @@ import {
   type View,
 } from '@tarkeeb/core';
 import { caseStyle } from './caseStyle.ts';
+import { embeddedAmiriCss } from './fonts.ts';
 import { loadMeasure } from './measure.ts';
 
 /** Resolves a colour reference (`var(--token)` or a literal) to a value an SVG file can hold. */
@@ -165,16 +164,6 @@ export function cssResolver(root: CSSStyleDeclaration): Resolve {
   return resolve;
 }
 
-async function dataUrl(url: string): Promise<string> {
-  const blob = await (await fetch(url)).blob();
-  return new Promise((ok, fail) => {
-    const r = new FileReader();
-    r.onload = () => ok(String(r.result));
-    r.onerror = () => fail(r.error);
-    r.readAsDataURL(blob);
-  });
-}
-
 /** Builds the export in the browser: measures like the editor, embeds Amiri so it travels. */
 export async function exportDiagramSvg(
   doc: AnalysisDoc,
@@ -184,10 +173,6 @@ export async function exportDiagramSvg(
   const measure = await loadMeasure();
   if (!measure) throw new Error('Text measurement is unavailable');
   const S = layoutScene(doc, measure, view, opts);
-  const [regular, bold] = await Promise.all([dataUrl(amiri400), dataUrl(amiri700)]);
-  const fontCss = [
-    `@font-face{font-family:Amiri;font-weight:400;src:url(${regular}) format('woff2')}`,
-    `@font-face{font-family:Amiri;font-weight:700;src:url(${bold}) format('woff2')}`,
-  ].join('');
+  const fontCss = await embeddedAmiriCss();
   return sceneToSvg(S, cssResolver(getComputedStyle(document.documentElement)), fontCss);
 }

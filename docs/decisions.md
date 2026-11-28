@@ -755,6 +755,56 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
   them with `--embed-fonts` (visitors don't have Amiri) and nginx serves them as static files,
   opening on `overview.svg`. They stay uncommitted.
 
+## Interactive grammar graph (user, 2026-11-27)
+
+- **The grammar graph is a page of the app**: `/grammar` (the map), `/grammar/overview`,
+  `/grammar/<construction id>`, drawn with **React Flow** (`@xyflow/react` 13, MIT; new major).
+  The user chose it from three proposals (a core scene drawn as React SVG; React Flow; the static
+  SVGs enhanced in place) for its pan, zoom, minimap and keyboard access. It is used on this page
+  only; the editor's diagram stays custom (HANDOFF §2).
+- **One model and one layout for the page and the files.** The graph, its ELK layout and the SVG
+  drawing moved from `packages/core/scripts/grammar-graph.ts` into `packages/core/src/grammar-graph/`
+  (pure; core never imports elkjs, callers pass an engine). `npm run graph` is now the command line
+  around it and writes the same files byte for byte, except `fiil_murakkab.svg` (below). The canvas
+  sizes its HTML nodes with core's estimated box metrics, so screen and file share positions.
+- **Download SVG is the original drawing of the whole view**: every family and word class drawn,
+  full size, Amiri embedded, links back to the page's views — whatever is folded or zoomed on
+  screen (user: "still available in max res").
+- **The map opens folded**: each family is one node, word classes show their three roots; a click
+  opens one in place, a construction opens its own view, Back returns. What was open and where the
+  camera was are kept for the tab (sessionStorage). Fitting never zooms out past 0.6 when the view
+  is too big; it starts at the right edge, where reading starts.
+- **Node text keeps the files' sizes** (Arabic 15–19 px, English 10–11 px at 100%), under the
+  16 px Arabic minimum for some kinds: the canvas zooms, and a node must fill the box laid out for
+  the file.
+- **elkjs runs in the browser, in a web worker** (`elk-api` + `elk-worker.min.js`, ≈ 470 KB
+  gzipped, loaded only by `/grammar`; `elk.bundled.js` on the main thread if the worker fails).
+  Layouts are cached per view, open state and the learner's terms (not `registryVersion`, which
+  counts overlays that change nothing), and laid out ahead on hover and, for each family, once the
+  map has settled: a click starts moving within ~40 ms in a production build.
+- **`/grammar` is public**, like `/graph/` (outside the sign-in gate); a signed-in learner's custom
+  terms join it (`OptionalTerms`). The gate is now a layout route inside the router rather than
+  around it; every other route still asks to sign in.
+- **Animation is the CSS motion system only** (labelling handoff §5d rows 43–47). Links fade and
+  never morph: old ones fade out as a layer of their own (React Flow drops a link for a frame
+  whenever a node is re-measured), new ones fade in after the move. A node opened or closed in place
+  stays exactly still: the new layout is shifted so the node keeps its coordinates, rather than the
+  camera chasing it (a camera started alongside React Flow's re-render drifted by up to 150 px). The
+  camera's own moves use the same 300 ms standard curve (`cubicBezier(EASE.standard)` in
+  `ui/motion.ts`, which a test keeps equal to motion.css). Reduced motion: no glide; new nodes and
+  links still fade in over 100 ms.
+- **`fiil_murakkab` no longer draws itself twice**: its فعل slot accepts the construction itself,
+  which gave two nodes one id; the slot now points to a stand-in.
+- **The key shows from the start** (user: the page was hard to read without it); Hide the key
+  folds it away. It plays its `pop` only when toggled, so nothing animates on load.
+- **Full screen** (user: "a bit crowded with the stuff around"): a button with the canvas's zoom
+  controls gives the canvas the whole screen (the browser's Fullscreen API; where a page element
+  can't go full screen, as on an iPhone, the canvas fills the window instead). Esc leaves either.
+  When the canvas changes size, a graph edge that sat at the margin stays there and otherwise the
+  middle stays put (`resized` in `grammar/flow.ts`), so leaving full screen returns to the same view.
+- `/graph/` stays published as before. elkjs moved from the root `dependencies`, where it had been
+  left by mistake, to `apps/web`; core keeps it as a devDependency for the script.
+
 ## Deployment (user, 2026-11-27)
 
 `docs/deployment.md` has the whole flow.

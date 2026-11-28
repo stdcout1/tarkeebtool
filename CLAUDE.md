@@ -23,7 +23,9 @@ motion system: `docs/HANDOFF-labelling-flow.md` (how its v2, the cursor flow, wa
 - `npm run bench` — the canonical benchmark (core hot paths on the eight spec examples)
 - `npm run graph` — SVG graphs of the grammar registry into `docs/grammar-graph/` (`--embed-fonts`,
   `--only grammar|overview|constructions`, `--out <dir>`); published at
-  https://tarkeeb.nasirk.ca/graph/ by every deploy
+  https://tarkeeb.nasirk.ca/graph/ by every deploy. The same drawing is the app's interactive
+  Grammar map (`/grammar`) and its Download SVG: the model, layout and SVG live in core
+  `src/grammar-graph/`; the script is only the command line
 - `nix build .#tarkeeb` — the production package (`nix/package.nix`); a push to `master`
   deploys it to https://tarkeeb.nasirk.ca through the server flake (`docs/deployment.md`). After
   changing `package-lock.json`, refresh `npmDepsHash` (command in `nix/package.nix`)
@@ -82,7 +84,8 @@ motion system: `docs/HANDOFF-labelling-flow.md` (how its v2, the cursor flow, wa
 - `packages/core` — the tarkīb spec model (plus `books/`: the book format, its assembly and
   contents helpers): compiled grammar registry (`npm run registry` after
   editing `docs/tarkib-spec/registry/*.yaml`), analysis document + views, integrity I1–I8, ops
-  with inverses, advisories, iʿrāb and tarkīb-narrative projections, bracket diagram scene,
+  with inverses, advisories, iʿrāb and tarkīb-narrative projections, bracket diagram scene, the
+  grammar graph (`grammar-graph/`: registry → graph → ELK JSON → SVG; never loads elkjs itself),
   colour tokens, vocab. Golden data: the eight `docs/tarkib-spec/examples` and the text the two
   projections write for them (`packages/core/test/fixtures/{irab,narrative}/`; the projections
   are the reference, regenerated with `npm run test -w @tarkeeb/core -- -u` and reviewed).
@@ -92,7 +95,8 @@ motion system: `docs/HANDOFF-labelling-flow.md` (how its v2, the cursor flow, wa
   books and sentences are shared. On a database with work from before accounts, the first
   account created takes it over.
 - `apps/web` — Vite + React: `app/` shell, `library/` (Library page, Contents panel),
-  `editor/`, `render/` (SVG), `vocab/`, `ui/`, `whats-new/`, `styles/tokens.css` (the only place
+  `editor/`, `render/` (SVG), `vocab/`, `ui/`, `whats-new/`, `grammar/` (the public Grammar map:
+  React Flow, elkjs in a worker), `styles/tokens.css` (the only place
   values live). A push to `master` with a change learners will notice adds an entry, in plain
   words, at the top of `apps/web/src/whats-new/deploys.ts` (the What's new page).
 - `data/books/` — the seeded books, in the structured format `tarkeeb-book/1`

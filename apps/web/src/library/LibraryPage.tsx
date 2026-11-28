@@ -74,6 +74,14 @@ export function LibraryPage() {
             <Icon name="vocab" />
             Vocab bank
           </Link>
+          <Link
+            to="/grammar"
+            state={{ from: 'library' }}
+            className={buttonClass('toolbar', false, styles.barLink)}
+          >
+            <Icon name="grammar" />
+            Grammar map
+          </Link>
           <AccountMenu />
         </div>
       </header>

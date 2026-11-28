@@ -1,0 +1,149 @@
+.main {
+  padding-bottom: var(--space-xl);
+}
+
+/* The view's title, explanation and actions, on paper above the canvas. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-lg);
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-card);
+  background: var(--surface-paper);
+  box-shadow: var(--shadow-card);
+}
+
+.titles {
+  display: flex;
+  flex: 1 1 var(--measure-prose);
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  max-width: var(--measure-prose);
+}
+
+.crumbs {
+  display: flex;
+  gap: var(--space-sm);
+  color: var(--text-muted);
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+}
+
+.crumbs a {
+  color: inherit;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm) var(--space-md);
+  margin: 0;
+  font: var(--text-subhead);
+}
+
+.titleAr {
+  font: var(--ar-title);
+}
+
+.line {
+  margin: 0;
+  color: var(--text-ink);
+  font: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  width: 100%;
+  margin: 0;
+  color: var(--text-muted);
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.legendBox {
+  width: 100%;
+  padding-top: var(--space-sm);
+  border-top: var(--border-thin) solid var(--border-subtle);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.legendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.legendCaption {
+  width: var(--size-cover-w);
+  color: var(--text-muted);
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+}
+
+.legendEntry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  font: var(--text-small);
+}
+
+.legendChip {
+  pointer-events: none;
+}
+
+.legendLine {
+  width: var(--space-xl);
+  height: var(--space-sm);
+  overflow: visible;
+  fill: none;
+  stroke: var(--text-ink);
+  stroke-width: var(--border-control);
+}
+
+.legendArrow {
+  fill: var(--text-ink);
+  stroke: none;
+}
+
+/* The canvas: as wide as the page allows, and most of the window's height. */
+.stage {
+  width: 100%;
+  height: var(--size-graph-h);
+  min-height: var(--size-graph-min);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface-paper);
+  box-shadow: var(--shadow-card);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
