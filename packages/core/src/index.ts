@@ -4,6 +4,7 @@ export * from './advise/contentModel.ts';
 export * from './books/index.ts';
 export * from './colour/index.ts';
 export * from './diagram/scene.ts';
+export * from './grammar-graph/index.ts';
 export * from './model/create.ts';
 export * from './model/derive.ts';
 export * from './model/doc.ts';

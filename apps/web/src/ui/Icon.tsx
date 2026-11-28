@@ -12,14 +12,17 @@ import {
   CircleUserRound,
   Download,
   Eraser,
+  Expand,
   GitFork,
   Info,
   Library,
   LogOut,
   type LucideIcon,
   type LucideProps,
+  Maximize,
   Megaphone,
   MousePointer2,
+  Network,
   NotebookPen,
   PanelBottomOpen,
   Plus,
@@ -27,10 +30,13 @@ import {
   Scissors,
   Search,
   Settings,
+  Shrink,
   Spline,
   SquareDashed,
   Undo2,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 
 /** App icon names → Lucide icons (https://lucide.dev). Add new icons here, not inline. */
@@ -65,6 +71,12 @@ const icons = {
   signOut: LogOut,
   forward: ArrowRight,
   news: Megaphone,
+  grammar: Network,
+  zoomIn: ZoomIn,
+  zoomOut: ZoomOut,
+  fit: Maximize,
+  fullScreen: Expand,
+  leaveFullScreen: Shrink,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

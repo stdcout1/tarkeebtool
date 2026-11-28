@@ -564,6 +564,11 @@ Property changes are written *from → to*. "enter / exit / standard / spring" a
 | 40 | Jump hints (v2) | `f` | fade · 200 · enter (`.m-fade`), all at once | removed at once on a pick, a miss or Esc | Ink keycaps at each node's top-start corner, only where that corner is on screen; the Arabic under them never moves |
 | 41 | Mode pill (v2) | Mode change | background, colour, border · 100 · standard (`.m-state`) | same | NORMAL is quiet (paper); other modes ink |
 | 42 | Key sheet (v2) | `?` | as row 25 | as row 25 | Focus returns to the cursor after its exit |
+| 43 | Grammar map: open or close in place | Click a folded family or word class, or an open family's title | the family's chip becomes its box: `transform`, `width`, `height` · 300 · standard; new roles glide from the chip's centre to their place · 300 · standard while fading in · 200 · enter, stagger 30 ms (cap 4) | closing: the roles fade · 100 · exit as they move back into the chip | The clicked node stays exactly still on screen: the new layout is shifted to keep its coordinates, so the camera doesn't move. Old links fade out · 100 · exit as a layer of their own; the new ones fade in · 200 · enter at 300 ms (§5e F) |
+| 44 | Grammar map: open a construction, Back | Click a construction; Back / Forward | nodes in both views glide to their new place · 300 · standard; the rest grow out of the clicked node, fading in · 200 · enter; the camera frames the new view · 300 · standard | the others fade · 100 · exit (Back: into the construction) | Links as row 43. Coming back finds the map as it was left (open families, camera) |
+| 45 | Grammar map: hover | Pointer or keyboard focus on a node | what isn't linked to it → 25% opacity · 100 · standard; details card `pop` · 200 · enter | back · 100 · standard; card · 100 · exit | Off while a change is running |
+| 46 | Grammar map: key | Hide or show the key | `pop` · 200 · enter | · 100 · exit | Shown from the start, without an entrance (it pops only when toggled) |
+| 47 | Grammar map: zoom buttons | Zoom in, zoom out, fit | viewport · 300 · standard | — | The learner's own panning and zooming never animate. Full screen and leaving it don't animate either: the camera keeps its place at once |
 
 ### 5e. Choreography timelines
 
@@ -643,7 +648,8 @@ The sentence's own group is never the next one: it opens only from Enter or a cl
 ### 5g. Never animates
 
 - Arabic letters, harakat and word order.
-- Links during a relayout (§5e F).
+- Links during a relayout (§5e F), and the grammar map's links while its nodes move (rows 43–44).
+- Panning and zooming the grammar map by hand (only its buttons glide, row 47).
 - Scrolling, the toolbar's position and the page layout outside the card.
 - Nothing loops in the app, and nothing runs longer than 300 ms (the toast's 5 s is a hold, not motion).
 

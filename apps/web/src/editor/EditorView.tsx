@@ -23,6 +23,7 @@ import { exportDiagramSvg } from '../render/exportSvg.ts';
 import { exportText } from '../render/exportText.ts';
 import { Button } from '../ui/Button.tsx';
 import { Collapse } from '../ui/Collapse.tsx';
+import { download } from '../ui/download.ts';
 import { Kbd } from '../ui/Kbd.tsx';
 import { DUR, useLinger, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { CornerControls } from './CornerControls.tsx';
@@ -69,13 +70,6 @@ export interface EditorViewProps {
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-
-function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 /** Does the cursor's key still name something in the document? */
 function keyExists(doc: AnalysisDoc, key: string): boolean {

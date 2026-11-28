@@ -26,6 +26,21 @@ export interface Deploy {
 
 export const DEPLOYS: readonly Deploy[] = [
   {
+    id: '2026-11-27-4',
+    date: '2026-11-27',
+    title: 'A map of the grammar',
+    changes: [
+      {
+        kind: 'added',
+        text: 'Grammar map, from the Library: every construction, the roles it takes and what can fill each one, in one picture you can move around and zoom. Open a family of roles, such as العمد, to see its roles, or open a construction, such as جملة اسمية, to see it on its own. The full screen button beside the zoom buttons gives the map the whole screen.',
+      },
+      {
+        kind: 'added',
+        text: 'Download SVG saves the whole picture at full size, even the parts you have not opened. The map works without signing in, and when you are signed in your own terms are on it too.',
+      },
+    ],
+  },
+  {
     id: '2026-11-27-3',
     date: '2026-11-27',
     title: 'Grammar checks',

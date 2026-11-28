@@ -36,6 +36,7 @@ The server side lives in `apps/tarkeeb.nix` in the server repo.
 | `https://tarkeeb.nasirk.ca/` | the web app (`share/tarkeeb/web`, the built `apps/web/dist`); unknown paths get `index.html` |
 | `/api/` | proxied to `tarkeeb-api` on `127.0.0.1:3002` (not reachable from outside) |
 | `/graph/` | the grammar-registry SVGs (`npm run graph`, Amiri embedded), opening on `overview.svg` |
+| `/grammar` | the interactive Grammar map: a page of the web app (so served by the `index.html` fallback), public; its layout engine (elkjs) runs in a web worker from the app's assets |
 | Database | Postgres 16, database and role `tarkeeb`, over the Unix socket (no password) |
 | Secrets | none: sessions are random tokens stored hashed, and `DATABASE_URL` holds no password |
 
