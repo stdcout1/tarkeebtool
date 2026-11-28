@@ -6344,29 +6344,108 @@
    "ar": "الإعراب كلمة كلمة",
    "en": "word-by-word i'rab (Arab-world style)",
    "unit": "leaf",
-   "order": "text order",
+   "order": "words in reading order; a group's sentence right after the last of its words",
    "rule": "a group's role is printed on its head word, found through each construction's `head` (spec Section 10.5); exocentric groups get a group sentence",
-   "template": "{word}: {class_label}، {role_label} {position_label}، وعلامة {state_label} {sign_label}",
+   "templates": {
+    "word": "{label}: {body}",
+    "body": "{parts}.",
+    "sep": "، ",
+    "implicit_label": "({text})",
+    "no_text": "∅",
+    "implicit": "{kind}[ {necessity}][ تقديره {text}]",
+    "in_place": "في محل {position}",
+    "no_place": "لا محل له من الإعراب",
+    "no_place_clause": "لا محل لها من الإعراب",
+    "placed": "{place} {role}",
+    "murab": "[{role}][ {state}]",
+    "sign": "وعلامة {state_noun} {sign}[ {sign_kind}]",
+    "mabni": "{bina}[ {rest}]",
+    "inner": "وهو {role}",
+    "attached": "{mutaalliq} بـ«{target}»",
+    "rel.raabit": "وهو {label}، يعود على «{target}»",
+    "rel.aid": "وهو {label}، يعود على «{target}»",
+    "rel.dalil": "دلّ عليه «{target}»",
+    "rel.other": "و{label} «{target}»",
+    "group": "{lead} «{surface}»[ {attach}][ {rest}].",
+    "unplaced": "{role}، {place}"
+   },
+   "words": {
+    "state": {
+     "rafa": "مرفوع",
+     "nasb": "منصوب",
+     "jarr": "مجرور",
+     "jazm": "مجزوم"
+    },
+    "state_noun": {
+     "rafa": "رفعه",
+     "nasb": "نصبه",
+     "jarr": "جره",
+     "jazm": "جزمه"
+    },
+    "sign_kind": {
+     "damma": {
+      "zahir": "الظاهرة",
+      "muqaddar": "المقدرة"
+     },
+     "fatha": {
+      "zahir": "الظاهرة",
+      "muqaddar": "المقدرة"
+     },
+     "kasra": {
+      "zahir": "الظاهرة",
+      "muqaddar": "المقدرة"
+     },
+     "sukun": {
+      "zahir": "الظاهر",
+      "muqaddar": "المقدر"
+     }
+    },
+    "lead": {
+     "jumla": "والجملة",
+     "shibh_jumla": "وشبه الجملة",
+     "masdar_muawwal": "والمصدر المؤول",
+     "other": "والمركب"
+    },
+    "clause": {
+     "word": "جملة",
+     "article": "ال"
+    }
+   },
    "status": "draft"
   },
   {
    "id": "proj/tarkib_narrative_en",
    "en": "tarkib narrative in English (Solving Tarkeeb style)",
    "unit": "composition",
-   "order": "post-order (children before parents), left to right; one paragraph per sentence",
-   "steps": {
-    "leaf": "{word} = {label_ar} ({label_en}).",
-    "verb_leaf": "{word} = {tense_voice_label} in the word form of {sigha}.",
-    "contained_pronoun": "The pronoun inside it, which is “{text}”, is the {role_label}.",
-    "join": "The {first_child_role} along with its {other_child_roles} join up to become the {edge_role} of the {parent_head_label}.",
-    "join_clause": "… join up to become a {construction_label} ({facets}), which in turn becomes the {edge_role}.",
-    "root": "… join up to become a {construction_label} ({facets})."
+   "order": "post-order (children before parents), left to right",
+   "prefer": "school/tarkib",
+   "silent": {
+    "prefixes": [
+     "role/harf_",
+     "role/adat_"
+    ],
+    "except": [
+     "role/harf_nasikh"
+    ]
    },
-   "particles": "Leaves whose role is in fam/huruf are listed with their label and left out of join sentences.",
+   "templates": {
+    "leaf": "{word} = {label}.",
+    "role_class": "{role} ({class})",
+    "pronoun_inside": "The pronoun inside {host}, which is “{text}”, is the {role}.",
+    "host_verb": "the verb",
+    "host_word": "“{word}”",
+    "implied": "“{text}” (implied) = {role}.",
+    "no_text": "∅",
+    "single": "«{surface}» = {role}.",
+    "joined": "The {head}[ along with its {rest}]",
+    "and": " and ",
+    "join": "{joined} join up to become the {role} («{surface}»).",
+    "sentence": "{joined} join up to become a {name}."
+   },
    "sources": [
     "src/solving_tarkeeb"
    ],
-   "note": "Wording from pp. 6-8, 20-21 and 37-38. Glosses in that translation are not always consistent (Connection is used for both معطوف and متعلق); the projection uses one gloss per role.",
+   "note": "Wording from Solving Tarkeeb pp. 6-8, 20-21 and 37-38. Glosses in that translation are not always consistent (Connection is used for both معطوف and متعلق); the projection uses one gloss per role.",
    "status": "draft"
   },
   {

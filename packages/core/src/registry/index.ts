@@ -129,6 +129,27 @@ export interface Family {
   en?: string;
 }
 
+/** A table of connecting words, looked up by a value's ID; it may nest one level. */
+export type WordTable = Record<string, string | Record<string, string>>;
+
+/** A projection (analysis → text) and its wording: registry `projections.yaml`. */
+export interface Projection {
+  id: TermId;
+  ar?: string;
+  en?: string;
+  status?: string;
+  note?: string;
+  /** The school whose labels this projection prefers (the narrative: `school/tarkib`). */
+  prefer?: TermId;
+  /** Roles labelled on their word but left out of join sentences. */
+  silent?: { prefixes: string[]; except?: TermId[] };
+  /** Slot templates by key, filled by `project/fill.ts`. */
+  templates?: Record<string, string>;
+  words?: Record<string, WordTable>;
+  /** Per-projection labels: `ar` replaces a term's label (null: not said), `en` glosses it. */
+  terms?: Record<TermId, { ar?: string | null; en?: string }>;
+}
+
 interface Compiled {
   name: string;
   version: string;
@@ -150,6 +171,7 @@ interface Compiled {
   facets: Facet[];
   qualifiers: Qualifier[];
   predicates: TermBase[];
+  projections: Projection[];
 }
 
 export const registry = compiled as unknown as Compiled;
@@ -185,6 +207,7 @@ export const familyOf = (id: TermId) => familyMap.get(id);
 export const abstractGovernorOf = (id: TermId) => abstractMap.get(id);
 export const schoolOf = (id: TermId) => schoolMap.get(id);
 export const categoryOf = (id: TermId) => catMap.get(id);
+export const projectionOf = (id: TermId) => registry.projections.find((p) => p.id === id);
 
 /** Every registry ID with its kind, for integrity check I1. */
 export const termKinds: ReadonlyMap<TermId, string> = new Map([

@@ -2,7 +2,20 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cmRoles, contentModel } from '../src/advise/contentModel.ts';
-import { registry, slugOf, termKinds } from '../src/registry/index.ts';
+import { templateSlots } from '../src/project/fill.ts';
+import { IRAB_PROJECTION, IRAB_TEMPLATES } from '../src/project/irab.ts';
+import { NARRATIVE_PROJECTION, NARRATIVE_TEMPLATES } from '../src/project/narrative.ts';
+import {
+  attributeOf,
+  categoryOf,
+  facetOf,
+  findValue,
+  projectionOf,
+  proseLabel,
+  registry,
+  slugOf,
+  termKinds,
+} from '../src/registry/index.ts';
 
 /** The registry cross-reference checks of tools/validate.py (spec §12.3 step 2). */
 describe('grammar registry', () => {
@@ -119,5 +132,60 @@ describe('custom terms (spec §12 user overlays)', async () => {
     expect(constructionOf('user/cx/qasam')).toBeUndefined();
     expect(classOf('user/class/harf_qasam')).toBeUndefined();
     expect(registry.roles.length).toBe(before);
+  });
+
+  it('each projection has every template its renderer fills, with only the slots it supplies', () => {
+    for (const [id, needs] of [
+      [IRAB_PROJECTION, IRAB_TEMPLATES],
+      [NARRATIVE_PROJECTION, NARRATIVE_TEMPLATES],
+    ] as const) {
+      const templates = projectionOf(id)?.templates ?? {};
+      expect(Object.keys(templates).sort(), id).toEqual(Object.keys(needs).sort());
+      for (const [key, slots] of Object.entries(needs))
+        for (const slot of templateSlots(templates[key] as string))
+          expect(slots, `${id} ${key} {${slot}}`).toContain(slot);
+    }
+  });
+
+  it('each projection’s word tables and term overrides name things the registry has', () => {
+    const values = (attr: string) => (id: string) => !!findValue(attributeOf(attr)?.values, id);
+    const irabWords = projectionOf(IRAB_PROJECTION)?.words ?? {};
+    for (const id of Object.keys(irabWords.state ?? {}))
+      expect(values('attr/position')(id), id).toBe(true);
+    for (const id of Object.keys(irabWords.state_noun ?? {}))
+      expect(values('attr/position')(id), id).toBe(true);
+    for (const [sign, kinds] of Object.entries(irabWords.sign_kind ?? {})) {
+      expect(values('attr/irab_sign')(sign), sign).toBe(true);
+      for (const kind of Object.keys(kinds))
+        expect(values('attr/inflection_kind')(kind), kind).toBe(true);
+    }
+    for (const id of Object.keys(irabWords.lead ?? {}))
+      expect(id === 'other' || !!categoryOf(`cat/${id}`), id).toBe(true);
+    for (const p of registry.projections)
+      for (const id of Object.keys(p.terms ?? {})) {
+        const [term, value] = id.split(':');
+        expect(termKinds.has(term as string), `${p.id} ${id}`).toBe(true);
+        if (value)
+          expect(
+            !!findValue((facetOf(term as string) ?? attributeOf(term as string))?.values, value),
+            `${p.id} ${id}`,
+          ).toBe(true);
+      }
+  });
+
+  it('every label can be said in running text: no bracket or second name survives', () => {
+    for (const t of [
+      ...registry.roles,
+      ...registry.constructions,
+      ...registry.classes,
+      ...registry.qualifiers,
+      ...registry.relations,
+    ])
+      for (const label of [t.ar, ...(t.alt ?? []).map((a) => a.ar)])
+        for (const name of label.split(' / ')) {
+          const said = proseLabel(name);
+          expect(said, t.id).not.toBe('');
+          expect(said, t.id).not.toMatch(/[()]| \/ /);
+        }
   });
 });

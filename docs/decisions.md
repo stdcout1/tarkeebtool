@@ -870,6 +870,13 @@ How it was researched and what the books write: `docs/irab-wording-research.md`.
   which named the antecedent as the link).
 - **Follow-up, not done here:** the diagram still labels a command «جملة فعلية أمر»
   (`constructionLabel` in `diagram/scene.ts`); the diagram is out of this work's scope.
+- **The wording is data; the generators are two layers (stage 2, no text change).**
+  `project/facts.ts` works out what there is to say (reading order, the role each word or group
+  carries, position, relations); `irab.ts` and `narrative.ts` choose templates from
+  `registry/projections.yaml` and fill them with `project/fill.ts`. No wording is left in code;
+  a registry test checks that each projection has exactly the templates its renderer fills,
+  with only the slots it supplies. The narrative still walks the tree itself; it moves onto the
+  facts when its fuller formulas need them (stage 3).
 - **`research` in a worktree links to the main checkout** (`scripts/worktree-setup.sh`): workmux
   linked it to the worktree it was started from, and the chain broke when that one was removed.
 

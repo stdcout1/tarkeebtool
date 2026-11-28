@@ -16,26 +16,29 @@ import {
   constructionOf,
   facetOf,
   findValue,
-  labelOf,
   proseLabel,
   qualifierOf,
-  roleOf,
   rootClass,
-  TARKIB,
-  termLabel,
   valuePath,
 } from '../registry/index.ts';
+import { type Style, styleOf } from './wording.ts';
 
-/** Particles are labelled but left out of join sentences, as in Solving Tarkeeb; إنّ-type stays. */
-const silent = (role: string | null) =>
-  !!role &&
-  (role.startsWith('role/harf_') || role.startsWith('role/adat_')) &&
-  role !== 'role/harf_nasikh';
+export const NARRATIVE_PROJECTION = 'proj/tarkib_narrative_en';
 
-/** A role's tarkīb label as running text (no menu explanation, no second name). */
-const tarkib = (roleId: string | null) => {
-  const r = roleOf(roleId);
-  return proseLabel(r ? labelOf(r, TARKIB) : termLabel(roleId, TARKIB));
+/** The templates this renderer fills and the slots it supplies (checked by registry.test.ts). */
+export const NARRATIVE_TEMPLATES: Record<string, readonly string[]> = {
+  leaf: ['word', 'label'],
+  role_class: ['role', 'class'],
+  pronoun_inside: ['host', 'text', 'role'],
+  host_verb: [],
+  host_word: ['word'],
+  implied: ['text', 'role'],
+  no_text: [],
+  single: ['surface', 'role'],
+  joined: ['head', 'rest'],
+  and: [],
+  join: ['joined', 'role', 'surface'],
+  sentence: ['joined', 'name'],
 };
 
 /**
@@ -43,7 +46,7 @@ const tarkib = (roleId: string | null) => {
  * of the modality tree, so a command is «جملة فعلية إنشائية», not «جملة فعلية أمر»). Without
  * one, the construction's own tarkīb label («جملة القسم»). Empty when neither is known.
  */
-function sentenceName(n: CompositionNode): string {
+function sentenceName(n: CompositionNode, s: Style): string {
   const f = n.facets ?? {};
   const structure = f['facet/structure'];
   if (structure) {
@@ -56,8 +59,7 @@ function sentenceName(n: CompositionNode): string {
       .filter(Boolean)
       .join(' ');
   }
-  const cx = constructionOf(n.construction);
-  return proseLabel(cx ? labelOf(cx, TARKIB) : termLabel(n.construction, TARKIB));
+  return s.label(n.construction);
 }
 
 export interface NarrativeLine {
@@ -69,6 +71,8 @@ export interface NarrativeLine {
 
 export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): NarrativeLine[] {
   const view = 'resolve' in spec ? spec : makeView(doc, spec);
+  const s = styleOf(NARRATIVE_PROJECTION);
+  const { silent, label: tarkib } = s;
   const lines: NarrativeLine[] = [];
   const edgeQuals = new Map<string, string[]>();
 
@@ -76,7 +80,7 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
     n.kind === 'leaf'
       ? segmentText(doc, doc.segments[n.segmentId] as Segment)
       : n.kind === 'implicit'
-        ? (n.text ?? '∅')
+        ? (n.text ?? s.t('no_text'))
         : '';
 
   const isWord = (k: ViewChild) => k.node.kind === 'leaf' || k.node.kind === 'implicit';
@@ -96,12 +100,12 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
       const parent = view.parentOf.get(at)?.parent;
       if (!parent) break;
       const others = view.children(parent).filter((k) => k.node.id !== at && isWord(k));
-      if (others.some(isVerb)) return 'the verb';
+      if (others.some(isVerb)) return s.t('host_verb');
       if (depth === 0) beside = others.find((k) => !silent(k.role));
       if (constructionOf(parent.construction)?.category === 'cat/jumla') break;
       at = parent.id;
     }
-    return beside ? `“${word(beside.node)}”` : undefined;
+    return beside ? s.t('host_word', { word: word(beside.node) }) : undefined;
   };
 
   const visit = (n: Node, edgeRole: string | null = null) => {
@@ -117,8 +121,9 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
           : // A verb's class says its role too («فعل ماض»); any other class is added to the role.
             klass.startsWith(base) && rootClass(n.wordClass) === 'fiil'
             ? klass
-            : `${role} (${klass})`;
-      if (label) lines.push({ text: `${word(n)} = ${label}.`, nodeId: n.id, kind: 'word' });
+            : s.t('role_class', { role, class: klass });
+      if (label)
+        lines.push({ text: s.t('leaf', { word: word(n), label }), nodeId: n.id, kind: 'word' });
       return;
     }
     if (n.kind === 'implicit') {
@@ -128,8 +133,8 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
       const host = hidden ? hostOf(n) : undefined;
       lines.push({
         text: host
-          ? `The pronoun inside ${host}, which is “${word(n)}”, is the ${role}.`
-          : `“${word(n)}” (implied) = ${role}.`,
+          ? s.t('pronoun_inside', { host, text: word(n), role })
+          : s.t('implied', { text: word(n), role }),
         nodeId: n.id,
         kind: 'word',
       });
@@ -151,22 +156,26 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
     const named = members.map((k) => tarkib(k.role));
     const surface = surfaceText(view, n);
     if (named.length === 1 && edgeRole) {
-      lines.push({ text: `«${surface}» = ${tarkib(edgeRole)}.`, nodeId: n.id, kind: 'join' });
+      lines.push({
+        text: s.t('single', { surface, role: tarkib(edgeRole) }),
+        nodeId: n.id,
+        kind: 'join',
+      });
       return;
     }
     const [head, ...rest] = named;
-    const joined = `The ${head}${rest.length ? ` along with its ${rest.join(' and ')}` : ''}`;
+    const joined = s.t('joined', { head, rest: rest.join(s.t('and')) });
     if (edgeRole) {
       lines.push({
-        text: `${joined} join up to become the ${tarkib(edgeRole)} («${surface}»).`,
+        text: s.t('join', { joined, role: tarkib(edgeRole), surface }),
         nodeId: n.id,
         kind: 'join',
       });
     } else {
-      const name = sentenceName(n);
+      const name = sentenceName(n, s);
       if (name)
         lines.push({
-          text: `${joined} join up to become a ${name}.`,
+          text: s.t('sentence', { joined, name }),
           nodeId: n.id,
           kind: 'sentence',
         });

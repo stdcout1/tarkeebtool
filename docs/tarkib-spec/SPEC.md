@@ -543,7 +543,7 @@ Tarkīb labels groups; iʿrāb labels head words. The model projects one into th
 3. If the composition is exocentric (a clause, جار ومجرور, مصدر مؤول), emit a group sentence instead: "والجملة … في محل رفع خبر", "شبه الجملة متعلق بـ…" (from `rel/taalluq`), or "والمصدر المؤول … في محل …".
 4. Relations add clauses such as "والرابط الضمير" or "وصاحب الحال …".
 
-The projection is a rendering of the user's analysis, not a new one. Where a construction is exocentric and books phrase things differently, the template text is configurable (gap G20).
+The projection is a rendering of the user's analysis, not a new one. The wording is data: `registry/projections.yaml` holds the projection's templates and its tables of connecting words, and the code only chooses which template applies (gap G20).
 
 ### 10.6 Projecting to a tarkīb narrative
 
@@ -557,7 +557,7 @@ The نداء along with its منادى join up to become the مقولة («(أَ
 The قول along with its مقولة join up to become a جملة فعلية خبرية.
 ```
 
-An Urdu version needs the wording of the Urdu original (gap G32). The English wording follows the translation and is easy to change, because the templates live in the registry.
+An Urdu version needs the wording of the Urdu original (gap G32). The English wording follows the translation and is easy to change, because the templates live in the registry (`proj/tarkib_narrative_en` in `projections.yaml`); another language is another projection entry.
 
 ## 11. Schemas, productions and worked examples
 
@@ -681,7 +681,7 @@ The registry is **authored as YAML, compiled to versioned JSON, and never edited
 | `facets.yaml` | Classification facets, with authority-tagged values | 7 |
 | `qualifiers.yaml` | Edge qualifiers | 40 |
 | `predicates.yaml` | Condition vocabulary; content-model grammar | 20 predicates |
-| `projections.yaml` | Analysis-to-text projections (iʿrāb, tarkīb narrative) | 3 (one blocked on the Urdu source) |
+| `projections.yaml` | Analysis-to-text projections (iʿrāb, tarkīb narrative), each with its wording: slot templates (`{slot}`; a part in `[…]` is kept only when every slot in it has a value), tables of connecting words, and per-projection label overrides | 3 (one blocked on the Urdu source) |
 
 Every term carries an Arabic label, alternative labels (optionally tagged by school), an English gloss, a status (core / extended / draft), sources, and a `verify` flag when it rests on general knowledge rather than a checked source.
 
