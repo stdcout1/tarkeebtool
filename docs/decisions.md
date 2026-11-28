@@ -913,6 +913,41 @@ mobile-specific layout".
     corner it covered the first word's tile); on its side, at the end of the one-row header.
   - The overview stays, and a tap anywhere in it goes back to the nearest word: a 12-word
     sentence's words are about 8 px wide there, too small to hit, so it works as a map instead.
+- **Phase 4, labelling by touch (2026-11-28):**
+  - **The label flow's menus share one sheet**: the editor keeps it up while a menu is open or the
+    advance is coming, and each menu renders its content into it (`ui/Sheet` `SheetSlot` /
+    `SheetContent`), so a tap on another word or the advance swaps the content and the sheet never
+    slides between parts. A content that is swapped out fades over the new one; during the
+    advance's pause it stays, faded, holding the height (the height never animates).
+  - **A phone's sheet closes by ×, a drag, Back or Esc, not by a tap outside** (the handoff lists
+    those four): the diagram stays tappable, and a tap elsewhere shouldn't throw a half-made choice
+    away.
+  - **On touch an outside tap counts on its click, never on pointerdown** (popovers on an iPad, the
+    diagram's background): a swipe that scrolls must not close a menu or drop the cursor.
+  - **Back is one history entry for "a sheet is up"**, carrying the router's own state, settled once
+    per tick: closing by × takes the entry back, so Back afterwards leaves the page as before.
+  - **The split marks the last letter on a phone too**, as on the desktop: Make part at once cuts the
+    usual suffix, so the practice sentence takes **30 taps**, not the design's 31.
+  - **The role step in the sheet keeps the registry's groups** (fits here, then families) rather than
+    the frame's one "Roles for اسم" list: the menu is the desktop's, and every label comes from the
+    registry. Its captions stay the popover's ("Type of", "Role · اسم").
+  - **A menu's sheet stops 160 px under the app bar** (`--sheet-word-room`), its body scrolling
+    past that; the handoff's 780 px is for ⋯. With every role the registry has, the role step
+    filled the screen and hid the word it was about, against §4h (the node stays above the sheet)
+    and frame D.
+  - **On phones and touch, a scroller that changes width re-centres the cursor** (a side sheet
+    docking beside the rail narrowed it and left the word out of view).
+  - **After a group's role the sheet stays up only when a group's menu comes next**; a hole (fill
+    opens no menu) or the sentence's label closes it at once.
+  - **Key chips hide themselves on touch** (`ui/Kbd`); How it works and the `?` sheet keep theirs
+    (`keep`) until phase 5 puts taps first there. The search's highlight shows on touch only while
+    the field has focus (the phone keyboard's Enter picks it).
+  - **The hint line on touch covers states the handoff's table doesn't** in the same voice: a
+    waiting tool, relate, fill, and the relation, preset and implied-word menus.
+  - **Reduced motion: a sheet's exit is instant**, not a fade (the labelling handoff §5f: exits are
+    instant); its entrance fades over 100 ms without sliding.
+  - **Turning the overview on closes an open sheet**, as the prototype does: it shows the sentence's
+    shape, not one word's menu.
 
 ## Major versions at init (2026-11-20)
 

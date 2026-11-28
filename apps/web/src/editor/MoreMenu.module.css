@@ -29,24 +29,14 @@
   }
 }
 
-/* The menu drops from the bar across its width, a gutter in from each side. */
-.track {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline: var(--space-sm);
-  height: 0;
-}
-
-.popover {
-  inset-inline-end: 0;
-  padding: var(--space-sm) var(--space-sm) var(--space-sm);
-}
-
+/* In the sheet (mobile §4a): the list scrolls under the sheet's header. */
 .body {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-xs);
-  max-height: calc(100dvh - var(--size-app-bar) - var(--space-3xl));
+  min-height: 0;
+  padding: 0 var(--space-sm) var(--space-lg);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -127,41 +117,6 @@
   display: flex;
   flex: none;
   width: var(--icon-lg);
-}
-
-.pageHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.back {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--hit-target);
-  height: var(--hit-target);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text-ink);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .back:hover {
-    background: var(--fill-subtle);
-  }
-}
-
-.caption {
-  margin: 0;
-  font: var(--text-caption);
-  letter-spacing: var(--caption-tracking);
-  text-transform: uppercase;
-  color: var(--text-muted);
 }
 
 .settings {

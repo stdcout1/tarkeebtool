@@ -19,19 +19,19 @@ const STEPS: [string, ReactNode][] = [
   [
     'Label',
     <>
-      Click a dashed word (or move the cursor to it and press <Kbd>Enter</Kbd>), pick its type (
-      {ar('اسم')}, {ar('فعل')} or {ar('حرف')}: <Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd>), then type or
-      pick its role. The next word opens by itself.
+      Click a dashed word (or move the cursor to it and press <Kbd keep>Enter</Kbd>), pick its type
+      ({ar('اسم')}, {ar('فعل')} or {ar('حرف')}: <Kbd keep>1</Kbd> <Kbd keep>2</Kbd>{' '}
+      <Kbd keep>3</Kbd>), then type or pick its role. The next word opens by itself.
     </>,
   ],
   [
     'Group',
     <>
-      <Kbd>v</Kbd> and move to select the parts or groups that belong together (<Kbd>Space</Kbd>{' '}
-      adds one across a gap, or Shift-click), then <Kbd>g</Kbd>; say what they form (
-      {ar('مركب إضافي')}, {ar('جار ومجرور')}, {ar('جملة فعلية')}…) and their role. Groups build up
-      from the words, bottom-up. When nothing else needs a label the cursor waits on the sentence’s
-      own label: <Kbd>Enter</Kbd> labels it.
+      <Kbd keep>v</Kbd> and move to select the parts or groups that belong together (
+      <Kbd keep>Space</Kbd> adds one across a gap, or Shift-click), then <Kbd keep>g</Kbd>; say what
+      they form ({ar('مركب إضافي')}, {ar('جار ومجرور')}, {ar('جملة فعلية')}…) and their role. Groups
+      build up from the words, bottom-up. When nothing else needs a label the cursor waits on the
+      sentence’s own label: <Kbd keep>Enter</Kbd> labels it.
     </>,
   ],
   [
@@ -73,8 +73,8 @@ export function InfoModal({ onClose, state }: { onClose: () => void; state?: 'en
           Keys
         </h3>
         <p className={styles.note}>
-          A cursor sits on one node of the diagram; it moves like vim. Press <Kbd>?</Kbd> any time
-          for this list.
+          A cursor sits on one node of the diagram; it moves like vim. Press <Kbd keep>?</Kbd> any
+          time for this list.
         </p>
         <KeyList compact />
       </section>

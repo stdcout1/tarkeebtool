@@ -8,6 +8,14 @@ export const STAGGER = 30;
 export const STAGGER_CAP = 4;
 export const ADVANCE_PAUSE = 80;
 export const TOAST_HOLD = 5000;
+/** Press and hold (mobile §4f): how long a finger stays on a word before it lifts, and how far it
+ * may wander meanwhile (px) without the press turning into a scroll. */
+export const HOLD = 500;
+export const HOLD_SLOP = 8;
+/** Dragging a sheet (mobile §4g): released past this share of its height, or faster than this
+ * (px/ms), it closes; else it snaps back. */
+export const SHEET_CLOSE_AT = 1 / 3;
+export const SHEET_FLICK = 0.5;
 /** The easing curves' control points (cubic-bezier x1, y1, x2, y2), for motion run from JS. */
 export const EASE = {
   standard: [0.2, 0, 0, 1],
@@ -84,15 +92,21 @@ export function usePresence(open: boolean, exitMs: number) {
 
 /** usePresence for a value: while `value` is set it is shown ("enter"); once it goes away the last
  * value stays mounted ("exit") for `exitMs`, so a popover can play its exit with its last props. */
-export function useLinger<T>(value: T | null | undefined, exitMs: number) {
+export function useLinger<T>(
+  value: T | null | undefined,
+  exitMs: number,
+  /** Keep the last value mounted ("exit") while this holds, then for `exitMs` (a phone's sheet
+   * keeps a menu's content through the advance until the next one replaces it). */
+  hold = false,
+) {
   const last = useRef<T | undefined>(undefined);
   if (value !== null && value !== undefined) last.current = value;
   const open = value !== null && value !== undefined;
-  const { mounted, state } = usePresence(open, exitMs);
+  const { mounted } = usePresence(open || hold, exitMs);
   // A value that is here shows at once (not one effect later: keys typed right after opening must
-  // reach it); only the leaving value waits for its exit.
+  // reach it); only the leaving (or held) value waits for its exit.
   if (open) return { value, state: 'enter' as const };
-  return { value: mounted ? last.current : undefined, state };
+  return { value: mounted ? last.current : undefined, state: 'exit' as const };
 }
 
 /** Exit time of a removed row or line: fade out (fast), then collapse (normal) — §5d rows 13, 30. */

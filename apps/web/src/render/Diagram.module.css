@@ -406,3 +406,42 @@ button.arcLabel {
 .host[data-compact] .bar {
   height: var(--size-bar);
 }
+
+/* ---------- touch: press and hold (docs/HANDOFF-mobile.md §4f, §5 row 48) ---------- */
+
+@media (pointer: coarse) {
+  /* A long press lifts the word: no callout, no text selection, no context menu (Diagram.tsx). */
+  .tile {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Lifted: scale 1.04 and the pop shadow (200, enter); back (200, standard). The Arabic scales
+     with its tile. */
+  .host .tile {
+    transition:
+      color var(--dur-normal) var(--ease-standard),
+      border-color var(--dur-normal) var(--ease-standard),
+      box-shadow var(--dur-fast) var(--ease-standard),
+      transform var(--dur-normal) var(--ease-standard);
+  }
+
+  .host .tile[data-lifted] {
+    z-index: 1;
+    transform: scale(var(--lift-scale));
+    box-shadow: var(--shadow-pop);
+    transition:
+      color var(--dur-normal) var(--ease-standard),
+      border-color var(--dur-normal) var(--ease-standard),
+      box-shadow var(--dur-normal) var(--ease-enter),
+      transform var(--dur-normal) var(--ease-enter);
+  }
+}
+
+/* Reduced motion: the lift shows its shadow without scaling. */
+@media (prefers-reduced-motion: reduce) {
+  .host .tile[data-lifted] {
+    transform: none;
+  }
+}

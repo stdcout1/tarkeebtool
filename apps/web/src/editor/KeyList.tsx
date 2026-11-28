@@ -14,7 +14,9 @@ export function KeyList({ compact = false }: { compact?: boolean }) {
               <div key={k.id} className={styles.row}>
                 <dt>
                   {k.keys.map((key) => (
-                    <Kbd key={key}>{key}</Kbd>
+                    <Kbd keep key={key}>
+                      {key}
+                    </Kbd>
                   ))}
                 </dt>
                 <dd>

@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useTouch } from './breakpoints.ts';
 import { Icon } from './Icon.tsx';
 import { Kbd } from './Kbd.tsx';
 import styles from './SearchMenu.module.css';
@@ -91,6 +92,7 @@ export function SearchMenu({
   className,
 }: SearchMenuProps) {
   const base = useId();
+  const touch = useTouch();
   const input = useRef<HTMLInputElement>(null);
   const flat = groups.flatMap((g) => g.options);
   const firstEnabled = Math.max(
@@ -102,15 +104,26 @@ export function SearchMenu({
   const active = hl.query === query && hl.index < flat.length ? hl.index : firstEnabled;
   const optionId = (i: number) => `${base}-o${i}`;
 
+  const touchNow = useRef(touch);
+  touchNow.current = touch;
   useLayoutEffect(() => {
     // Focus moves in at once, before the menu is painted, so no key can slip past it
     // (preventScroll: the popover is already placed under its node).
     // A null key means "not now" (the menu is leaving).
     if (focusKey === null) return;
+    // On touch the field waits for a tap (the phone's keyboard would cover half the screen on
+    // every advance): focus goes to the menu's dialog instead, so it is still inside.
+    if (touchNow.current) {
+      const box = input.current?.closest<HTMLElement>('[role="dialog"]');
+      if (box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
+      return;
+    }
     input.current?.focus({ preventScroll: true });
   }, [focusKey]);
 
   useEffect(() => {
+    // The highlight follows keys; on touch it would pull the list back while a finger scrolls it.
+    if (touchNow.current) return;
     document.getElementById(optionId(active))?.scrollIntoView?.({ block: 'nearest' });
   });
 

@@ -88,6 +88,7 @@ export function useFollow({
     cx: number | null;
     width: number;
     inset: number;
+    view: number;
   } | null>(null);
 
   // A finger or a wheel on the diagram takes over from a running follow.
@@ -111,9 +112,9 @@ export function useFollow({
     if (!sc || !S || !nav) return;
     const node = selected ? nav.byKey.get(selected) : undefined;
     const prev = last.current;
-    last.current = { docId, key: selected, cx: node?.cx ?? null, width: S.width, inset };
-    if (frozen) return;
     const view = sc.clientWidth;
+    last.current = { docId, key: selected, cx: node?.cx ?? null, width: S.width, inset, view };
+    if (frozen) return;
     const max = Math.max(0, sc.scrollWidth - view);
     const go = (to: number, glide: boolean) => {
       anim.current?.stop();
@@ -121,6 +122,12 @@ export function useFollow({
     };
     if (!prev || prev.docId !== docId) {
       go(node ? centredLeft(node.x, node.width, view, sc.scrollWidth) : max, false);
+      return;
+    }
+    // The scroller changed width under the cursor (a side sheet docked beside the rail, a phone
+    // turned): on phones and touch the cursor is centred again, at once.
+    if (follows && node && prev.view !== view && selected === prev.key) {
+      go(centredLeft(node.x, node.width, view, sc.scrollWidth), false);
       return;
     }
     // Where the scroll is going: a glide under way (a relayout's) counts as arrived.
