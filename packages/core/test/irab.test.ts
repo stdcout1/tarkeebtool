@@ -40,3 +40,24 @@ describe("word-by-word i'rab (spec §10.5)", () => {
     }
   });
 });
+
+/**
+ * Golden iʿrāb for every example, in the default view and under each named reading
+ * (fixtures/irab/*.txt). Regenerate after an intended wording change with
+ * `npm run test -w @tarkeeb/core -- -u` and review the diff line by line.
+ */
+describe("word-by-word i'rab, golden text", () => {
+  for (const name of exampleNames) {
+    const doc = loadExample(name);
+    it(`${name}, default view`, async () => {
+      await expect(`${text(name).join('\n')}\n`).toMatchFileSnapshot(`./fixtures/irab/${name}.txt`);
+    });
+    Object.values(doc.readings ?? {}).forEach((rd, i) => {
+      it(`${name}, reading “${rd.label}”`, async () => {
+        await expect(`${text(name, rd.id).join('\n')}\n`).toMatchFileSnapshot(
+          `./fixtures/irab/${name}.r${i}.txt`,
+        );
+      });
+    });
+  }
+});

@@ -236,7 +236,8 @@ model (words → segments with type/role, contiguous phrases, dependent → head
   at `/preview/examples/ex03|ex04` and in every test.
 - *Narrative and role-only alternatives*: `tools/narrate.py` prints the edge's role even when the
   selected alternative overrides it (ex03, Ibn ʿAṭiyya's reading). We print the alternative's
-  role, as §9/§10.1 say; the golden test applies exactly that substitution.
+  role, as §9/§10.1 say; the golden test applies exactly that substitution. (Superseded:
+  `narrate.py` is retired, see "Generated text" below.)
 - *Engine-extension ops* (not in `schema/model.ts`): `class.set` (reclassify a leaf in place; the
   spec only classifies via `leaf.create`), `put` (exact inverses as restore batches, and copying a
   group that shares its words for "add another analysis"), `reading.remove`, `group.parentEdgeId`
@@ -713,7 +714,7 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
 | G29 school disputes as flags | As in the registry | Authority-level provenance |
 | G30 paywalled works | — | SPEC §20 items 3–9 |
 | G31 PDF import | AI pipeline `npm run books:ai`: page images only, two Gemini readings per page plus adjudication, completeness checks, a split-only structure check, a review list, then the import check; Qiṣaṣ story 1 made by it and seeded (`data/ai/qisas/01-ibrahim/RESULTS.md`). No text in the repo is verified by a person | A person works through each chapter's `review.md` (story 1's is still open); a proofreading UI with the page image beside the text; prefer publisher source files |
-| G32 Urdu narrative | English only (as narrate.py) | Needs the Urdu Ḥall-e-Tarkīb |
+| G32 Urdu narrative | English only | Needs the Urdu Ḥall-e-Tarkīb |
 | G33 copyrighted examples | ex06–ex08 kept out of the seeded books; Qiṣaṣ committed in data/books at the user's request | Rights check before shipping any of them |
 
 ## Parallel worktrees with workmux (user, 2026-11-25)
@@ -833,6 +834,23 @@ see `harf_rada` below).
 - **Kept as is**: the duplicate ways to record quoted speech and explanation (Arab iʿrāb vs tarkīb; gap G36).
 - **The registry build now rejects duplicate YAML keys**; two had silently dropped a note
   (`role/munada`) and a source (`cx/jumla_kana`).
+
+## Generated text: iʿrāb and narrative wording (user, 2026-11-27)
+
+How it was researched and what the books write: `docs/irab-wording-research.md`.
+
+- **The TypeScript projections are the reference for generated text; `tools/narrate.py` is
+  retired** (was: the narrative had to match narrate.py byte for byte). Why: the wording is being
+  brought up to the books', and a second generator would need the whole facts layer written
+  twice. Golden text for every example and reading lives in
+  `packages/core/test/fixtures/{irab,narrative}/` (the iʿrāb had no goldens before); wording is
+  checked against cited book lines, not against a script.
+- **Fixed rules only, in `packages/core`.** The same analysis always gives the same text; no
+  model writes it. Haskell and a templating library were considered and not taken: both texts are
+  computed in the browser on every render, and the wording moves into the registry
+  (`projections.yaml`) to be filled by a small slot function.
+- **`research` in a worktree links to the main checkout** (`scripts/worktree-setup.sh`): workmux
+  linked it to the worktree it was started from, and the chain broke when that one was removed.
 
 ## Major versions at init (2026-11-20)
 

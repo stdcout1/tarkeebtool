@@ -26,7 +26,6 @@ Everything here is plain YAML / JSON / TypeScript so people and coding agents ca
 | `examples/ex01..ex08.json` | Worked analyses (see below) |
 | `tools/build_examples.py` | Builds the examples from compact specs (offsets computed, never typed) |
 | `tools/validate.py` | Registry cross-reference checks + example integrity (I1–I7) + advisories |
-| `tools/narrate.py` | Prints the tarkib narrative of an example (Solving Tarkeeb style); adds no analysis |
 
 ## Examples
 
@@ -46,7 +45,6 @@ Everything here is plain YAML / JSON / TypeScript so people and coding agents ca
 ```bash
 pip install pyyaml
 python3 -I tools/validate.py --outline   # 0 errors expected; discontinuity is reported as a warning
-python3 -I tools/narrate.py examples/ex08.json   # tarkib narrative, bottom-up
 ```
 
 JSON Schema check (Node): generate with `ts-json-schema-generator --type AnalysisDoc` and validate with Ajv; all eight examples pass.

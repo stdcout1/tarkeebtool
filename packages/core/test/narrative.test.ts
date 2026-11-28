@@ -1,34 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { narrativeText } from '../src/project/narrative.ts';
-import { exampleNames, fixture, loadExample } from './examples.ts';
+import { exampleNames, loadExample } from './examples.ts';
 
 /**
- * The narrative must match docs/tarkib-spec/tools/narrate.py (fixtures/narrative/*.txt were
- * produced by it) for every example, in the default view and under each named reading.
+ * Golden narratives for every example, in the default view and under each named reading
+ * (fixtures/narrative/*.txt). The projection is the reference (docs/decisions.md); after an
+ * intended wording change, regenerate with `npm run test -w @tarkeeb/core -- -u` and review the
+ * diff line by line. Wording is checked against the books in corpus.test.ts, not here.
  */
-describe('tarkīb narrative matches tools/narrate.py', () => {
+describe('tarkīb narrative, golden text', () => {
   for (const name of exampleNames) {
     const doc = loadExample(name);
-    it(`${name}, default view`, () => {
-      expect(`${narrativeText(doc)}\n`).toBe(fixture(`narrative/${name}.txt`));
+    it(`${name}, default view`, async () => {
+      await expect(`${narrativeText(doc)}\n`).toMatchFileSnapshot(
+        `./fixtures/narrative/${name}.txt`,
+      );
     });
     Object.values(doc.readings ?? {}).forEach((rd, i) => {
-      it(`${name}, reading “${rd.label}”`, () => {
-        let golden = fixture(`narrative/${name}.r${i}.txt`);
-        // Departure (docs/decisions.md): narrate.py ignores a role-only alternative's role;
-        // the spec (§9, §10.1) says the selected alternative overrides the incoming edge's role.
-        if (name === 'ex03' && i === 1) {
-          golden = golden
-            .replace(
-              'and جملة اعتراضية join up to become the جملة اعتراضية',
-              'and جملة اعتراضية join up to become the جملة استئنافية',
-            )
-            .replace(
-              'The جملة القسم along with its جملة اعتراضية and',
-              'The جملة القسم along with its جملة استئنافية and',
-            );
-        }
-        expect(`${narrativeText(doc, { readingId: rd.id })}\n`).toBe(golden);
+      it(`${name}, reading “${rd.label}”`, async () => {
+        await expect(`${narrativeText(doc, { readingId: rd.id })}\n`).toMatchFileSnapshot(
+          `./fixtures/narrative/${name}.r${i}.txt`,
+        );
       });
     });
   }

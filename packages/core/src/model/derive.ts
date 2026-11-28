@@ -19,8 +19,8 @@ export const segmentText = (doc: AnalysisDoc, s: Segment) =>
 
 /**
  * A segment as its own word: the restored form when one is set (عمّ → عن + ما, gap G6), else the
- * written text. The iʿrāb names each part by it; the diagram and the narrative (as narrate.py)
- * show what is written.
+ * written text. The iʿrāb names each part by it; the diagram and the narrative show what is
+ * written.
  */
 export const segmentWord = (doc: AnalysisDoc, s: Segment) => s.restored ?? segmentText(doc, s);
 
@@ -49,7 +49,7 @@ export function isDiscontinuous(view: View, n: Node): boolean {
 export const implicitText = (n: Node) => (n.kind === 'implicit' ? (n.text ?? '∅') : '');
 
 /**
- * The surface of a subtree as the narrative prints it (tools/narrate.py `surface`): leaves of
+ * The surface of a subtree as the narrative prints it: leaves of
  * one written word are joined without a space; implicit nodes appear in parentheses.
  */
 export function surfaceText(view: View, n: Node): string {

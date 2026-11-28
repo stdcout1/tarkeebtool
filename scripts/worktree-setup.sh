@@ -18,6 +18,12 @@ fi
 
 direnv allow .
 
+# 0. Source material: workmux links `research` to the worktree it was started from, so a chain of
+#    links breaks when an older worktree is removed. Point it at the main checkout instead.
+if [ -d "$root/research" ] && { [ -L research ] || [ ! -e research ]; }; then
+  ln -sfn "$root/research" research
+fi
+
 # 1. Port slot: keep ours if already set, else the lowest free one among the worktrees.
 slot=$(sed -n 's/^WT_SLOT=//p' .env 2>/dev/null || true)
 if [ -z "$slot" ]; then

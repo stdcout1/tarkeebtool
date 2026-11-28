@@ -21,7 +21,7 @@ The موصوف along with its صفة join up to become the خبر إن («قَس
 The فعل along with its فاعل join up to become the شرط («تَعْلَمُونَ»).
 “∅” (implied) = جزاء.
 The شرط along with its جزاء join up to become the جملة اعتراضية («لَوْ تَعْلَمُونَ (∅)»).
-The حرف ناسخ along with its اسم إن and خبر إن and جملة اعتراضية join up to become the جملة اعتراضية («وَإِنَّهُ لَقَسَمٌ عَظِيمٌ لَوْ تَعْلَمُونَ (∅)»).
+The حرف ناسخ along with its اسم إن and خبر إن and جملة اعتراضية join up to become the جملة استئنافية («وَإِنَّهُ لَقَسَمٌ عَظِيمٌ لَوْ تَعْلَمُونَ (∅)»).
 إِنَّ = حرف ناسخ (مشبه بالفعل).
 هُ = اسم إن (ضمير متصل).
 لَ = حرف توكيد (لام التوكيد، نون التوكيد).
@@ -29,4 +29,4 @@ The حرف ناسخ along with its اسم إن and خبر إن and جملة اع
 كَرِيمٌ = صفة مشبهة.
 The موصوف along with its صفة join up to become the خبر إن («قُرْآنٌ كَرِيمٌ»).
 The حرف ناسخ along with its اسم إن and خبر إن join up to become the جواب القسم («إِنَّهُ لَقُرْآنٌ كَرِيمٌ»).
-The جملة القسم along with its جملة اعتراضية and جواب القسم join up to become a جملة قسم.
+The جملة القسم along with its جملة استئنافية and جواب القسم join up to become a جملة قسم.

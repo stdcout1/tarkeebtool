@@ -1,9 +1,9 @@
 /**
  * The tarkīb narrative (spec §10.6, registry `proj/tarkib_narrative_en`): every word with its
  * label, then one sentence per join, bottom-up, ending with the sentence label, as in *Solving
- * Tarkeeb*. A port of docs/tarkib-spec/tools/narrate.py; its output for the examples is the
- * golden reference (test/narrative.test.ts). It only reads labels already stored in the analysis
- * and the registry; it adds no analysis.
+ * Tarkeeb*. This projection is the reference; its output for the examples is pinned in
+ * test/fixtures/narrative (test/narrative.test.ts). It only reads labels already stored in the
+ * analysis and the registry; it adds no analysis.
  */
 
 import { segmentText, surfaceText } from '../model/derive.ts';
@@ -122,7 +122,7 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
     }
   };
 
-  // The text root only lists its sentences (narrate.py: other roots print nothing).
+  // The text root only lists its sentences; other roots print nothing.
   for (const r of view.roots) {
     if (r.kind === 'composition' && r.construction === 'cx/nass') {
       for (const k of view.children(r)) visit(k.node);
@@ -131,7 +131,7 @@ export function narrative(doc: AnalysisDoc, spec: ViewSpec | View = {}): Narrati
   return lines;
 }
 
-/** The narrative as plain text, one line per statement (what narrate.py prints). */
+/** The narrative as plain text, one line per statement. */
 export const narrativeText = (doc: AnalysisDoc, spec?: ViewSpec) =>
   narrative(doc, spec)
     .map((l) => l.text)

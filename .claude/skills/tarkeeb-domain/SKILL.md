@@ -7,7 +7,7 @@ description: Use when touching the tarkeeb grammar model in packages/core — th
 
 **Source of truth: `docs/tarkib-spec/`** — `SPEC.md` (read §10 Data model, §12 Registry, §13
 Editing, §14 Validation, §15 Rendering), `registry/*.yaml`, `schema/model.ts`, `examples/`,
-`tools/narrate.py` and `tools/validate.py`. Where the spec and code disagree, the spec wins;
+`tools/validate.py`. Where the spec and code disagree, the spec wins;
 departures are logged in `docs/decisions.md` ("Tarkīb spec").
 
 ## Hard rules
@@ -37,7 +37,7 @@ departures are logged in `docs/decisions.md` ("Tarkīb spec").
 | `ops/history.ts` | the op log (do/undo/redo) → undo/redo stacks (`historyFromLog`); persisted in `analysis_ops` |
 | `text/importCheck.ts` | `checkImportText`: G31 import check run by the seed on every sentence |
 | `advise/` | content-model parser, `roleFit` (fits / notes / school / unlisted), `constructionsFor`, `orderSuggestion`, advisories |
-| `project/narrative.ts` | tarkīb narrative = `tools/narrate.py` (golden: `test/fixtures/narrative/*.txt`) |
+| `project/narrative.ts` | tarkīb narrative, the reference (golden: `test/fixtures/narrative/*.txt`) |
 | `project/irab.ts` | word-by-word iʿrāb: group roles percolate to head words; exocentric groups get group sentences |
 | `diagram/scene.ts` | bracket layout (§15.3) → `Scene` for `apps/web/src/render/Diagram.tsx`; `G` = editor geometry |
 
@@ -53,6 +53,8 @@ discontinuous. A word's case **state** (leaf attr) ≠ its **position** (edge, d
 ## Testing
 
 `test/model.test.ts` (examples: I1–I8, byte-stable round trip, validator parity),
-`narrative.test.ts` (narrate.py parity, every reading), `ops.test.ts` (random op sequences keep
+`narrative.test.ts` (golden text, every reading), `ops.test.ts` (random op sequences keep
 integrity; inverse restores; ex01 built bottom-up), `edit.test.ts`, `irab.test.ts`,
-`scene.test.ts`, `registry.test.ts`. Regenerate narrative goldens only with `tools/narrate.py`.
+`scene.test.ts`, `registry.test.ts`. `irab.test.ts` and `narrative.test.ts` hold golden text
+for every example and reading (`test/fixtures/{irab,narrative}/`): after an intended wording
+change run `npm run test -w @tarkeeb/core -- -u` and review the diff line by line.

@@ -83,8 +83,9 @@ motion system: `docs/HANDOFF-labelling-flow.md` (how its v2, the cursor flow, wa
   contents helpers): compiled grammar registry (`npm run registry` after
   editing `docs/tarkib-spec/registry/*.yaml`), analysis document + views, integrity I1–I8, ops
   with inverses, advisories, iʿrāb and tarkīb-narrative projections, bracket diagram scene,
-  colour tokens, vocab. Golden data: the eight `docs/tarkib-spec/examples` and the narratives
-  `tools/narrate.py` prints for them (`packages/core/test/fixtures/narrative/`).
+  colour tokens, vocab. Golden data: the eight `docs/tarkib-spec/examples` and the text the two
+  projections write for them (`packages/core/test/fixtures/{irab,narrative}/`; the projections
+  are the reference, regenerated with `npm run test -w @tarkeeb/core -- -u` and reviewed).
 - `packages/db` — Drizzle schema, client, migrations, seed.
 - `apps/api` — Hono REST under `/api` (auth, books, sentences, analyses, vocab, terms). Every route
   but `/health` and `/auth` needs a session (`src/auth/`) and touches only that learner's rows;

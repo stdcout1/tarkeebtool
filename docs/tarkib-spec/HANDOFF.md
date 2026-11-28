@@ -10,7 +10,7 @@ Make the existing tarkīb app implement the theory in this folder. The UI is don
 - `registry/` holds every grammatical term. Labels, menus, checks and generated text must come from here, not from hard-coded grammar.
 - `schema/` holds the analysis and registry types, a database sketch and the JSON Schema.
 - `examples/` holds eight analyses that must work in the app.
-- `tools/` holds the reference validator and narrative generator. Their output defines what the app's versions must produce.
+- `tools/` holds the reference validator. Its output defines what the app's version must produce. (The narrative generator `narrate.py` was retired: the app's projections in `packages/core/src/project/` are the reference for generated text.)
 
 Read `SPEC.md` in full before changing anything. Where the spec and the current code disagree, the spec wins. Where the spec is silent, keep what the app already does. If following the spec needs a product decision the UI doesn't settle, ask before building it.
 
@@ -19,7 +19,7 @@ Read `SPEC.md` in full before changing anything. Where the spec and the current 
 1. Analyses are stored and edited in the spec's model (Section 10). That includes implicit nodes, discontinuous groups, relations, alternatives and readings.
 2. All eight examples load, pass the spec's integrity checks, render in the existing sentence card and survive save and reload unchanged.
 3. Every label, menu and advisory comes from the registry. That includes the tarkīb labels and groupings (`school/tarkib`) and the authority-tagged facets.
-4. The card's generated text offers both the word-by-word iʿrāb (Section 10.5) and the tarkīb narrative (Section 10.6). For the examples, the narrative matches `tools/narrate.py`.
+4. The card's generated text offers both the word-by-word iʿrāb (Section 10.5) and the tarkīb narrative (Section 10.6). For the examples, both texts match the golden files in `packages/core/test/fixtures/`.
 5. Analyses already saved in the old format still open, or you report that there are none.
 6. Tests cover all of the above. Existing tests pass, or you update them and say why.
 
