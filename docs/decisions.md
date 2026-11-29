@@ -948,6 +948,34 @@ mobile-specific layout".
     instant); its entrance fades over 100 ms without sliding.
   - **Turning the overview on closes an open sheet**, as the prototype does: it shows the sentence's
     shape, not one word's menu.
+- **Phase 5, cards and pages (2026-11-28):**
+  - **How it works and the `?` key list are full-height sheets on a phone too** (`ui/Modal` renders
+    a sheet there), like Contents, the inspector and notes: as a `<dialog>`, the phone's Back left
+    the page instead of closing it, and a drag down closed nothing.
+  - **On touch both put taps first**: How it works words its steps in taps and lists what a finger
+    does (`keymap.ts` `TAPS`, one table, phone-only rows marked) before the colours; the keys come
+    last under "With a keyboard", the only place key chips keep showing on touch. With a mouse
+    nothing changed.
+  - **The inspector's and notes' header is the sheet's**: "Inspector · Part" (or Group, Implicit
+    word) over the word, and "Notes" over the word and its class chip. The frame's role chip is
+    left out of the inspector's head: the role is the body's "In its parent" row, editable there.
+  - **Inside them the cards' key rule holds**, Ctrl/⌘ undo and redo reaching through as on the
+    desktop; every other editor key still waits behind the modal.
+  - **A modal sheet playing its exit no longer blocks keys** (`modalUp` skips inert): `i` pressed
+    just after closing the inspector was lost; a sheet coming back up mid-exit takes focus again.
+  - **On touch, Contents' filter waits for a tap**, as the vocab bank's and My terms' searches do:
+    the current sentence's square has focus. On a phone the tabs scroll with the list, so a phone
+    on its side still shows rows under the header and the footer.
+  - **The I'rab | Tarkib tabs keep the app's pill tabs** (the frame draws underlined ones) with
+    their Arabic names; the "Generated text" heading is hidden visually on a phone, so both fit in
+    one 44 px row at 360 px.
+  - **The editor has a toast on a phone, for ⋯'s messages** ("Copied the text.", "Export failed:
+    …"): they were only read out, while the desktop's Export menu says "Copied" beside it. It sits
+    8 px above the action bar (or the chip), under the app bar over any sheet, above the keyboard.
+  - **The keyboard counts only while a field has focus** and the visual viewport is at least 80 px
+    shorter than the layout viewport and not pinch-zoomed: the browser's own bars moving, or a
+    zoom, must not move the sheets.
+  - **The inspector's qualifier chips and link buttons are 44 px on touch**, on the iPad's card too.
 
 ## Major versions at init (2026-11-20)
 

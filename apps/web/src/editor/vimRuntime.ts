@@ -769,13 +769,18 @@ function startVisual() {
 /** A modal is up (the Info modal, the key sheet): no single-key shortcut may fire behind it. */
 const modalOpen = modalUp;
 
+/** Inside a card that a phone shows as a modal sheet (the inspector, notes; mobile §2b.1): the
+ * card's own rule holds there, as on the desktop (only Ctrl/⌘ undo and redo reach through). */
+const inCardSheet = (t: EventTarget | null) =>
+  t instanceof Element && !!t.closest('[data-sheet] [data-own-keys]');
+
 /** Enter and Space belong to a focused button or link elsewhere; in the diagram they are ours. */
 const ownsEnter = (t: EventTarget | null) =>
   !(t instanceof Element) || t === document.body || !!t.closest('[data-testid="diagram-host"]');
 
 /** The editor's one key handler (registered on window by EditorView). */
 export function onEditorKey(e: KeyboardEvent, ctx: KeyContext) {
-  if (e.defaultPrevented || modalOpen()) return;
+  if (e.defaultPrevented || (modalOpen() && !inCardSheet(e.target))) return;
   const ui = useUi.getState();
   if (ui.mode === 'hints') {
     onHintKey(e);

@@ -10,8 +10,10 @@ export { isField };
  * a search and then leaves it. Keys come from the one keymap table (keymap.ts, mode `list`).
  */
 
-/** A modal is up: nothing behind it may answer a key. */
-export const modalUp = () => !!document.querySelector('dialog[open], [aria-modal="true"]');
+/** A modal is up: nothing behind it may answer a key. A modal sheet playing its exit is inert
+ * and no longer counts (ui/Sheet). */
+export const modalUp = () =>
+  !!document.querySelector('dialog[open], [aria-modal="true"]:not([inert])');
 
 const mid = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 

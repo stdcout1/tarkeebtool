@@ -13,7 +13,9 @@ import { api, BANK_SLUG } from '../app/api.ts';
 import { Button } from '../ui/Button.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { giveBack, panelEscape, useOpener } from '../ui/focus.ts';
+import { Sheet, SheetFooter, SheetHead, SheetScroll, sheetPanel } from '../ui/Sheet.tsx';
 import { cleanEntry, IsmForm, ParticleForm, VerbForm } from '../vocab/forms.tsx';
+import type { CardSheet } from './Inspector.tsx';
 import styles from './NotesCard.module.css';
 import { useDoc, useUi } from './store.ts';
 import { focusHome } from './vimRuntime.ts';
@@ -27,9 +29,11 @@ export const bankOf = (p: Part): Bank | undefined =>
 
 /**
  * Notes for the selected part, filed into the bank that matches its type (Notes frame). The link
- * between the part and its entry lives beside the analysis (vocab_occurrences), not inside it.
+ * between the part and its entry lives beside the analysis (vocab_occurrences), not inside it. On
+ * a phone (`sheet`) it is a full-height modal sheet in one column, Save to vocab bank pinned at
+ * its bottom, above the keyboard when it is up (mobile §2b.1, §4j, frame MobNotes).
  */
-export function NotesCard({ part, bank }: { part: Part; bank: Bank }) {
+export function NotesCard({ part, bank, sheet }: { part: Part; bank: Bank; sheet?: CardSheet }) {
   const slug = BANK_SLUG[bank];
   const sentenceId = useDoc((s) => s.sentenceId);
   const note = useDoc((s) => s.vocab[part.id]);
@@ -87,6 +91,79 @@ export function NotesCard({ part, bank }: { part: Part; bank: Bank }) {
     giveBack(opener, focusHome);
   };
 
+  const where = note ? `In the ${BANK_NAME[bank]} bank` : `Files to the ${BANK_NAME[bank]} bank`;
+  const chip = <Chip kind="type">{classOf(part.wordClass)?.ar ?? ''}</Chip>;
+  const status = (
+    <>
+      {save.error && (
+        <span role="alert" className={styles.error}>
+          {save.error.message}
+        </span>
+      )}
+      {saved && !save.isPending && (
+        <span role="status" className={styles.meta}>
+          Saved
+        </span>
+      )}
+    </>
+  );
+  const saveButton = (
+    <Button
+      variant="primary"
+      className={sheet ? styles.save : undefined}
+      disabled={save.isPending || !sentenceId}
+      title={sentenceId ? undefined : 'Previews are read-only'}
+      onClick={() => save.mutate()}
+    >
+      {save.isPending ? 'Saving…' : 'Save to vocab bank'}
+    </Button>
+  );
+  const form = (
+    <>
+      {bank === 'ism' && <IsmForm value={draft as IsmEntry} onChange={change} />}
+      {bank === 'fil' && <VerbForm value={draft as VerbEntry} onChange={change} />}
+      {bank === 'harf' && <ParticleForm value={draft as ParticleEntry} onChange={change} />}
+    </>
+  );
+
+  if (sheet) {
+    return (
+      <Sheet
+        modal
+        full
+        side={sheet.side}
+        state={sheet.state}
+        label={`Notes for ${segment.text}`}
+        onDismiss={close}
+      >
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: Esc in a field leaves it, then closes the card (panelEscape); the sheet around it is the dialog. */}
+        <section
+          ref={root}
+          className={sheetPanel}
+          tabIndex={-1}
+          data-own-keys=""
+          onKeyDown={(e) => panelEscape(e, root.current, close)}
+        >
+          <SheetHead
+            kicker="Notes"
+            title={segment.text}
+            aside={chip}
+            closeLabel="Close the notes"
+            onClose={close}
+          />
+          <SheetScroll>
+            <p className={styles.meta}>{where}.</p>
+            {form}
+          </SheetScroll>
+          <SheetFooter>
+            {status}
+            {saveButton}
+          </SheetFooter>
+        </section>
+      </Sheet>
+    );
+  }
+
   return (
     <section
       ref={root}
@@ -103,37 +180,17 @@ export function NotesCard({ part, bank }: { part: Part; bank: Bank }) {
             <h2 lang="ar" className={styles.title}>
               {segment.text}
             </h2>
-            <Chip kind="type">{classOf(part.wordClass)?.ar ?? ''}</Chip>
-            <span className={styles.meta}>
-              {note ? `In the ${BANK_NAME[bank]} bank` : `Files to the ${BANK_NAME[bank]} bank`}
-            </span>
+            {chip}
+            <span className={styles.meta}>{where}</span>
           </div>
         </div>
         <div className={styles.actions}>
-          {save.error && (
-            <span role="alert" className={styles.error}>
-              {save.error.message}
-            </span>
-          )}
-          {saved && !save.isPending && (
-            <span role="status" className={styles.meta}>
-              Saved
-            </span>
-          )}
-          <Button
-            variant="primary"
-            disabled={save.isPending || !sentenceId}
-            title={sentenceId ? undefined : 'Previews are read-only'}
-            onClick={() => save.mutate()}
-          >
-            {save.isPending ? 'Saving…' : 'Save to vocab bank'}
-          </Button>
+          {status}
+          {saveButton}
         </div>
       </div>
 
-      {bank === 'ism' && <IsmForm value={draft as IsmEntry} onChange={change} />}
-      {bank === 'fil' && <VerbForm value={draft as VerbEntry} onChange={change} />}
-      {bank === 'harf' && <ParticleForm value={draft as ParticleEntry} onChange={change} />}
+      {form}
     </section>
   );
 }

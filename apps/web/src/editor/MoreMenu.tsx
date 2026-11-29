@@ -7,7 +7,6 @@ import { Sheet, SheetHead } from '../ui/Sheet.tsx';
 import { SettingsPanel } from './CornerControls.tsx';
 import { EXPORTS, type ExportKind } from './ExportMenu.tsx';
 import { InfoModal } from './InfoModal.tsx';
-import { announce } from './label/runtime.ts';
 import styles from './MoreMenu.module.css';
 import { dismissMenus } from './vimRuntime.ts';
 
@@ -19,6 +18,8 @@ export interface MoreMenuProps {
   readings: { list: { id: string; label: string }[]; current: string | null };
   onReading: (id: string | null) => void;
   onExport: (kind: ExportKind) => Promise<void>;
+  /** A message for the learner ("Copied the text."): the editor shows it as a toast (§3a). */
+  onMessage: (text: string) => void;
 }
 
 type Page = 'main' | 'readings' | 'export' | 'settings';
@@ -176,9 +177,10 @@ export function MoreMenu(p: MoreMenuProps) {
               label={x.label}
               detail={x.hint}
               onClick={act(() => {
+                // A toast says it (role="status" reads it out too): ⋯ has closed by then.
                 p.onExport(x.id).then(
-                  () => x.id === 'copy' && announce('Copied the text.'),
-                  (e: Error) => announce(`Export failed: ${e.message}`),
+                  () => x.id === 'copy' && p.onMessage('Copied the text.'),
+                  (e: Error) => p.onMessage(`Export failed: ${e.message}`),
                 );
               })}
             />

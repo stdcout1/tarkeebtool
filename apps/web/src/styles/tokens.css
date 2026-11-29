@@ -176,6 +176,7 @@
   /* The bottom sheet (docs/HANDOFF-mobile.md §4a–4g; phase 4) */
   --size-sheet-max: 780px; /* a phone's height minus the bar; its height is its content's */
   --sheet-word-room: 160px; /* a menu's sheet leaves this under the bar for the word it is about */
+  --sheet-top: 12px; /* a full-height sheet (Contents, Inspector, Notes, Info; phase 5) from the top */
   --width-sheet-side: 360px; /* on its side: docked beside the rail */
   --size-sheet-grip: 24px; /* the drag zone the handle sits in */
   --size-grip-w: 36px;
@@ -194,6 +195,7 @@
   --size-chip-compact: 28px;
   --ar-sentence-compact: 400 32px / 44px var(--font-ar);
   --ar-chip-compact: 700 18px / 24px var(--font-ar);
+  --ar-irab-compact: 400 20px / 32px var(--font-ar); /* the generated text's lines on a phone */
 
   /* type scale: size / line-height */
   --text-caption: 600 12px / 16px var(--font-ui);

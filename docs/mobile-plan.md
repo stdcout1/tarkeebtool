@@ -153,14 +153,38 @@ The phone chrome shows when the screen is compact, or short with touch (`usePhon
   already). `e2e/phone/sheet.spec.ts`: the sheet's ways to close, no key chips, 44 px targets with
   it open, the cursor above it after each advance, split by taps, press and hold, reduced motion.
 
-### Phase 5: Cards and pages (M)
+### Phase 5: Cards and pages (M) — done (worktree `mobile-cards`)
 
-- **5a** Inspector and Notes: full-height sheets in one column.
-- **5b** Contents: a full-height sheet (the list fills the height instead of stopping at 440 px).
-- **5c** The I'rab | Tarkib tabs side by side; on touch, Info and the `?` sheet show taps first,
-  keys under "With a keyboard".
-- **5d** The keyboard: `visualViewport` keeps the focused field and the sheet above it; the toast
-  sits above the action bar.
+- [x] **5a** Inspector and Notes on a phone (`usePhone()`): full-height modal sheets (`ui/Sheet`
+  `full`: 12 px from the top, a scrim, one column, docked beside the rail on its side) instead of
+  cards below the sentence card; the iPad keeps the cards. Their header is the sheet's: "Inspector
+  · Part" over the word, "Notes" over the word and its class chip; Notes pins Save to vocab bank
+  in a footer (`SheetFooter`), above the keyboard when it is up. Opened from ⋯ (or `i` / `m`),
+  closed by ×, a drag, Back, Esc or the scrim; focus goes back to the opener (`ui/focus.ts`).
+  `data-own-keys` and Esc (a field first) hold inside, Ctrl/⌘ undo and redo reach through.
+- [x] **5b** Contents (`library/ContentsPanel.tsx`) is a full-height sheet on a phone: tabs, book,
+  list and legend scroll as one, the list down to the legend (no 440 px stop), Library and Vocab
+  bank in the footer. Keys and Tab stops as before; on touch the filter waits for a tap (the
+  current square has focus).
+- [x] **5c** The I'rab | Tarkib tabs side by side in one 44 px row on a phone (the "Generated
+  text" heading kept for screen readers), the lines at Amiri 20/32. On touch, How it works has its
+  steps in taps and a Taps list (`keymap.ts` `TAPS`, `KeyList.tsx` `TapList`) before the colours,
+  the keys last under "With a keyboard"; the `?` sheet is "Taps and keys", the same way. Key chips
+  `keep` only under "With a keyboard". On a phone both are full-height sheets (`ui/Modal` renders
+  one there), so Back closes them instead of leaving the page.
+- [x] **5d** The phone keyboard (`ui/keyboard.ts`, started in `main.tsx`): while a field has focus
+  and the visual viewport is 80 px or more shorter than the layout viewport, the root carries
+  `data-keyboard`, `--keyboard-inset`, `--visible-top` and `--visible-height`; every sheet's bottom
+  sits on the keyboard and it fits what shows; the focused field in a sheet is scrolled into view;
+  the action bar stays hidden (the rail stays). The label flow's sheet reports the keyboard in its
+  cover, so the cursor stays above both (the one change to phase 4's code for 5d). The editor's
+  toast (⋯'s "Copied the text.", "Export failed: …"; before, only read out) sits 8 px above the
+  action bar or the chip, under the app bar over any sheet, and above the keyboard.
+- [x] `e2e/phone/cards.spec.ts`: Inspector, Notes, Contents and How it works open full height and
+  close by ×, a drag and Back with focus back; Save to vocab bank on screen; no key chip on touch
+  outside "With a keyboard"; with a simulated keyboard (a smaller visual viewport) the sheet's
+  bottom and the focused field are above it and the action bar is hidden; the toast's places; the
+  side sheet beside the rail. `cards-screens.spec.ts` takes the screenshots.
 
 ### Phase 6: Check and ship (S)
 

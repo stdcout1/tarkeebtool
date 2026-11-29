@@ -19,7 +19,7 @@
 }
 
 /* Phones (mobile §3a): the editor scrolls under the app bar, clear of the action bar (and of the
-   chip above it while it shows); a card opened from ⋯ scrolls in below the bar. */
+   chip above it while it shows). The inspector and notes are sheets there (phase 5). */
 @media (width < 640px), (height < 500px) and (pointer: coarse) {
   .editor {
     gap: var(--space-sm);
@@ -36,10 +36,6 @@
       var(--space-lg) +
       env(safe-area-inset-bottom)
     );
-  }
-
-  .editor [data-panel] {
-    scroll-margin-block-start: calc(var(--size-app-bar) + var(--space-sm));
   }
 
   /* A sheet is up (mobile §3a): the page can scroll its content clear above the sheet. */
@@ -63,10 +59,6 @@
       var(--space-lg) +
       env(safe-area-inset-bottom)
     );
-  }
-
-  .editor [data-panel] {
-    scroll-margin-block-start: calc(var(--size-app-bar-short) + var(--space-sm));
   }
 
   /* The side sheet docks beside the rail: the diagram keeps the rest (§3d). */

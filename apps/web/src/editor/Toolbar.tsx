@@ -3,12 +3,14 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ContentsPanel } from '../library/ContentsPanel.tsx';
 import { Button, buttonClass } from '../ui/Button.tsx';
+import { usePhone } from '../ui/breakpoints.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { isPlainClick, useGoTo } from './goTo.ts';
 import { ariaKeys, type KeyId, keyDef } from './keymap.ts';
 import { MoreMenu, type MoreMenuProps } from './MoreMenu.tsx';
 import styles from './Toolbar.module.css';
+import { dismissMenus } from './vimRuntime.ts';
 
 export type Tool = 'select' | 'split' | 'group' | 'relate' | 'implicit' | 'erase';
 
@@ -198,11 +200,13 @@ export function AppBar(p: AppBarProps) {
   );
 }
 
-/** The book and sentence, centred in the bar; with a book it opens the Contents panel. */
+/** The book and sentence, centred in the bar; with a book it opens the Contents panel (on a
+ * phone, a full-height sheet that leaves as a sheet does). */
 function Place({ place, book }: Pick<ToolbarProps, 'place' | 'book'>) {
   const [open, setOpen] = useState(false);
   const reduced = useReducedMotion();
-  const panel = usePresence(open, reduced ? 0 : DUR.fast);
+  const phone = usePhone();
+  const panel = usePresence(open, reduced ? 0 : phone ? DUR.brisk : DUR.fast);
   const button = useRef<HTMLButtonElement>(null);
   const lines = (
     <>
@@ -233,7 +237,11 @@ function Place({ place, book }: Pick<ToolbarProps, 'place' | 'book'>) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Contents: ${place.label}, ${place.line}`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          // One sheet at a time on a phone: a menu up over the diagram goes first.
+          if (!open && phone) dismissMenus();
+          setOpen((o) => !o);
+        }}
       >
         {lines}
       </button>
