@@ -75,9 +75,44 @@
   font-weight: 600;
 }
 
-/* Phones: the card has no side padding (the diagram runs edge to edge), so the text pads itself. */
+/* Phones: the card has no side padding (the diagram runs edge to edge), so the text pads itself.
+   The I'rab | Tarkib tabs sit side by side in one 44 px row (mobile §3a; the heading stays for
+   screen readers), the lines at Amiri 20/32. */
 @media (width < 640px), (height < 500px) and (pointer: coarse) {
   .section {
+    gap: var(--space-sm);
     padding: var(--space-md) var(--space-md) var(--space-lg);
+  }
+
+  .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Tabs (ui/Tabs) size their tabs and pill by --size-tab. */
+  .header {
+    --size-tab: var(--hit-target);
+    flex-wrap: nowrap;
+  }
+
+  .header .tabs {
+    flex-wrap: nowrap;
+  }
+
+  .list {
+    font: var(--ar-irab-compact);
+  }
+
+  /* Centred on the first 32 px line. */
+  .list:not(.narrative) .dot {
+    margin-top: calc(var(--space-sm) + var(--space-xs));
+  }
+
+  .narrative {
+    font: var(--text-body);
   }
 }

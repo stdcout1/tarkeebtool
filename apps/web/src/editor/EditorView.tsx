@@ -38,8 +38,10 @@ import { Button } from '../ui/Button.tsx';
 import { usePhone, useRail, useTouch } from '../ui/breakpoints.ts';
 import { Collapse } from '../ui/Collapse.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
-import { DUR, useLinger, usePresence, useReducedMotion } from '../ui/motion.ts';
+import { useKeyboard } from '../ui/keyboard.ts';
+import { DUR, TOAST_HOLD, useLinger, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { Sheet, SheetSlot } from '../ui/Sheet.tsx';
+import { Toast } from '../ui/Toast.tsx';
 import { ActionBar } from './ActionBar.tsx';
 import { CornerControls } from './CornerControls.tsx';
 import type { ExportKind } from './ExportMenu.tsx';
@@ -214,24 +216,35 @@ export function EditorView(p: EditorViewProps) {
   useEffect(() => () => setNavGraph(null), []);
 
   usePrefetchRoleUsage();
-  // The notes and inspector cards grow open under the sentence card (§5d).
-  const reduced = useReducedMotion();
-  const bank = selectedPart ? bankOf(selectedPart) : undefined;
-  const notesOpen = ui.notesOpen && !!selectedPart && !!bank;
-  const notes = usePresence(notesOpen, reduced ? 0 : DUR.fast + DUR.normal);
-  const notesPart = useRef(selectedPart);
-  if (notesOpen) notesPart.current = selectedPart;
-  const inspectId = doc ? inspectable(doc, ui.selected) : null;
-  const inspectorOpen = ui.inspectorOpen && canInspect(view, inspectId);
-  const inspector = usePresence(inspectorOpen, reduced ? 0 : DUR.fast + DUR.normal);
-  const inspected = useRef(inspectId);
-  if (inspectorOpen) inspected.current = inspectId;
   // Phones (docs/HANDOFF-mobile.md §3a): the app bar and ⋯ instead of the toolbar, the action bar,
   // and the mode chip instead of the pill. Every menu is a sheet over the action bar (§2a.7,
   // §5 row 49); it stays up through the advance while another menu is coming (timeline M1).
   const phone = usePhone();
   const rail = useRail();
   const touch = useTouch();
+  const keyboard = useKeyboard();
+  // The notes and inspector cards grow open under the sentence card (§5d); on a phone they are
+  // full-height sheets (mobile §2b.1), which leave as a sheet does.
+  const reduced = useReducedMotion();
+  const cardExit = reduced ? 0 : phone ? DUR.brisk : DUR.fast + DUR.normal;
+  const bank = selectedPart ? bankOf(selectedPart) : undefined;
+  const notesOpen = ui.notesOpen && !!selectedPart && !!bank;
+  const notes = usePresence(notesOpen, cardExit);
+  const notesPart = useRef(selectedPart);
+  if (notesOpen) notesPart.current = selectedPart;
+  const inspectId = doc ? inspectable(doc, ui.selected) : null;
+  const inspectorOpen = ui.inspectorOpen && canInspect(view, inspectId);
+  const inspector = usePresence(inspectorOpen, cardExit);
+  const inspected = useRef(inspectId);
+  if (inspectorOpen) inspected.current = inspectId;
+  // ⋯'s messages ("Copied the text."), as a toast on a phone (mobile §3a, row 53).
+  const [message, setMessage] = useState<{ text: string; n: number } | null>(null);
+  const toast = useLinger(message, reduced ? 0 : DUR.fast);
+  useEffect(() => {
+    if (!message) return;
+    const t = window.setTimeout(() => setMessage(null), TOAST_HOLD);
+    return () => window.clearTimeout(t);
+  }, [message]);
   const advancing = useFlow((s) => s.advancing);
   const groupNext = useFlow((s) => s.groupNext);
   const menuOpen = flowPopover?.phase === 'enter' || !!split || !!ui.popover;
@@ -436,16 +449,6 @@ export function EditorView(p: EditorViewProps) {
     else await navigator.clipboard.writeText(exportText(doc, view, diagramNotes));
   };
 
-  // On a phone the notes and inspector cards open below the sentence: bring the one just opened
-  // into view (phase 5 makes them sheets).
-  const reveal = (panel: string) => {
-    if (!phone) return;
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() =>
-        document.querySelector(`[data-panel="${panel}"]`)?.scrollIntoView({ block: 'start' }),
-      ),
-    );
-  };
   // The action bar's verbs are the toolbar's; tapping a tool that is still waiting for its tap
   // (nothing picked) puts it down again, since a phone has no Esc.
   const onAction = (t: Tool) => {
@@ -468,19 +471,13 @@ export function EditorView(p: EditorViewProps) {
               open: notesOpen,
               enabled: !!selectedPart && !!bank,
               why: selectedPart ? 'Give the part a type first' : 'Tap a word first',
-              onToggle: () => {
-                if (!notesOpen) reveal('notes');
-                ui.toggleNotes();
-              },
+              onToggle: () => ui.toggleNotes(),
             },
             inspector: {
               open: inspectorOpen,
               enabled: canInspect(view, inspectId),
               advisories: notesOnFit,
-              onToggle: () => {
-                if (!inspectorOpen) reveal('inspector');
-                ui.toggleInspector();
-              },
+              onToggle: () => ui.toggleInspector(),
             },
             relations: {
               count: Object.keys(doc.relations).length,
@@ -490,6 +487,7 @@ export function EditorView(p: EditorViewProps) {
             readings: { list: readings, current: readingId },
             onReading: (id) => useDoc.getState().setReading(id),
             onExport,
+            onMessage: (text) => setMessage((m) => ({ text, n: (m?.n ?? 0) + 1 })),
           }}
         />
       ) : (
@@ -605,12 +603,12 @@ export function EditorView(p: EditorViewProps) {
             overlay={overlay}
           />
         </SentenceCard>
-        {inspector.mounted && inspected.current && (
+        {!phone && inspector.mounted && inspected.current && (
           <Collapse state={inspector.state} panel="inspector">
             <Inspector view={view} id={inspected.current} />
           </Collapse>
         )}
-        {notes.mounted && notesPart.current && bankOf(notesPart.current) && (
+        {!phone && notes.mounted && notesPart.current && bankOf(notesPart.current) && (
           <Collapse state={notes.state} panel="notes">
             <NotesCard
               key={notesPart.current.id}
@@ -620,6 +618,22 @@ export function EditorView(p: EditorViewProps) {
           </Collapse>
         )}
       </main>
+      {/* On a phone: full-height modal sheets instead of cards (mobile §2b.1). */}
+      {phone && inspector.mounted && inspected.current && (
+        <Inspector
+          view={view}
+          id={inspected.current}
+          sheet={{ state: inspector.state, side: rail }}
+        />
+      )}
+      {phone && notes.mounted && notesPart.current && bankOf(notesPart.current) && (
+        <NotesCard
+          key={notesPart.current.id}
+          part={notesPart.current}
+          bank={bankOf(notesPart.current) as NonNullable<ReturnType<typeof bankOf>>}
+          sheet={{ state: notes.state, side: rail }}
+        />
+      )}
       {sheet.mounted && (
         <Sheet state={sheet.state} side={rail} onDismiss={dismissMenus} onCover={onSheetCover}>
           <SheetSlot state={sheet.state} />
@@ -673,7 +687,8 @@ export function EditorView(p: EditorViewProps) {
           canRedo={canRedo}
           onUndo={doUndo}
           onRedo={doRedo}
-          hidden={sheetUp}
+          // Under a sheet, and while the phone's keyboard is up (mobile §4j, row 49).
+          hidden={sheetUp || keyboard > 0}
           rail={rail}
         />
       )}
@@ -685,6 +700,11 @@ export function EditorView(p: EditorViewProps) {
           onPreset={() => useUi.getState().openPopover({ kind: 'preset' })}
           onGroup={() => makeGroup()}
         />
+      )}
+      {toast.value && (
+        <Toast key={toast.value.n} place={chip.value ? 'chip' : 'bar'} state={toast.state}>
+          {toast.value.text}
+        </Toast>
       )}
     </>
   );

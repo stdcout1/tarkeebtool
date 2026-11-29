@@ -1,7 +1,8 @@
 .toast {
   position: fixed;
   z-index: 20;
-  inset-block-end: var(--space-lg);
+  /* Above the phone's keyboard while it is up (ui/keyboard.ts, mobile §4j). */
+  inset-block-end: calc(var(--keyboard-inset, 0px) + var(--space-lg));
   inset-inline-start: 50%;
   translate: -50% 0;
   display: flex;
@@ -33,4 +34,56 @@
 .action:focus-visible {
   outline: var(--border-control) solid var(--text-on-ink);
   outline-offset: calc(-1 * var(--border-control) * 2);
+}
+
+/* The phone editor's toast (mobile §3a, §4j, row 53): 16 px from the sides; 8 px above the action
+   bar, or above the picking chip; under the app bar while a sheet is up (over the sheet); above the
+   keyboard, which hides the action bar. */
+@media (width < 640px), (height < 500px) and (pointer: coarse) {
+  .toast[data-place] {
+    z-index: 31;
+    inset-inline: var(--space-md);
+    translate: none;
+    justify-content: space-between;
+  }
+
+  .toast[data-place="bar"] {
+    inset-block-end: calc(var(--size-action-bar) + env(safe-area-inset-bottom) + var(--space-sm));
+  }
+
+  .toast[data-place="chip"] {
+    inset-block-end: calc(
+      var(--size-action-bar) +
+      env(safe-area-inset-bottom) +
+      var(--size-mode-chip) +
+      var(--space-md)
+    );
+  }
+
+  :root[data-keyboard] .toast[data-place] {
+    inset-block-end: calc(var(--keyboard-inset) + var(--space-sm));
+  }
+
+  :root:has([data-sheet][data-state="enter"]) .toast[data-place] {
+    inset-block: calc(var(--size-app-bar) + var(--space-sm)) auto;
+  }
+}
+
+/* On its side the rail is at the right edge: the toast keeps to the diagram's part. */
+@media (height < 500px) and (pointer: coarse) {
+  .toast[data-place] {
+    inset-inline: var(--space-md) calc(var(--size-action-bar) + var(--space-md));
+  }
+
+  .toast[data-place="bar"] {
+    inset-block-end: calc(env(safe-area-inset-bottom) + var(--space-md));
+  }
+
+  .toast[data-place="chip"] {
+    inset-block-end: calc(env(safe-area-inset-bottom) + var(--size-mode-chip) + var(--space-md));
+  }
+
+  :root:has([data-sheet][data-state="enter"]) .toast[data-place] {
+    inset-block: calc(var(--size-app-bar-short) + var(--space-sm)) auto;
+  }
 }

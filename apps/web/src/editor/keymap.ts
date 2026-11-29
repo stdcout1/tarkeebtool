@@ -806,3 +806,44 @@ export function tapHint(s: TapHintState): string {
   if (s.allLabelled) return 'All parts labelled. Tap Group, then the words that go together.';
   return 'Tap a word to label it; the next one comes up by itself.';
 }
+
+/**
+ * What a finger does in the editor (docs/HANDOFF-mobile.md §4), for How it works and the `?` sheet
+ * on touch, where it comes before the keys ("With a keyboard"). `phone`: only on a phone (the
+ * magnifier, the sheets, ⋯); an iPad keeps the wide toolbar and popovers.
+ */
+export const TAPS: readonly { tap: string; does: string; phone?: boolean }[] = [
+  {
+    tap: 'Tap a dashed word',
+    does: 'Label it: its type, then its role. The next word comes up by itself.',
+  },
+  { tap: 'Tap a role', does: 'Change it. A tap on a labelled word moves the cursor there.' },
+  {
+    tap: 'Split the word into parts',
+    does: 'In the type step, or Split, then the word: tap the first letter of a part, then its last, and Make part.',
+  },
+  {
+    tap: 'Press and hold a word, let go',
+    does: 'Pick words for a group (Group does it too): tap the others, then Group them.',
+  },
+  { tap: 'Press and hold a word, drag', does: 'Move it into the group under your finger.' },
+  { tap: 'Tap a group’s label', does: 'Change what the group is, or its role.' },
+  { tap: 'Relate, then two words', does: 'Draw a relation from the first to the second.' },
+  { tap: 'Implicit, then a word', does: 'Add an implied word after it.' },
+  {
+    tap: 'Erase, then what to clear',
+    does: 'A part’s labels, an implied word, a group, a slot or a relation. Undo brings it back.',
+  },
+  {
+    tap: 'The magnifier',
+    does: 'The whole sentence at once; tap a word to zoom back to it.',
+    phone: true,
+  },
+  { tap: '×, a drag down, or Back', does: 'Close a sheet.', phone: true },
+  { tap: '‹ ›, and the title', does: 'The sentence before or after; the title opens Contents.' },
+  {
+    tap: '⋯',
+    does: 'Notes, Inspector, Relations, Export, the Library, How it works and Settings.',
+    phone: true,
+  },
+];

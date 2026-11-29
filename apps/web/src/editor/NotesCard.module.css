@@ -59,3 +59,13 @@
   font: var(--text-small);
   color: var(--case-nasb-text);
 }
+
+/* On a phone (a full-height sheet): Save to vocab bank across the pinned footer (frame MobNotes). */
+.save {
+  flex: 1 0 100%;
+  min-height: var(--size-input);
+}
+
+.meta:where(p) {
+  margin: 0;
+}

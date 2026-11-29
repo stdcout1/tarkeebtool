@@ -61,9 +61,12 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   squares, the tabs and the book list are each one roving Tab stop: arrows / h j k l, Enter, Esc
   back to the title). ‹ › and squares fade the card out first (`editor/goTo.ts`). Right: type
   segmented control اسم/فعل/حرف, Role ▾ (focus comes back to it when its menu closes), Notes and
-  Inspector (icon buttons), Vocab link.
+  Inspector (icon buttons), Vocab link. On a phone the Contents panel is a full-height modal sheet
+  (tabs, book, list and legend scroll as one; Library and Vocab bank in its footer); on touch its
+  filter waits for a tap and the current square has focus.
 - **Sentence card**: paper, centred, max 1056px, grows downward; a layer appears only
-  when it has content: Words → Class → Role → Groups → generated text (I'rab | Tarkib tabs).
+  when it has content: Words → Class → Role → Groups → generated text (I'rab | Tarkib tabs; on a
+  phone in one 44 px row, the heading hidden visually, the lines at Amiri 20/32).
   Uppercase caption row labels on the left. Header: "Sentence n", word/part count, reading
   picker (when the analysis has readings), advisory count, Relations (n) toggle, mode pill
   (NORMAL · VISUAL (n) · RELATE … → ? · FILL · HINTS), status (Not started / "4 of 6 parts
@@ -107,6 +110,10 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   group) and readings, advisories with "I mean this" overrides. Every list is from the registry.
 - **Notes card** opens below the sentence card; primary = Save to vocab bank. The part ↔ entry
   link is `vocab_occurrences` (leaf node id), returned with the analysis as `vocab`.
+- **On a phone the inspector and notes are full-height modal sheets** (their `sheet` prop, from
+  EditorView under `usePhone()`; mobile §2b.1): one column, the sheet's header ("Inspector · Part"
+  over the word; "Notes" over the word and its class chip), Notes' Save to vocab bank pinned in a
+  `SheetFooter`. Opened from ⋯ or `i` / `m`; the iPad keeps the cards.
 - **Cards and panels** (inspector, notes, a vocab entry, the term form): `data-own-keys` (no
   editor shortcut fires inside, only Ctrl/⌘ undo/redo); Esc leaves a field, then closes, and focus
   goes back to the opener (`ui/focus.ts` `useOpener` / `giveBack` / `panelEscape`).
@@ -116,22 +123,34 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   above it (`ModeChip`), and the corner controls are not drawn (they are in ⋯). On a wide touch
   screen (iPad) the toolbar is two rows.
 - **Sheets on a phone** (`ui/Sheet.tsx`, mobile §4a–4g): every menu is a sheet over the action
-  bar (which slides away), one at a time; on its side, docked beside the rail. The label flow's
+  bar (which slides away), one at a time; on its side, docked beside the rail. Contents, the
+  inspector, notes, How it works and the `?` sheet are full-height modal sheets (`Sheet modal full`
+  with `SheetHead`, `sheetPanel`, `SheetScroll`, `SheetFooter`; `ui/Modal` renders one on a phone),
+  12 px from the top. The label flow's
   menus share one non-modal sheet: EditorView keeps `Sheet` + `SheetSlot` up while a menu is open
   or the advance is coming (`flow.advancing`, `flow.groupNext`), and each menu renders
   `SheetContent` into it under `usePhone()` (`label/Anchored.tsx` does it for the group, relation,
   preset and implied-word menus; `LabelPopover` and `SplitPopover sheet` for theirs), so content
   swaps in place. It closes by ×, a drag down, the phone's Back (one history entry) or Esc, never
-  by a tap outside. ⋯ is a modal `Sheet` with `SheetHead`. The sheet's height goes to
-  `setBottomInset` (the cursor stays 12 px above it).
+  by a tap outside. ⋯ is a modal `Sheet` with `SheetHead`. The sheet's height (and the keyboard's
+  under it) goes to `setBottomInset` (the cursor stays 12 px above it).
+- **The phone keyboard** (`ui/keyboard.ts`, mobile §4j): while a field has focus and the visual
+  viewport is shorter, `:root[data-keyboard]` with `--keyboard-inset`, `--visible-top`,
+  `--visible-height`: sheets sit on it, the focused field in a sheet scrolls into view, the action
+  bar hides (`useKeyboard()`), the toast rises above it. The editor's toast (`ui/Toast` `place`)
+  carries ⋯'s messages: 8 px above the action bar or chip, under the app bar over any sheet.
 - **Touch, at any width** (`useTouch()`, mobile §2b.3, §4e–4i): no key chips (`ui/Kbd` hides
-  itself; `keep` for the key lists), menus' search fields wait for a tap (the dialog takes focus),
+  itself; `keep` only under "With a keyboard"), menus' search fields wait for a tap (the dialog
+  takes focus),
   the hint line speaks taps (`keymap.ts` `tapHint`), press and hold (500 ms) lifts a word: let go
   to start picking (`vimRuntime.holdToPick`), drag to move it (`render/useDragMove.ts`); without
   the hold the finger scrolls. Outside taps count on their click (`ui/outside.ts`), never on
   pointerdown, so a swipe closes nothing. Split by taps: the first letter, then the last; on a
   phone Make part goes straight on to the type step.
-- **Corner controls** (bottom-left, fixed): Library (link to `/`), Info (modal: steps, keys, colour key) and Settings
+- **Corner controls** (bottom-left, fixed): Library (link to `/`), Info (`InfoModal`: steps, keys,
+  colour key; on touch the steps in taps, the Taps list (`keymap.ts` `TAPS`, `KeyList.tsx`
+  `TapList`), the colours, then the keys under "With a keyboard"; the `?` sheet likewise, as "Taps
+  and keys") and Settings
   (popover above the gear; Suggestions switch, off by default, kept in localStorage — it gates
   the spec's only suggestions: مقدم/مؤخر from word order, shown in the inspector; My terms; and,
   set apart by a rule, the account: username and Sign out).
@@ -213,4 +232,7 @@ browsers come from devenv).
 E2E covers all eight spec examples (`e2e/examples.spec.ts`) and building an analysis in the UI
 (`e2e/building.spec.ts`). Phones: `npm run e2e:phone -w @tarkeeb/web` runs `e2e/phone/` on a
 360px Android (Chromium) and an iPhone (WebKit): no page wider than the screen, no field under
-16px. With `SHOTS=<dir>`, `-- screens` saves every page at 390×844, 820×1180 and 844×390.
+16px. `e2e/phone/cards.spec.ts` checks the full-height sheets (×, drag, Back, focus back), Save to
+vocab bank on screen, key chips only under "With a keyboard", the simulated keyboard (a smaller
+visual viewport) and the toast. With `SHOTS=<dir>`, `-- screens` saves every page at 390×844,
+820×1180 and 844×390, and each sheet.

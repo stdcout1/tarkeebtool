@@ -1,14 +1,16 @@
-/* The bottom sheet (docs/HANDOFF-mobile.md §4a, §3d). Motion: styles/motion.css (rows 43–45). */
+/* The bottom sheet (docs/HANDOFF-mobile.md §4a, §3d). Motion: styles/motion.css (rows 43–45).
+   With the phone's keyboard up (ui/keyboard.ts, §4j) its bottom sits on the keyboard and it fits
+   the part of the screen that shows. */
 
 .sheet {
   position: fixed;
   /* Over the action bar (which slides away under it) and the picking chip. */
   z-index: 27;
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block-end: var(--keyboard-inset, 0px);
   display: flex;
   flex-direction: column;
-  max-height: min(var(--size-sheet-max), calc(100dvh - var(--size-app-bar)));
+  max-height: min(var(--size-sheet-max), calc(var(--visible-height, 100dvh) - var(--size-app-bar)));
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   padding-block-end: env(safe-area-inset-bottom);
   border-block-start: var(--border-thin) solid var(--border-subtle);
@@ -23,12 +25,24 @@
 .sheet:not([data-modal]) {
   max-height: min(
     var(--size-sheet-max),
-    calc(100dvh - var(--size-app-bar) - var(--sheet-word-room))
+    calc(var(--visible-height, 100dvh) - var(--size-app-bar) - var(--sheet-word-room))
   );
 }
 
 .sheet[data-modal] {
   z-index: 29;
+}
+
+/* Contents, the inspector, notes, How it works, the key list (mobile §2b.1): full height, 12 px
+   from the top of what shows. */
+.sheet[data-full] {
+  inset-block-start: calc(var(--visible-top, 0px) + var(--sheet-top));
+  max-height: none;
+}
+
+/* The keyboard covers the home indicator's strip. */
+:root[data-keyboard] .sheet {
+  padding-block-end: 0;
 }
 
 .scrim {
@@ -41,7 +55,7 @@
 /* On its side: docked beside the rail, full height under the bar (frame M). */
 @media (height < 500px) and (pointer: coarse) {
   .sheet[data-side] {
-    inset-block: var(--size-app-bar-short) 0;
+    inset-block: max(var(--size-app-bar-short), var(--visible-top, 0px)) var(--keyboard-inset, 0px);
     inset-inline: auto calc(var(--size-action-bar) + env(safe-area-inset-right));
     /* Under the rail it slides out from. */
     z-index: 24;
@@ -106,11 +120,22 @@
   color: var(--text-muted);
 }
 
+.wordRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 .word {
-  align-self: flex-start;
   /* Amiri 24 700, with room for the harakat under the caption (24/40). */
   font: var(--ar-body);
   font-weight: 700;
+}
+
+.heading {
+  margin: 0;
+  font: var(--text-subhead);
 }
 
 .head :global(button) {
@@ -152,4 +177,39 @@
   padding: 0 var(--space-md) var(--space-lg);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* A full-height sheet's own root, body and footer (Contents, the inspector, notes, Info). */
+.panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-height: 0;
+  padding: 0 var(--space-md) var(--space-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-md) var(--space-lg);
+  border-block-start: var(--border-thin) solid var(--border-subtle);
+  background: var(--surface-paper);
 }

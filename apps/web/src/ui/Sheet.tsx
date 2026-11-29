@@ -13,6 +13,7 @@ import { create } from 'zustand';
 import { Button } from './Button.tsx';
 import { keepTabInside } from './focus.ts';
 import { Icon } from './Icon.tsx';
+import { keyboardInset, onKeyboard } from './keyboard.ts';
 import { DUR, prefersReducedMotion, SHEET_CLOSE_AT, SHEET_FLICK } from './motion.ts';
 import styles from './Sheet.module.css';
 
@@ -21,10 +22,13 @@ import styles from './Sheet.module.css';
  * one at a time, over the action bar; on its side it docks beside the rail. The label flow's
  * menus share one non-modal sheet (the diagram stays tappable): the editor keeps the frame up
  * (`Sheet` + `SheetSlot`) and each menu renders its content into it (`SheetContent`), so the
- * content swaps in place while the sheet stays put. ⋯ is a modal sheet with a scrim.
+ * content swaps in place while the sheet stays put. ⋯ is a modal sheet with a scrim; Contents,
+ * the inspector, notes, How it works and the key list are full-height modal sheets (`full`, phase
+ * 5: 12 px from the top, one column).
  *
  * Closing: ×, a drag down (1:1, closes past ⅓ or on a flick, else snaps back), the phone's Back
- * (a history entry stands for the sheet), Esc.
+ * (a history entry stands for the sheet), Esc. With the phone's keyboard up its bottom sits on the
+ * keyboard (`ui/keyboard.ts`, §4j).
  */
 
 // ---------------------------------------------------------------- the phone's Back
@@ -98,17 +102,20 @@ export function useBackDismiss(active: boolean, dismiss: () => void) {
 export interface SheetProps {
   /** Presence: up, or playing its exit. */
   state: 'enter' | 'exit';
-  /** A scrim, and focus kept inside: ⋯ (and phase 5's full-height sheets). The label flow's
-   * menus are non-modal: the diagram stays tappable (rule 11). */
+  /** A scrim, and focus kept inside: ⋯ and the full-height sheets. The label flow's menus are
+   * non-modal: the diagram stays tappable (rule 11). */
   modal?: boolean;
+  /** Full height, 12 px from the top (mobile §2b.1): Contents, the inspector, notes, How it works
+   * and the key list. Its content lays itself out in the height (a scroller, a pinned footer). */
+  full?: boolean;
   /** On its side: docked beside the rail, from the rail's side. */
   side?: boolean;
   /** The dialog's name (modal sheets; a non-modal sheet's content names itself). */
   label?: string;
   /** A drag down, the phone's Back, Esc and the scrim (modal). */
   onDismiss: () => void;
-  /** The height it covers at the bottom of the screen (0 docked or once gone), for the diagram
-   * to keep the cursor above it and the page to scroll clear of it. */
+  /** The height it covers at the bottom of the screen, the keyboard under it included (0 docked
+   * or once gone), for the diagram to keep the cursor above it and the page to scroll clear of it. */
   onCover?: (px: number) => void;
   className?: string;
   children: ReactNode;
@@ -119,6 +126,7 @@ const translate = (side: boolean, px: string) => (side ? `translateX(${px})` : `
 export function Sheet({
   state,
   modal = false,
+  full = false,
   side = false,
   label,
   onDismiss,
@@ -229,26 +237,28 @@ export function Sheet({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !cover.current) return;
-    const report = () => cover.current?.(side ? 0 : el.offsetHeight);
+    const report = () => cover.current?.(side ? 0 : el.offsetHeight + keyboardInset());
     report();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(report);
-    ro.observe(el);
+    const off = onKeyboard(report);
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(report);
+    ro?.observe(el);
     return () => {
-      ro.disconnect();
+      off();
+      ro?.disconnect();
       cover.current?.(0);
     };
   }, [side]);
 
-  // ---- a modal sheet takes focus (unless its content already did) and keeps Tab inside.
+  // ---- a modal sheet takes focus (unless its content already did) and keeps Tab inside; again
+  // when it comes back up while still playing its exit.
   useEffect(() => {
     const el = ref.current;
-    if (!modal || !el || el.contains(document.activeElement)) return;
+    if (!modal || state !== 'enter' || !el || el.contains(document.activeElement)) return;
     const first = el.querySelector<HTMLElement>(
       'button:not([disabled]), [href], input:not([disabled]), [tabindex="0"]',
     );
     (first ?? el).focus({ preventScroll: true });
-  }, [modal]);
+  }, [modal, state]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!modal) return;
@@ -284,6 +294,7 @@ export function Sheet({
         data-state={state}
         data-side={side || undefined}
         data-modal={modal || undefined}
+        data-full={full || undefined}
         inert={state === 'exit'}
         className={[styles.sheet, className].filter(Boolean).join(' ')}
         onKeyDown={onKeyDown}
@@ -299,18 +310,28 @@ export function Sheet({
 }
 
 /** A sheet's header row (§4a): Back where the step has one, a caption over the word (Amiri 24
- * 700), Close. It is part of the drag zone, its buttons aside. */
+ * 700) or over an English heading (Contents, How it works), Close. It is part of the drag zone,
+ * its buttons aside. */
 export function SheetHead({
   kicker,
   title,
+  aside,
+  heading,
   onBack,
   backLabel = 'Back',
+  closeLabel = 'Close',
   onClose,
 }: {
-  kicker: ReactNode;
+  kicker?: ReactNode;
+  /** The Arabic word the sheet is about. */
   title?: ReactNode;
+  /** Beside the word: a chip (the notes' word class). */
+  aside?: ReactNode;
+  /** An English heading instead of a word. */
+  heading?: ReactNode;
   onBack?: () => void;
   backLabel?: string;
+  closeLabel?: string;
   onClose: () => void;
 }) {
   return (
@@ -326,23 +347,43 @@ export function SheetHead({
         />
       )}
       <div className={styles.title}>
-        <span className={styles.kicker}>{kicker}</span>
+        {kicker !== undefined && <span className={styles.kicker}>{kicker}</span>}
         {title !== undefined && (
-          <span lang="ar" dir="rtl" className={styles.word}>
-            {title}
+          <span className={styles.wordRow}>
+            <span lang="ar" dir="rtl" className={styles.word}>
+              {title}
+            </span>
+            {aside}
           </span>
         )}
+        {heading !== undefined && <h2 className={styles.heading}>{heading}</h2>}
       </div>
       <Button
         variant="ghost"
         iconOnly
-        aria-label="Close"
+        aria-label={closeLabel}
         icon={<Icon name="close" />}
         className={styles.close}
         onClick={onClose}
       />
     </div>
   );
+}
+
+// ---------------------------------------------------------------- a full-height sheet's layout
+
+/** The class for a full-height sheet's own root inside the frame (a card's section, the Contents
+ * panel): a column that takes the height under the grip, so its body scrolls and its footer stays. */
+export const sheetPanel = styles.panel;
+
+/** A full-height sheet's body: one column that scrolls (mobile §2b.1). */
+export function SheetScroll({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={[styles.scroll, className].filter(Boolean).join(' ')}>{children}</div>;
+}
+
+/** Pinned under a full-height sheet's body: the notes' Save to vocab bank, Contents' links. */
+export function SheetFooter({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={[styles.footer, className].filter(Boolean).join(' ')}>{children}</div>;
 }
 
 // ---------------------------------------------------------------- the editor's shared sheet
