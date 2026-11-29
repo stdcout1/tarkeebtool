@@ -1,3 +1,4 @@
-زَيْدٌ = فاعل (مقدم) (علم).
-قَامَ = فعل ماض.
-The فاعل along with its فعل join up to become a جملة فعلية خبرية.
+زَيْدٌ = فاعل مقدم (Advanced Doer).
+قَامَ = فعل ماض (Past-tense verb).
+The فاعل مقدم (Advanced Doer) along with its فعل (Verb) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).
+There is another way to do the tarkeeb of «زَيْدٌ قَامَ»: مبتدأ وخبره جملة فعلية.

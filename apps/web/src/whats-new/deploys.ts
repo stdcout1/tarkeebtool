@@ -26,6 +26,68 @@ export interface Deploy {
 
 export const DEPLOYS: readonly Deploy[] = [
   {
+    id: '2026-11-27-5',
+    date: '2026-11-27',
+    title: "Clearer i'rab and tarkib text",
+    changes: [
+      {
+        kind: 'added',
+        text: "The i'rab names the preposition behind a مجرور (اسم مجرور بـ«مِنْ», or بالباء) and gives common particles their full description, for example لم: حرف نفي وقلب وجزم.",
+      },
+      {
+        kind: 'added',
+        text: "In the Inspector you can record why a word is built on its ending (سبب البناء), for example لاتصاله بضمير رفع متحرك, and the i'rab says it. A مضارع with a recorded jazm or naṣb names the particle that caused it.",
+      },
+      {
+        kind: 'improved',
+        text: "The i'rab now reads like the i'rab books. A hidden pronoun is said with its verb (وفاعله مستتر فيه جوازا), a نعت or معطوف names what it follows, and a جار ومجرور says what it is attached to, even when that word is omitted.",
+      },
+      {
+        kind: 'improved',
+        text: "The sentences now come after the words, each with its place, its kind (اسمية or فعلية) and whether it is كبرى or صغرى. Pronouns show their place (في محل …) without you marking them as built, and the i'rab ends with the other ways a part can be read.",
+      },
+      {
+        kind: 'improved',
+        text: 'The tarkib text now reads like the book Solving Tarkeeb. Every term has its English beside it, for example مضاف (Possessed). A phrase says whose part it becomes, a جار ومجرور says what it is connected with, and a sentence inside a sentence is named before it takes its role.',
+      },
+      {
+        kind: 'improved',
+        text: "If you record a verb's number, gender and person, the tarkib text gives its word form. It also lists the other ways a part can be analysed.",
+      },
+      {
+        kind: 'fixed',
+        text: "In the i'rab, quoted speech and other sentences inside a sentence now show the right place (for example في محل نصب), and each phrase's line comes straight after its last word.",
+      },
+      {
+        kind: 'fixed',
+        text: 'A pronoun that links back now reads «وهو الرابط، يعود على …», and an omitted word says what shows it («دلّ عليه …»).',
+      },
+      {
+        kind: 'fixed',
+        text: 'Both texts use the plain name of each term, without the extra notes from the menus, and a command sentence is named جملة فعلية إنشائية.',
+      },
+      {
+        kind: 'fixed',
+        text: 'The tarkib text no longer shows half-finished lines while you are still labelling.',
+      },
+    ],
+  },
+  {
+    id: '2026-11-27-4',
+    date: '2026-11-27',
+    title: 'A map of the grammar',
+    changes: [
+      {
+        kind: 'added',
+        text: 'Grammar map, from the Library: every construction, the roles it takes and what can fill each one, in one picture you can move around and zoom. Open a family of roles, such as العمد, to see its roles, or open a construction, such as جملة اسمية, to see it on its own. The full screen button beside the zoom buttons gives the map the whole screen.',
+      },
+      {
+        kind: 'added',
+        text: 'Download SVG saves the whole picture at full size, even the parts you have not opened. The map works without signing in, and when you are signed in your own terms are on it too.',
+      },
+    ],
+  },
+  {
     id: '2026-11-27-3',
     date: '2026-11-27',
     title: 'Grammar checks',

@@ -1,0 +1,13 @@
+{
+  "id": "st-p007-hamidan",
+  "source": {
+    "work": "src/solving_tarkeeb",
+    "locator": "p. 7"
+  },
+  "example": "ex07",
+  "same_sentence": true,
+  "narrative": [
+    "The ذُوْ الْحَالِ (Possessor of the Condition), along with its حَالٌ (Condition), becomes the فَاعِلٌ (Doer) of the فِعْلٌ (Verb) \"أَحْمَدُ\"."
+  ],
+  "gaps": []
+}

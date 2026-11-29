@@ -54,6 +54,7 @@ const LEAF_ATTRS = [
   'attr/inflection_kind',
   'attr/irab_sign',
   'attr/bina_marker',
+  'attr/bina_reason',
   'attr/taqdir_reason',
   'attr/niyaba',
   'attr/sarf',

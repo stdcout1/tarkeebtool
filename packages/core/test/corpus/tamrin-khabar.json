@@ -1,0 +1,12 @@
+{
+  "id": "tamrin-khabar",
+  "source": {
+    "work": "src/tamrin_tullab",
+    "locator": "pp. 8-9"
+  },
+  "example": "ex02",
+  "same_sentence": false,
+  "note": "From «و(محويه) خبر المبتدأ» and «و(هو) مبتدأ و(ابن) خبره»; ex02 has a مبتدأ and its خبر.",
+  "irab": ["خبر المبتدأ"],
+  "gaps": []
+}

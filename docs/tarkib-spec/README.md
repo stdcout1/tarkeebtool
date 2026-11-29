@@ -13,12 +13,13 @@ Everything here is plain YAML / JSON / TypeScript so people and coding agents ca
 | `registry/constructions.yaml` | 38 constructions with content models, heads, facet defaults; 8 presets (macros) |
 | `registry/categories.yaml` | External categories used for role-to-structure compatibility (مفرد / جملة / شبه جملة ...) |
 | `registry/word_classes.yaml` | 79 word classes (ism / fiʿl / ḥarf subclasses) with QAC tags; 9 lexical groups |
-| `registry/attributes.yaml` | 27 attributes: inflection state vs position vs sign, morphology, implicit kinds, tarkib verb form |
+| `registry/attributes.yaml` | 28 attributes: inflection state vs position vs sign, morphology, implicit kinds, tarkib verb form |
 | `registry/relations.yaml` | 13 non-structural relation types + abstract governors (الابتداء ...) |
 | `registry/facets.yaml` | 7 independent sentence/clause classification facets |
 | `registry/qualifiers.yaml` | 40 edge qualifiers (مقدم، مؤخر، على المحل، بدل اشتمال، نائب عن فعل محذوف ...) |
 | `registry/predicates.yaml` | Condition vocabulary + content-model grammar |
-| `registry/projections.yaml` | Analysis-to-text projections: word-by-word i'rab and the tarkib narrative |
+| `registry/projections.yaml` | Analysis-to-text projections: word-by-word i'rab and the tarkib narrative, with their wording (templates, word tables, glosses) |
+| `registry/particles.yaml` | Particles the i'rab can name in full: citation form and the books' formula |
 | `schema/model.ts` | Analysis document model, edit operations, integrity invariants |
 | `schema/registry.ts` | Types of the compiled registry and its derived indexes |
 | `schema/db.ts` | PostgreSQL + Drizzle persistence sketch |
@@ -26,7 +27,6 @@ Everything here is plain YAML / JSON / TypeScript so people and coding agents ca
 | `examples/ex01..ex08.json` | Worked analyses (see below) |
 | `tools/build_examples.py` | Builds the examples from compact specs (offsets computed, never typed) |
 | `tools/validate.py` | Registry cross-reference checks + example integrity (I1–I7) + advisories |
-| `tools/narrate.py` | Prints the tarkib narrative of an example (Solving Tarkeeb style); adds no analysis |
 
 ## Examples
 
@@ -46,7 +46,6 @@ Everything here is plain YAML / JSON / TypeScript so people and coding agents ca
 ```bash
 pip install pyyaml
 python3 -I tools/validate.py --outline   # 0 errors expected; discontinuity is reported as a warning
-python3 -I tools/narrate.py examples/ex08.json   # tarkib narrative, bottom-up
 ```
 
 JSON Schema check (Node): generate with `ts-json-schema-generator --type AnalysisDoc` and validate with Ajv; all eight examples pass.

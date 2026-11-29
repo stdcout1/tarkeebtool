@@ -1,0 +1,22 @@
+{
+  "id": "tamrin-basmala",
+  "source": {
+    "work": "src/tamrin_tullab",
+    "locator": "pp. 7-8"
+  },
+  "example": "ex06",
+  "reading": 2,
+  "same_sentence": true,
+  "note": "al-Azharī's own i'rab of the basmala, under the Basran reading he gives first.",
+  "irab": [],
+  "gaps": [
+    {
+      "cite": "(بسم) جار ومجرور متعلق بمحذوف",
+      "why": "We write «والجار والمجرور … متعلقان بمحذوف خبر تقديره «كَائِنٌ»»: the dual (Qabāwa, al-Daʿʿās), where al-Azharī and al-Jadwal use the singular «متعلق»."
+    },
+    {
+      "cite": "و(الرحمن) نعت لله و(الرحيم) نعت بعد نعت",
+      "why": "We say «نعت أول لـ«اللَّهِ»» and «نعت ثانٍ لـ«اللَّهِ»» from the learner's qualifiers; «نعت بعد نعت» is not a form we have."
+    }
+  ]
+}

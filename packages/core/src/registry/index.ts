@@ -60,6 +60,8 @@ export interface Role extends TermBase {
   implicit?: string[];
   clause_function?: ClauseFunctionSpec | null;
   expects_relation?: TermId;
+  /** Sibling roles this role is said to be "of" in generated text (wording, not a governor). */
+  of?: TermId[];
   governor?: Record<string, string>;
   qac?: string | null;
 }
@@ -90,6 +92,11 @@ export interface WordClass extends TermBase {
   qac?: string;
   lexgroup?: TermId;
   implicit_only?: boolean;
+  /**
+   * Every word of the class (and its subclasses) is built (مبني): pronouns, particles, the past
+   * and the imperative. The iʿrāb then says «في محل …» without the learner recording it.
+   */
+  mabni?: boolean;
 }
 
 export interface Value {
@@ -106,6 +113,8 @@ export interface Attribute extends TermBase {
   on: 'leaf' | 'edge' | 'node';
   values?: Value[];
   open?: boolean;
+  /** `attr/sigha`: the tarkīb words for a verb's number, gender and person. */
+  label_parts?: Record<string, Record<string, string>>;
 }
 
 export interface Facet extends TermBase {
@@ -129,6 +138,48 @@ export interface Family {
   en?: string;
 }
 
+/** A table of connecting words, looked up by a value's ID; it may nest one level. */
+export type WordTable = Record<string, string | Record<string, string>>;
+
+/** A projection (analysis → text) and its wording: registry `projections.yaml`. */
+export interface Projection {
+  id: TermId;
+  ar?: string;
+  en?: string;
+  status?: string;
+  note?: string;
+  /** The school whose labels this projection prefers (the narrative: `school/tarkib`). */
+  prefer?: TermId;
+  /** Roles labelled on their word but left out of join sentences. */
+  silent?: { prefixes: string[]; except?: TermId[] };
+  /** Slot templates by key, filled by `project/fill.ts`. */
+  templates?: Record<string, string>;
+  words?: Record<string, WordTable>;
+  /**
+   * Per-projection labels, by term ID or `attr|facet ID:value`: `ar` replaces the label (null:
+   * not said), `en` glosses it; other keys are forms a renderer asks for (`join`, `adj`…).
+   */
+  terms?: Record<string, Record<string, string | null>>;
+}
+
+/**
+ * A particle the generated iʿrāb can name in full (registry `particles.yaml`). It words a choice
+ * the learner made; it never classifies a word.
+ */
+export interface Particle {
+  /** The particle without diacritics. */
+  form: string;
+  /** Its citation form («مِنْ»). */
+  cite: string;
+  /** A one-letter particle's name («الباء»): «مجرور بالباء». */
+  name?: string;
+  class?: TermId;
+  role?: TermId;
+  /** The books' formula for it («حرف نفي وقلب وجزم»). */
+  irab?: string;
+  source?: TermId;
+}
+
 interface Compiled {
   name: string;
   version: string;
@@ -150,6 +201,8 @@ interface Compiled {
   facets: Facet[];
   qualifiers: Qualifier[];
   predicates: TermBase[];
+  projections: Projection[];
+  particles: Particle[];
 }
 
 export const registry = compiled as unknown as Compiled;
@@ -185,6 +238,26 @@ export const familyOf = (id: TermId) => familyMap.get(id);
 export const abstractGovernorOf = (id: TermId) => abstractMap.get(id);
 export const schoolOf = (id: TermId) => schoolMap.get(id);
 export const categoryOf = (id: TermId) => catMap.get(id);
+export const projectionOf = (id: TermId) => registry.projections.find((p) => p.id === id);
+
+const particleMap = new Map<string, Particle[]>();
+for (const p of registry.particles) {
+  const list = particleMap.get(p.form);
+  if (list) list.push(p);
+  else particleMap.set(p.form, [p]);
+}
+/**
+ * The listed particle for a word, by its letters without marks and by the class or role the
+ * learner gave it. Undefined when the learner has not made that choice.
+ */
+export const particleOf = (
+  form: string,
+  wordClass: TermId | null | undefined,
+  role: TermId | null | undefined,
+): Particle | undefined =>
+  particleMap
+    .get(form)
+    ?.find((p) => (!!wordClass && p.class === wordClass) || (!!role && p.role === role));
 
 /** Every registry ID with its kind, for integrity check I1. */
 export const termKinds: ReadonlyMap<TermId, string> = new Map([
@@ -236,6 +309,27 @@ export function termLabel(id: TermId | null | undefined, prefer?: TermId): strin
     abstractMap.get(id) ??
     schoolMap.get(id);
   return t ? labelOf(t, prefer) : isUserTerm(id) ? slugOf(id).replace(/_/g, ' ') : id;
+}
+
+/**
+ * A label as running text says it: without the explanation in brackets that menus show after it
+ * («حرف توكيد (لام التوكيد، نون التوكيد)» → «حرف توكيد») and without a second name after a slash
+ * («فعل الشرط / جملة الشرط» → «فعل الشرط»).
+ */
+export const proseLabel = (label: string) =>
+  label
+    .replace(/\s+\/\s.*$/, '')
+    .replace(/\s*\([^()]*\)\s*$/, '')
+    .trim();
+
+/** The values from the top of a value tree down to `id` (empty when it is not there). */
+export function valuePath(values: Value[] | undefined, id: string): Value[] {
+  for (const v of values ?? []) {
+    if (v.id === id) return [v];
+    const below = valuePath(v.children, id);
+    if (below.length) return [v, ...below];
+  }
+  return [];
 }
 
 /** Finds a value (at any depth) in a facet's or attribute's value tree. */

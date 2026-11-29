@@ -236,7 +236,8 @@ model (words → segments with type/role, contiguous phrases, dependent → head
   at `/preview/examples/ex03|ex04` and in every test.
 - *Narrative and role-only alternatives*: `tools/narrate.py` prints the edge's role even when the
   selected alternative overrides it (ex03, Ibn ʿAṭiyya's reading). We print the alternative's
-  role, as §9/§10.1 say; the golden test applies exactly that substitution.
+  role, as §9/§10.1 say; the golden test applies exactly that substitution. (Superseded:
+  `narrate.py` is retired, see "Generated text" below.)
 - *Engine-extension ops* (not in `schema/model.ts`): `class.set` (reclassify a leaf in place; the
   spec only classifies via `leaf.create`), `put` (exact inverses as restore batches, and copying a
   group that shares its words for "add another analysis"), `reading.remove`, `group.parentEdgeId`
@@ -701,7 +702,7 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
 | G17 menu ranking | Ranked by use across your saved analyses | Per-construction counts if global ones mislead |
 | G18 one-step predicates | 13 predicates evaluated; governor/school ones skipped | Add predicates as needed |
 | G19 silent when unknown | By design | — |
-| G20 projection wording | Our iʿrāb wording (above); English narrative only | Align with a source; Arabic narrative |
+| G20 projection wording | Both texts follow cited books ("Generated text" below); wording is data in `projections.yaml`; a corpus of cited lines checks it | Close the corpus gaps; an Arabic or Urdu narrative |
 | G21 tarkīb vs QAC heads | Not exported to QAC | Per-construction projection rules for a crosswalk |
 | G22 فاء / parentheticals | فاء labelled, left out of joins | Settle parenthetical attachment |
 | G23 facet authority | Facets editable, no authority shown; deferred (conflicts with hiding schools) | Revisit if schools come back |
@@ -713,7 +714,7 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
 | G29 school disputes as flags | As in the registry | Authority-level provenance |
 | G30 paywalled works | — | SPEC §20 items 3–9 |
 | G31 PDF import | AI pipeline `npm run books:ai`: page images only, two Gemini readings per page plus adjudication, completeness checks, a split-only structure check, a review list, then the import check; Qiṣaṣ story 1 made by it and seeded (`data/ai/qisas/01-ibrahim/RESULTS.md`). No text in the repo is verified by a person | A person works through each chapter's `review.md` (story 1's is still open); a proofreading UI with the page image beside the text; prefer publisher source files |
-| G32 Urdu narrative | English only (as narrate.py) | Needs the Urdu Ḥall-e-Tarkīb |
+| G32 Urdu narrative | English only | Needs the Urdu Ḥall-e-Tarkīb |
 | G33 copyrighted examples | ex06–ex08 kept out of the seeded books; Qiṣaṣ committed in data/books at the user's request | Rights check before shipping any of them |
 
 ## Parallel worktrees with workmux (user, 2026-11-25)
@@ -753,6 +754,56 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
 - **Published** at https://tarkeeb.nasirk.ca/graph/ (user, 2026-11-27): every Nix build draws
   them with `--embed-fonts` (visitors don't have Amiri) and nginx serves them as static files,
   opening on `overview.svg`. They stay uncommitted.
+
+## Interactive grammar graph (user, 2026-11-27)
+
+- **The grammar graph is a page of the app**: `/grammar` (the map), `/grammar/overview`,
+  `/grammar/<construction id>`, drawn with **React Flow** (`@xyflow/react` 13, MIT; new major).
+  The user chose it from three proposals (a core scene drawn as React SVG; React Flow; the static
+  SVGs enhanced in place) for its pan, zoom, minimap and keyboard access. It is used on this page
+  only; the editor's diagram stays custom (HANDOFF §2).
+- **One model and one layout for the page and the files.** The graph, its ELK layout and the SVG
+  drawing moved from `packages/core/scripts/grammar-graph.ts` into `packages/core/src/grammar-graph/`
+  (pure; core never imports elkjs, callers pass an engine). `npm run graph` is now the command line
+  around it and writes the same files byte for byte, except `fiil_murakkab.svg` (below). The canvas
+  sizes its HTML nodes with core's estimated box metrics, so screen and file share positions.
+- **Download SVG is the original drawing of the whole view**: every family and word class drawn,
+  full size, Amiri embedded, links back to the page's views — whatever is folded or zoomed on
+  screen (user: "still available in max res").
+- **The map opens folded**: each family is one node, word classes show their three roots; a click
+  opens one in place, a construction opens its own view, Back returns. What was open and where the
+  camera was are kept for the tab (sessionStorage). Fitting never zooms out past 0.6 when the view
+  is too big; it starts at the right edge, where reading starts.
+- **Node text keeps the files' sizes** (Arabic 15–19 px, English 10–11 px at 100%), under the
+  16 px Arabic minimum for some kinds: the canvas zooms, and a node must fill the box laid out for
+  the file.
+- **elkjs runs in the browser, in a web worker** (`elk-api` + `elk-worker.min.js`, ≈ 470 KB
+  gzipped, loaded only by `/grammar`; `elk.bundled.js` on the main thread if the worker fails).
+  Layouts are cached per view, open state and the learner's terms (not `registryVersion`, which
+  counts overlays that change nothing), and laid out ahead on hover and, for each family, once the
+  map has settled: a click starts moving within ~40 ms in a production build.
+- **`/grammar` is public**, like `/graph/` (outside the sign-in gate); a signed-in learner's custom
+  terms join it (`OptionalTerms`). The gate is now a layout route inside the router rather than
+  around it; every other route still asks to sign in.
+- **Animation is the CSS motion system only** (labelling handoff §5d rows 43–47). Links fade and
+  never morph: old ones fade out as a layer of their own (React Flow drops a link for a frame
+  whenever a node is re-measured), new ones fade in after the move. A node opened or closed in place
+  stays exactly still: the new layout is shifted so the node keeps its coordinates, rather than the
+  camera chasing it (a camera started alongside React Flow's re-render drifted by up to 150 px). The
+  camera's own moves use the same 300 ms standard curve (`cubicBezier(EASE.standard)` in
+  `ui/motion.ts`, which a test keeps equal to motion.css). Reduced motion: no glide; new nodes and
+  links still fade in over 100 ms.
+- **`fiil_murakkab` no longer draws itself twice**: its فعل slot accepts the construction itself,
+  which gave two nodes one id; the slot now points to a stand-in.
+- **The key shows from the start** (user: the page was hard to read without it); Hide the key
+  folds it away. It plays its `pop` only when toggled, so nothing animates on load.
+- **Full screen** (user: "a bit crowded with the stuff around"): a button with the canvas's zoom
+  controls gives the canvas the whole screen (the browser's Fullscreen API; where a page element
+  can't go full screen, as on an iPhone, the canvas fills the window instead). Esc leaves either.
+  When the canvas changes size, a graph edge that sat at the margin stays there and otherwise the
+  middle stays put (`resized` in `grammar/flow.ts`), so leaving full screen returns to the same view.
+- `/graph/` stays published as before. elkjs moved from the root `dependencies`, where it had been
+  left by mistake, to `apps/web`; core keeps it as a devDependency for the script.
 
 ## Deployment (user, 2026-11-27)
 
@@ -976,6 +1027,141 @@ mobile-specific layout".
     shorter than the layout viewport and not pinch-zoomed: the browser's own bars moving, or a
     zoom, must not move the sheets.
   - **The inspector's qualifier chips and link buttons are 44 px on touch**, on the iPad's card too.
+
+## Generated text: iʿrāb and narrative wording (user, 2026-11-27)
+
+How it was researched and what the books write: `docs/irab-wording-research.md`.
+
+- **The TypeScript projections are the reference for generated text; `tools/narrate.py` is
+  retired** (was: the narrative had to match narrate.py byte for byte). Why: the wording is being
+  brought up to the books', and a second generator would need the whole facts layer written
+  twice. Golden text for every example and reading lives in
+  `packages/core/test/fixtures/{irab,narrative}/` (the iʿrāb had no goldens before); wording is
+  checked against cited book lines, not against a script.
+- **Fixed rules only, in `packages/core`.** The same analysis always gives the same text; no
+  model writes it. Haskell and a templating library were considered and not taken: both texts are
+  computed in the browser on every render, and the wording moves into the registry
+  (`projections.yaml`) to be filled by a small slot function.
+- **Bug fixes before any new wording (stage 1).** In the iʿrāb: a group's line takes its
+  position from the edge whose role it carries (ex08's quoted call is «في محل نصب مقولة», was
+  «لا محل لها»); lines follow one reading order shared with the cursor (`readingOrder` in
+  `model/derive.ts`), a group's line right after its last word; «الظاهرة» agrees with the sign
+  (السكون الظاهر; nothing after a letter sign); «والجملة … ابتدائية», not «والجملة … جملة
+  ابتدائية». In the narrative: nothing is printed for a part or group that lacks its role; a
+  hidden pronoun is "inside the verb" only where its clause has a verb, else inside the word
+  beside it; a role is said even when the class name begins with it («صفة (صفة مشبهة)»);
+  qualifiers follow the role without brackets; a sentence with a stored structure is named
+  «جملة» + structure + خبرية or إنشائية (the top of the modality tree), else by its
+  construction's label («جملة القسم»).
+- **Running text uses `proseLabel`** (`registry/index.ts`): a label without the bracketed
+  explanation menus show, and with one name only. A role with two names («فعل الشرط / جملة
+  الشرط») takes the clause's name on a clause line.
+- **`rel/dalil` runs from the elided word to its evidence** (as `relations.yaml` says). ex07 and
+  ex08 and the note on `qual/naib_an_fiil` had it the other way and were corrected. The iʿrāb
+  says it on the elided word («دلّ عليه «…»») whichever way a saved analysis drew it, so nothing
+  stored needs migrating. A رابط or عائد reads «وهو الرابط، يعود على «…»» (was «والرابط «…»»,
+  which named the antecedent as the link).
+- **Follow-up, not done here:** the diagram still labels a command «جملة فعلية أمر»
+  (`constructionLabel` in `diagram/scene.ts`); the diagram is out of this work's scope.
+- **The wording is data; the generators are two layers (stage 2, no text change).**
+  `project/facts.ts` works out what there is to say (reading order, the role each word or group
+  carries, position, relations); `irab.ts` and `narrative.ts` choose templates from
+  `registry/projections.yaml` and fill them with `project/fill.ts`. No wording is left in code;
+  a registry test checks that each projection has exactly the templates its renderer fills,
+  with only the slots it supplies. The narrative still walks the tree itself; it moves onto the
+  facts when its fuller formulas need them (stage 3).
+- **The narrative follows Solving Tarkeeb's full formulas (stage 3)**; the list with pages is in
+  SPEC §10.6. Changes to decided defaults:
+  - *Glosses*: every term has an English gloss. The ARAB1 course's term where it has one
+    (Possessed, Deputy Doer, Imperfect Verb, Connecting Phrase), else the book's, with its
+    double uses untangled: Condition is the شرط only (the حال is a State), Connection the
+    متعلِّق only (the معطوف is Coupled); نداء is a Call, not an Exclamation. The table with
+    pages: `packages/core/test/corpus/glosses.json`. ARAB1's terms were taken from the research
+    notes, not from a fresh reading of the slides.
+  - *The class in brackets is gone* («الطَّالِبُ = فاعل (اسم)»): the book never prints it. A
+    verb is named by its tense; an attached pronoun has two labels.
+  - *The narrative names words in their restored form* (was: written text, because narrate.py
+    did): the book writes اِسْمِ for بسم (p. 6). Groups are still quoted as written.
+  - *The حرف الجر is named in its join* («The جر along with its مجرور…»), as the book does; other
+    particles stay out of joins.
+  - *A join no longer ends with its surface in brackets*; it says whose part it becomes («of the
+    فعل (Verb, which is “قَرَأَ”)»). A group with one named part keeps «surface» = role.
+  - *The other ways of analysing a part* are noted at the end, one line per choice, with the
+    alternatives' own labels.
+  - *`Role.of`* (new, `roles.yaml`): the sibling roles a role is said to be "of". Wording only;
+    governors stay uncomputed (G5).
+- **A corpus of cited book lines** (`packages/core/test/corpus/`, spec §17.3/§18): a few lines
+  per item, quoted exactly with the page, each matched by a generated line on its Arabic words
+  in order (the book varies its own English frame). Lines not said yet are kept as gaps with
+  the reason. Whole analyses stay out of the repo (`corpus-private/`, gitignored, G33).
+- **Not done in stage 3:** an implied verb's tense and word form (the book gives them for أشرع);
+  a fresh reading pass over the ARAB1 slides for more of its English terms.
+- **The iʿrāb follows the iʿrāb books' formulas (stage 4)**; rules and examples in SPEC §10.5.
+  This supersedes "The generated iʿrāb wording stays ours for now" above (G20). The reference
+  is al-Jadwal for a word's line and the layout, Qabāwa for a sentence's line, Ibn Hishām for
+  the rules of phrasing. Changes to decided defaults:
+  - *Layout*: words first, then the sentences with their places, then the other ways of
+    analysing a part (was: each sentence's line after its last word). A جار ومجرور or مصدر مؤول
+    still follows its last word.
+  - *A hidden pronoun has no line of its own*: it is said on the word it is inside («والفاعل
+    ضمير مستتر جوازا تقديره «هو»»), as the books write it (user, 2026-11-27). It loses its own
+    coloured dot.
+  - *A state is said only when recorded; «في محل …» only for a word settled as built*: marked
+    so, or of a class that always is (`mabni: true` on pronouns, particles, the past and the
+    imperative). Was: «في محل» only when marked. Demonstratives and relatives are left out
+    because some decline.
+  - *The class is stated where the books state it*: an ordinary noun's class (اسم، علم، مصدر،
+    اسم فاعل…) is left out («(الحمد) مبتدأ مرفوع»); pronouns, ظرف, verbs and particles keep it.
+  - *«وعلامة الرفع»*, al-Jadwal's form, replaces «وعلامة رفعه»; an estimated sign gives its
+    reason and a substitute sign its cause, both from attributes already recorded.
+  - *A follower names what it follows* («نعت لـ«…»», «معطوف على «…»», «خبر المبتدأ «…»»); «وهو
+    منعوت / معطوف عليه» is no longer said of the word followed.
+  - *A جار ومجرور is «والجار والمجرور … متعلقان»*, with «بفعل محذوف تقديره» or «بمحذوف خبر
+    تقديره» for an omitted target; without a drawn تعلق it attaches to the sibling its role is
+    "of" (the verb of its clause).
+  - *A sentence's line* says its type and كبرى or صغرى (`complexityOf`) and cuts a long extent
+    to its first three words.
+  - *Tarkīb-only groupings are not said in the iʿrāb* (قول, نداء, مفسَّر, ذو الحال); مقولة is
+    «مقول القول». A full projection between the two traditions stays future work (G36).
+  - *«لا محل له من الإعراب» on a particle* is said only with a recorded bināʾ, so a beginner's
+    line stays «حرف جر».
+- **Three additions the model lacked (stage 5).** No stored analysis changes shape.
+  - *`attr/bina_reason`* (new attribute, 27 → 28; open list; offered in the Inspector): why a
+    word is built on its ending, said after the bināʾ. Not said without a recorded bināʾ.
+  - *`registry/particles.yaml`* (new): citation form, letter name and the books' formula for
+    common particles (حروف الجر، لم، لن، إنْ الشرطية، سوف، السين). An entry applies only under
+    the class or role the learner gave the word: it words a choice, it never classifies. Only
+    formulas read in a source this session are listed (al-Jadwal, *Mughnī*); the usual school
+    formula for إنّ («حرف توكيد ونصب») was not verified and is left out.
+  - *Governors are said where the analysis shows them*: the حرف جر of a مجرور («اسم مجرور
+    بـ«مِنْ»», «بالباء»), the جازم or ناصب beside a مضارع with a recorded jazm or naṣb, and a drawn
+    `rel/amil` (a word, or an abstract governor: «مرفوع بالابتداء»). Default governors stay
+    uncomputed (G5). A drawn governor is no longer printed as a relation of the governing word.
+- **Corpus grown from three scanned books (stage 6).** *Tamrīn al-Ṭullāb* (al-Azharī) and
+  *al-Naḥw al-Taṭbīqī* (Khālid ʿAbd al-ʿAzīz; supplied in place of al-Rājiḥī's *al-Taṭbīq
+  al-Naḥwī*) are registered as sources and cited in `packages/core/test/corpus/`; "Ten Lessons"
+  lesson 1 is a student's exercise sheet with no analysis. A corpus item may now record
+  attributes on an example (`patch`), so formulas no spec example carries (an estimated sign,
+  a jazm) are checked too. No wording changed: the books confirm the formulas in use, and where
+  they differ («وعلامة رفعه», «على آخره», the singular «متعلق», «وفاعله مستتر فيه وجوباً») the
+  difference is logged as a gap, to be decided by the user. A tarkeeb commentary on Qasas
+  al-Nabiyyin was not available and is not used.
+- **Four wording choices after the new books (user, 2026-11-28).**
+  - *«وعلامة رفعه»* replaces «وعلامة الرفع» (was al-Jadwal's form): both teaching books and
+    al-Azharī write the pronoun.
+  - *A hidden pronoun takes al-Azharī's short form*: «وفاعله مستتر فيه وجوبا» (was al-Jadwal's
+    «والفاعل ضمير مستتر وجوبا تقديره «…»»). The pronoun itself is no longer named in the iʿrāb;
+    the narrative still names it. A hidden pronoun whose role has no such form keeps «وفيه ضمير
+    مستتر … تقديره «…»».
+  - *«والجار والمجرور … متعلقان» stays plural* (al-Azharī and al-Jadwal use the singular).
+  - **TODO: record where a sign sits, then say it.** The books say «الظاهرة على آخره», «المقدرة
+    على الألف», «على ما قبل ياء المتكلم». Add a leaf attribute for the sign's place (a closed
+    list: على آخره، على الألف، على الواو، على الياء، على ما قبل ياء المتكلم; offered in the
+    Inspector beside the sign), then extend the iʿrāb's `sign` template with it and decide what
+    the tarkīb narrative says of it, if anything. Three corpus gaps close with it
+    (`nahw-tatbiqi-estimated-sign`, `nahw-tatbiqi-mudari`, `tamrin-estimated-sign`).
+- **`research` in a worktree links to the main checkout** (`scripts/worktree-setup.sh`): workmux
+  linked it to the worktree it was started from, and the chain broke when that one was removed.
 
 ## Major versions at init (2026-11-20)
 

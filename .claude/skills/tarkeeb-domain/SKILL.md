@@ -7,7 +7,7 @@ description: Use when touching the tarkeeb grammar model in packages/core — th
 
 **Source of truth: `docs/tarkib-spec/`** — `SPEC.md` (read §10 Data model, §12 Registry, §13
 Editing, §14 Validation, §15 Rendering), `registry/*.yaml`, `schema/model.ts`, `examples/`,
-`tools/narrate.py` and `tools/validate.py`. Where the spec and code disagree, the spec wins;
+`tools/validate.py`. Where the spec and code disagree, the spec wins;
 departures are logged in `docs/decisions.md` ("Tarkīb spec").
 
 ## Hard rules
@@ -18,8 +18,10 @@ departures are logged in `docs/decisions.md` ("Tarkīb spec").
 - **Only the integrity invariants I1–I8 may block an edit** (`model/integrity.ts`). Grammar fit
   is advice: `advise/advisories.ts`, overridable with `{rule, reason}`, never stored itself.
 - **Every label, menu and advisory comes from the registry** (`registry/index.ts`). Never
-  hard-code a grammatical term. Projection connecting words (مرفوع، وعلامة رفعه…) are the only
-  wording in code (`project/irab.ts`, gap G20).
+  hard-code a grammatical term. The projections' connecting words (مرفوع، وعلامة رفعه…, "join up
+  to become") are data too: templates and word tables in `registry/projections.yaml`, filled by
+  `project/fill.ts`. Renderers choose which template applies; they hold no wording. Running
+  text uses `proseLabel` (no bracketed menu note, one name).
 
 ## Layout of `packages/core/src`
 
@@ -37,8 +39,10 @@ departures are logged in `docs/decisions.md` ("Tarkīb spec").
 | `ops/history.ts` | the op log (do/undo/redo) → undo/redo stacks (`historyFromLog`); persisted in `analysis_ops` |
 | `text/importCheck.ts` | `checkImportText`: G31 import check run by the seed on every sentence |
 | `advise/` | content-model parser, `roleFit` (fits / notes / school / unlisted), `constructionsFor`, `orderSuggestion`, advisories |
-| `project/narrative.ts` | tarkīb narrative = `tools/narrate.py` (golden: `test/fixtures/narrative/*.txt`) |
-| `project/irab.ts` | word-by-word iʿrāb: group roles percolate to head words; exocentric groups get group sentences |
+| `project/facts.ts` | `analysisFacts(view)`: what there is to say, before wording: reading order, the edge whose role each word or group *carries* (its own, or its group's when it is the head), inner head roles, position, relations said on the node they start from, a group's last word and drawn تعلق |
+| `project/fill.ts`, `wording.ts` | `fill(template, slots)` (`{slot}`; `[…]` kept only if every slot in it has a value) and `styleOf(projId)`: a projection's templates, word tables, labels and silent roles |
+| `project/narrative.ts` | tarkīb narrative, the reference (golden: `test/fixtures/narrative/*.txt`); templates in `proj/tarkib_narrative_en` |
+| `project/irab.ts` | word-by-word iʿrāb in the books' formulas (SPEC §10.5): group roles percolate to head words; a hidden pronoun is said on its word; a جار ومجرور's sentence follows its last word; the sentences and their places come after the words, then the other readings. Says a state or sign only when recorded, «في محل» only for a word settled as built (marked, or a `mabni` class). Governors only where the analysis shows them (a مجرور's حرف جر, the جازم/ناصب beside a مضارع, a drawn `rel/amil`); listed particles (`particles.yaml`, matched by letters plus the learner's own class or role) get the books' formula. Templates in `proj/irab_word` |
 | `diagram/scene.ts` | bracket layout (§15.3) → `Scene` for `apps/web/src/render/Diagram.tsx`; `G` = editor geometry |
 
 ## Model in one paragraph
@@ -53,6 +57,10 @@ discontinuous. A word's case **state** (leaf attr) ≠ its **position** (edge, d
 ## Testing
 
 `test/model.test.ts` (examples: I1–I8, byte-stable round trip, validator parity),
-`narrative.test.ts` (narrate.py parity, every reading), `ops.test.ts` (random op sequences keep
+`narrative.test.ts` (golden text, every reading), `ops.test.ts` (random op sequences keep
 integrity; inverse restores; ex01 built bottom-up), `edit.test.ts`, `irab.test.ts`,
-`scene.test.ts`, `registry.test.ts`. Regenerate narrative goldens only with `tools/narrate.py`.
+`scene.test.ts`, `registry.test.ts`, `corpus.test.ts` (lines quoted from the books in
+`test/corpus/`, with the gaps; add an item when a new source is read). `irab.test.ts` and
+`narrative.test.ts` hold golden text
+for every example and reading (`test/fixtures/{irab,narrative}/`): after an intended wording
+change run `npm run test -w @tarkeeb/core -- -u` and review the diff line by line.

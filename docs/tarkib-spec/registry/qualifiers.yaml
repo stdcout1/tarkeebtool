@@ -55,6 +55,6 @@ qualifiers:
   # discourse
   - {id: qual/istinaf_bayani, ar: استئناف بياني, en: answer to an implied question, applies_to: [role/jumla_istinafiyya]}
   # particles and phrases standing in for omitted words (v0.2)
-  - {id: qual/naib_an_fiil, ar: نائب عن فعل محذوف, en: particle standing in for an omitted verb, applies_to: [role/harf_nida, role/harf_tafsil], note: "Qabawa ch. 4 (الحروف النائبة عن فعل محذوف); Solving Tarkeeb p. 113 (يا stands in place of أدعو). Also draw rel/dalil from the particle to the implicit verb.", origin: T}
+  - {id: qual/naib_an_fiil, ar: نائب عن فعل محذوف, en: particle standing in for an omitted verb, applies_to: [role/harf_nida, role/harf_tafsil], note: "Qabawa ch. 4 (الحروف النائبة عن فعل محذوف); Solving Tarkeeb p. 113 (يا stands in place of أدعو). Also draw rel/dalil from the implicit verb to the particle.", origin: T}
   - {id: qual/qaim_maqam_shart, ar: قائم مقام الشرط, en: stands in for the condition, applies_to: [role/jumlat_shart], note: "after أمّا (Solving Tarkeeb p. 9: a 'substitute شرط')", origin: P}
   - {id: qual/naib_an_amma, ar: نائب عن أمّا, en: stands in for أمّا, applies_to: [role/harf_tafsil, role/harf_istinaf], note: "the و of وبعد (Solving Tarkeeb p. 9)", origin: P}

@@ -1,28 +1,344 @@
 # Projections turn an analysis into text. They add no analysis: every word they print
 # comes from a label, role, attribute, facet or construction stored in the document.
+#
+# The wording lives here, not in code (gap G20). `templates` are filled by a small slot function
+# (packages/core/src/project/fill.ts): {slot} is replaced by its value, and a part in square
+# brackets is kept only when every slot inside it has a value. Nothing else is interpreted:
+# which template applies, and every agreement (له / لها, الظاهرة / الظاهر), is decided in code by
+# choosing a key. `words` are small tables of connecting words looked up by a value's ID.
+# `terms` overrides a term's label for one projection: `ar` (null: do not say it) and `en`.
+# Terms themselves always come from the registry's own files.
 projections:
   - id: proj/irab_word
     ar: الإعراب كلمة كلمة
     en: word-by-word i'rab (Arab-world style)
     unit: leaf
-    order: text order
-    rule: "a group's role is printed on its head word, found through each construction's `head` (spec Section 10.5); exocentric groups get a group sentence"
-    template: "{word}: {class_label}، {role_label} {position_label}، وعلامة {state_label} {sign_label}"
+    order: "words in reading order, a جار ومجرور or مصدر مؤول right after the last of its words; then the sentences and their places, outer before inner; then the other ways of analysing a part"
+    rule: "a group's role is printed on its head word, found through each construction's `head` (spec Section 10.5); a hidden pronoun is said on the word it is inside; exocentric groups get a sentence of their own"
+    # Sources of the wording (short cited lines; see packages/core/test/corpus):
+    #   al-Jadwal fī Iʿrāb al-Qurʾān (Maḥmūd Ṣāfī): the word formulas and the block of sentences.
+    #   Qabāwa, Iʿrāb al-Jumal: what a sentence's line says (extent, place, type, كبرى / صغرى).
+    #   Ibn Hishām, Mughnī ch. 7: words first, then sentences; a bare «مضاف» is no iʿrāb.
+    templates:
+      # --- a word's line: «label: part، part، part.»
+      word: "{label}: {body}"
+      body: "{parts}."
+      sep: "، "
+      implicit_label: "({text})"
+      no_text: "∅"
+      more: "{text} …"
+      in_place: "في محل {position}"
+      # al-Naḥw al-Taṭbīqī p. 35 «فاعل مرفوع، وعلامة رفعه الضمة المقدرة…»; al-Jadwal 2:2 «…الضمة المقدّرة على الألف منع من
+      # ظهورها التعذّر»; 1:2 «…الياء لأنه ملحق بجمع المذكر السالم».
+      murab: "{role}[ {state}][ {gov}][ {sign}][ لأنه {niyaba}]"
+      sign: "وعلامة {state_noun} {sign}[ {sign_kind}][ منع من ظهورها {reason}]"
+      # al-Jadwal 1:5 «ضمير بارز منفصل مبني على الفتح في محل نصب مفعول به مقدّم».
+      mabni: "[{bina}[ {bina_reason}] ]{place} {role}"
+      mabni_bare: "[{bina}[ {bina_reason}] ]{role}"
+      # al-Naḥw al-Wāḍiḥ «لم: حرف نفي وجزم مبني على السكون»; al-Mujtabā 1:5 «حرف خطاب لا محل له من
+      # الإعراب». The tail comes with a recorded bināʾ, i.e. when the learner works at that detail.
+      particle: "{label}[ {bina}[ {bina_reason}] لا محل له من الإعراب]"
+      # al-Jadwal 2:3 «فعل ماض مبني على السكون»; 1:5 «فعل مضارع مرفوع»; 2:4 «فعل ماض مبني للمجهول».
+      # Darwish 1:7 «فعل ماض مبني على السكون لاتصاله بضمير رفع متحرك»; al-Naḥw al-Wāḍiḥ «فعل مضارع
+      # مجزوم بلم وعلامة جزمه حذف الواو».
+      verb: "{class}[ {voice}][ {bina}[ {bina_reason}]][ {state}[ {gov}]][ {sign}]"
+      # What governs the word, where the analysis shows it: the حرف جر of a مجرور, the جازم or ناصب
+      # beside a مضارع, or a governor the learner drew (rel/amil: «مرفوع بالابتداء»).
+      gov_word: "بـ«{word}»"
+      # A named governor: «بالابتداء», «بالباء».
+      gov_named: "ب{label}"
+      implicit: "[{class} ]{kind}[ {necessity}]"
+      inner: "وهو {role}"
+      # Tamrīn al-Ṭullāb pp. 8-9: «وفاعله مستتر فيه وجوباً», «ونائب الفاعل مستتر فيها». The short
+      # form (user, 2026-11-28); al-Jadwal's longer one names the pronoun («…تقديره نحن»).
+      hidden: "و{role} مستتر فيه[ {necessity}]"
+      hidden_plain: "وفيه ضمير مستتر[ {necessity}] تقديره «{text}»[ {place} {role}]"
+      # --- attachment (al-Jadwal 2:3 «جار ومجرور متعلق ب (يؤمنون)»; 1:2 «متعلق بمحذوف خبر المبتدأ
+      # تقديره ثابت»; al-Daʿʿās 1:1 «جار ومجرور متعلقان بفعل محذوف تقديره ابتدئ»).
+      attached: "متعلق بـ«{target}»"
+      attached_elided: "متعلق بمحذوف[ {role}] تقديره «{target}»"
+      attached_verb: "متعلق بفعل محذوف تقديره «{target}»"
+      attached_dual: "متعلقان بـ«{target}»"
+      attached_dual_elided: "متعلقان بمحذوف[ {role}] تقديره «{target}»"
+      attached_dual_verb: "متعلقان بفعل محذوف تقديره «{target}»"
+      # --- relations, said on the word they start from
+      rel.raabit: "وهو {label}، يعود على «{target}»"
+      rel.aid: "وهو {label}، يعود على «{target}»"
+      rel.marji: "يعود على «{target}»"
+      rel.dalil: "دلّ عليه «{target}»"
+      rel.other: "و{label} «{target}»"
+      # --- a group's sentence
+      group: "{lead} «{surface}»[ {rest}]."
+      # al-Jadwal 1:2 «وجملة: «الحمد لله..» لا محل لها ابتدائية»; 2:4 «وجملة: «يوقنون» في محلّ رفع
+      # خبر المبتدأ (هم)». Qabāwa p. 35: its type, and كبرى or صغرى.
+      clause_none: "وجملة «{extent}» لا محل لها {role}[، وهي {type}]."
+      clause_place: "وجملة «{extent}» {place} {role}[، وهي {type}]."
+      clause_bare: "وجملة «{extent}»[ {role}][، وهي {type}]."
+      clause_type: "{structure}[ {complexity}]"
+      # Qabāwa p. 25: «ولكنّ البصريين جعلوها اسمية…».
+      alternative: "وهذا الإعراب على «{shown}»، ويجوز: «{others}»."
+      alternative_plain: "ويجوز: «{others}»."
+      or: "»، أو «"
+    words:
+      state: {rafa: مرفوع, nasb: منصوب, jarr: مجرور, jazm: مجزوم}
+      # The teaching books' form («وعلامة رفعه»: al-Naḥw al-Taṭbīqī p. 35, al-Naḥw al-Wāḍiḥ, Tamrīn
+      # p. 8); al-Jadwal writes «وعلامة الرفع». The pronoun is the word's: masculine, as a word (لفظ).
+      state_noun: {rafa: رفعه, nasb: نصبه, jarr: جره, jazm: جزمه}
+      # «الظاهرة» agrees with the sign: a vowel is feminine, السكون masculine; a letter takes none.
+      sign_kind:
+        damma: {zahir: الظاهرة, muqaddar: المقدرة}
+        fatha: {zahir: الظاهرة, muqaddar: المقدرة}
+        kasra: {zahir: الظاهرة, muqaddar: المقدرة}
+        sukun: {zahir: الظاهر, muqaddar: المقدر}
+      # How a group's sentence begins, by construction, else by category.
+      lead: {cx/jar_majrur: والجار والمجرور, cat/shibh_jumla: وشبه الجملة, cat/masdar_muawwal: والمصدر المؤول, other: والمركب}
+      # Groups spoken of as two («متعلقان»).
+      dual: {cx/jar_majrur: "yes"}
+      # A quoted sentence longer than `max` words is cut to its first `keep` words.
+      extent: {max: "4", keep: "3"}
+      # A clause's role after «والجملة»: one that has two names takes the one that begins with this.
+      clause: {word: جملة}
+    terms:
+      # Classes a book does not state for an ordinary noun («(الحمد) مبتدأ مرفوع»).
+      class/ism: {ar: null}
+      class/alam: {ar: null}
+      class/ism_jins: {ar: null}
+      class/sifa: {ar: null}
+      class/masdar: {ar: null}
+      class/masdar_mimi: {ar: null}
+      class/ism_masdar: {ar: null}
+      class/ism_fail: {ar: null}
+      class/ism_maful: {ar: null}
+      class/sifa_mushabbaha: {ar: null}
+      class/sighat_mubalagha: {ar: null}
+      class/ism_tafdil: {ar: null}
+      class/ism_zaman_makan: {ar: null}
+      class/ism_ala: {ar: null}
+      # The role as the word's own, for «وفاعله مستتر فيه…».
+      role/fail: {def: فاعله}
+      role/naib_fail: {def: نائب فاعله}
+      role/ism_kana: {def: اسمها}
+      role/ism_kada: {def: اسمها}
+      # A built word after a preposition is «في محل جر بحرف الجر».
+      role/majrur: {in_place: بحرف الجر}
+      # What a follower follows, and whose خبر it is.
+      role/naat: {of: "{role} لـ«{of}»"}
+      # al-Jadwal 1:5: «لا محل لها معطوفة على جملة إياك نعبد».
+      role/matuf: {of: "{role} على «{of}»", of_clause: "معطوفة على جملة «{of}»"}
+      role/badal: {of: "{role} من «{of}»"}
+      role/tawkid: {of: "{role} لـ«{of}»"}
+      role/atf_bayan: {of: "{role} لـ«{of}»"}
+      role/khabar: {of: "{role} المبتدأ «{of}»"}
+      # A sentence with no place is named by an adjective («لا محل لها ابتدائية»).
+      role/jumla_ibtidaiyya: {adj: ابتدائية}
+      role/jumla_istinafiyya: {adj: استئنافية}
+      role/jumla_mutarida: {adj: اعتراضية}
+      role/jumla_tafsiriyya: {adj: تفسيرية}
+      role/tafsir: {adj: تفسيرية}
+      role/talil: {adj: تعليلية}
+      role/maqula: {ar: مقول القول}
+      # What is followed is not said of a word («وهو منعوت»); the follower names it instead.
+      role/manut: {ar: null}
+      role/matuf_alayh: {ar: null}
+      role/mubdal_minh: {ar: null}
+      role/muakkad: {ar: null}
+      role/mubayyan: {ar: null}
+      role/mumayyaz: {ar: null}
+      # Groupings of the tarkīb tradition that Arab iʿrāb does not name (gap G36).
+      role/qawl: {ar: null}
+      role/nida: {ar: null}
+      role/mufassar: {ar: null}
+      role/muallal: {ar: null}
+      role/dhu_al_hal: {ar: null}
+      role/amil_wasf: {ar: null}
+      attr/niyaba:asma_khamsa: {ar: من الأسماء الخمسة}
+      attr/niyaba:af_al_khamsa: {ar: من الأفعال الخمسة}
+      attr/niyaba:muthanna: {ar: مثنى}
     status: draft
   - id: proj/tarkib_narrative_en
     en: tarkib narrative in English (Solving Tarkeeb style)
     unit: composition
-    order: "post-order (children before parents), left to right; one paragraph per sentence"
-    steps:
-      leaf: "{word} = {label_ar} ({label_en})."
-      verb_leaf: "{word} = {tense_voice_label} in the word form of {sigha}."
-      contained_pronoun: "The pronoun inside it, which is “{text}”, is the {role_label}."
-      join: "The {first_child_role} along with its {other_child_roles} join up to become the {edge_role} of the {parent_head_label}."
-      join_clause: "… join up to become a {construction_label} ({facets}), which in turn becomes the {edge_role}."
-      root: "… join up to become a {construction_label} ({facets})."
-    particles: "Leaves whose role is in fam/huruf are listed with their label and left out of join sentences."
+    order: "post-order (children before parents), left to right; the other ways of analysing a part are noted at the end"
+    prefer: school/tarkib
+    # Leaves with these roles are listed with their label and left out of join sentences. The
+    # حرف الجر is named in its join, as in the book («The جر along with its مجرور …»).
+    silent: {prefixes: [role/harf_, role/adat_], except: [role/harf_nasikh, role/harf_jarr]}
+    templates:
+      # A term with its English gloss: «مُضَافٌ (Possession)», Solving Tarkeeb p. 17.
+      term: "{label}[ ({gloss})]"
+      # p. 17: «آفَةُ = مُضَافٌ (Possession).»
+      leaf: "{word} = {term}."
+      # pp. 20, 24: «= فعل الماضي المجهول (Passive, past-tense verb) in the word form of الواحد
+      # المذكر الغائب (Singular, Masculine, Third-Person).» p. 90: «لَيْسَ = فعل ناقص».
+      verb: "{word} = {tense}[ {voice}][ ({gloss})][ in the word form of {sigha}[ ({sigha_gloss})]][, and is the {role}]."
+      verb_gloss: "[{voice}, ]{tense}"
+      sigha: "{number}[ {gender}] {person}"
+      sigha_gloss: "{number}[, {gender}], {person}"
+      # pp. 37, 112: «كَ = ضمير الخطاب (Pronoun of Address) and the مفعول به (Object).»
+      leaf_two: "{word} = {class} and the {role}."
+      # pp. 21, 42: «جُنَّةٌ = Word form of صفة (Adjective).»
+      word_form: "{word} = Word form of {class}."
+      # p. 24: «The ضمير (Pronoun) inside it, which is "هو", is the نائب الفاعل (Substitute Doer).»
+      pronoun_inside: "The {pronoun} inside {host}, which is “{text}”, is the {role}."
+      host_it: "it"
+      host_word: "“{word}”"
+      # pp. 16, 100: «…which is محذوف (Omitted)», «a مبتدأ محذوف (Omitted Subject)».
+      implied: "“{text}” is the {role}, and is {kind}."
+      implied_blank: "The {role} is {kind}."
+      no_text: "∅"
+      single: "«{surface}» = {role}."
+      # p. 24: «"وُعِظَ", along with its نائب الفاعل and متعلق, join up to become…»
+      joined: "The {head}[ along with its {rest}]"
+      joined_word: "{head}[ along with its {rest}]"
+      and: " and "
+      # pp. 6, 24: «…join up to become the مجرور (Genitive) of the جر (Preposition, which is "بِ").»
+      join: "{joined} join up to become the {role}{of}."
+      of: " of the {term}"
+      of_note: "[{gloss}, ]which is “{word}”"
+      of_word: " of “{word}”"
+      # p. 21: «…join up to become متعلق (Connected) with "جُنَّةٌ".»
+      attach: "{joined} join up to become {role} with “{target}”."
+      # p. 16: «…with "ثَابِتٌ" or "كَائِنٌ", which is محذوف (Omitted).»
+      attach_elided: "{joined} join up to become {role} with “{target}”, which is {kind}."
+      attach_none: "{joined} join up to become {role}."
+      # p. 25: «…join up to become a جملة فعلية (Verbal Clause), which in turn becomes the صلة (Link).»
+      join_clause: "{joined} join up to become a {clause}, which in turn becomes the {role}{of}."
+      # p. 7: «جملة فعلية إنشائية ابتدائية».
+      sentence: "{joined} join up to become a {name}[ {function}][ ({gloss})]."
+      # p. 100: «There is another way to do Tarkeeb of this sentence…»
+      alternative: "There is another way to do the tarkeeb of «{surface}»: {labels}."
+      or: "; or "
+    words:
+      # English for a verb's word form (the Arabic is attr/sigha's label_parts).
+      sigha_en: {mufrad: Singular, muthanna: Dual, plural: Plural, mudhakkar: Masculine, muannath: Feminine, ghaib: Third-Person, mukhatab: Second-Person, mutakallim: First-Person}
+    # Glosses. Where the ARAB1 course has its own English term it is used (docs/decisions.md);
+    # otherwise Solving Tarkeeb's, with its double uses untangled: «Condition» is the شرط only
+    # (the حال is a State), «Connection» is the متعلق only (the معطوف is Coupled).
+    terms:
+      role/mubtada: {en: Subject}
+      role/khabar: {en: Predicate}
+      role/fiil: {en: Verb}
+      role/fail: {en: Doer}
+      role/naib_fail: {en: Deputy Doer}
+      role/fiil_naqis: {en: Imperfect Verb}
+      role/ism_kana: {en: Noun of كان}
+      role/khabar_kana: {en: Predicate of كان}
+      role/ism_kada: {en: Noun of كاد}
+      role/khabar_kada: {en: Predicate of كاد}
+      role/harf_nasikh: {en: Particle Resembling a Verb}
+      role/ism_inna: {en: Noun of إنّ}
+      role/khabar_inna: {en: Predicate of إنّ}
+      role/ism_la: {en: Noun of لا}
+      role/khabar_la: {en: Predicate of لا}
+      role/maful_bih: {en: Object}
+      role/maful_mutlaq: {en: Absolute Object}
+      role/maful_fih: {en: Adverb of Time or Place}
+      role/maful_lah: {en: Adverb of Reason}
+      role/maful_maah: {en: Object of Accompaniment}
+      role/hal: {en: State}
+      role/tamyiz: {en: Clarifying Noun}
+      role/mustathna: {en: Excepted Noun}
+      # As a part of its clause it is a Connecting Phrase; when it is made, it is «Connected with …».
+      role/mutaalliq: {en: Connecting Phrase, attach_en: Connected}
+      role/manut: {en: Described Noun}
+      role/naat: {en: Adjective}
+      role/matuf_alayh: {en: Coupled To}
+      role/harf_atf: {en: Coupling Particle}
+      role/matuf: {en: Coupled}
+      role/mubdal_minh: {en: Substituted Noun}
+      role/badal: {en: Substitute}
+      role/muakkad: {en: Emphasised Noun}
+      role/tawkid: {en: Emphasis}
+      role/mudaf: {en: Possessed}
+      role/mudaf_ilayh: {en: Possessor}
+      role/harf_jarr: {join: جر, en: Preposition}
+      role/majrur: {en: Genitive}
+      role/mumayyaz: {en: Ambiguous Noun}
+      role/mawsul: {en: Relative Pronoun}
+      role/sila: {en: Link}
+      role/harf_masdari: {en: Infinitive Particle}
+      role/sila_harfiyya: {en: Link}
+      # Named by its own word («"كَائِنٌ" along with its متعلق…»), never by a label.
+      role/amil_wasf: {ar: null}
+      role/adat_shart: {en: Particle of Condition}
+      role/jumlat_shart: {en: Condition}
+      role/jawab_shart: {en: Result}
+      role/harf_rabit: {en: Linking Particle}
+      role/jumlat_qasam: {en: Oath}
+      role/harf_qasam: {en: Oath Particle}
+      role/fiil_qasam: {en: Oath Verb}
+      role/muqsam_bih: {en: Sworn By}
+      role/jawab_qasam: {en: Answer to the Oath}
+      role/harf_nida: {en: Vocative Particle}
+      role/munada: {en: Vocative}
+      role/adat_istithna: {en: Particle of Exclusion}
+      role/adat_hasr: {en: Particle of Restriction}
+      role/harf_tafsil: {en: Particle of Detail}
+      role/harf_nafy: {en: Negative Particle}
+      role/harf_nahy: {en: Prohibiting Particle}
+      role/harf_amr: {en: Particle of Command}
+      role/harf_jazim: {en: Jussive Particle}
+      role/harf_nasib: {en: Accusative Particle}
+      role/harf_istifham: {en: Interrogative Particle}
+      role/harf_tawkid: {en: Particle of Emphasis}
+      role/harf_istiqbal: {en: Particle of the Future}
+      role/harf_tahqiq: {en: Particle of Certainty}
+      role/harf_zaid: {en: Extra Particle}
+      role/harf_kaff: {en: Restraining Particle}
+      role/harf_istinaf: {en: Commencing Particle}
+      role/harf_tafsir: {en: Particle of Explanation}
+      role/harf_talil: {en: Particle of Reason}
+      role/harf_hal: {en: واو of State}
+      role/harf_maiyya: {en: واو of Accompaniment}
+      role/jumla_ibtidaiyya: {adj: ابتدائية, en: Opening Clause}
+      role/jumla_istinafiyya: {adj: استئنافية, en: Commencing Clause}
+      role/jumla_mutarida: {en: Parenthetical Clause}
+      role/jumla_tafsiriyya: {en: Explanatory Clause}
+      role/dhu_al_hal: {en: Owner of the State}
+      role/ism_ishara: {en: Demonstrative Pronoun}
+      role/mushar_ilayh: {en: Object Pointed Out}
+      role/qawl: {en: Saying}
+      role/maqula: {en: Statement}
+      role/mufassar: {en: Explained Matter}
+      role/tafsir: {en: Explanation}
+      role/muallal: {en: Warranted Clause}
+      role/talil: {en: Reason}
+      role/nida: {en: Call}
+      role/jawab_nida: {en: Vocative}
+      qual/muqaddam: {en: Advanced}
+      qual/muakhkhar: {en: Delayed}
+      qual/awwal: {en: First}
+      qual/thani: {en: Second}
+      qual/thalith: {en: Third}
+      class/ism: {en: Noun}
+      class/damir: {en: Pronoun}
+      class/damir_muttasil: {en: Attached Pronoun}
+      class/damir_munfasil: {en: Separate Pronoun}
+      class/damir_mustatir: {en: Hidden Pronoun}
+      class/fiil: {en: verb}
+      class/fiil_madi: {en: past-tense verb}
+      class/fiil_mudari: {en: present-tense verb}
+      class/fiil_amr: {en: command verb}
+      class/sifa: {en: Adjective}
+      class/sifa_mushabbaha: {en: Adjective}
+      class/ism_fail: {en: Active Participle}
+      class/ism_maful: {en: Passive Participle}
+      class/ism_tafdil: {en: Superlative}
+      class/masdar: {en: Verbal Noun}
+      cx/jumla_qasamiyya: {en: Oath Sentence}
+      cx/murakkab_atfi: {en: Conjunctive Sentence}
+      facet/structure:fiiliyya: {en: Verbal Clause}
+      facet/structure:ismiyya: {en: Nominal Clause}
+      facet/structure:shartiyya: {ar: شرطية جزائية, en: Conditional Clause}
+      facet/structure:zarfiyya: {en: Adverbial Clause}
+      attr/voice:maalum: {ar: معروف, en: Active}
+      attr/voice:majhul: {ar: مجهول, en: Passive}
+      attr/implicit_kind:mahdhuf: {en: Omitted}
+      attr/implicit_kind:muqaddar: {en: Hidden}
+      attr/implicit_kind:mustatir: {ar: مستتر, en: Hidden}
+      attr/implicit_kind:contained: {ar: مستتر, en: Hidden}
     sources: [src/solving_tarkeeb]
-    note: "Wording from pp. 6-8, 20-21 and 37-38. Glosses in that translation are not always consistent (Connection is used for both معطوف and متعلق); the projection uses one gloss per role."
+    note: "Wording from Solving Tarkeeb pp. 6-8, 16-17, 20-25, 37-38, 42, 90, 100 and 112-115. The join's trailing surface is kept only where a group has one named part."
     status: draft
   - id: proj/tarkib_narrative_ur
     ar: ترکیب (اردو)

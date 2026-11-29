@@ -1,0 +1,12 @@
+{
+  "id": "nahw-tatbiqi-majrur",
+  "source": {
+    "work": "src/nahw_tatbiqi",
+    "locator": "p. 35 (printed)"
+  },
+  "example": "ex08",
+  "same_sentence": false,
+  "note": "From «أَبِي: اسم مجرور باللام، وعلامة جره الكسرة المقدرة على ما قبل ياء المتكلم…» (on ﴿واغفر لأبي﴾); ex08's ابْنِ is a مجرور after the لام.",
+  "irab": ["اسم مجرور باللام"],
+  "gaps": []
+}

@@ -1,0 +1,28 @@
+{
+  "id": "st-p112-luqman",
+  "source": {
+    "work": "src/solving_tarkeeb",
+    "locator": "pp. 112-115"
+  },
+  "example": "ex08",
+  "same_sentence": true,
+  "narrative": [
+    "The فِعْلٌ (Verb), along with its فَاعِلٌ (Doer) and مَفْعُوْلٌ بِهِ (Object), joins up to become the نِدَاءٌ (Exclamation).",
+    "The نِدَاءٌ (Exclamation) and its مُنَادَى (Vocative) join up to become the مَقُوْلَةٌ (Statement) of the قَوْلٌ (Word).",
+    "The قَوْلٌ (Word) and مَقُوْلَةٌ (Statement) joins up to become a جُمْلَةٌ فِعْلِيَّةٌ خَبَرِيَّةٌ (Verbal Clause)."
+  ],
+  "gaps": [
+    {
+      "cite": "قَالَ, along with its فَاعِلٌ (Doer) and مُتَعَلِّقٌ (Connection), becomes the قَوْلٌ (Statement).",
+      "why": "The book names the verb by its word here; we say «The فعل (Verb) along with its…» for every verb."
+    },
+    {
+      "cite": "إِنَّ, along with its إِسْمٌ (Noun) and خَبَرٌ (Predicate), joins up to become the مُفَسَّرٌ (Explained Matter).",
+      "why": "The book names إنّ by its word and its parts as اسم and خبر; we say حرف ناسخ, اسم إن and خبر إن."
+    },
+    {
+      "cite": "The تَفْسِيْرٌ (Explanation) and مُفَسَّرٌ (Explained Matter) join up to become the مُنَادَى (Vocative).",
+      "why": "Same join; the book lists the تفسير first here, we list parts in the construction's order (مفسَّر, then تفسير)."
+    }
+  ]
+}

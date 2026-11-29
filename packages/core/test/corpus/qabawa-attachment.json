@@ -1,0 +1,17 @@
+{
+  "id": "qabawa-attachment",
+  "source": {
+    "work": "src/qabawa",
+    "locator": "pp. 21, 25, 34 (printed)"
+  },
+  "example": "ex06",
+  "same_sentence": true,
+  "note": "p. 25 is on the basmala itself: «الجار والمجرور متعلقان بفعل مقدّر، هو «أبدأ»».",
+  "irab": ["والمجرور متعلقان بفعل"],
+  "gaps": [
+    {
+      "cite": "الجار والمجرور متعلقان بالخبر المحذوف",
+      "why": "We say «متعلقان بمحذوف خبر تقديره «كَائِنٌ»» (al-Jadwal's order, 1:2); Qabāwa names the خبر first (p. 21)."
+    }
+  ]
+}

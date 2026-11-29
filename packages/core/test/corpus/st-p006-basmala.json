@@ -1,0 +1,22 @@
+{
+  "id": "st-p006-basmala",
+  "source": {
+    "work": "src/solving_tarkeeb",
+    "locator": "pp. 6-7"
+  },
+  "example": "ex06",
+  "same_sentence": true,
+  "narrative": [
+    "The فِعْلٌ (Verb) along with its فَاعِلٌ (Doer) and مُتَعَلِّقٌ (Connection) joins up to become a جُمْلَةٌ فِعْلِيَّةٌ إِنْشَائِيَّةٌ إِبْتِدَائِيَّةٌ"
+  ],
+  "gaps": [
+    {
+      "cite": "join up to become مُتَعَلِّقٌ (Connected) with a فِعْلٌ مُقَدَّرٌ (Hidden Verb), which is either أَشْرَعُ (I start) or أَقْرَأُ (I recite).",
+      "why": "We say «with “أَشْرَعُ”, which is مقدر (Hidden)»: the hidden word is named, not called a فعل مقدر, and only the wording the learner recorded is given."
+    },
+    {
+      "cite": "The فِعْلٌ (Verb) أَشْرَعُ or أَقْرَأُ is in اَلْمُضَارِعُ الْمَعْرُوْفُ (Active Present Tense), in the word-form of وَاحِدٌ مُتَكَلِّمٌ (First Person Singular).",
+      "why": "An implied verb's tense and word form are not said yet; only a written verb gets the verb line."
+    }
+  ]
+}

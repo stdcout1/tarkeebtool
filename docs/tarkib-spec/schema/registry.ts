@@ -50,6 +50,8 @@ export interface Acceptance {
 }
 
 export interface Role extends TermBase {
+  /** Sibling roles this role is said to be "of" in generated text (wording, not a governor). */
+  of?: TermId[];
   family: TermId;
   defn?: string;
   case: CaseSpec;
@@ -107,6 +109,8 @@ export interface Facet extends TermBase {
 }
 
 export interface WordClass extends TermBase {
+  /** Every word of the class and its subclasses is built (مبني). */
+  mabni?: boolean;
   parent?: TermId;
   qac?: string;
   lexgroup?: TermId;
@@ -114,6 +118,36 @@ export interface WordClass extends TermBase {
 }
 
 /** Indexes the build step derives so the editor can offer options without analysing text. */
+/** A projection (analysis -> text) and its wording: `registry/projections.yaml`. */
+export interface Projection {
+  id: TermId;
+  ar?: string;
+  en?: string;
+  status?: string;
+  note?: string;
+  /** The school whose labels the projection prefers. */
+  prefer?: TermId;
+  /** Roles labelled on their word but left out of join sentences. */
+  silent?: { prefixes: string[]; except?: TermId[] };
+  /** Slot templates by key: `{slot}` is replaced; `[...]` is kept only if every slot in it has a value. */
+  templates?: Record<string, string>;
+  /** Tables of connecting words, looked up by a value's ID (one level of nesting allowed). */
+  words?: Record<string, Record<string, string | Record<string, string>>>;
+  /** Per-projection labels: `ar` replaces a term's label (null: not said), `en` glosses it. */
+  terms?: Record<string, Record<string, string | null>>;
+}
+
+/** A particle the generated i'rab can name in full: `registry/particles.yaml`. */
+export interface Particle {
+  form: string;
+  cite: string;
+  name?: string;
+  class?: TermId;
+  role?: TermId;
+  irab?: string;
+  source?: TermId;
+}
+
 export interface RegistryIndexes {
   /** role -> constructions offering it as a slot */
   roleParents: Record<TermId, TermId[]>;
@@ -135,5 +169,7 @@ export interface CompiledRegistry {
   attributes: Attribute[];
   facets: Facet[];
   classes: WordClass[];
+  projections: Projection[];
+  particles: Particle[];
   indexes: RegistryIndexes;
 }

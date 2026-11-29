@@ -371,6 +371,39 @@ tr[data-exit] > td > * {
   animation: fade-out var(--dur-fast) var(--ease-exit) both;
 }
 
+/* ---------- grammar map: data-graph-phase on the canvas (§5e F; grammar/flow.ts) ---------- */
+/* Links fade out as the nodes start to move and fade back in once they have arrived: a link is
+   never drawn between nodes that are still moving, and never drawn on. */
+.m-graph-ghost {
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
+}
+[data-graph-phase="edges"] .react-flow__edges,
+[data-graph-phase="edges"] .react-flow__edgelabel-renderer {
+  animation: fade-in var(--dur-normal) var(--ease-enter) both;
+}
+/* Nodes (and a family's box, growing out of its chip) glide to their new place and size. */
+[data-graph-phase="moving"] .react-flow__node {
+  transition:
+    transform var(--dur-moderate) var(--ease-standard),
+    width var(--dur-moderate) var(--ease-standard),
+    height var(--dur-moderate) var(--ease-standard);
+}
+.react-flow__node.m-graph-hidden {
+  opacity: 0;
+}
+.react-flow__node.m-graph-enter {
+  animation: fade-in var(--dur-normal) var(--ease-enter) both;
+  animation-delay: calc(min(var(--i, 0), 4) * var(--stagger));
+}
+.react-flow__node.m-graph-exit {
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
+  pointer-events: none;
+}
+/* Hovering a node dims what is not linked to it. */
+.m-graph-dim {
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
 /* ---------- reduced motion: one switch, at the root ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -399,7 +432,10 @@ tr[data-exit] > td > * {
   [data-motion^="sheet"][data-state="exit"] {
     animation: none;
   }
-  .m-tile-in {
+  .m-tile-in,
+  .react-flow__node.m-graph-enter,
+  [data-graph-phase="edges"] .react-flow__edges,
+  [data-graph-phase="edges"] .react-flow__edgelabel-renderer {
     /* biome-ignore lint/complexity/noImportantStyles: as above (§5f). */
     animation: fade-in 100ms var(--ease-enter) both !important;
   }

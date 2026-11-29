@@ -17,6 +17,7 @@ import { usePlaceOf } from '../library/books.ts';
 import { Appear, AppearProvider } from '../render/appear.tsx';
 import { Button, buttonClass } from '../ui/Button.tsx';
 import { useCompact, useTouch } from '../ui/breakpoints.ts';
+import { download } from '../ui/download.ts';
 import { giveBack, panelEscape, useOpener } from '../ui/focus.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { DUR, ROW_EXIT, useExitList, usePresence, useReducedMotion } from '../ui/motion.ts';
@@ -74,13 +75,8 @@ const headword = (bank: BankSlug, e: EntryTypes[BankSlug]) =>
       ? (e as VerbEntry).past
       : (e as ParticleEntry).particle;
 
-function download(name: string, data: unknown) {
-  const url = URL.createObjectURL(
-    new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: 'application/json' }),
-  );
-  Object.assign(document.createElement('a'), { href: url, download: name }).click();
-  URL.revokeObjectURL(url);
-}
+const downloadJson = (name: string, data: unknown) =>
+  download(name, `${JSON.stringify(data, null, 2)}\n`, 'application/json');
 
 export function VocabPage() {
   const { bank: raw = 'isms' } = useParams();
@@ -222,7 +218,7 @@ function Bank({ bank }: { bank: BankSlug }) {
             title={`Download the ${meta.label.toLowerCase()} as JSON`}
             icon={<Icon name="download" />}
             disabled={!list.data}
-            onClick={() => download(`vocab-${bank}.json`, list.data)}
+            onClick={() => downloadJson(`vocab-${bank}.json`, list.data)}
           />
         </div>
       </header>

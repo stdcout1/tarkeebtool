@@ -50,6 +50,7 @@ export function compile(): string {
     qualifiers: load('qualifiers.yaml').qualifiers,
     predicates: load('predicates.yaml').predicates,
     projections: load('projections.yaml').projections,
+    particles: load('particles.yaml').particles,
   };
   return `${JSON.stringify(compiled, null, 1)}\n`;
 }

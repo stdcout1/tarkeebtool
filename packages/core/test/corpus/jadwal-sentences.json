@@ -1,0 +1,17 @@
+{
+  "id": "jadwal-sentences",
+  "source": {
+    "work": "src/jadwal",
+    "locator": "1:2, 2:4, 1:5 (tafsir.app/aljadwal)"
+  },
+  "example": "ex02",
+  "same_sentence": false,
+  "note": "From «وجملة: «الحمد لله..» لا محل لها ابتدائية» and «وجملة: «يوقنون» في محلّ رفع خبر المبتدأ (هم)»; ex02 has an opening sentence and a sentence as خبر.",
+  "irab": ["لا محل لها ابتدائية", "في محلّ رفع خبر المبتدأ"],
+  "gaps": [
+    {
+      "cite": "في محلّ جزم جواب الشرط مقترنة بالفاء",
+      "why": "That the answer is joined by the فاء is not said (al-Jadwal 2:23); the place is, when the learner sets it."
+    }
+  ]
+}

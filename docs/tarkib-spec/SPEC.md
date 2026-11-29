@@ -9,7 +9,7 @@ Nov 25, 2026 · @chungus
 ### What the research found
 
 - **No existing tool does this.** Nothing published lets a user build traditional tarkīb analyses by hand. The Quranic Arabic Corpus is the nearest model: a hybrid dependency–constituency graph with morpheme leaves, empty nodes and iʿrāb-named relations.
-- **A tarkīb is a bottom-up sequence of joins, and that sequence is a tree.** *Solving Tarkeeb* labels every word, then writes statements such as "the مضاف along with its مضاف إليه join up to become the مجرور", ending with a sentence label (pp. 6–8). Each statement is one composition node with a role on its edge. `tools/narrate.py` regenerates this text from the stored tree (Section 10.6).
+- **A tarkīb is a bottom-up sequence of joins, and that sequence is a tree.** *Solving Tarkeeb* labels every word, then writes statements such as "the مضاف along with its مضاف إليه join up to become the مجرور", ending with a sentence label (pp. 6–8). Each statement is one composition node with a role on its edge. The narrative projection regenerates this text from the stored tree (Section 10.6).
 - **Tarkīb groups a dependent with the word it describes.** The ḥāl joins its ذو الحال, the tamyīz its مميَّز and the مشار إليه its demonstrative, and each group takes that word's role. Speech, vocatives, explanatory فاء and causal فاء form named pairs (Section 5). Arab-world iʿrāb attaches the same dependents to the clause instead. The editor supports both, because roles live on edges and groups may be discontinuous.
 - **Your recursive hierarchy is the right backbone, but not enough.** It fails four of the eight assumptions tested outright and holds only partly for the other four (Section 8). Each failure has one repair: morpheme leaves, implicit nodes, government kept apart from grouping, typed relations, discontinuous groups, case position separate from role, faceted labels, alternatives and schools as data, a text root, and a ḥikāya wrapper.
 - **One analysis at a time is a traditional rule, not just an engineering one.** Qabāwa: a clause may admit two analyses, but adopting one excludes the other (p. 96); a word cannot carry two iʿrābs from two governors at once (p. 320). This is invariant I3 plus choice nodes.
@@ -18,7 +18,7 @@ Nov 25, 2026 · @chungus
 
 ### The recommended design
 
-A multi-layer annotation graph (Section 10). It holds the source text; stand-off segments down to single letters; leaf, implicit, composition and choice nodes; roles on edges; a typed relation layer for government, linking pronouns and similar ties; and readings that select consistent alternatives. A declarative YAML registry (112 roles, 38 constructions, 13 relations, 27 attributes, 7 facets) compiles to versioned JSON and TypeScript types and drives every menu, note and label. Edits are operations with inverses, and incomplete structures keep holes, so analyses can be built bottom-up, top-down or both. The renderer uses its own bottom-up layout with four extra drawing primitives (gapped brackets, relation arcs, ghost implicit nodes, choice markers) and HarfBuzz shaping, so Arabic letters stay joined across colour changes.
+A multi-layer annotation graph (Section 10). It holds the source text; stand-off segments down to single letters; leaf, implicit, composition and choice nodes; roles on edges; a typed relation layer for government, linking pronouns and similar ties; and readings that select consistent alternatives. A declarative YAML registry (112 roles, 38 constructions, 13 relations, 28 attributes, 7 facets) compiles to versioned JSON and TypeScript types and drives every menu, note and label. Edits are operations with inverses, and incomplete structures keep holes, so analyses can be built bottom-up, top-down or both. The renderer uses its own bottom-up layout with four extra drawing primitives (gapped brackets, relation arcs, ghost implicit nodes, choice markers) and HarfBuzz shaping, so Arabic letters stay joined across colour changes.
 
 **MVP:** phases 0–3 of Section 17. The full data model ships in phase 0, so later phases add interface, not migrations.
 
@@ -310,7 +310,7 @@ Tarkīb joins a dependent to the word it describes, and the group takes that wor
 
 ## 6. Attributes and relations
 
-The registry has **27 attributes** and **13 relation types**. The key rule is that the case a word *carries* (on the leaf), the case its role *demands* (on the edge) and the *sign* that shows it are three separate attributes. Traditional iʿrāb depends on them diverging. Full data: `registry/attributes.yaml`, `registry/relations.yaml`.
+The registry has **28 attributes** and **13 relation types**. The key rule is that the case a word *carries* (on the leaf), the case its role *demands* (on the edge) and the *sign* that shows it are three separate attributes. Traditional iʿrāb depends on them diverging. Full data: `registry/attributes.yaml`, `registry/relations.yaml`.
 
 ### Attributes
 
@@ -536,28 +536,64 @@ These are the only hard rules. They protect the data, never the grammar.
 
 ### 10.5 Projecting to word-by-word iʿrāb
 
-Tarkīb labels groups; iʿrāb labels head words. The model projects one into the other through each construction's `head`:
+Classical iʿrāb labels words, not groups. The projection (`packages/core/src/project/irab.ts`, wording in `registry/projections.yaml` under `proj/irab_word`) reads the same tree as the tarkīb and writes it in the formulas of the iʿrāb books: al-Jadwal fī Iʿrāb al-Qurʾān for a word's line and for the layout, Qabāwa for what a sentence's line says, and Ibn Hishām's rules for how an iʿrāb is phrased (*Mughnī* ch. 7).
 
-1. For an edge with role R whose child is a leaf or implicit node, emit "*word*: R", then its class, position, state and sign.
-2. If the child is a composition with a head, R percolates to the head's filler; the other children are emitted with their own roles. For كتابَ النحوِ as object this yields "كتابَ: مفعول به منصوب … وهو مضاف" and "النحوِ: مضاف إليه مجرور".
-3. If the composition is exocentric (a clause, جار ومجرور, مصدر مؤول), emit a group sentence instead: "والجملة … في محل رفع خبر", "شبه الجملة متعلق بـ…" (from `rel/taalluq`), or "والمصدر المؤول … في محل …".
-4. Relations add clauses such as "والرابط الضمير" or "وصاحب الحال …".
+1. **A word carries its group's role.** For an edge with role R whose child is a leaf or implicit node, the word's line says R. If the child is a composition with a head, R percolates to the head's filler and the head's own role follows as «وهو مضاف» (Ibn Hishām: a bare «مضاف» is no iʿrāb): `كِتَابَ: مفعول به منصوب وعلامة نصبه الفتحة الظاهرة، وهو مضاف.` What a word is followed by is not said of it; the follower names it: `الرَّحْمَنِ: نعت أول لـ«اللَّهِ».`
+2. **State, sign and bināʾ are said when recorded; a place when the word is settled as built.** «مرفوع» and «وعلامة رفعه الضمة الظاهرة» need the recorded state and sign; an estimated sign adds «منع من ظهورها التعذر», a substitute sign «لأنه ممنوع من الصرف». A word is settled as built when the learner marks it so or when its class always is (pronouns, particles, the past and the imperative: `mabni` in `word_classes.yaml`); it then reads `هِ: ضمير متصل، في محل جر مضاف إليه.` Otherwise the role stands alone. The projection never guesses a sign.
+3. **A hidden pronoun is said on the word it is inside**, with what it refers to: `قَامَ: فعل ماض مبني على الفتح، وفاعله مستتر فيه جوازا، وهو الرابط، يعود على «زَيْدٌ».` An omitted word that is not a hidden pronoun keeps its own line: `(أَشْرَعُ): فعل مضارع مقدر، …`.
+4. **A group with no head gets a sentence of its own.** A جار ومجرور or مصدر مؤول comes right after the last of its words: `والجار والمجرور «مِنَ الْبَيْتِ» متعلقان بـ«يَرْفَعُ».` (from `rel/taalluq`, else the sibling its role is "of"), `… متعلقان بفعل محذوف تقديره «أَشْرَعُ».`, `… متعلقان بمحذوف خبر تقديره «كَائِنٌ».`, or, as the خبر itself, `… في محل رفع خبر المبتدأ «زَيْدٌ».`
+5. **The sentences come after the words** (al-Jadwal's layout; Ibn Hishām: «ثم بعد الكلام على المفردات يتكلم على الجمل ألها محل أم لا»), in reading order, a sentence before the sentences inside it. Each says its extent (cut to its first words when long), its place and role, then its type and كبرى or صغرى (Qabāwa p. 35): `وجملة «قَامَ (هو)» في محل رفع خبر المبتدأ «زَيْدٌ»، وهي فعلية صغرى.`, `وجملة «زَيْدٌ قَامَ (هو)» لا محل لها ابتدائية، وهي اسمية كبرى.`
+6. **Relations add clauses** on the word they start from: the رابط or عائد and what it refers to, the evidence for an elided word («دلّ عليه «…»»), صاحب الحال.
+7. **The other ways of analysing a part** close the text, one line per choice: `وهذا الإعراب على «مبتدأ وخبره جملة فعلية»، ويجوز: «فاعل مقدم».`
 
-The projection is a rendering of the user's analysis, not a new one. Where a construction is exocentric and books phrase things differently, the template text is configurable (gap G20).
+The groupings that only the tarkīb tradition names (قول, نداء, مفسَّر, ذو الحال) are not said; the مقولة is «مقول القول» (gap G36). A class is stated where the books state it («ضمير متصل», «ظرف زمان», a verb's tense) and left out for an ordinary noun. The projection is a rendering of the user's analysis, not a new one. The wording is data: `registry/projections.yaml` holds the templates and the tables of connecting words, and the code only chooses which template applies (gap G20). Cited lines from the books are checked in `packages/core/test/corpus/`.
+
+8. **A reason for the bināʾ** follows it when recorded (`attr/bina_reason`, an open list): `فعل ماض مبني على السكون لاتصاله بضمير رفع متحرك`.
+9. **A listed particle has the books' formula.** `registry/particles.yaml` gives a particle its citation form and, where the books have one, its formula: `لَمْ: حرف نفي وقلب وجزم.` The entry applies only under the class or role the learner gave the word, so the list words a choice and never makes one (إنْ as a حرف شرط, not إنّ).
+10. **A governor is said where the analysis shows it, and nowhere else**: the حرف جر of a مجرور, in its citation form or by the letter's name (`اسم مجرور بـ«مِنْ»`, `اسم مجرور بالباء`); the جازم or ناصب beside a مضارع whose jazm or naṣb is recorded (`فعل مضارع مجزوم بـ«لَمْ» وعلامة جزمه السكون الظاهر`); a governor the learner drew with `rel/amil`, a word or an abstract one (`مبتدأ مرفوع بالابتداء`), unless it is marked cancelled or suspended. Default governors are still not computed (gap G5).
+
+Not said yet: that a جواب is joined by the فاء («مقترنة بالفاء»), and «مجرور بالإضافة» for a مضاف إليه.
 
 ### 10.6 Projecting to a tarkīb narrative
 
-*Solving Tarkeeb* writes a tarkīb as prose: every word with its label, then one sentence per join, bottom-up, ending with the sentence label. Each join sentence corresponds to exactly one composition node, its children's roles and the role on its own edge. The narrative is therefore a projection of the stored tree, like the iʿrāb in 10.5. `registry/projections.yaml` declares it, and `tools/narrate.py` implements it in about 150 lines. It walks the tree in post-order and prefers each term's tarkīb label when the registry has one (جزاء for جواب الشرط, منادى for جواب النداء, موصوف for منعوت). It leaves particles out of the join sentences, as the book does. The end of its output for ex08 matches the book's own last steps on p. 115:
+*Solving Tarkeeb* writes a tarkīb as prose: every word with its label and English gloss, then one sentence per join, bottom-up, ending with the sentence's name. Each join sentence corresponds to exactly one composition node, its children's roles and the role on its own edge. The narrative is therefore a projection of the stored tree, like the iʿrāb in 10.5. `registry/projections.yaml` holds its wording (`proj/tarkib_narrative_en`), and the app's `packages/core/src/project/narrative.ts` implements it; the app's projection and its golden files are the reference (the Python `tools/narrate.py` was retired). It walks the tree in post-order and prefers each term's tarkīb label when the registry has one (جزاء for جواب الشرط, منادى for جواب النداء, موصوف for منعوت).
+
+The formulas, each with the page it follows:
+
+| Formula | Example |
+|---|---|
+| A term with its gloss (p. 17) | `كِتَابَ = مضاف (Possessed).` |
+| A verb by tense, voice and word form, when recorded (pp. 20, 24) | `قَالَ = فعل ماض (Past-tense verb) in the word form of واحد مذكر غائب (Singular, Masculine, Third-Person).` |
+| An attached pronoun's two labels (pp. 37, 112) | `هِ = ضمير متصل (Attached Pronoun) and the مضاف إليه (Possessor).` |
+| The pronoun inside a verb (p. 24) | `The ضمير (Pronoun) inside it, which is “هو”, is the فاعل (Doer).` |
+| An omitted or hidden word (pp. 12, 16) | `“أَشْرَعُ” is the فعل (Verb), and is مقدر (Hidden).` |
+| A join, and whose part it becomes (pp. 6, 24) | `The مضاف (Possessed) along with its مضاف إليه (Possessor) join up to become the مجرور (Genitive) of the جر (Preposition, which is “بِ”).` |
+| A جار ومجرور and what it is connected with (pp. 16, 21) | `The جر (Preposition) along with its مجرور (Genitive) join up to become متعلِّق (Connected) with “كَائِنٌ”, which is محذوف (Omitted).` |
+| A clause that names itself, then takes its role (p. 25) | `… join up to become a جملة فعلية خبرية (Verbal Clause), which in turn becomes the خبر (Predicate) of the مبتدأ (Subject, which is “زَيْدٌ”).` |
+| The sentence's name, with its place in the text (p. 7) | `… join up to become a جملة فعلية إنشائية ابتدائية (Verbal Clause).` |
+| Another way to analyse a part (p. 100) | `There is another way to do the tarkeeb of «زَيْدٌ قَامَ (هو)»: فاعل مقدم.` |
+
+Rules that go with them:
+
+- **Particles** are labelled on their own line and left out of the join sentences, as the book does; the حرف الجر (named جر in its join) and the إنّ-type particle are named.
+- **"Of"**: a role's `of` in `roles.yaml` lists the sibling roles it is said to belong to (the فعل of a فاعل, the حرف جر of a مجرور); a follower belongs to its group's head when that is a single word. This is wording, not a claim about governors (gap G5).
+- **Connection**: a متعلِّق is connected with the target of its drawn تعلّق, else with the sibling its role is "of" (the verb of its clause). A part with no label of its own (the omitted كائن) is named by its word.
+- **Clause names** need a stored structure: «جملة» + the structure + خبرية or إنشائية (the top of the modality tree). The sentence itself adds its role in the text (ابتدائية، استئنافية) when it has one. Without a structure the join says only the role.
+- **Words** are named in their own form (the restored form when one is set, as the book's اِسْمِ for بسم); groups are quoted as written.
+- **Glosses** are the projection's `terms`: the ARAB1 course's English where it has a term, else the book's, with the book's double uses untangled (Condition is the شرط only, Connection the متعلِّق only). `packages/core/test/corpus/glosses.json` lists each choice with its page.
+- **Nothing is guessed.** A verb's voice and word form are said only when recorded; an unlabelled part or group has no line.
+
+The end of its output for ex08 follows the book's own last steps on p. 115:
 
 ```text
-The شرط along with its جزاء join up to become the تفسير («إِنْ لَمْ يَنْبُتْ كُلُّهُ يَنْبُتْ بَعْضُهُ»).
-The مفسَّر along with its تفسير join up to become the تفسير («ازْرَعْ (أَنْتَ) …»).
-The مفسَّر along with its تفسير join up to become the منادى («إِنَّ الْقُلُوبَ مَزَارِعُ …»).
-The نداء along with its منادى join up to become the مقولة («(أَدْعُو) (أَنَا) يَا بُنَيَّ …»).
-The قول along with its مقولة join up to become a جملة فعلية خبرية.
+The شرط (Condition) along with its جزاء (Result) join up to become the تفسير (Explanation).
+The مفسَّر (Explained Matter) along with its تفسير (Explanation) join up to become the تفسير (Explanation).
+The مفسَّر (Explained Matter) along with its تفسير (Explanation) join up to become the منادى (Vocative).
+The نداء (Call) along with its منادى (Vocative) join up to become the مقولة (Statement) of the قول (Saying, which is “قَالَ لُقْمَانُ لِابْنِهِ”).
+The قول (Saying) along with its مقولة (Statement) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).
 ```
 
-An Urdu version needs the wording of the Urdu original (gap G32). The English wording follows the translation and is easy to change, because the templates live in the registry.
+Lines quoted from the book are checked against the projection in `packages/core/test/corpus/` (a few cited lines per item, never a whole analysis; lines the projection does not say yet are listed there as gaps with the reason). An Urdu version needs the wording of the Urdu original (gap G32); it would be another projection entry with its own templates.
 
 ## 11. Schemas, productions and worked examples
 
@@ -649,7 +685,7 @@ Under the Baṣran alternative, n7 is a جملة اسمية whose خبر is a ج
 | ex07 حامدًا ومصلّيًا | Three written words and six implied ones; the ḥāl grouped with its owner, a hidden pronoun, to form the فاعل (pp. 7–8) |
 | ex08 قال لقمان لابنه … | The book's longest worked tarkīb (pp. 112–115): قول + مقولة, نداء + content, two nested مفسَّر/تفسير pairs, a condition with لم, a verb unit, and بُنَيَّ split by restored forms |
 
-`tools/validate.py --outline` prints each view as an indented iʿrāb tree using the registry's Arabic labels, and `tools/narrate.py` prints the tarkīb narrative. All eight examples pass the integrity checks and the JSON Schema.
+`tools/validate.py --outline` prints each view as an indented iʿrāb tree using the registry's Arabic labels, and the app's narrative projection prints the tarkīb narrative. All eight examples pass the integrity checks and the JSON Schema.
 
 ## 12. Grammar registry specification
 
@@ -676,12 +712,13 @@ The registry is **authored as YAML, compiled to versioned JSON, and never edited
 | `constructions.yaml` | Constructions, content models, heads, facet defaults; presets | 38 + 8 presets |
 | `categories.yaml` | Filler categories (مفرد، جملة، شبه جملة…) and class defaults | 7 |
 | `word_classes.yaml` | Word classes with QAC tags; lexical groups | 79 + 9 |
-| `attributes.yaml` | Attributes and value lists | 27 |
+| `attributes.yaml` | Attributes and value lists | 28 |
 | `relations.yaml` | Relation types; abstract governors | 13 + 4 |
 | `facets.yaml` | Classification facets, with authority-tagged values | 7 |
 | `qualifiers.yaml` | Edge qualifiers | 40 |
 | `predicates.yaml` | Condition vocabulary; content-model grammar | 20 predicates |
-| `projections.yaml` | Analysis-to-text projections (iʿrāb, tarkīb narrative) | 3 (one blocked on the Urdu source) |
+| `projections.yaml` | Analysis-to-text projections (iʿrāb, tarkīb narrative), each with its wording: slot templates (`{slot}`; a part in `[…]` is kept only when every slot in it has a value), tables of connecting words, and per-projection label overrides | 3 (one blocked on the Urdu source) |
+| `particles.yaml` | Particles the iʿrāb names in full: citation form, letter name, the books' formula; matched by letters and by the learner's own class or role | 14 |
 
 Every term carries an Arabic label, alternative labels (optionally tagged by school), an English gloss, a status (core / extended / draft), sources, and a `verify` flag when it rests on general knowledge rather than a checked source.
 
@@ -954,7 +991,7 @@ Each item has four parts: the source text (with reading); a gold analysis writte
 
 **Metrics per item:** representable (yes or no); number of custom terms needed; number of advisories overridden, which measures false alarms; time to build; and a reviewer's 1–5 fidelity score comparing the generated iʿrāb projection and diagram with the source. **Target for P6:** at least 95% representable without custom terms and fewer than 0.5 overrides per item.
 
-**A ready-made tarkīb stratum (v0.2).** *Solving Tarkeeb* gives 161 worked items with page references. For 106 of them the full join sequence is printed; for the rest the author says the tarkīb is "clear" or "the same as the previous one". Three are already examples (ex06–ex08). The plan is to encode the fully worked items as a regression set and compare `tools/narrate.py` output against the book's join statements. A mismatch then signals either a modelling gap or a translation inconsistency to log (gap G32). The items quote copyrighted text, so keep them in a private test fixture, not in the shipped content (gap G33). The *Qiṣaṣ* story serves as a second stratum for the app's own preload texts. It is simple narrative Arabic with كان + ظرف + اسم, أنّ clauses after يعرف, vocatives and embedded Qurʾānic verses.
+**A ready-made tarkīb stratum (v0.2).** *Solving Tarkeeb* gives 161 worked items with page references. For 106 of them the full join sequence is printed; for the rest the author says the tarkīb is "clear" or "the same as the previous one". Three are already examples (ex06–ex08). The plan is to encode the fully worked items as a regression set and compare the narrative projection's output against the book's join statements. A mismatch then signals either a modelling gap or a translation inconsistency to log (gap G32). The items quote copyrighted text, so keep them in a private test fixture, not in the shipped content (gap G33). The *Qiṣaṣ* story serves as a second stratum for the app's own preload texts. It is simple narrative Arabic with كان + ظرف + اسم, أنّ clauses after يعرف, vocatives and embedded Qurʾānic verses.
 
 ### 18.2 Automated tests
 

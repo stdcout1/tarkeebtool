@@ -9,6 +9,9 @@
 #   parents            constructions that offer this role as a slot
 #   accepts            alternatives the filler may be; each may carry `requires` (advisory
 #                      conditions, see predicates.yaml), `schools`, `note`
+#   of                 the sibling roles this role is said to be "of" in generated text (the فعل of a
+#                      فاعل, the حرف جر of a مجرور); a follower is "of" its group's head without it.
+#                      Wording only: it states no governor (see `governor`).
 #   implicit           which implicit node kinds may fill the role (mustatir | mahdhuf | muqaddar | contained)
 #   clause_function    facet/clause_function value when the filler is a clause. One of:
 #                        <value>                         fixed by the role
@@ -55,6 +58,8 @@ roles:
     sources: [src/insaf, src/dorar]
 
   - id: role/khabar
+
+    of: [role/mubtada]
     ar: خبر
     alt: [{ar: مسند}]
     en: predicate of a nominal sentence
@@ -98,6 +103,8 @@ roles:
     status: core
 
   - id: role/fail
+
+    of: [role/fiil]
     ar: فاعل
     en: agent / subject of a verb
     family: fam/umda
@@ -120,6 +127,8 @@ roles:
     sources: [src/insaf]
 
   - id: role/naib_fail
+
+    of: [role/fiil]
     ar: نائب فاعل
     alt: [{ar: المفعول الذي لم يسم فاعله, note: older term, verify: true}]
     en: subject of a passive verb
@@ -211,6 +220,7 @@ roles:
 
   # ======================= complements and adjuncts =======================
   - id: role/maful_bih
+    of: [role/fiil]
     ar: مفعول به
     en: direct object
     family: fam/fudla
@@ -230,6 +240,8 @@ roles:
     status: core
 
   - id: role/maful_mutlaq
+
+    of: [role/fiil]
     ar: مفعول مطلق
     en: cognate (absolute) object
     family: fam/fudla
@@ -243,6 +255,8 @@ roles:
     status: core
 
   - id: role/maful_fih
+
+    of: [role/fiil]
     ar: مفعول فيه
     alt: [{ar: ظرف}, {ar: المحل, school: school/kufi, verify: true}]
     en: adverbial of time or place
@@ -257,8 +271,8 @@ roles:
     note: "Also a shibh jumla that needs a muta'allaq bih; draw rel/taalluq when the head is not the clause's verb"
     status: core
 
-  - {id: role/maful_lah, ar: مفعول لأجله, alt: [{ar: مفعول له}], en: object of purpose, family: fam/fudla, case: nasb, parents: [cx/jumla_fiiliyya], accepts: [{class: class/masdar}, {cat: cat/masdar_muawwal, note: "يبين الله لكم أن تضلوا (كراهةَ أن تضلوا); others read a dropped preposition (لئلا تضلوا)", verify: true}], qac: prp, status: core}
-  - {id: role/maful_maah, ar: مفعول معه, en: comitative object, family: fam/fudla, case: nasb, parents: [cx/jumla_fiiliyya], accepts: [{cat: cat/ism}], note: "follows واو المعية, which is a sibling with role/harf_maiyya", qac: com, status: core}
+  - {id: role/maful_lah, of: [role/fiil], ar: مفعول لأجله, alt: [{ar: مفعول له}], en: object of purpose, family: fam/fudla, case: nasb, parents: [cx/jumla_fiiliyya], accepts: [{class: class/masdar}, {cat: cat/masdar_muawwal, note: "يبين الله لكم أن تضلوا (كراهةَ أن تضلوا); others read a dropped preposition (لئلا تضلوا)", verify: true}], qac: prp, status: core}
+  - {id: role/maful_maah, of: [role/fiil], ar: مفعول معه, en: comitative object, family: fam/fudla, case: nasb, parents: [cx/jumla_fiiliyya], accepts: [{cat: cat/ism}], note: "follows واو المعية, which is a sibling with role/harf_maiyya", qac: com, status: core}
 
   - id: role/hal
     ar: حال
@@ -316,6 +330,8 @@ roles:
     verify: true
 
   - id: role/mutaalliq
+
+    of: [role/fiil, role/fiil_naqis, role/amil_wasf]
     ar: متعلِّق
     alt: [{ar: شبه جملة متعلقة}]
     en: attached prepositional phrase or zarf
@@ -378,7 +394,7 @@ roles:
     qac: poss
     status: core
   - {id: role/harf_jarr, ar: حرف جر, alt: [{ar: حرف خفض, school: school/kufi}], en: preposition, family: fam/murakkab, case: none, parents: [cx/jar_majrur], accepts: [{class: class/harf_jarr}], qac: gen, status: core, sources: [src/dorar]}
-  - {id: role/majrur, ar: اسم مجرور, alt: [{ar: مجرور, school: school/tarkib}], en: object of a preposition, family: fam/murakkab, case: jarr, parents: [cx/jar_majrur], accepts: [{cat: cat/ism, requires: [{pred: pred/not, of: {pred: pred/filler_class, class: [class/damir_munfasil]}, note: "an independent pronoun cannot stand here; the attached form is used"}]}, {class: class/damir_muttasil}, {cat: cat/masdar_muawwal}, {cat: cat/mahki}], head_of: null, status: core}
+  - {id: role/majrur, of: [role/harf_jarr], ar: اسم مجرور, alt: [{ar: مجرور, school: school/tarkib}], en: object of a preposition, family: fam/murakkab, case: jarr, parents: [cx/jar_majrur], accepts: [{cat: cat/ism, requires: [{pred: pred/not, of: {pred: pred/filler_class, class: [class/damir_munfasil]}, note: "an independent pronoun cannot stand here; the attached form is used"}]}, {class: class/damir_muttasil}, {cat: cat/masdar_muawwal}, {cat: cat/mahki}], head_of: null, status: core}
   - {id: role/mumayyaz, ar: مميَّز, en: specified element, family: fam/murakkab, case: by_construction, parents: [cx/murakkab_tamyizi], accepts: [{class: class/adad}, {cat: cat/ism}], status: core}
   - {id: role/adad_juz_awwal, ar: الجزء الأول من العدد المركب, family: fam/murakkab, case: by_construction, parents: [cx/murakkab_adadi], accepts: [{class: class/adad}], status: extended}
   - {id: role/adad_juz_thani, ar: الجزء الثاني من العدد المركب, family: fam/murakkab, case: none, parents: [cx/murakkab_adadi], accepts: [{class: class/adad}], qac: cpnd, status: extended}
@@ -485,7 +501,7 @@ roles:
   - {id: role/ism_ishara, ar: اسم الإشارة, en: demonstrative heading a demonstrative group, family: fam/murakkab, case: by_construction, parents: [cx/murakkab_ishari], accepts: [{class: class/ism_ishara}], origin: P, status: extended}
   - {id: role/mushar_ilayh, ar: مشار إليه, en: noun pointed out, family: fam/murakkab, case: follows, parents: [cx/murakkab_ishari], accepts: [{cat: cat/ism}], note: "p. 10. Arab i'rab usually makes it badal, na't or atf bayan.", origin: P, status: extended}
   - {id: role/qawl, ar: قول, en: speech act (verb of saying with its subject and attachments), family: fam/asalib, case: none, parents: [cx/jumlat_qawl], accepts: [{cat: cat/jumla, note: "a verbal clause without its quoted content"}], note: "p. 113 and n. 53 (p. 115): قول is like the verb, مقولة like its object. The book calls this group only the قول, never a جملة; it is built here as a verbal clause because it has that shape, and its edge label reads قول.", origin: P, status: extended}
-  - {id: role/maqula, ar: مقولة, alt: [{ar: مقول القول}], en: quoted content, family: fam/asalib, case: nasb, parents: [cx/jumlat_qawl, cx/jumla_fiiliyya], accepts: [{cat: cat/jumla}, {cat: cat/ism}], clause_function: mafuliyya, note: "Three ways to record quoted speech; pick one per analysis. Arab i'rab: role/maful_bih with qual/maqul_qawl. Tarkib, flat: this role inside the verbal clause (pp. 128, 142). Tarkib, paired: this role beside role/qawl in cx/jumlat_qawl (pp. 113-115). Tarkib gives no case; Arab i'rab: في محل نصب مفعول به. pp. 113-115, 128, 142", origin: P, status: extended}
+  - {id: role/maqula, of: [role/qawl], ar: مقولة, alt: [{ar: مقول القول}], en: quoted content, family: fam/asalib, case: nasb, parents: [cx/jumlat_qawl, cx/jumla_fiiliyya], accepts: [{cat: cat/jumla}, {cat: cat/ism}], clause_function: mafuliyya, note: "Three ways to record quoted speech; pick one per analysis. Arab i'rab: role/maful_bih with qual/maqul_qawl. Tarkib, flat: this role inside the verbal clause (pp. 128, 142). Tarkib, paired: this role beside role/qawl in cx/jumlat_qawl (pp. 113-115). Tarkib gives no case; Arab i'rab: في محل نصب مفعول به. pp. 113-115, 128, 142", origin: P, status: extended}
   - {id: role/mufassar, ar: مفسَّر, en: clause being explained, family: fam/nass, case: none, parents: [cx/jumla_mufassara], accepts: [{cat: cat/jumla}], note: "pp. 113-115", origin: P, status: extended}
   - {id: role/tafsir, ar: تفسير, en: explanation, family: fam/nass, case: none, parents: [cx/jumla_mufassara], accepts: [{cat: cat/jumla}], clause_function: tafsiriyya, note: "The tarkib pairing of what Arab i'rab records as role/jumla_tafsiriyya with rel/tafsir; use one of the two per analysis.", origin: P, status: extended}
   - {id: role/muallal, ar: معلَّل, en: clause given a reason, family: fam/nass, case: none, parents: [cx/jumla_taliliyya], accepts: [{cat: cat/jumla}], note: "pp. 116-121", origin: P, status: extended}

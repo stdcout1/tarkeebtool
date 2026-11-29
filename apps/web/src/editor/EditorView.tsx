@@ -37,6 +37,7 @@ import { OverviewToggle } from '../render/OverviewToggle.tsx';
 import { Button } from '../ui/Button.tsx';
 import { usePhone, useRail, useTouch } from '../ui/breakpoints.ts';
 import { Collapse } from '../ui/Collapse.tsx';
+import { download } from '../ui/download.ts';
 import { Kbd } from '../ui/Kbd.tsx';
 import { useKeyboard } from '../ui/keyboard.ts';
 import { DUR, TOAST_HOLD, useLinger, usePresence, useReducedMotion } from '../ui/motion.ts';
@@ -92,13 +93,6 @@ export interface EditorViewProps {
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-
-function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 /** Does the cursor's key still name something in the document? */
 function keyExists(doc: AnalysisDoc, key: string): boolean {

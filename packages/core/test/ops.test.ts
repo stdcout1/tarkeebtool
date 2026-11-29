@@ -223,6 +223,13 @@ describe('building ex01 bottom-up with ops', () => {
     });
     apply({ op: 'role.set', edgeId: 'idafa-e', role: 'role/maful_bih' });
     apply({ op: 'construction.set', nodeId: group.id, construction: 'cx/jumla_fiiliyya' });
+    // Until the sentence itself has its role, its name stops at خبرية.
+    expect(narrativeText(d)).toMatch(/become a جملة فعلية خبرية \(Verbal Clause\)\.$/);
+    apply({
+      op: 'role.set',
+      edgeId: sentence.children[0]?.id as string,
+      role: 'role/jumla_ibtidaiyya',
+    });
     expect(`${narrativeText(d)}\n`).toBe(fixture('narrative/ex01.txt'));
     expect(integrityErrors(d)).toEqual([]);
   });

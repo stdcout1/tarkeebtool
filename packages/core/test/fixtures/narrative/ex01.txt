@@ -1,6 +1,6 @@
-قَرَأَ = فعل ماض.
-الطَّالِبُ = فاعل (اسم).
-كِتَابَ = مضاف (اسم).
-النَّحْوِ = مضاف إليه (اسم).
-The مضاف along with its مضاف إليه join up to become the مفعول به («كِتَابَ النَّحْوِ»).
-The فعل along with its فاعل and مفعول به join up to become a جملة فعلية خبرية.
+قَرَأَ = فعل ماض (Past-tense verb).
+الطَّالِبُ = فاعل (Doer).
+كِتَابَ = مضاف (Possessed).
+النَّحْوِ = مضاف إليه (Possessor).
+The مضاف (Possessed) along with its مضاف إليه (Possessor) join up to become the مفعول به (Object) of the فعل (Verb, which is “قَرَأَ”).
+The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).

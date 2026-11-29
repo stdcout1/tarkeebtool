@@ -1,13 +1,13 @@
-“أَحْمَدُ” (implied) = فعل.
-The pronoun inside the verb, which is “أَنَا”, is the ذو الحال.
-حَامِدًا = حال (اسم فاعل).
-The ذو الحال along with its حال join up to become the فاعل («(أَنَا) حَامِدًا»).
-“هُ” (implied) = مفعول به.
-The فعل along with its فاعل and مفعول به join up to become the معطوف عليه («(أَحْمَدُ) (أَنَا) حَامِدًا (هُ)»).
-وَ = حرف عطف.
-“أُصَلِّي” (implied) = فعل.
-The pronoun inside the verb, which is “أَنَا”, is the ذو الحال.
-مُصَلِّيًا = حال (اسم فاعل).
-The ذو الحال along with its حال join up to become the فاعل («(أَنَا) مُصَلِّيًا»).
-The فعل along with its فاعل join up to become the معطوف («(أُصَلِّي) (أَنَا) مُصَلِّيًا»).
-The معطوف عليه along with its معطوف join up to become a جملة معطوفة.
+“أَحْمَدُ” is the فعل (Verb), and is مقدر (Hidden).
+The ضمير (Pronoun) inside it, which is “أَنَا”, is the ذو الحال (Owner of the State).
+حَامِدًا = حال (State).
+The ذو الحال (Owner of the State) along with its حال (State) join up to become the فاعل (Doer) of the فعل (Verb, which is “أَحْمَدُ”).
+“هُ” is the مفعول به (Object), and is مقدر (Hidden).
+The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) join up to become a جملة فعلية (Verbal Clause), which in turn becomes the معطوف عليه (Coupled To).
+وَ = حرف عطف (Coupling Particle).
+“أُصَلِّي” is the فعل (Verb), and is مقدر (Hidden).
+The ضمير (Pronoun) inside it, which is “أَنَا”, is the ذو الحال (Owner of the State).
+مُصَلِّيًا = حال (State).
+The ذو الحال (Owner of the State) along with its حال (State) join up to become the فاعل (Doer) of the فعل (Verb, which is “أُصَلِّي”).
+The فعل (Verb) along with its فاعل (Doer) join up to become a جملة فعلية (Verbal Clause), which in turn becomes the معطوف (Coupled).
+The معطوف عليه (Coupled To) along with its معطوف (Coupled) join up to become a جملة معطوفة (Conjunctive Sentence).

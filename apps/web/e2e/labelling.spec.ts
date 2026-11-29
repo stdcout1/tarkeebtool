@@ -66,9 +66,9 @@ test("2 · the i'rab grows with the labels, one line per labelled part", async (
   const lines = p.getByRole('list', { name: "I'rab, word by word" }).locator('li');
   await expect(lines).toHaveCount(6);
   await expect(lines.nth(0)).toHaveText('ذَهَبْ: فعل.');
-  await expect(lines.nth(1)).toHaveText('تُ: اسم، فاعل.');
+  await expect(lines.nth(1)).toHaveText('تُ: فاعل.');
   await expect(lines.nth(2)).toHaveText('مِنَ: حرف جر.');
-  await expect(lines.nth(3)).toHaveText('البَيْتِ: اسم مجرور.');
+  await expect(lines.nth(3)).toHaveText('البَيْتِ: اسم مجرور بـ«مِنْ».');
 });
 
 test('3 · Esc closes the popover and returns focus to the part', async ({ page: p }) => {

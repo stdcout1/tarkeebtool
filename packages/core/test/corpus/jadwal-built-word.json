@@ -1,0 +1,17 @@
+{
+  "id": "jadwal-built-word",
+  "source": {
+    "work": "src/jadwal",
+    "locator": "1:5 (tafsir.app/aljadwal)"
+  },
+  "example": "ex04",
+  "same_sentence": false,
+  "note": "From «(إيّاك) ضمير بارز منفصل مبني على الفتح في محل نصب مفعول به مقدّم»; ex04's إِذْ is a built word in the same place.",
+  "irab": ["في محل نصب مفعول به"],
+  "gaps": [
+    {
+      "cite": "جار ومجرور متعلق ب (يؤمنون)",
+      "why": "We say «والجار والمجرور … متعلقان بـ«…»» (the dual, as Qabāwa and al-Daʿʿās write); al-Jadwal uses the singular (2:3)."
+    }
+  ]
+}

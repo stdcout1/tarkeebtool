@@ -421,8 +421,8 @@ def ex07():
     cl2 = b.comp('cx/jumla_fiiliyya', [('role/fiil', v2), ('role/fail', hal2)], facets={'facet/structure': 'fiiliyya'})
     coord = b.comp('cx/murakkab_atfi', [('role/matuf_alayh', cl1), ('role/harf_atf', wa), ('role/matuf', cl2)],
                    notes='جملة معطوفة (Solving Tarkeeb p. 8)')
-    b.rel('rel/dalil', N(hamid), N(v1))
-    b.rel('rel/dalil', N(musalli), N(v2))
+    b.rel('rel/dalil', N(v1), N(hamid))
+    b.rel('rel/dalil', N(v2), N(musalli))
     root = b.comp('cx/nass', [('role/jumla_ibtidaiyya', coord)])
     return b.doc([root])
 
@@ -473,7 +473,7 @@ def ex08():
     nida = b.comp('cx/jumla_nida', [('role/fiil', adu), ('role/fail', ana),
                                      ('role/harf_nida', ya, {'qualifiers': ['qual/naib_an_fiil']}),
                                      ('role/maful_bih', bunayya)])
-    b.rel('rel/dalil', N(ya), N(adu))
+    b.rel('rel/dalil', N(adu), N(ya))
     # إن القلوب مزارع -> مفسَّر 1
     inna_cl = b.comp('cx/jumla_inna', [('role/harf_nasikh', inna), ('role/ism_inna', qulub), ('role/khabar_inna', mazari)])
     # فازرع فيها طيب الكلام -> مفسَّر 2

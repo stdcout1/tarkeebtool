@@ -24,22 +24,37 @@ export const EASE = {
   spring: [0.34, 1.56, 0.64, 1],
 } as const satisfies Record<string, readonly [number, number, number, number]>;
 
-/** A CSS cubic-bezier as a function of time (0–1) to progress, solved by bisection. */
+/**
+ * A CSS `cubic-bezier()` as a function of progress (0–1 → 0–1), for motion driven from script
+ * (the grammar map's camera). Solves x(t) = p by Newton steps, falling back to bisection.
+ */
 export function cubicBezier([x1, y1, x2, y2]: readonly [number, number, number, number]) {
-  const at = (a: number, b: number, u: number) =>
-    3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u;
-  return (t: number): number => {
-    if (t <= 0) return 0;
-    if (t >= 1) return 1;
+  const at = (a: number, b: number, t: number) =>
+    3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
+  const slope = (a: number, b: number, t: number) =>
+    3 * a * (1 - t) ** 2 + 6 * (b - a) * t * (1 - t) + 3 * (1 - b) * t ** 2;
+  return (p: number): number => {
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    let t = p;
+    for (let i = 0; i < 8; i++) {
+      const dx = at(x1, x2, t) - p;
+      if (Math.abs(dx) < 1e-6) return at(y1, y2, t);
+      const d = slope(x1, x2, t);
+      if (Math.abs(d) < 1e-6) break;
+      t -= dx / d;
+    }
     let lo = 0;
     let hi = 1;
-    let u = t;
-    for (let i = 0; i < 24; i++) {
-      u = (lo + hi) / 2;
-      if (at(x1, x2, u) < t) lo = u;
-      else hi = u;
+    t = p;
+    for (let i = 0; i < 30; i++) {
+      const x = at(x1, x2, t);
+      if (Math.abs(x - p) < 1e-6) break;
+      if (x < p) lo = t;
+      else hi = t;
+      t = (lo + hi) / 2;
     }
-    return at(y1, y2, u);
+    return at(y1, y2, t);
   };
 }
 

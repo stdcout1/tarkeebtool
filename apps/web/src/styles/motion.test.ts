@@ -17,16 +17,20 @@ describe('motion.css mirrors ui/motion.ts', () => {
     expect(ms('advance-pause')).toBe(ADVANCE_PAUSE);
   });
   it.each(Object.entries(EASE))('--ease-%s', (name, points) => {
-    const m = root.match(new RegExp(`--ease-${name}:\\s*cubic-bezier\\(([^)]+)\\)`));
-    expect(m?.[1]?.split(',').map(Number)).toEqual([...points]);
+    const css = root.match(new RegExp(`--ease-${name}:\\s*cubic-bezier\\(([^)]*)\\)`))?.[1];
+    expect(css?.split(',').map(Number)).toEqual([...points]);
   });
-  it('cubicBezier solves the curves (ends fixed; standard is past half at a third)', () => {
+  it('cubicBezier follows the curve', () => {
+    const linear = cubicBezier([0, 0, 1, 1]);
+    expect(linear(0.3)).toBeCloseTo(0.3, 4);
     const standard = cubicBezier(EASE.standard);
     expect(standard(0)).toBe(0);
     expect(standard(1)).toBe(1);
+    // Decelerating: well past halfway at the midpoint, and never going back.
     expect(standard(1 / 3)).toBeGreaterThan(0.5);
-    const linear = cubicBezier([0, 0, 1, 1]);
-    expect(linear(0.25)).toBeCloseTo(0.25, 3);
+    expect(standard(0.5)).toBeGreaterThan(0.8);
+    for (let p = 0.05; p < 1; p += 0.05)
+      expect(standard(p)).toBeGreaterThanOrEqual(standard(p - 0.05));
   });
   it('reduced motion zeroes every duration', () => {
     const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));

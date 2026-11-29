@@ -40,12 +40,15 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
 
 `/` → the Library (`library/LibraryPage.tsx`: Continue, books, vocab tiles, account menu) ·
 `/books/:bookSlug/:position` editor (position runs through the whole book) ·
-`/vocab/isms|verbs|particles` banks · `/terms` My terms. Back on the banks and My terms goes to
+`/vocab/isms|verbs|particles` banks · `/terms` My terms · `/grammar`, `/grammar/overview`,
+`/grammar/<cx id>` the Grammar map (`grammar/`: React Flow over core `grammar-graph`, ELK in a
+worker; **public**, outside the sign-in gate; motion rows 43–47 of the labelling handoff). Back on the banks and My terms goes to
 the Library when opened from there (router state `{ from: 'library' }`), else to the last
 sentence. Pages open at their top (`ScrollRestoration` in the root layout route).
 
-All of them sit behind the sign-in gate (`app/App.tsx` `SignedIn`, `app/SignInPage.tsx`): signed
-out, any address shows the sign-in card and opens once signed in. Signing in or out goes through
+All of them but `/grammar` sit behind the sign-in gate (a layout route in `app/App.tsx`:
+`SignedIn`, `app/SignInPage.tsx`): signed out, any address shows the sign-in card and opens once
+signed in. Signing in or out goes through
 `app/auth.ts` (it drops cached data; sign-out saves a pending edit first). Data is per learner, so
 never cache a query across accounts. e2e specs run signed in as `e2e_learner`; a spec that needs a
 signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } })`.

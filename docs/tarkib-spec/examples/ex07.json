@@ -253,20 +253,20 @@
       "id": "ex07:r26",
       "type": "rel/dalil",
       "from": {
-        "node": "ex07:n1"
+        "node": "ex07:n4"
       },
       "to": {
-        "node": "ex07:n4"
+        "node": "ex07:n1"
       }
     },
     "ex07:r27": {
       "id": "ex07:r27",
       "type": "rel/dalil",
       "from": {
-        "node": "ex07:n3"
+        "node": "ex07:n14"
       },
       "to": {
-        "node": "ex07:n14"
+        "node": "ex07:n3"
       }
     }
   },

@@ -26,13 +26,14 @@ test('ex01: brackets bottom-up, both generated texts', async ({ page: p }) => {
   await expect(p.getByText('Complete', { exact: true })).toBeVisible();
   const irab = p.getByRole('list', { name: "I'rab, word by word" });
   await expect(irab.locator('li').nth(2)).toHaveText(
-    'كِتَابَ: اسم، مفعول به منصوب، وعلامة نصبه الفتحة الظاهرة، وهو مضاف.',
+    'كِتَابَ: مفعول به منصوب وعلامة نصبه الفتحة الظاهرة، وهو مضاف.',
   );
   await p.getByRole('tab', { name: /Tarkib/ }).click();
   const tarkib = p.getByRole('list', { name: 'Tarkib, bottom-up' });
   await expect(tarkib.locator('li').last()).toHaveText(
-    'The فعل along with its فاعل and مفعول به join up to become a جملة فعلية خبرية.',
+    'The فعل (Verb) along with its فاعل (Doer) and مفعول به (Object) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).',
   );
+  await p.screenshot({ path: 'test-results/example-ex01-tarkib.png', fullPage: true });
 });
 
 test('ex02: switching the reading swaps the tree; relations draw on request', async ({

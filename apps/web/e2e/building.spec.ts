@@ -79,7 +79,7 @@ test('split, label, group, relate and imply, then read the tarkīb', async ({ pa
   await p.getByRole('tab', { name: /Tarkib/ }).click();
   const tarkib = p.getByRole('list', { name: 'Tarkib, bottom-up' }).locator('li');
   await expect(tarkib.last()).toHaveText(
-    'The فعل along with its فاعل and متعلِّق and متعلِّق join up to become a جملة فعلية خبرية.',
+    'The فعل (Verb) along with its فاعل (Doer) and متعلِّق (Connecting Phrase) and متعلِّق (Connecting Phrase) join up to become a جملة فعلية خبرية ابتدائية (Verbal Clause).',
   );
   await p.getByRole('tab', { name: /I'rab/ }).click();
 
