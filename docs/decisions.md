@@ -678,6 +678,15 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
   redo, `u` included). Why: `u` or `x` on a focused card button must not edit the analysis.
 - **A menu opened from a toolbar control gives focus back to it** (Role ▾), not to the cursor.
   Why: the menu-button pattern; keyboard users return where they were.
+- **Labelling word classes in the flow: wanted later, not built** (user, 2026-11-28). The flow
+  sets only the type (اسم / فعل / حرف) and the role; a subclass (اسم استفهام، ضمير منفصل، حرف
+  جر…) can be set only in the Inspector's Class field. The user looked for اسم استفهام in the
+  role step after اسم and it wasn't there: it is a class, not a role (مَن، كيف also fill a
+  position, مبتدأ، مفعول به، حال…), so making it a role would lose «في محل…» and the case
+  colour. Why later: it opens many questions (where classes go in the steps, which subclasses,
+  how they meet `mabni` and the iʿrāb). Related, also open: `class/ism_istifham` has no
+  subclasses, word list or `mabni` flag (أيّ declines), and متى / أين fit مفعول فيه only as a
+  zarf's stand-in.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
