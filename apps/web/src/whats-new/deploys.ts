@@ -32,11 +32,11 @@ export const DEPLOYS: readonly Deploy[] = [
     changes: [
       {
         kind: 'added',
-        text: 'Tarkeeb now works on a phone. Tap a word and its type, then its role, come up in a sheet from the bottom; after each choice the next word that needs work comes up by itself. The practice sentence takes about 30 taps.',
+        text: 'Tarkeeb now works on a phone. Tap a word and a sheet comes up from the bottom with its type, then its role; once it has its role, the next word or part that needs work comes up by itself. The practice sentence takes 30 taps.',
       },
       {
         kind: 'added',
-        text: 'Split a word by tapping its first letter, then its last. Press and hold a word to start picking words to group, or hold it and drag it into a group.',
+        text: 'To split a word, tap the first and last letter of a part, then Make part; the usual ending is already marked for you. Press and hold a word to start picking words to group, or hold it and drag it into a group.',
       },
       {
         kind: 'added',
@@ -59,15 +59,15 @@ export const DEPLOYS: readonly Deploy[] = [
     changes: [
       {
         kind: 'added',
-        text: 'The Grammar map has a search. Press / and type مجرور, majrur or "object of a preposition": the term gets a map of its own, with what uses it on the right and what can fill it on the left. Click any term on it to walk there.',
+        text: 'The Grammar map has a search (press / to jump to it). Type مجرور, majrur or "object of a preposition": the term gets a map of its own, with what uses it on the right and what can fill it on the left. Click any term on it to walk there.',
       },
       {
         kind: 'added',
-        text: 'Ask "Can جملة be a مفعول به?" under the search. The answer is Yes, Only when or No, with the reason and the path through the grammar that proves it. The address keeps the question, so you can share it.',
+        text: 'With a term open, ask "Can جملة be a مفعول به?" just under the search. The answer is Yes, No, Only when, or which kinds can, with the reason and the path through the grammar that proves it. The address keeps the question, so you can share it.',
       },
       {
         kind: 'improved',
-        text: 'Every search is more forgiving of how you spell a transliteration: majoor finds مجرور and mafool bihi finds مفعول به.',
+        text: 'Searching for a grammar term, on the map, in the role menus and in My terms, is more forgiving of how you spell a transliteration: majoor finds مجرور and mafool bihi finds مفعول به.',
       },
     ],
   },
