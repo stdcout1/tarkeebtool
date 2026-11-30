@@ -1,0 +1,215 @@
+/* The bottom sheet (docs/HANDOFF-mobile.md §4a, §3d). Motion: styles/motion.css (rows 43–45).
+   With the phone's keyboard up (ui/keyboard.ts, §4j) its bottom sits on the keyboard and it fits
+   the part of the screen that shows. */
+
+.sheet {
+  position: fixed;
+  /* Over the action bar (which slides away under it) and the picking chip. */
+  z-index: 27;
+  inset-inline: 0;
+  inset-block-end: var(--keyboard-inset, 0px);
+  display: flex;
+  flex-direction: column;
+  max-height: min(var(--size-sheet-max), calc(var(--visible-height, 100dvh) - var(--size-app-bar)));
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-block-end: env(safe-area-inset-bottom);
+  border-block-start: var(--border-thin) solid var(--border-subtle);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  box-shadow: var(--shadow-sheet);
+}
+
+/* A menu's sheet keeps the word it is about in sight above it (§4h): past that its body scrolls.
+   ⋯ (modal) may take the height under the bar. */
+.sheet:not([data-modal]) {
+  max-height: min(
+    var(--size-sheet-max),
+    calc(var(--visible-height, 100dvh) - var(--size-app-bar) - var(--sheet-word-room))
+  );
+}
+
+.sheet[data-modal] {
+  z-index: 29;
+}
+
+/* Contents, the inspector, notes, How it works, the key list (mobile §2b.1): full height, 12 px
+   from the top of what shows. */
+.sheet[data-full] {
+  inset-block-start: calc(var(--visible-top, 0px) + var(--sheet-top));
+  max-height: none;
+}
+
+/* The keyboard covers the home indicator's strip. */
+:root[data-keyboard] .sheet {
+  padding-block-end: 0;
+}
+
+.scrim {
+  position: fixed;
+  z-index: 28;
+  inset: 0;
+  background: var(--sheet-scrim);
+}
+
+/* On its side: docked beside the rail, full height under the bar (frame M). */
+@media (height < 500px) and (pointer: coarse) {
+  .sheet[data-side] {
+    inset-block: max(var(--size-app-bar-short), var(--visible-top, 0px)) var(--keyboard-inset, 0px);
+    inset-inline: auto calc(var(--size-action-bar) + env(safe-area-inset-right));
+    /* Under the rail it slides out from. */
+    z-index: 24;
+    width: var(--width-sheet-side);
+    max-height: none;
+    padding-inline: 0;
+    border-block-start: 0;
+    border-inline-start: var(--border-thin) solid var(--border-subtle);
+    border-radius: 0;
+    box-shadow: var(--shadow-sheet-side);
+  }
+
+  .sheet[data-side][data-modal] {
+    z-index: 29;
+  }
+}
+
+/* The drag zone's handle: 36 × 4 in a 24 px band. */
+.grip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--size-sheet-grip);
+  touch-action: none;
+  cursor: grab;
+}
+
+.handle {
+  width: var(--size-grip-w);
+  height: var(--size-grip-h);
+  border-radius: calc(var(--size-grip-h) / 2);
+  background: var(--border-default);
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-xs) var(--space-sm) var(--space-md);
+  touch-action: none;
+  cursor: grab;
+}
+
+.head .back {
+  margin-inline-start: calc(-1 * var(--space-sm));
+}
+
+.title {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.kicker {
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.wordRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.word {
+  /* Amiri 24 700, with room for the harakat under the caption (24/40). */
+  font: var(--ar-body);
+  font-weight: 700;
+}
+
+.heading {
+  margin: 0;
+  font: var(--text-subhead);
+}
+
+.head :global(button) {
+  cursor: pointer;
+}
+
+/* The editor's sheet: menus render here, one at a time; a leaving one is drawn over the one
+   arriving while it fades. */
+.slot {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface-paper);
+}
+
+.content:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.slot:has(> .content[data-state="enter"]) > .content[data-state="exit"] {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--space-md) var(--space-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A full-height sheet's own root, body and footer (Contents, the inspector, notes, Info). */
+.panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-height: 0;
+  padding: 0 var(--space-md) var(--space-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-md) var(--space-lg);
+  border-block-start: var(--border-thin) solid var(--border-subtle);
+  background: var(--surface-paper);
+}

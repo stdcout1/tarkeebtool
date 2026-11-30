@@ -7,7 +7,7 @@ import {
   stripMarks,
   type VerbEntry,
 } from '@tarkeeb/core';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { api, type BankSlug, type EntryTypes, type SeenIn, type VocabRecord } from '../app/api.ts';
 import { backTarget } from '../app/lastSentence.ts';
@@ -16,6 +16,7 @@ import { ariaKeys } from '../editor/keymap.ts';
 import { usePlaceOf } from '../library/books.ts';
 import { Appear, AppearProvider } from '../render/appear.tsx';
 import { Button, buttonClass } from '../ui/Button.tsx';
+import { useCompact, useTouch } from '../ui/breakpoints.ts';
 import { download } from '../ui/download.ts';
 import { giveBack, panelEscape, useOpener } from '../ui/focus.ts';
 import { Icon } from '../ui/Icon.tsx';
@@ -87,14 +88,18 @@ function Bank({ bank }: { bank: BankSlug }) {
   const meta = BANKS.find((b) => b.id === bank) as (typeof BANKS)[number];
   const [query, setQuery] = useState('');
   // Search first: the bank's search has focus when the page opens (each bank remounts); `/` comes
-  // back to it from anywhere on the page.
+  // back to it from anywhere on the page. Not on touch: there a search takes focus only when tapped,
+  // or the phone's keyboard would cover the bank (docs/decisions.md, "Phones and touch").
   const searchRef = useRef<HTMLInputElement>(null);
+  const touch = useTouch();
   useEffect(() => {
-    searchRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (!touch) searchRef.current?.focus({ preventScroll: true });
+  }, [touch]);
   useSlashToSearch(searchRef);
   const listRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  // At phone width the table is cards, and an entry opens under its card, only when asked.
+  const compact = useCompact();
   const list = useQuery({ queryKey: ['vocab', bank], queryFn: () => api.vocab(bank) });
   const counts = useQuery({ queryKey: ['vocab', 'counts'], queryFn: api.vocabCounts });
   // The bank tabs carry the router state on, so Back keeps going where it went.
@@ -123,11 +128,13 @@ function Bank({ bank }: { bank: BankSlug }) {
   const exiting = new Set(shownList.filter((s) => s.exiting).map((s) => s.key));
 
   // Open the first entry by default, as in the frames, until the learner closes one (Esc or ×):
-  // then the panel stays closed, or closing the first entry would open it again at once.
+  // then the panel stays closed, or closing the first entry would open it again at once. Not on a
+  // phone: there the entry opens under its card when the learner taps Edit.
   const closedByLearner = useRef(false);
   useEffect(() => {
-    if (!closedByLearner.current && selected === null && visible[0]) setSelected(visible[0].id);
-  }, [visible, selected]);
+    if (compact || closedByLearner.current || selected !== null || !visible[0]) return;
+    setSelected(visible[0].id);
+  }, [visible, selected, compact]);
 
   const current = selected === NEW ? null : (visible.find((r) => r.id === selected) ?? null);
 
@@ -154,6 +161,30 @@ function Bank({ bank }: { bank: BankSlug }) {
       searchRef.current?.focus();
     }
   };
+
+  const panel = (current || selected === NEW) && (
+    <DetailPanel
+      key={current?.id ?? NEW}
+      bank={bank}
+      record={current}
+      onClose={() => {
+        closedByLearner.current = true;
+        setSelected(null);
+      }}
+      onGone={() => {
+        // The entry's own row, else the search.
+        const row = entries().find((el) => el.dataset.entry === current?.id);
+        (row ?? searchRef.current)?.focus();
+      }}
+      onSaved={(id) => setSelected(id)}
+      onRemove={(id, title) => {
+        removal.remove(id, title);
+        setSelected(null);
+        // Its row is gone: focus goes to the search (Undo waits in the message).
+        searchRef.current?.focus();
+      }}
+    />
+  );
 
   return (
     <>
@@ -195,6 +226,7 @@ function Bank({ bank }: { bank: BankSlug }) {
         <div className={styles.page}>
           <Tabs
             label="Vocab banks"
+            className={styles.banks}
             value={bank}
             items={BANKS.map((b) => ({
               id: b.id,
@@ -219,6 +251,18 @@ function Bank({ bank }: { bank: BankSlug }) {
                     selected={selected}
                     onSelect={setSelected}
                   />
+                ) : compact ? (
+                  <EntryCards
+                    bank={bank}
+                    rows={shown}
+                    exiting={exiting}
+                    loading={list.isPending}
+                    query={query}
+                    selected={selected}
+                    onSelect={setSelected}
+                    addLabel={`Add ${meta.kind.toLowerCase()}`}
+                    panel={panel}
+                  />
                 ) : (
                   <EntryTable
                     bank={bank}
@@ -231,29 +275,7 @@ function Bank({ bank }: { bank: BankSlug }) {
                     addLabel={`Add ${meta.kind.toLowerCase()}`}
                   />
                 )}
-                {(current || selected === NEW) && (
-                  <DetailPanel
-                    key={current?.id ?? NEW}
-                    bank={bank}
-                    record={current}
-                    onClose={() => {
-                      closedByLearner.current = true;
-                      setSelected(null);
-                    }}
-                    onGone={() => {
-                      // The entry's own row, else the search.
-                      const row = entries().find((el) => el.dataset.entry === current?.id);
-                      (row ?? searchRef.current)?.focus();
-                    }}
-                    onSaved={(id) => setSelected(id)}
-                    onRemove={(id, title) => {
-                      removal.remove(id, title);
-                      setSelected(null);
-                      // Its row is gone: focus goes to the search (Undo waits in the message).
-                      searchRef.current?.focus();
-                    }}
-                  />
-                )}
+                {(bank === 'particles' || !compact) && panel}
               </div>
             </AppearProvider>
           )}
@@ -420,6 +442,123 @@ function EntryTable(p: {
   );
 }
 
+/* ---------- Cards (isms, verbs) at phone width: one card per entry (mobile §3b) ---------- */
+
+function EntryCards(p: {
+  bank: BankSlug;
+  rows: VocabRecord<BankSlug>[];
+  exiting: Set<string>;
+  loading: boolean;
+  query: string;
+  selected: string | null;
+  onSelect: (id: string) => void;
+  addLabel: string;
+  /** The open entry: under its card, or after Add for a new one. */
+  panel: ReactNode;
+}) {
+  const verbs = p.bank === 'verbs';
+  const ar = (v: string) => (
+    <span lang="ar" dir="rtl" className={styles.factAr}>
+      {v}
+    </span>
+  );
+  const facts = (r: VocabRecord<BankSlug>): [string, ReactNode][] => {
+    const root = (r.entry as IsmEntry).root;
+    const own: [string, ReactNode][] = verbs
+      ? [
+          [
+            'Present / future',
+            (r.entry as VerbEntry).present && ar((r.entry as VerbEntry).present),
+          ],
+          [
+            'Source noun',
+            (r.entry as VerbEntry).masdars.length > 0 &&
+              ar((r.entry as VerbEntry).masdars.join('، ')),
+          ],
+          ['Form', <FormCell key="form" verb={r.entry as VerbEntry} />],
+        ]
+      : [
+          [
+            'Sound plural',
+            (r.entry as IsmEntry).soundPlurals.length > 0 &&
+              ar((r.entry as IsmEntry).soundPlurals.join('، ')),
+          ],
+          [
+            'Broken plural',
+            (r.entry as IsmEntry).brokenPlurals.length > 0 &&
+              ar((r.entry as IsmEntry).brokenPlurals.join('، ')),
+          ],
+        ];
+    return [
+      ...own,
+      ['Root', root.length > 0 && ar(root.join(' '))],
+      [
+        'Seen in',
+        r.seenIn[0] && <SeenLink key="seen" seen={r.seenIn[0]} more={r.seenIn.length - 1} />,
+      ],
+    ].filter(([, v]) => v) as [string, ReactNode][];
+  };
+
+  return (
+    <section aria-label={verbs ? 'Verbs' : 'Isms'} className={styles.cards}>
+      {p.rows.map((r) => {
+        const word = headword(p.bank, r.entry);
+        return (
+          <Fragment key={r.id}>
+            <Appear
+              as="div"
+              cls="m-rise"
+              {...(p.exiting.has(r.id) ? { 'data-exit': '', 'aria-hidden': true } : {})}
+              className={styles.entryCard}
+              data-selected={r.id === p.selected || undefined}
+            >
+              <div className={styles.cardHead}>
+                <span className={styles.cardEn}>{(r.entry as IsmEntry).english}</span>
+                <span lang="ar" dir="rtl" className={styles.cardWord}>
+                  {word}
+                </span>
+              </div>
+              <dl className={styles.facts}>
+                {facts(r).map(([k, v]) => (
+                  <Fragment key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+              <Button
+                variant="text"
+                className={styles.cardEdit}
+                data-entry={r.id}
+                aria-label={`Edit ${word}`}
+                aria-expanded={r.id === p.selected}
+                onClick={() => p.onSelect(r.id)}
+              >
+                Edit
+              </Button>
+            </Appear>
+            {r.id === p.selected && p.panel}
+          </Fragment>
+        );
+      })}
+      {!p.loading && p.rows.length === 0 && (
+        <p className={styles.muted}>
+          {p.query
+            ? `Nothing matches “${p.query}”.`
+            : 'Nothing here yet. Save a word from Notes in the editor.'}
+        </p>
+      )}
+      <p className={styles.muted}>Words arrive here from Notes in the editor.</p>
+      <div>
+        <Button variant="secondary" icon={<Icon name="plus" />} onClick={() => p.onSelect(NEW)}>
+          {p.addLabel}
+        </Button>
+      </div>
+      {p.selected === NEW && p.panel}
+    </section>
+  );
+}
+
 function FormCell({ verb }: { verb: VerbEntry }) {
   const pattern =
     verb.formKind === 'simple'
@@ -516,6 +655,11 @@ function DetailPanel({
   useEffect(() => {
     if (!record) root.current?.querySelector<HTMLElement>('input, select, textarea')?.focus();
   }, [record]);
+  // At phone width the entry opens under its card: bring it into view.
+  const compact = useCompact();
+  useEffect(() => {
+    if (compact) root.current?.scrollIntoView({ block: 'nearest' });
+  }, [compact]);
   const meta = BANKS.find((b) => b.id === bank) as (typeof BANKS)[number];
   const qc = useQueryClient();
   const [draft, setDraft] = useState<EntryTypes[BankSlug]>(record?.entry ?? blank[bank]);
@@ -695,6 +839,7 @@ function SeenLink({ seen, more }: { seen: SeenIn; more: number }) {
     <Link
       to={`/books/${seen.bookSlug}/${seen.position}`}
       title={`${place.label} · ${place.title}`}
+      className={styles.seenLink}
       onClick={(ev) => ev.stopPropagation()}
     >
       {place.title}

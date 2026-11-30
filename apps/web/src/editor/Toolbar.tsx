@@ -3,11 +3,14 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ContentsPanel } from '../library/ContentsPanel.tsx';
 import { Button, buttonClass } from '../ui/Button.tsx';
+import { usePhone } from '../ui/breakpoints.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { DUR, usePresence, useReducedMotion } from '../ui/motion.ts';
 import { isPlainClick, useGoTo } from './goTo.ts';
 import { ariaKeys, type KeyId, keyDef } from './keymap.ts';
+import { MoreMenu, type MoreMenuProps } from './MoreMenu.tsx';
 import styles from './Toolbar.module.css';
+import { dismissMenus } from './vimRuntime.ts';
 
 export type Tool = 'select' | 'split' | 'group' | 'relate' | 'implicit' | 'erase';
 
@@ -66,7 +69,7 @@ export function Toolbar(p: ToolbarProps) {
   const hasSelection = p.selectedType !== null;
   return (
     <header className={styles.bar}>
-      <div role="toolbar" aria-label="Analysis tools" className={styles.group}>
+      <div role="toolbar" aria-label="Analysis tools" className={`${styles.group} ${styles.tools}`}>
         {TOOLS.map((t) => (
           <Button
             key={t.id}
@@ -130,6 +133,7 @@ export function Toolbar(p: ToolbarProps) {
         </fieldset>
         <Button
           variant="toolbar"
+          className={styles.role}
           aria-expanded={p.roleOpen}
           disabled={!hasSelection}
           onClick={p.onRole}
@@ -166,24 +170,49 @@ export function Toolbar(p: ToolbarProps) {
         />
         <Link to="/vocab/isms" className={buttonClass('toolbar', false, styles.vocab)}>
           <Icon name="vocab" />
-          Vocab
+          <span className={styles.vocabText}>Vocab</span>
         </Link>
       </div>
     </header>
   );
 }
 
-/** The book and sentence, centred in the bar; with a book it opens the Contents panel. */
+export interface AppBarProps
+  extends Pick<ToolbarProps, 'place' | 'book' | 'prevHref' | 'nextHref' | 'complete'> {
+  more: MoreMenuProps;
+}
+
+/**
+ * The phone's app bar (docs/HANDOFF-mobile.md §3a): ‹ · the place, which opens Contents · › · ⋯.
+ * Next is outlined, and filled ink with a ring once the sentence is complete (the view's one filled
+ * button). The tools are in the action bar; the rest is in ⋯.
+ */
+export function AppBar(p: AppBarProps) {
+  return (
+    <header className={styles.appBar}>
+      <nav aria-label="Sentences" className={styles.appNav}>
+        <NavLink href={p.prevHref} label="Previous sentence" icon="prev" primary={false} quiet />
+        <Place place={p.place} book={p.book} />
+        <NavLink href={p.nextHref} label="Next sentence" icon="next" primary={p.complete} />
+      </nav>
+      <MoreMenu {...p.more} />
+    </header>
+  );
+}
+
+/** The book and sentence, centred in the bar; with a book it opens the Contents panel (on a
+ * phone, a full-height sheet that leaves as a sheet does). */
 function Place({ place, book }: Pick<ToolbarProps, 'place' | 'book'>) {
   const [open, setOpen] = useState(false);
   const reduced = useReducedMotion();
-  const panel = usePresence(open, reduced ? 0 : DUR.fast);
+  const phone = usePhone();
+  const panel = usePresence(open, reduced ? 0 : phone ? DUR.brisk : DUR.fast);
   const button = useRef<HTMLButtonElement>(null);
   const lines = (
     <>
       <span data-leave="" className={styles.bookTitle}>
         {place.label}
-      </span>
+      </span>{' '}
       <span data-leave="" className={styles.position}>
         {place.line}
         {book && (
@@ -208,7 +237,11 @@ function Place({ place, book }: Pick<ToolbarProps, 'place' | 'book'>) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Contents: ${place.label}, ${place.line}`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          // One sheet at a time on a phone: a menu up over the diagram goes first.
+          if (!open && phone) dismissMenus();
+          setOpen((o) => !o);
+        }}
       >
         {lines}
       </button>
@@ -233,15 +266,20 @@ function NavLink({
   label,
   icon,
   primary,
+  quiet = false,
 }: {
   href: string | null;
   label: string;
   icon: IconName;
   primary: boolean;
+  /** No outline (the phone's ‹). */
+  quiet?: boolean;
 }) {
   const go = useGoTo();
   const glyph = <Icon name={icon} size={20} strokeWidth={2} />;
-  if (!href) return <Button variant="toolbar" iconOnly aria-label={label} disabled icon={glyph} />;
+  const plain = quiet ? 'ghost' : 'toolbar';
+  const variant = primary ? 'primary' : plain;
+  if (!href) return <Button variant={plain} iconOnly aria-label={label} disabled icon={glyph} />;
   return (
     <Link
       to={href}
@@ -249,7 +287,7 @@ function NavLink({
       aria-keyshortcuts={icon === 'next' ? ariaKeys('nextSentence') : ariaKeys('prevSentence')}
       title={`${label} (${icon === 'next' ? ']' : '['})`}
       data-next-sentence={icon === 'next' ? '' : undefined}
-      className={buttonClass(primary ? 'primary' : 'toolbar', true)}
+      className={buttonClass(variant, true, primary ? styles.ringed : undefined)}
       onClick={(e) => {
         // The old sentence fades out first (Book flow motion, "Go to a sentence").
         if (!isPlainClick(e)) return;

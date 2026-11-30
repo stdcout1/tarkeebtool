@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Measure, scene } from '../src/diagram/scene.ts';
+import { GEOMETRY, type Measure, scene } from '../src/diagram/scene.ts';
 import { makeView } from '../src/model/view.ts';
 import { exampleNames, loadExample } from './examples.ts';
 
@@ -57,28 +57,104 @@ describe('diagram scene (spec §15)', () => {
     expect(s.brackets.some((b) => b.choiceId === 'ex02:c13')).toBe(true);
   });
 
-  for (const name of exampleNames) {
-    it(`${name}: every view lays out inside the host with parents below children`, () => {
-      const doc = loadExample(name);
-      for (const rd of [undefined, ...Object.values(doc.readings ?? {})]) {
-        const v = makeView(doc, rd ? { readingId: rd.id } : {});
-        const s = scene(doc, m, v, { relations: 'all' });
-        for (const t of s.tiles) {
-          expect(t.x).toBeGreaterThanOrEqual(0);
-          expect(t.x + t.width).toBeLessThanOrEqual(s.width);
-        }
-        const row = new Map(s.brackets.map((b) => [b.nodeId, b.row]));
-        for (const b of s.brackets) {
-          for (const d of b.drops) {
-            const r = row.get(d.nodeId);
-            if (r !== undefined)
-              expect(r, `${name} ${d.nodeId} under ${b.nodeId}`).toBeLessThan(b.row);
+  for (const size of ['standard', 'compact'] as const)
+    for (const name of exampleNames) {
+      it(`${name} (${size}): every view lays out inside the host with parents below children`, () => {
+        const doc = loadExample(name);
+        const geo = GEOMETRY[size];
+        for (const rd of [undefined, ...Object.values(doc.readings ?? {})]) {
+          const v = makeView(doc, rd ? { readingId: rd.id } : {});
+          const s = scene(doc, m, v, { relations: 'all', geometry: geo });
+          expect(s.geo).toBe(geo);
+          for (const t of s.tiles) {
+            expect(t.x).toBeGreaterThanOrEqual(geo.sideMargin);
+            expect(t.x + t.width).toBeLessThanOrEqual(s.width - geo.sideMargin);
           }
+          // Words are wordGap apart, right to left; parts of a word partGap apart.
+          for (let i = 1; i < s.tiles.length; i++) {
+            const a = s.tiles[i - 1];
+            const b = s.tiles[i];
+            if (!a || !b) continue;
+            const gap = a.x - (b.x + b.width);
+            expect(gap).toBe(a.wordIndex === b.wordIndex ? geo.partGap : geo.wordGap);
+          }
+          // Labels and chips sit on the bracket rows of this geometry.
+          for (const b of s.brackets) {
+            expect(b.y).toBe(s.top + geo.bracketTop + b.row * geo.rowStep);
+            expect(b.label.y).toBe(b.y + geo.labelGap);
+          }
+          const row = new Map(s.brackets.map((b) => [b.nodeId, b.row]));
+          for (const b of s.brackets) {
+            for (const d of b.drops) {
+              const r = row.get(d.nodeId);
+              if (r !== undefined)
+                expect(r, `${name} ${d.nodeId} under ${b.nodeId}`).toBeLessThan(b.row);
+            }
+          }
+          expect(s.height).toBeGreaterThan(s.contentBottom);
         }
-        expect(s.height).toBeGreaterThan(s.contentBottom);
-      }
-    });
-  }
+      });
+    }
+});
+
+describe('compact geometry (phones, docs/HANDOFF-mobile.md §3c)', () => {
+  const doc = loadExample('ex01');
+  const std = scene(doc, m);
+  const cmp = scene(doc, m, {}, { geometry: GEOMETRY.compact });
+
+  it('has the compact numbers: tile y12 h64, chips at 88 and 120, bar at 158, rows from 184', () => {
+    const c = GEOMETRY.compact;
+    expect([c.sideMargin, c.wordGap, c.partGap]).toEqual([16, 32, 8]);
+    expect([c.tileY, c.tileHeight, c.typeY, c.roleY, c.roleHeight]).toEqual([12, 64, 88, 120, 28]);
+    expect([c.barY, c.barHeight, c.bracketTop, c.rowStep]).toEqual([158, 6, 184, 88]);
+    expect(c.rowLabels).toBeNull();
+  });
+
+  it('is narrower and shorter than the standard drawing, with the same tiles and groups', () => {
+    expect(cmp.width).toBeLessThan(std.width);
+    expect(cmp.height).toBeLessThan(std.height);
+    expect(cmp.tiles.map((t) => t.nodeId)).toEqual(std.tiles.map((t) => t.nodeId));
+    expect(cmp.brackets.map((b) => [b.nodeId, b.row])).toEqual(
+      std.brackets.map((b) => [b.nodeId, b.row]),
+    );
+    // As wide as the words (no minimum given): 16 px either side.
+    expect(cmp.tiles.at(-1)?.x).toBe(16);
+    const first = cmp.tiles[0];
+    expect((first?.x ?? 0) + (first?.width ?? 0)).toBe(cmp.width - 16);
+  });
+
+  it('still lists the layers (rows) though it draws no captions', () => {
+    expect(cmp.rows.map((r) => r.id)).toEqual(std.rows.map((r) => r.id));
+  });
+});
+
+describe('minimum width (phase 3a: the scroller is the minimum, not 960)', () => {
+  const doc = loadExample('ex01');
+
+  it('is as wide as the words without one', () => {
+    const s = scene(doc, m);
+    const left = Math.min(...s.tiles.map((t) => t.x));
+    expect(left).toBe(s.geo.sideMargin);
+    expect(s.width).toBeLessThan(960);
+  });
+
+  it('centres a short sentence in a wider scroller, on whole pixels', () => {
+    for (const size of ['standard', 'compact'] as const) {
+      const bare = scene(doc, m, {}, { geometry: GEOMETRY[size] });
+      const s = scene(doc, m, {}, { geometry: GEOMETRY[size], minWidth: bare.width + 101 });
+      expect(s.width).toBe(bare.width + 101);
+      const left = Math.min(...s.tiles.map((t) => t.x));
+      const right = Math.max(...s.tiles.map((t) => t.x + t.width));
+      expect(Math.abs(left - (s.width - right))).toBeLessThanOrEqual(1);
+      for (const t of s.tiles) expect(Number.isInteger(t.x)).toBe(true);
+    }
+  });
+
+  it('a sentence wider than the scroller keeps its own width (it scrolls)', () => {
+    const bare = scene(doc, m, {}, { geometry: GEOMETRY.compact });
+    const s = scene(doc, m, {}, { geometry: GEOMETRY.compact, minWidth: bare.width - 50 });
+    expect(s.width).toBe(bare.width);
+  });
 });
 
 describe('holes (top-down slots)', () => {

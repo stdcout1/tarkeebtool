@@ -1,0 +1,134 @@
+import { expect, type Page } from '@playwright/test';
+import { open, ROUTES } from './routes.ts';
+
+/**
+ * Every screen a phone shows, at rest and with each sheet and menu open, for the checks that walk
+ * them all (phase 6: `a11y.spec.ts`, and audits run by hand). Each `go` opens the page, brings up
+ * the state and waits for its entrances to settle.
+ */
+
+const host = (p: Page) => p.getByTestId('diagram-host');
+export const tile = (p: Page, t: string) =>
+  host(p)
+    .locator('button[data-part-id]')
+    .filter({ hasText: new RegExp(`^${t}$`) });
+/** A label menu's content in the sheet, not one leaving. */
+export const sheetContent = (p: Page, name: RegExp) =>
+  p.locator('[data-sheet-content]:not([inert])').and(p.getByRole('dialog', { name }));
+/** Past the sheet's 300 ms entrance and the advance's 380. */
+const settle = (p: Page) => p.waitForTimeout(450);
+
+async function fromMore(p: Page, row: RegExp) {
+  await p.getByRole('button', { name: 'More' }).tap();
+  const menu = p.getByRole('dialog', { name: 'More' });
+  await expect(menu).toBeVisible();
+  await menu.getByRole('button', { name: row }).tap();
+}
+
+export interface State {
+  name: string;
+  go: (p: Page) => Promise<void>;
+}
+
+export const STATES: State[] = [
+  ...ROUTES.map(({ name, path }) => ({
+    name,
+    go: async (p: Page) => {
+      await open(p, path);
+      await settle(p);
+    },
+  })),
+  {
+    name: 'type sheet',
+    go: async (p) => {
+      await open(p, '/preview/blank');
+      await tile(p, 'ذَهَبْتُ').tap();
+      await expect(sheetContent(p, /^Choose the type of ذَهَبْتُ$/)).toBeVisible();
+      await settle(p);
+    },
+  },
+  {
+    name: 'role sheet',
+    go: async (p) => {
+      await open(p, '/preview/blank');
+      await tile(p, 'مِنَ').tap();
+      await sheetContent(p, /^Choose the type of مِنَ$/)
+        .getByRole('button', { name: 'حرف particle', exact: true })
+        .tap();
+      await expect(sheetContent(p, /^Choose the role of مِنَ$/)).toBeVisible();
+      await settle(p);
+    },
+  },
+  {
+    name: 'split sheet',
+    go: async (p) => {
+      await open(p, '/preview/blank');
+      await tile(p, 'ذَهَبْتُ').tap();
+      await sheetContent(p, /^Choose the type of ذَهَبْتُ$/)
+        .getByRole('button', { name: /^Split/ })
+        .tap();
+      await settle(p);
+    },
+  },
+  {
+    name: 'picking',
+    go: async (p) => {
+      await open(p, '/preview/blank');
+      await p
+        .getByRole('toolbar', { name: 'Analysis tools' })
+        .getByRole('button', { name: 'Group', exact: true })
+        .tap();
+      await tile(p, 'مِنَ').tap();
+      await tile(p, 'البَيْتِ').tap();
+      await expect(p.getByRole('toolbar', { name: 'Picking words' })).toContainText('(2)');
+      await settle(p);
+    },
+  },
+  {
+    name: 'more',
+    go: async (p) => {
+      await open(p, '/preview/examples/ex03');
+      await p.getByRole('button', { name: 'More' }).tap();
+      await expect(p.getByRole('dialog', { name: 'More' })).toBeVisible();
+      await settle(p);
+    },
+  },
+  {
+    name: 'inspector',
+    go: async (p) => {
+      await open(p, '/preview/examples/ex01');
+      await host(p).locator('button[data-part-id]').first().tap();
+      await fromMore(p, /^Inspector/);
+      await expect(p.getByRole('dialog', { name: /^Inspector/ })).toBeVisible();
+      await settle(p);
+    },
+  },
+  {
+    name: 'notes',
+    go: async (p) => {
+      await open(p, '/preview/examples/ex01');
+      await host(p).locator('button[data-part-id]').first().tap();
+      await fromMore(p, /^Notes/);
+      await expect(p.getByRole('dialog', { name: /^Notes/ })).toBeVisible();
+      await settle(p);
+    },
+  },
+  {
+    name: 'contents',
+    go: async (p) => {
+      await open(p, '/books/spec-examples/1');
+      await p.getByRole('button', { name: /^Contents:/ }).tap();
+      await expect(p.getByRole('dialog', { name: /^Contents/ })).toBeVisible();
+      await settle(p);
+    },
+  },
+  {
+    name: 'how it works',
+    go: async (p) => {
+      await open(p, '/preview/examples/ex01');
+      await fromMore(p, /^How it works/);
+      await expect(p.getByRole('dialog', { name: /How .*works/ })).toBeVisible();
+      await settle(p);
+    },
+  },
+];

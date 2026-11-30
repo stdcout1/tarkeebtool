@@ -172,7 +172,8 @@ export async function exportDiagramSvg(
 ): Promise<string> {
   const measure = await loadMeasure();
   if (!measure) throw new Error('Text measurement is unavailable');
-  const S = layoutScene(doc, measure, view, opts);
+  // The export keeps the standard sizes and its 960 px minimum, whatever the screen.
+  const S = layoutScene(doc, measure, view, { ...opts, minWidth: G.exportMinWidth });
   const fontCss = await embeddedAmiriCss();
   return sceneToSvg(S, cssResolver(getComputedStyle(document.documentElement)), fontCss);
 }

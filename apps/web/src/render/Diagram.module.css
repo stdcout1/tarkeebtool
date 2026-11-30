@@ -1,10 +1,68 @@
+/* The scroller and its faded edges. */
+.frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.view {
+  position: relative;
+}
+
 .scroller {
   overflow-x: auto;
+}
+
+/* Phones and touch: no scrollbar; the faded edges say there is more (docs/HANDOFF-mobile.md §3a). */
+.frame[data-follow] .scroller {
+  scrollbar-width: none;
+}
+
+.frame[data-follow] .scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* Paper fades in at a side that can scroll (§5 row 52). Width from the core geometry. */
+.fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 7;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-normal) var(--ease-standard);
+}
+
+.fadeLeft {
+  left: 0;
+  background: linear-gradient(to right, var(--surface-paper), transparent);
+}
+
+.fadeRight {
+  right: 0;
+  background: linear-gradient(to left, var(--surface-paper), transparent);
+}
+
+.frame[data-more-left] .fadeLeft,
+.frame[data-more-right] .fadeRight {
+  opacity: 1;
 }
 
 .host {
   position: relative;
   margin: 0 auto;
+  transform-origin: 0 0;
+}
+
+/* The overview: the scene scales to the width and back (§5 row 51). */
+.host.zooming {
+  transition:
+    transform var(--dur-moderate) var(--ease-standard),
+    height var(--dur-moderate) var(--ease-standard);
+}
+
+/* A resize or the other geometry set: the words jump to their places instead of gliding. */
+.host[data-instant] :global(.m-move) {
+  transition: none;
 }
 
 .rowLabel {
@@ -226,10 +284,26 @@ button.arcLabel {
   cursor: pointer;
 }
 
-.fold:hover,
 .fold:focus-visible {
   color: var(--text-ink);
   border-color: var(--text-ink);
+}
+
+@media (hover: hover) {
+  .fold:hover {
+    color: var(--text-ink);
+    border-color: var(--text-ink);
+  }
+}
+
+/* On touch the toggle grows to 24 × 24 about the same centre (WCAG 2.2's minimum target; it sits
+   4 px from the group's label, so it can't take that label's taps). */
+@media (pointer: coarse) {
+  .fold {
+    width: var(--size-kbd-lg);
+    height: var(--size-kbd-lg);
+    margin: calc((var(--size-kbd) - var(--size-kbd-lg)) / 2);
+  }
 }
 
 /* On a collapsed tile: centred on its top edge (the alternatives marker owns the corner). */
@@ -325,4 +399,59 @@ button.arcLabel {
 
 .hintTyped {
   color: var(--gold-300);
+}
+
+/* ---------- phones (docs/HANDOFF-mobile.md §3c) ---------- */
+
+/* Phones: the compact sizes (§3c) for the tiles and their chips only (popovers keep theirs). */
+.host[data-compact] .part,
+.host[data-compact] .groupRole {
+  --size-tile: var(--size-tile-compact);
+  --ar-sentence: var(--ar-sentence-compact);
+  --size-chip: var(--size-chip-compact);
+  --ar-chip: var(--ar-chip-compact);
+  --radius-panel: var(--radius-tile-compact);
+}
+
+.host[data-compact] .bar {
+  height: var(--size-bar);
+}
+
+/* ---------- touch: press and hold (docs/HANDOFF-mobile.md §4f, §5 row 48) ---------- */
+
+@media (pointer: coarse) {
+  /* A long press lifts the word: no callout, no text selection, no context menu (Diagram.tsx). */
+  .tile {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Lifted: scale 1.04 and the pop shadow (200, enter); back (200, standard). The Arabic scales
+     with its tile. */
+  .host .tile {
+    transition:
+      color var(--dur-normal) var(--ease-standard),
+      border-color var(--dur-normal) var(--ease-standard),
+      box-shadow var(--dur-fast) var(--ease-standard),
+      transform var(--dur-normal) var(--ease-standard);
+  }
+
+  .host .tile[data-lifted] {
+    z-index: 1;
+    transform: scale(var(--lift-scale));
+    box-shadow: var(--shadow-pop);
+    transition:
+      color var(--dur-normal) var(--ease-standard),
+      border-color var(--dur-normal) var(--ease-standard),
+      box-shadow var(--dur-normal) var(--ease-enter),
+      transform var(--dur-normal) var(--ease-enter);
+  }
+}
+
+/* Reduced motion: the lift shows its shadow without scaling. */
+@media (prefers-reduced-motion: reduce) {
+  .host .tile[data-lifted] {
+    transform: none;
+  }
 }

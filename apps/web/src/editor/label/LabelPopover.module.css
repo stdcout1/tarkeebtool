@@ -102,9 +102,14 @@
   cursor: pointer;
 }
 
-.type:hover,
 .type[aria-pressed="true"] {
   background: var(--fill-subtle);
+}
+
+@media (hover: hover) {
+  .type:hover {
+    background: var(--fill-subtle);
+  }
 }
 
 .type:focus-visible {
@@ -157,8 +162,10 @@
   cursor: pointer;
 }
 
-.textButton:hover:not(:disabled) {
-  background: var(--fill-subtle);
+@media (hover: hover) {
+  .textButton:hover:not(:disabled) {
+    background: var(--fill-subtle);
+  }
 }
 
 .textButton:disabled {
@@ -363,4 +370,100 @@
   inset-inline: var(--space-md);
   background: var(--surface-paper);
   pointer-events: none;
+}
+
+/* The popover takes focus itself on touch (its search field waits for a tap): no ring for that. */
+.popover:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-pop);
+}
+
+/* ---------- touch at any width (mobile §2b.3): no key hints ---------- */
+
+@media (pointer: coarse) {
+  .later {
+    display: none;
+  }
+}
+
+/* ---------- in a phone's sheet (mobile §4b–4d, frames B–G) ---------- */
+
+.sheetStep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.typeStepSheet {
+  gap: var(--space-sm);
+}
+
+.typeStepSheet .type {
+  height: var(--size-type-option-compact);
+  gap: var(--space-2xs);
+  border-radius: var(--radius-chip);
+}
+
+.typeStepSheet .typeAr {
+  font: var(--ar-title);
+}
+
+.splitButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: var(--size-input);
+  padding: 0 var(--space-md);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-segmented);
+  background: transparent;
+  color: var(--text-ink);
+  font: var(--text-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .splitButton:hover {
+    background: var(--fill-subtle);
+  }
+}
+
+/* A construction as a row: English muted at the start, the Arabic at the end (frame G). */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: var(--size-menu-row);
+  padding: 0 var(--space-md);
+  border: var(--border-control) solid var(--border-subtle);
+  border-radius: var(--radius-chip);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+}
+
+.row[data-current] {
+  border-color: var(--border-default);
+  background: var(--fill-subtle);
+}
+
+.rowEn {
+  min-width: 0;
+  font: var(--text-small);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.rowAr {
+  flex: none;
+  font: var(--ar-chip);
+}
+
+/* Untyped group, as a row's height on touch. */
+@media (pointer: coarse) {
+  .textButton {
+    min-height: var(--hit-target);
+  }
 }

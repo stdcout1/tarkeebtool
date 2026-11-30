@@ -108,3 +108,31 @@
   font: var(--text-small);
   color: var(--text-muted);
 }
+
+/* Touch (mobile §2b.3, §4b): a 16 px field (iOS zooms in on a smaller one); the highlight only
+   while the field has focus (the phone's Enter picks it), not on a list a finger taps. */
+@media (pointer: coarse) {
+  .search input {
+    align-self: stretch;
+    min-height: var(--hit-target);
+    font: var(--text-body);
+  }
+
+  .menu:not(:focus-within) .option[aria-selected="true"] {
+    outline: none;
+  }
+}
+
+/* In a phone's sheet: a 48 px field; the sheet scrolls, so the list doesn't scroll on its own. */
+@media (width < 640px), (height < 500px) and (pointer: coarse) {
+  .search {
+    height: var(--size-input);
+    padding: 0 var(--space-md);
+    border-radius: var(--radius-segmented);
+  }
+
+  .groups {
+    max-height: none;
+    overflow-y: visible;
+  }
+}

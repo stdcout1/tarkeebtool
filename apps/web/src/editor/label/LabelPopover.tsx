@@ -7,12 +7,15 @@ import {
   shift,
   useFloating,
 } from '@floating-ui/react';
-import { G, type Part, partOf, type View } from '@tarkeeb/core';
+import { G, nextUnlabelled, type Part, partOf, type View } from '@tarkeeb/core';
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../../ui/Button.tsx';
+import { usePhone } from '../../ui/breakpoints.ts';
 import { keepTabInside } from '../../ui/focus.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { DUR, usePresence, useReducedMotion } from '../../ui/motion.ts';
+import { onPressOutside } from '../../ui/outside.ts';
+import { SheetContent } from '../../ui/Sheet.tsx';
 import { focusHome } from '../vimRuntime.ts';
 import styles from './LabelPopover.module.css';
 import type { LabelPopoverState, Step, StepDir } from './labelFlow.ts';
@@ -53,20 +56,31 @@ export interface LabelPopoverProps {
   view: View;
 }
 
-/** The label popover: type step → role step, anchored under the part (§4). */
+/** The label popover: type step → role step, anchored under the part (§4). On a phone, the same
+ * steps in the sheet (docs/HANDOFF-mobile.md §4b–4c). */
 export function LabelPopover({ view: docView }: LabelPopoverProps) {
   const pop = useFlow((s) => s.popover);
+  const advancing = useFlow((s) => s.advancing);
   const reduced = useReducedMotion();
+  const phone = usePhone();
   const open = pop?.phase === 'enter';
-  // A popover set to null (undo) goes at once; one set to "exit" plays its exit.
-  const presence = usePresence(open, pop && !reduced ? DUR.fast : 0);
+  // On a phone the sheet stays up through the advance (timeline M1): this content stays, faded,
+  // holding the sheet's height, until the next part's replaces it. With nothing next, it leaves
+  // with the sheet.
+  const holding = phone && !open && !!pop && !!advancing && !!nextUnlabelled(docView, advancing);
+  // A popover set to null (undo) goes at once; one set to "exit" plays its exit (on a phone, as
+  // long as the sheet takes to slide away).
+  const presence = usePresence(open || holding, reduced || !pop ? 0 : phone ? DUR.brisk : DUR.fast);
+  const state = open ? ('enter' as const) : ('exit' as const);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   // Keep the last content on screen through the exit animation.
   const last = useRef<{ pop: LabelPopoverState; seg: Part } | null>(null);
   const seg = pop ? partOf(docView, pop.partId) : undefined;
   if (pop && seg) last.current = { pop, seg };
   const shown = last.current;
-  const leaving = useLeavingStep(shown?.pop ?? null, reduced);
+  // Types leave at once in the sheet (§5 row 46): no leaving step drawn over the roles there.
+  const leaving = useLeavingStep(shown?.pop ?? null, reduced || phone);
 
   const caretRef = useRef<SVGSVGElement>(null);
   const { refs, floatingStyles, placement, middlewareData, isPositioned } = useFloating({
@@ -101,27 +115,22 @@ export function LabelPopover({ view: docView }: LabelPopoverProps) {
   // Leaving with focus inside (Esc, a role picked): focus returns to the cursor at once, so a key
   // typed during the exit or the advance reaches the editor, never the inert popover.
   useLayoutEffect(() => {
-    if (presence.state === 'exit' && refs.floating.current?.contains(document.activeElement)) {
-      focusHome();
-    }
-  }, [presence.state, refs]);
+    const box = refs.floating.current ?? sheetRef.current;
+    if (state === 'exit' && box?.contains(document.activeElement)) focusHome();
+  }, [state, refs]);
 
-  // Click outside the card (and the toolbar, which edits the same part) closes it (rule 10).
+  // Click outside the card (and the toolbar, which edits the same part) closes it (rule 10). A
+  // phone's sheet closes only by ×, a drag, Back or Esc (mobile §4a).
   useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      const t = e.target as Element;
-      if (
-        refs.floating.current?.contains(t) ||
-        t.closest('[aria-label="Sentence analysis"]') ||
-        t.closest('header')
-      )
-        return;
-      dispatch({ type: 'CLOSE' });
-    };
-    document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
-  }, [open, refs]);
+    if (!open || phone) return;
+    return onPressOutside(
+      (t) =>
+        !!refs.floating.current?.contains(t) ||
+        !!t.closest('[aria-label="Sentence analysis"]') ||
+        !!t.closest('header'),
+      () => dispatch({ type: 'CLOSE' }),
+    );
+  }, [open, refs, phone]);
 
   if (!presence.mounted || !shown) return null;
   const { seg: part } = shown;
@@ -133,6 +142,57 @@ export function LabelPopover({ view: docView }: LabelPopoverProps) {
   const caretX = middlewareData.arrow?.x;
   const caretCentre = caretX === undefined ? '50%' : `${caretX + 9}px`;
   const label = `Choose the ${step} of ${part.text}`;
+  const caption = (which: Step) =>
+    which === 'type' ? (
+      'Type of'
+    ) : (
+      <>
+        Role ·{' '}
+        <span lang="ar" className={styles.captionAr}>
+          {type ? { ism: 'اسم', fiil: 'فعل', harf: 'حرف' }[type] : ''}
+        </span>
+      </>
+    );
+  const body = (which: Step, active: boolean) =>
+    which === 'type' ? (
+      <TypeStep view={docView} part={part} active={active} />
+    ) : (
+      <RoleStep
+        view={docView}
+        filler={part.node}
+        parentId={part.parentId}
+        current={part.role}
+        query={shown.pop.query}
+        active={active}
+      />
+    );
+
+  if (phone) {
+    // One part's content: a tap on another part (or the advance) swaps it in place, fading.
+    return (
+      <SheetContent
+        key={part.id}
+        ref={sheetRef}
+        label={label}
+        state={state}
+        kicker={caption(step)}
+        title={part.text}
+        onBack={step === 'role' ? () => dispatch({ type: 'BACK' }) : undefined}
+        backLabel="Back to the type"
+        onClose={() => dispatch({ type: 'CLOSE' })}
+      >
+        <div
+          key={step}
+          className={styles.sheetStep}
+          data-step-dir={dir === 'none' || reduced ? undefined : dir}
+          data-state={dir === 'none' || reduced ? undefined : 'enter'}
+        >
+          {body(step, open)}
+        </div>
+      </SheetContent>
+    );
+  }
+
   const content = (which: Step, active: boolean) => (
     <>
       <div className={styles.header}>
@@ -147,18 +207,7 @@ export function LabelPopover({ view: docView }: LabelPopoverProps) {
           />
         )}
         <div className={styles.title}>
-          <span className={styles.caption}>
-            {which === 'type' ? (
-              'Type of'
-            ) : (
-              <>
-                Role ·{' '}
-                <span lang="ar" className={styles.captionAr}>
-                  {type ? { ism: 'اسم', fiil: 'فعل', harf: 'حرف' }[type] : ''}
-                </span>
-              </>
-            )}
-          </span>
+          <span className={styles.caption}>{caption(which)}</span>
           <span lang="ar" className={styles.word}>
             {part.text}
           </span>
@@ -173,18 +222,7 @@ export function LabelPopover({ view: docView }: LabelPopoverProps) {
           onClick={() => dispatch({ type: 'CLOSE' })}
         />
       </div>
-      {which === 'type' ? (
-        <TypeStep view={docView} part={part} active={active} />
-      ) : (
-        <RoleStep
-          view={docView}
-          filler={part.node}
-          parentId={part.parentId}
-          current={part.role}
-          query={shown.pop.query}
-          active={active}
-        />
-      )}
+      {body(which, active)}
     </>
   );
 
@@ -195,6 +233,7 @@ export function LabelPopover({ view: docView }: LabelPopoverProps) {
         role="dialog"
         aria-modal="false"
         aria-label={label}
+        tabIndex={-1}
         data-motion={above ? 'pop-up' : 'pop'}
         data-state={presence.state}
         // While it plays its exit it takes no focus or keys: they go to the editor at once.

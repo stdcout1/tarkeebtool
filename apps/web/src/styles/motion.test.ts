@@ -27,6 +27,7 @@ describe('motion.css mirrors ui/motion.ts', () => {
     expect(standard(0)).toBe(0);
     expect(standard(1)).toBe(1);
     // Decelerating: well past halfway at the midpoint, and never going back.
+    expect(standard(1 / 3)).toBeGreaterThan(0.5);
     expect(standard(0.5)).toBeGreaterThan(0.8);
     for (let p = 0.05; p < 1; p += 0.05)
       expect(standard(p)).toBeGreaterThanOrEqual(standard(p - 0.05));

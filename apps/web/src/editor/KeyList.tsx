@@ -1,6 +1,7 @@
+import { usePhone } from '../ui/breakpoints.ts';
 import { Kbd } from '../ui/Kbd.tsx';
 import styles from './KeyList.module.css';
-import { KEYMAP, SECTIONS } from './keymap.ts';
+import { KEYMAP, SECTIONS, TAPS } from './keymap.ts';
 
 /** Every shortcut from the keymap, by section: the Info modal's key list and the `?` sheet. */
 export function KeyList({ compact = false }: { compact?: boolean }) {
@@ -14,7 +15,9 @@ export function KeyList({ compact = false }: { compact?: boolean }) {
               <div key={k.id} className={styles.row}>
                 <dt>
                   {k.keys.map((key) => (
-                    <Kbd key={key}>{key}</Kbd>
+                    <Kbd keep key={key}>
+                      {key}
+                    </Kbd>
                   ))}
                 </dt>
                 <dd>
@@ -27,5 +30,20 @@ export function KeyList({ compact = false }: { compact?: boolean }) {
         </section>
       ))}
     </div>
+  );
+}
+
+/** What a finger does (keymap.ts `TAPS`): How it works and the `?` sheet put it first on touch. */
+export function TapList() {
+  const phone = usePhone();
+  return (
+    <dl className={styles.taps}>
+      {TAPS.filter((t) => phone || !t.phone).map((t) => (
+        <div key={t.tap} className={styles.tap}>
+          <dt>{t.tap}</dt>
+          <dd>{t.does}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

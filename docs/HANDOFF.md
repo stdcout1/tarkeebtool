@@ -28,7 +28,7 @@ A web app for doing **tarkeeb** (تركيب, sentence analysis / إعراب) of 
 
 The user does the analysis. The app never parses automatically; it only **suggests** a link when a grammar rule makes it obvious (for example a noun right after a حرف جر), and the user accepts or dismisses it.
 
-**Not in scope yet:** automatic segmentation or parsing, practice mode with answer keys, a tree view, a mobile-specific layout. (Accounts were added on 2026-11-26; see `docs/decisions.md`, "Accounts".)
+**Not in scope yet:** automatic segmentation or parsing, practice mode with answer keys, a tree view. (Accounts were added on 2026-11-26; see `docs/decisions.md`, "Accounts". Phones and touch are under way since 2026-11-27: `docs/mobile-plan.md`.)
 
 ---
 
@@ -276,7 +276,7 @@ Templates live in JSON, keyed by role (+ case + sign), and are filled from the g
 
 ## 6. Layout rules (`packages/core/src/layout`)
 
-The layout is a pure function from an analysis plus measured text widths to geometry. React only draws the result. All numbers are on the 8px grid, in px, inside a 960px-wide host.
+The layout is a pure function from an analysis plus measured text widths to geometry. React only draws the result. All numbers are on the 8px grid, in px, inside the host: 960px wide in the design frames; since the phone work's phase 3, as wide as its scroller at least, with a compact set on phones (`docs/HANDOFF-mobile.md` §3c).
 
 - Words are placed right-to-left with a 48px gap. Parts of one word sit 8px apart on a shared tint background (radius 20) so they still read as one word.
 - **Per part, vertically:**
@@ -585,7 +585,7 @@ Do the phases in order. Commit at the end of each phase with a clear message.
 1. **Which books to preload** beyond "Practice sentences"? If the Qur'an is included, use the Tanzil Uthmani text (CC BY 3.0: attribution required, text must not be altered) and add its licence to `books.license`.
 2. Accounts and multi-user: confirmed and built (user, 2026-11-26); see decisions.md, "Accounts".
 3. Practice mode with answer keys (e.g. scoring against a reference analysis): later.
-4. Phones: the sentence card is fixed at 960px with horizontal scroll inside the card. A dedicated small-screen layout is not designed yet.
+4. Phones: decided (user, 2026-11-27): full labelling on phones, bottom sheets, a diagram that scrolls and follows the cursor. Plan and phases: `docs/mobile-plan.md`; decisions.md, "Phones and touch".
 5. I'rab sign variants (مقدرة, علامات فرعية): v1 uses visible signs plus a manual override. Confirm before building the full set.
 
 ---

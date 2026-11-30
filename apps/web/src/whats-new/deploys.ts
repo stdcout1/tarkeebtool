@@ -26,8 +26,35 @@ export interface Deploy {
 
 export const DEPLOYS: readonly Deploy[] = [
   {
-    id: '2026-11-29',
-    date: '2026-11-29',
+    id: '2026-11-30-2',
+    date: '2026-11-30',
+    title: 'Tarkeeb on your phone',
+    changes: [
+      {
+        kind: 'added',
+        text: 'Tarkeeb now works on a phone. Tap a word and its type, then its role, come up in a sheet from the bottom; after each choice the next word that needs work comes up by itself. The practice sentence takes about 30 taps.',
+      },
+      {
+        kind: 'added',
+        text: 'Split a word by tapping its first letter, then its last. Press and hold a word to start picking words to group, or hold it and drag it into a group.',
+      },
+      {
+        kind: 'added',
+        text: 'On a phone the tools sit in a bar along the bottom (along the side when the phone is turned), and Notes, the Inspector, Export and Settings are under ⋯. The diagram follows the word you are on, and a button in the card shows the whole sentence at once.',
+      },
+      {
+        kind: 'improved',
+        text: 'Contents, Notes and the Inspector open full height on a phone, and stay clear of the keyboard while you type. The vocab bank shows cards instead of a table.',
+      },
+      {
+        kind: 'improved',
+        text: 'On a touch screen, an iPad too, buttons are big enough for a finger, search boxes wait for a tap before the keyboard comes up, and How it works explains taps first.',
+      },
+    ],
+  },
+  {
+    id: '2026-11-30',
+    date: '2026-11-30',
     title: 'Search the grammar map',
     changes: [
       {

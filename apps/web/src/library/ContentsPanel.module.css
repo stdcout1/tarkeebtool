@@ -170,9 +170,14 @@
   cursor: pointer;
 }
 
-.row:hover,
 .row[data-current] {
   background: var(--fill-subtle);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--fill-subtle);
+  }
 }
 
 .chapter {
@@ -315,8 +320,10 @@
   cursor: pointer;
 }
 
-.square:hover {
-  background: var(--border-subtle);
+@media (hover: hover) {
+  .square:hover {
+    background: var(--border-subtle);
+  }
 }
 
 /* Started: a solid edge, half tinted from the bottom; Done: tinted all over. (The darker
@@ -398,9 +405,14 @@
   cursor: pointer;
 }
 
-.bookRow:hover,
 .bookRow[data-current] {
   background: var(--fill-subtle);
+}
+
+@media (hover: hover) {
+  .bookRow:hover {
+    background: var(--fill-subtle);
+  }
 }
 
 .coverSm {
@@ -441,4 +453,47 @@
 
 .footerLink {
   padding: 0 var(--space-sm);
+}
+
+/* ---- on a phone: a full-height sheet (docs/HANDOFF-mobile.md §2b.1, frame MobContents) ---- */
+/* The list fills the height instead of stopping at 440 px; the tabs, the book, the filter, the
+   list and the legend scroll as one, so a phone on its side still shows rows. */
+.sheetScroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet .body {
+  flex: 1 0 auto;
+}
+
+.sheet .list {
+  flex: 1 0 auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.sheet .legend {
+  padding-block: var(--space-sm) var(--space-md);
+}
+
+.sheetTabs {
+  display: flex;
+  flex: none;
+  padding: 0 var(--space-md) var(--space-md);
+}
+
+.sheetFooter {
+  justify-content: flex-end;
+}
+
+/* A finger: the filter's text at 16 px (iOS zooms in on a smaller field). */
+@media (pointer: coarse) {
+  .filter input {
+    font: var(--text-body);
+  }
 }

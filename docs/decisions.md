@@ -920,6 +920,176 @@ see `harf_rada` below).
 - **The registry build now rejects duplicate YAML keys**; two had silently dropped a note
   (`role/munada`) and a source (`cx/jumla_kana`).
 
+## Phones and touch (user, 2026-11-27)
+
+The plan and its phases: `docs/mobile-plan.md`. This lifts HANDOFF §1's "not in scope: a
+mobile-specific layout".
+
+- **Phones get full labelling**, not a read-only view: the flow is already tap, tap, tap.
+- **The diagram on a phone scrolls and follows the cursor**, with smaller tiles and an overview
+  toggle, rather than shrinking to fit: shrunk to a phone's width, harakat become unreadable.
+- **Menus are bottom sheets on phones** (compact width); anchored popovers stay from 640px up.
+- **On touch, a menu's search field shows but takes focus only when tapped**: focused on open, the
+  phone's keyboard would cover half the screen on every advance. "Menus are search first" still
+  holds with a keyboard.
+- **Following the cursor animates the scroll** (300 ms, standard): an instant jump between words
+  loses your place on a phone. An exception to the motion spec's "scrolling never animates" (§5g).
+- **Layout follows the width, touch behaviour follows the input**: `compact` (< 640px) and `short`
+  (< 500px tall, a phone on its side) change the layout; `pointer: coarse` changes behaviour, so an
+  iPad gets touch rules with the wide layout.
+- **Media queries are named in `ui/breakpoints.ts`** (`MEDIA`) and written out in each stylesheet;
+  a test rejects any `@media` feature not listed there. Not `@custom-media`: CSS can't read custom
+  properties in a media query, and `@custom-media` needs two PostCSS packages to reach every CSS
+  module, plus an `npmDepsHash` bump each time they update.
+- **Hover styles only under `(hover: hover)`**: on a phone a tap leaves `:hover` stuck on.
+- **No browser tap flash; no double-tap zoom on controls** (`touch-action: manipulation`; pinch
+  zoom stays): press feedback is our own `.m-press`, and a quick second tap on ‹ › shouldn't zoom.
+- **Text fields are at least 16px on touch**: iOS zooms in on a smaller one when it takes focus.
+  Desktop keeps the design's 14px search fields.
+- **`100dvh` for full-height layout**: `100vh` on a phone includes the browser's bars.
+- **`viewport-fit=cover` came with Phase 2's action bar**, which pads by
+  `env(safe-area-inset-bottom)`; the page pads by the side insets (a phone on its side).
+- **Phone e2e**: a `phone` project (Galaxy S8, 360px, Chromium) and an `iphone` project
+  (iPhone 14, WebKit) run `e2e/phone/` only; the desktop project skips that folder.
+- **Phases 2 and 3 run in parallel worktrees** branched from `mobile-ui`, not `master`.
+- **Phase 1 design, answered by the user (2026-11-27, `docs/HANDOFF-mobile.md` §2a, §8):** Make
+  part goes straight on to the type step, no Done (Split stays there for a third part): 31 taps for
+  the practice sentence, as many as the mouse's clicks. Every menu is a bottom sheet that covers the
+  action bar (room for the diagram beats Undo in reach). Press and hold lifts a word: let go to
+  start picking, drag to move it into a group (settles the plan's 4f/4g clash). Notes and Inspector
+  stay behind ⋯ (no room at 360 px). On its side, a rail and a side sheet. The overview is built
+  last and dropped if it doesn't earn its place.
+- **Phase 2, the phone chrome (2026-11-27; the first three answered by the user):**
+  - The app bar, action bar, ⋯ and chip show when the screen is **compact, or short with touch**
+    (`usePhone()`; `useRail()` for the rail). A short desktop window with a mouse keeps the
+    toolbar, so "640 px and up with a mouse looks as today" holds.
+  - The picking chip says **PICKING (n)**, not VISUAL (n): on a phone no one pressed `v`. The
+    desktop pill still says VISUAL.
+  - In **relate, fill and hints** the chip shows the mode's text and Cancel only (Cancel leaves the
+    mode as Esc does): a phone has no Esc.
+  - **A tool waiting for its tap is put down by a second tap** on it in the action bar (nothing
+    picked): the action bar has no Select.
+  - **`--dur-brisk: 150ms`** joins the motion tokens (and `DUR.brisk`) for the action bar sliding
+    away (mobile §5 row 49); phase 4's sheets leave with it too.
+  - Until phase 4's sheet, **⋯ is a popover across the width under the bar**; Reading, Export and
+    Settings open as a page of it, with Back. A row that is on (Notes, Inspector, Relations) ends
+    with a check.
+  - **On touch, the vocab bank's and My terms' searches wait for a tap** (as the menus' do): focused
+    on load, the keyboard would cover the page.
+  - **At phone width the vocab bank opens no entry by itself**; Edit opens one under its card.
+  - Text buttons ("Edit"), form segments and My terms' construction chips are **44 px on touch**.
+- **Phase 3, the diagram at phone width (2026-11-27):**
+  - The drawing is at least as wide as its scroller, not 960 px (`scene` `minWidth`): a short
+    sentence centres in what shows instead of off screen. The SVG export keeps 960
+    (`exportMinWidth`), so exports don't change.
+  - Following (centred, 300 ms) and the faded edges apply on compact **and on touch** (an iPad):
+    neither has a scrollbar to show there is more. A mouse at 640 px and up keeps today's "just
+    into view, at once" (HANDOFF-mobile: nothing changes there).
+  - A relayout (a wider role chip, a split, an undo) keeps the cursor's word still: the scroll
+    glides with the words (300 ms, in step with `.m-move`), at every width. It replaces the old
+    jump to the far right, which hid the first word; a second exception to §5g, since without it
+    the words visibly jump.
+  - The compact geometry is used on a phone on its side too (short with touch, `usePhone()` as the
+    phone chrome; a short window with a mouse keeps today's tiles), as frame M draws it: 80 px
+    tiles leave too little of a 390 px tall screen. Compact draws no row captions (Words, Class,
+    Role, Groups): its 16 px side margin has no room, and the frames show none.
+  - Bracket labels slide into the part of their bracket that shows (3d), at every width, 32 px
+    clear of a side that can scroll; the drop line to a slid label moves with it.
+  - The overview's button is at the card header's end, as frame A draws it (in the diagram's
+    corner it covered the first word's tile); on its side, at the end of the one-row header.
+  - The overview stays, and a tap anywhere in it goes back to the nearest word: a 12-word
+    sentence's words are about 8 px wide there, too small to hit, so it works as a map instead.
+- **Phase 4, labelling by touch (2026-11-28):**
+  - **The label flow's menus share one sheet**: the editor keeps it up while a menu is open or the
+    advance is coming, and each menu renders its content into it (`ui/Sheet` `SheetSlot` /
+    `SheetContent`), so a tap on another word or the advance swaps the content and the sheet never
+    slides between parts. A content that is swapped out fades over the new one; during the
+    advance's pause it stays, faded, holding the height (the height never animates).
+  - **A phone's sheet closes by ×, a drag, Back or Esc, not by a tap outside** (the handoff lists
+    those four): the diagram stays tappable, and a tap elsewhere shouldn't throw a half-made choice
+    away.
+  - **On touch an outside tap counts on its click, never on pointerdown** (popovers on an iPad, the
+    diagram's background): a swipe that scrolls must not close a menu or drop the cursor.
+  - **Back is one history entry for "a sheet is up"**, carrying the router's own state, settled once
+    per tick: closing by × takes the entry back, so Back afterwards leaves the page as before.
+  - **The split marks the last letter on a phone too**, as on the desktop: Make part at once cuts the
+    usual suffix, so the practice sentence takes **30 taps**, not the design's 31.
+  - **The role step in the sheet keeps the registry's groups** (fits here, then families) rather than
+    the frame's one "Roles for اسم" list: the menu is the desktop's, and every label comes from the
+    registry. Its captions stay the popover's ("Type of", "Role · اسم").
+  - **A menu's sheet stops 160 px under the app bar** (`--sheet-word-room`), its body scrolling
+    past that; the handoff's 780 px is for ⋯. With every role the registry has, the role step
+    filled the screen and hid the word it was about, against §4h (the node stays above the sheet)
+    and frame D.
+  - **On phones and touch, a scroller that changes width re-centres the cursor** (a side sheet
+    docking beside the rail narrowed it and left the word out of view).
+  - **After a group's role the sheet stays up only when a group's menu comes next**; a hole (fill
+    opens no menu) or the sentence's label closes it at once.
+  - **Key chips hide themselves on touch** (`ui/Kbd`); How it works and the `?` sheet keep theirs
+    (`keep`) until phase 5 puts taps first there. The search's highlight shows on touch only while
+    the field has focus (the phone keyboard's Enter picks it).
+  - **The hint line on touch covers states the handoff's table doesn't** in the same voice: a
+    waiting tool, relate, fill, and the relation, preset and implied-word menus.
+  - **Reduced motion: a sheet's exit is instant**, not a fade (the labelling handoff §5f: exits are
+    instant); its entrance fades over 100 ms without sliding.
+  - **Turning the overview on closes an open sheet**, as the prototype does: it shows the sentence's
+    shape, not one word's menu.
+- **Phase 5, cards and pages (2026-11-28):**
+  - **How it works and the `?` key list are full-height sheets on a phone too** (`ui/Modal` renders
+    a sheet there), like Contents, the inspector and notes: as a `<dialog>`, the phone's Back left
+    the page instead of closing it, and a drag down closed nothing.
+  - **On touch both put taps first**: How it works words its steps in taps and lists what a finger
+    does (`keymap.ts` `TAPS`, one table, phone-only rows marked) before the colours; the keys come
+    last under "With a keyboard", the only place key chips keep showing on touch. With a mouse
+    nothing changed.
+  - **The inspector's and notes' header is the sheet's**: "Inspector · Part" (or Group, Implicit
+    word) over the word, and "Notes" over the word and its class chip. The frame's role chip is
+    left out of the inspector's head: the role is the body's "In its parent" row, editable there.
+  - **Inside them the cards' key rule holds**, Ctrl/⌘ undo and redo reaching through as on the
+    desktop; every other editor key still waits behind the modal.
+  - **A modal sheet playing its exit no longer blocks keys** (`modalUp` skips inert): `i` pressed
+    just after closing the inspector was lost; a sheet coming back up mid-exit takes focus again.
+  - **On touch, Contents' filter waits for a tap**, as the vocab bank's and My terms' searches do:
+    the current sentence's square has focus. On a phone the tabs scroll with the list, so a phone
+    on its side still shows rows under the header and the footer.
+  - **The I'rab | Tarkib tabs keep the app's pill tabs** (the frame draws underlined ones) with
+    their Arabic names; the "Generated text" heading is hidden visually on a phone, so both fit in
+    one 44 px row at 360 px.
+  - **The editor has a toast on a phone, for ⋯'s messages** ("Copied the text.", "Export failed:
+    …"): they were only read out, while the desktop's Export menu says "Copied" beside it. It sits
+    8 px above the action bar (or the chip), under the app bar over any sheet, above the keyboard.
+  - **The keyboard counts only while a field has focus** and the visual viewport is at least 80 px
+    shorter than the layout viewport and not pinch-zoomed: the browser's own bars moving, or a
+    zoom, must not move the sheets.
+  - **The inspector's qualifier chips and link buttons are 44 px on touch**, on the iPad's card too.
+- **Phase 6, check and ship (2026-11-29; the user: "do as much yourself, find ways to test as
+  much as possible"):**
+  - **Checked by machine, not by hand**: the accessibility tree (Playwright's in both engines,
+    Chromium's own through CDP), real touch input (CDP `Input.dispatchTouchEvent`: native scrolling,
+    touch-action and pointercancel, which dispatched pointer events skip), the CPU slowed 4× (Event
+    Timing INP, Long Animation Frames), eight more device sizes in both engines, and an axe-core
+    audit run once (not a dependency). VoiceOver and TalkBack themselves, iOS's keyboard and a real
+    vibration stay for a person with the phone.
+  - **A modal sheet hides the app behind it from screen readers** (`aria-hidden` on `#root`,
+    counted across stacked sheets), as a modal `<dialog>` does: aria-modal alone leaves the page to
+    TalkBack's swipes. Not `inert`: focus goes back to the opener in `#root` as the sheet closes,
+    and an inert root refused it. The toast is portalled to the body, so it is still read over a
+    sheet.
+  - **On touch the diagram's fold toggles are 24 × 24** (WCAG 2.2's minimum; 20 before), about the
+    same centre: 4 px from the group's label, a 44 px box would take the label's taps. The grammar
+    map's React Flow attribution is a 24 px target on touch.
+  - **On touch the diagram's accessible name speaks taps** ("Tap a word to label it; press and
+    hold…"), not the keys.
+  - **320 px works** (an iPhone SE 1st gen, a phone with display zoom), below the plan's 360: the
+    Library's Continue columns may shrink below `--min-col-wide`, and the action bar's gaps give
+    way first so its seven buttons stay 44 wide. No new breakpoint.
+  - **The iPad's type switch and readings picker are 44 px on touch** (they were 36 and 28;
+    §2b.3), and so is the vocab bank's "Seen in" link (17).
+  - **axe's findings in the phone work, fixed**: names that hold their visible text (a space
+    between the title's and the type buttons' spans), How it works' scroller a named Tab stop, the
+    action bar and chip in a "Tools" landmark. Left: the grammar map's node subtitles at 6.58:1
+    (the project asks 7:1) and its nodes' names, from `master`'s grammar map.
+
 ## Generated text: iʿrāb and narrative wording (user, 2026-11-27)
 
 How it was researched and what the books write: `docs/irab-wording-research.md`.

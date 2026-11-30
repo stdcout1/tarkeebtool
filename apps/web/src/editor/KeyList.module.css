@@ -45,3 +45,31 @@
 .when {
   color: var(--text-muted);
 }
+
+/* What a finger does (touch, before the keys): the gesture, then what it does. */
+.taps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.tap {
+  font: var(--text-small);
+}
+
+.tap dt {
+  font-weight: 600;
+}
+
+.tap dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* A phone: one column of keys. */
+@media (width < 640px), (height < 500px) and (pointer: coarse) {
+  .keys {
+    grid-template-columns: 1fr;
+  }
+}

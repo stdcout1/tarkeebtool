@@ -94,7 +94,8 @@ test.describe('on ex01', () => {
   });
 
   test('in a wide diagram, only the nodes on screen get a hint', async ({ page: p }) => {
-    await p.setViewportSize({ width: 560, height: 1000 });
+    // The narrowest wide layout: under 640 px the phone's compact diagram fits ex01 whole.
+    await p.setViewportSize({ width: 640, height: 1000 });
     await tile(p, 'قَرَأَ').focus();
     await p.keyboard.press('f');
     const hinted = host(p).locator('[data-hint]');

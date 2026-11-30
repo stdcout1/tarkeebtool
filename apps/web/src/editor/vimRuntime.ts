@@ -55,12 +55,16 @@ export const navGraph = () => graph;
 const nodeEl = (key: string) =>
   document.querySelector<HTMLElement>(`[data-nav="${CSS.escape(key)}"]`);
 
-/** The cursor is DOM focus: put focus on the node (it scrolls into view if it must). */
+/** The cursor is DOM focus: put focus on the node. The page brings it into view vertically; the
+ * diagram scrolls itself sideways (it follows the cursor, render/useDiagramScroll.ts). */
 export function focusNode(key: string | null | undefined): boolean {
   const el = key ? nodeEl(key) : null;
   if (!el) return false;
   el.focus({ preventScroll: true });
+  const scroller = el.closest('[data-diagram-scroller]');
+  const left = scroller?.scrollLeft ?? 0;
   el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  if (scroller) scroller.scrollLeft = left;
   return true;
 }
 
@@ -138,6 +142,41 @@ function closeMenus() {
   if (f.popover?.phase === 'enter') dispatch({ type: 'CLOSE' });
 }
 
+/**
+ * A phone's sheet was dragged down or the phone's Back pressed: the menu closes as Esc closes it,
+ * and an advance waiting to open the next one stops (the learner put the sheet away).
+ */
+export function dismissMenus() {
+  cancelGroupAdvance();
+  if (useFlow.getState().advancing) dispatch({ type: 'CANCEL_ADVANCE' });
+  const relating = useUi.getState().popover?.kind === 'relation';
+  closeMenus();
+  if (relating) useUi.getState().endTool();
+  focusHome();
+}
+
+/**
+ * Press and hold on a word, then let go (mobile §4e, §4f): picking starts with it, or it joins
+ * the picks when picking is on already. Taps then add or remove words (the Group tool waiting).
+ */
+export function holdToPick(key: string) {
+  const ui = useUi.getState();
+  if (!isNodeKey(key) || !currentView()?.doc.nodes[key]) return;
+  cancelGroupAdvance();
+  if (ui.mode === 'visual') {
+    if (!ui.picked.includes(key)) addToSelection(key);
+    return;
+  }
+  if (ui.tool !== 'group') {
+    ui.setTool('group');
+    dispatch({ type: 'TOOL', tool: 'group' });
+  }
+  const s = useUi.getState();
+  if (!s.picked.includes(key)) s.togglePick(key);
+  s.select(key);
+  focusNode(key);
+}
+
 /** A one-shot tool has done its job: back to Select. */
 function springBack() {
   const ui = useUi.getState();
@@ -151,6 +190,20 @@ function leaveVisual() {
   useUi.setState({ mode: 'normal', visual: NO_VISUAL, picked: [] });
 }
 
+/**
+ * Cancel on the phone's mode chip: leaves hints, fill, relate or picking as Esc would, and a
+ * waiting tool with them; the cursor stays where it is.
+ */
+export function cancelMode() {
+  const ui = useUi.getState();
+  const mode = displayMode(ui);
+  if (mode === 'hints') ui.setVim({ mode: ui.hintReturn, hints: null, hintTyped: '' });
+  else if (mode === 'fill') ui.setFilling(null);
+  else if (mode === 'relate') ui.setPending(null);
+  else if (mode === 'visual') leaveVisual();
+  springBack();
+}
+
 // ---------------------------------------------------------------- the groups' auto-advance
 
 let groupTimer: number | undefined;
@@ -158,6 +211,7 @@ export const groupAdvancing = () => groupTimer !== undefined;
 export function cancelGroupAdvance() {
   window.clearTimeout(groupTimer);
   groupTimer = undefined;
+  if (useFlow.getState().groupNext) useFlow.setState({ groupNext: null });
 }
 
 /** Opens what a node needs: a part's label popover, a group's construction or role, a hole's fill. */
@@ -200,9 +254,15 @@ export function groupLabelled(id: Id) {
     });
   }
   cancelGroupAdvance();
+  // What opens next is known now (a role changes no node's place): a phone's sheet stays up for a
+  // group's menu, and goes down at once for a hole (fill opens no menu) or the sentence.
+  const now = currentView();
+  const coming = graph && now ? nextTodo(graph, now, id, 1, 'inner') : null;
+  if (coming && !isHole(coming)) useFlow.setState({ groupNext: coming });
   const ms = prefersReducedMotion() ? 0 : DUR.fast + ADVANCE_PAUSE;
   groupTimer = window.setTimeout(() => {
     groupTimer = undefined;
+    useFlow.setState({ groupNext: null });
     const v = currentView();
     if (!graph || !v) return;
     const next = nextTodo(graph, v, id, 1, 'inner');
@@ -709,13 +769,18 @@ function startVisual() {
 /** A modal is up (the Info modal, the key sheet): no single-key shortcut may fire behind it. */
 const modalOpen = modalUp;
 
+/** Inside a card that a phone shows as a modal sheet (the inspector, notes; mobile §2b.1): the
+ * card's own rule holds there, as on the desktop (only Ctrl/⌘ undo and redo reach through). */
+const inCardSheet = (t: EventTarget | null) =>
+  t instanceof Element && !!t.closest('[data-sheet] [data-own-keys]');
+
 /** Enter and Space belong to a focused button or link elsewhere; in the diagram they are ours. */
 const ownsEnter = (t: EventTarget | null) =>
   !(t instanceof Element) || t === document.body || !!t.closest('[data-testid="diagram-host"]');
 
 /** The editor's one key handler (registered on window by EditorView). */
 export function onEditorKey(e: KeyboardEvent, ctx: KeyContext) {
-  if (e.defaultPrevented || modalOpen()) return;
+  if (e.defaultPrevented || (modalOpen() && !inCardSheet(e.target))) return;
   const ui = useUi.getState();
   if (ui.mode === 'hints') {
     onHintKey(e);

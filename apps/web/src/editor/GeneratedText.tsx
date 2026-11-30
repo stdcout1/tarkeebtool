@@ -42,6 +42,7 @@ export function GeneratedText({
         <h2 className={styles.title}>Generated text</h2>
         <Tabs
           label="Generated text"
+          className={styles.tabs}
           value={tab}
           onChange={(id) => onTab(id as 'irab' | 'tarkib')}
           items={[

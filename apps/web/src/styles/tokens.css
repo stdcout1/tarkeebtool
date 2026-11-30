@@ -162,6 +162,41 @@
   /* What's new (2026-11-27; see docs/decisions.md) */
   --measure-prose: 720px; /* a column of running English text */
 
+  /* Phones (docs/HANDOFF-mobile.md §3a, §3d; 2026-11-27) */
+  --size-app-bar: 56px;
+  --size-app-bar-short: 48px; /* on its side */
+  --size-action-bar: 72px; /* the bottom bar's height, and the rail's width on its side */
+  --size-action: 56px; /* one action bar button */
+  --size-action-rail: 46px; /* one rail button */
+  --radius-action: 10px;
+  --size-mode-chip: 56px; /* the picking chip above the action bar */
+  --size-menu-row: 56px; /* a row of the ⋯ menu */
+  --width-progress-sm: 88px; /* the card header's status bar */
+  --ring-gap: 3px; /* Next, complete: a gap in the bar's colour, then the ink ring */
+  /* The bottom sheet (docs/HANDOFF-mobile.md §4a–4g; phase 4) */
+  --size-sheet-max: 780px; /* a phone's height minus the bar; its height is its content's */
+  --sheet-word-room: 160px; /* a menu's sheet leaves this under the bar for the word it is about */
+  --sheet-top: 12px; /* a full-height sheet (Contents, Inspector, Notes, Info; phase 5) from the top */
+  --width-sheet-side: 360px; /* on its side: docked beside the rail */
+  --size-sheet-grip: 24px; /* the drag zone the handle sits in */
+  --size-grip-w: 36px;
+  --size-grip-h: 4px;
+  --shadow-sheet: 0 -8px 24px rgba(42, 26, 11, 0.18), 0 -1px 2px rgba(42, 26, 11, 0.08);
+  --shadow-sheet-side: -8px 0 24px rgba(42, 26, 11, 0.18), -1px 0 2px rgba(42, 26, 11, 0.08);
+  --sheet-scrim: rgba(42, 26, 11, 0.32); /* behind a modal sheet (⋯) */
+  --size-type-option-compact: 80px; /* the type step's buttons in the sheet */
+  --size-split-key-w: 64px; /* one letter key in the split sheet */
+  --size-split-key-h: 72px;
+  --lift-scale: 1.04; /* a word lifted by press and hold (mobile §5 row 48) */
+
+  /* The diagram at phone width (docs/HANDOFF-mobile.md §3c; core GEOMETRY.compact) */
+  --size-tile-compact: 64px;
+  --radius-tile-compact: 14px;
+  --size-chip-compact: 28px;
+  --ar-sentence-compact: 400 32px / 44px var(--font-ar);
+  --ar-chip-compact: 700 18px / 24px var(--font-ar);
+  --ar-irab-compact: 400 20px / 32px var(--font-ar); /* the generated text's lines on a phone */
+
   /* Grammar map (2026-11-27; see docs/decisions.md). Node and edge geometry (font sizes, paddings,
      dashes) comes from core grammar-graph, like the diagram's; these are the canvas's own. */
   --radius-pill: 999px;

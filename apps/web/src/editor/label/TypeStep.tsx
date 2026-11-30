@@ -1,5 +1,6 @@
 import type { Part, View, WordType } from '@tarkeeb/core';
 import { useLayoutEffect, useRef } from 'react';
+import { usePhone } from '../../ui/breakpoints.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Kbd } from '../../ui/Kbd.tsx';
 import { staggerIndex } from '../../ui/motion.ts';
@@ -18,8 +19,11 @@ const typeOfKey = (code: string) =>
 
 const graphemes = new Intl.Segmenter('ar', { granularity: 'grapheme' });
 
-/** Type step (§4c): اسم / فعل / حرف, keys 1 2 3, S to split first. */
+/** Type step (§4c): اسم / فعل / حرف, keys 1 2 3, S to split first. In a phone's sheet (mobile
+ * §4b, frame B): three 80 px buttons, and "Split the word into parts" under them while the part
+ * has two or more letters (§4d: a third part costs one more tap). Key chips never show on touch. */
 export function TypeStep({ view, part, active }: { view: View; part: Part; active: boolean }) {
+  const phone = usePhone();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const segs = Object.values(view.doc.segments).filter((s) => s.wordIndex === part.wordIndex);
   const word =
@@ -30,6 +34,7 @@ export function TypeStep({ view, part, active }: { view: View; part: Part; activ
         )
       : '';
   const canSplit = [...graphemes.segment(word)].length >= 2;
+  const partSplits = part.node.kind === 'leaf' && [...graphemes.segment(part.text)].length >= 2;
 
   // Focus moves to the first option when the step opens, and when it glides to another part.
   const focusOn = active ? part.id : null;
@@ -42,7 +47,7 @@ export function TypeStep({ view, part, active }: { view: View; part: Part; activ
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: the step's keys (1 2 3, arrows, S) work wherever focus is inside it.
     <div
-      className={styles.typeStep}
+      className={`${styles.typeStep} ${phone ? styles.typeStepSheet : ''}`}
       onKeyDown={(e) => {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         const t = typeOfKey(e.code);
@@ -83,28 +88,42 @@ export function TypeStep({ view, part, active }: { view: View; part: Part; activ
             <Kbd className={styles.typeKey}>{t.key}</Kbd>
             <span lang="ar" className={styles.typeAr}>
               {t.ar}
-            </span>
+            </span>{' '}
             <span className={styles.typeEn}>{t.en}</span>
           </button>
         ))}
       </div>
-      <div className={styles.footer}>
-        <button
-          type="button"
-          className={`${styles.textButton} m-state m-press`}
-          disabled={!canSplit}
-          aria-keyshortcuts="S"
-          onClick={() => dispatch({ type: 'SPLIT' })}
-        >
-          <Icon name="split" size={16} />
-          Split into parts
-          <Kbd>S</Kbd>
-        </button>
-        <span className={styles.later}>
-          <Kbd>Esc</Kbd>
-          later
-        </span>
-      </div>
+      {phone ? (
+        canSplit &&
+        partSplits && (
+          <button
+            type="button"
+            className={`${styles.splitButton} m-state m-press`}
+            onClick={() => dispatch({ type: 'SPLIT' })}
+          >
+            <Icon name="split" size={18} />
+            Split the word into parts
+          </button>
+        )
+      ) : (
+        <div className={styles.footer}>
+          <button
+            type="button"
+            className={`${styles.textButton} m-state m-press`}
+            disabled={!canSplit}
+            aria-keyshortcuts="S"
+            onClick={() => dispatch({ type: 'SPLIT' })}
+          >
+            <Icon name="split" size={16} />
+            Split into parts
+            <Kbd>S</Kbd>
+          </button>
+          <span className={styles.later}>
+            <Kbd>Esc</Kbd>
+            later
+          </span>
+        </div>
+      )}
     </div>
   );
 }

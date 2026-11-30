@@ -40,6 +40,7 @@ import { useSettings } from '../app/settings.ts';
 import { Button } from '../ui/Button.tsx';
 import { giveBack, panelEscape, useOpener } from '../ui/focus.ts';
 import { Icon } from '../ui/Icon.tsx';
+import { Sheet, SheetHead, SheetScroll, sheetPanel } from '../ui/Sheet.tsx';
 import { Switch } from '../ui/Switch.tsx';
 import styles from './Inspector.module.css';
 import { dispatch } from './label/runtime.ts';
@@ -74,12 +75,21 @@ function flatValues(values: Value[] | undefined, depth = 0): { v: Value; depth: 
   return (values ?? []).flatMap((v) => [{ v, depth }, ...flatValues(v.children, depth + 1)]);
 }
 
+/** On a phone the inspector is a full-height modal sheet (docs/HANDOFF-mobile.md §2b.1). */
+export interface CardSheet {
+  /** Presence: up, or playing its exit. */
+  state: 'enter' | 'exit';
+  /** On its side: docked beside the rail. */
+  side: boolean;
+}
+
 /**
  * The inspector (spec §13.3, left rail; here a card under the sentence like Notes): everything
  * about the selected part or group that the diagram has no room for. Every list comes from the
- * registry; every change is a spec op.
+ * registry; every change is a spec op. On a phone (`sheet`) it is a full-height modal sheet in one
+ * column instead (mobile §2b.1, frame MobInspector).
  */
-export function Inspector({ view, id }: { view: View; id: Id }) {
+export function Inspector({ view, id, sheet }: { view: View; id: Id; sheet?: CardSheet }) {
   const node = view.doc.nodes[id];
   // Esc or × closes it and focus goes back to what opened it (the toolbar button, or the cursor
   // for `i`). With focus inside, the editor's single keys don't fire (data-own-keys).
@@ -91,6 +101,55 @@ export function Inspector({ view, id }: { view: View; id: Id }) {
   };
   if (!node || node.kind === 'choice') return null;
   const text = surfaceText(view, node);
+  const kind =
+    node.kind === 'composition' ? 'Group' : node.kind === 'implicit' ? 'Implicit word' : 'Part';
+  const fields = (
+    <div className={styles.grid}>
+      {node.kind === 'composition' ? (
+        <GroupFields view={view} node={node} />
+      ) : (
+        <PartFields view={view} node={node} />
+      )}
+      {node.kind === 'composition' && node.construction && <SlotFields view={view} id={id} />}
+      <EdgeFields view={view} id={id} />
+      <MoveField view={view} id={id} />
+      <NoteFields key={id} id={id} />
+      <RelationFields view={view} id={id} />
+      <AlternativeFields view={view} id={id} />
+      <AdvisoryFields view={view} id={id} />
+    </div>
+  );
+  if (sheet) {
+    // Esc in a field leaves it, then closes (panelEscape, before the sheet's own Esc); ×, a drag
+    // down, Back and the scrim close it too. Focus goes back to the opener either way.
+    return (
+      <Sheet
+        modal
+        full
+        side={sheet.side}
+        state={sheet.state}
+        label={`Inspector for ${text}`}
+        onDismiss={close}
+      >
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: Esc in a field leaves it, then closes the card (panelEscape); the sheet around it is the dialog. */}
+        <section
+          ref={root}
+          className={`${sheetPanel} ${styles.sheet}`}
+          tabIndex={-1}
+          data-own-keys=""
+          onKeyDown={(e) => panelEscape(e, root.current, close)}
+        >
+          <SheetHead
+            kicker={`Inspector · ${kind}`}
+            title={text}
+            closeLabel="Close the inspector"
+            onClose={close}
+          />
+          <SheetScroll>{fields}</SheetScroll>
+        </section>
+      </Sheet>
+    );
+  }
   return (
     <section
       ref={root}
@@ -102,13 +161,7 @@ export function Inspector({ view, id }: { view: View; id: Id }) {
     >
       <div className={styles.header}>
         <div className={styles.titleBlock}>
-          <span className={styles.caption}>
-            {node.kind === 'composition'
-              ? 'Group'
-              : node.kind === 'implicit'
-                ? 'Implicit word'
-                : 'Part'}
-          </span>
+          <span className={styles.caption}>{kind}</span>
           <h2 lang="ar" className={styles.title}>
             {text}
           </h2>
@@ -121,20 +174,7 @@ export function Inspector({ view, id }: { view: View; id: Id }) {
           onClick={close}
         />
       </div>
-      <div className={styles.grid}>
-        {node.kind === 'composition' ? (
-          <GroupFields view={view} node={node} />
-        ) : (
-          <PartFields view={view} node={node} />
-        )}
-        {node.kind === 'composition' && node.construction && <SlotFields view={view} id={id} />}
-        <EdgeFields view={view} id={id} />
-        <MoveField view={view} id={id} />
-        <NoteFields key={id} id={id} />
-        <RelationFields view={view} id={id} />
-        <AlternativeFields view={view} id={id} />
-        <AdvisoryFields view={view} id={id} />
-      </div>
+      {fields}
     </section>
   );
 }

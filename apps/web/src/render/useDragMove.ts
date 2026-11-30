@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { HOLD, HOLD_SLOP } from '../ui/motion.ts';
 
 /** Pixels the pointer must travel before a press becomes a drag (a shorter one is a click). */
 const THRESHOLD = 4;
@@ -42,23 +43,47 @@ function groupAt(S: Scene, x: number, y: number): Bracket | undefined {
     .sort((a, b) => a.level - b.level || a.x2 - a.x1 - (b.x2 - b.x1))[0];
 }
 
+/** After a lift, the click a finger's release may still produce is swallowed this long (ms). */
+const SWALLOW_AFTER_LIFT = HOLD - 100;
+
 /**
  * Drag a part or a group onto another group to move it there (spec op `reparent`): press on a tile
  * or a group label and move past a few pixels. The drop index comes from where the pointer is
  * among the target's children (reading order runs right to left). A drag swallows the click that
  * would follow it; Escape cancels.
+ *
+ * A finger presses and holds first (docs/HANDOFF-mobile.md §4f): after 500 ms without moving more
+ * than 8 px the word lifts (`lifted`, a short vibration); let go and `onHold` starts picking with
+ * it; move and it drags as above. A finger that moves before the hold scrolls the diagram.
  */
 export function useDragMove(
   S: Scene | null,
   view: View,
   host: RefObject<HTMLDivElement | null>,
   onMove: ((nodeId: Id, groupId: Id, index: number) => void) | undefined,
+  onHold?: (nodeId: Id) => void,
 ) {
   const [drag, setDrag] = useState<DragState | null>(null);
-  const press = useRef<{ id: Id; text: string; x: number; y: number; pointer: number } | null>(
-    null,
-  );
+  const [lifted, setLifted] = useState<Id | null>(null);
+  const press = useRef<{
+    id: Id;
+    text: string;
+    x: number;
+    y: number;
+    pointer: number;
+    /** A finger: it must hold before it drags. */
+    finger: boolean;
+    lifted: boolean;
+  } | null>(null);
+  const holdTimer = useRef(0);
   const swallow = useRef(false);
+  /** The word a hold just lifted, and until when its own click (if the browser sends one after
+   * the long press) is swallowed. A tap on another word goes through at once. */
+  const swallowLift = useRef<{ id: Id; until: number } | null>(null);
+  const liftedNow = useRef(false);
+  liftedNow.current = lifted !== null;
+  // The host is drawn once the first layout is in.
+  const ready = S !== null;
 
   const local = (e: { clientX: number; clientY: number }) => {
     const r = host.current?.getBoundingClientRect();
@@ -91,32 +116,82 @@ export function useDragMove(
     return { groupId: b.nodeId, index, x: (b.x1 + b.x2) / 2 };
   };
 
+  const unlift = () => {
+    window.clearTimeout(holdTimer.current);
+    setLifted(null);
+  };
   const cancel = () => {
     press.current = null;
+    unlift();
     setDrag(null);
   };
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!onMove || e.button !== 0) return;
+    const finger = e.pointerType === 'touch';
+    if (e.button !== 0 || (!onMove && !(finger && onHold))) return;
     const el = (e.target as Element).closest<HTMLElement>('[data-part-id],[data-group-label]');
     const id = el?.dataset.partId ?? el?.dataset.groupLabel;
     if (!el || !id) return;
     const p = local(e);
-    press.current = { id, text: el.textContent?.trim() ?? '', ...p, pointer: e.pointerId };
+    press.current = {
+      id,
+      text: el.textContent?.trim() ?? '',
+      ...p,
+      pointer: e.pointerId,
+      finger,
+      lifted: false,
+    };
+    if (!finger) return;
+    window.clearTimeout(holdTimer.current);
+    holdTimer.current = window.setTimeout(() => {
+      const pr = press.current;
+      if (!pr || pr.id !== id) return;
+      pr.lifted = true;
+      setLifted(id);
+      try {
+        navigator.vibrate?.(10);
+      } catch {
+        // Some browsers refuse without a user gesture they accept: the lift still shows.
+      }
+    }, HOLD);
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const pr = press.current;
     if (!pr || e.pointerId !== pr.pointer) return;
     const p = local(e);
-    if (!drag && Math.hypot(p.x - pr.x, p.y - pr.y) < THRESHOLD) return;
-    if (!drag) host.current?.setPointerCapture(e.pointerId);
+    const far = Math.hypot(p.x - pr.x, p.y - pr.y);
+    if (pr.finger && !pr.lifted) {
+      // Moved before the hold: it's a scroll, the browser's.
+      if (far > HOLD_SLOP) {
+        press.current = null;
+        window.clearTimeout(holdTimer.current);
+      }
+      return;
+    }
+    if (!onMove) return;
+    if (!drag && far < THRESHOLD) return;
+    if (!drag) {
+      host.current?.setPointerCapture(e.pointerId);
+      // The lifted word now travels as the drag's ghost.
+      if (pr.lifted) setLifted(null);
+    }
     setDrag({ nodeId: pr.id, text: pr.text, ...p, target: targetAt(pr.id, p.x, p.y) });
   };
 
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     const pr = press.current;
     press.current = null;
+    window.clearTimeout(holdTimer.current);
+    if (pr?.lifted) {
+      setLifted(null);
+      // The release of a hold is not a tap: its click (if the browser sends one) is swallowed.
+      swallowLift.current = { id: pr.id, until: e.timeStamp + SWALLOW_AFTER_LIFT };
+      if (!drag) {
+        onHold?.(pr.id);
+        return;
+      }
+    }
     if (!pr || !drag) return;
     swallow.current = true;
     // If no click follows (the pointer ended elsewhere), don't eat the next real one.
@@ -131,11 +206,32 @@ export function useDragMove(
 
   /** Swallow the click a drag ends with, so it doesn't also select or open a popover. */
   const onClickCapture = (e: ReactMouseEvent) => {
-    if (!swallow.current) return;
+    const lift = swallowLift.current;
+    const on = (e.target as Element).closest<HTMLElement>('[data-part-id],[data-group-label]');
+    const liftClick =
+      !!lift &&
+      e.timeStamp <= lift.until &&
+      (on?.dataset.partId ?? on?.dataset.groupLabel) === lift.id;
+    if (!swallow.current && !liftClick) return;
     swallow.current = false;
+    swallowLift.current = null;
     e.stopPropagation();
     e.preventDefault();
   };
+
+  // Once a word is lifted the finger drags it: the page must not scroll under it any more. Only a
+  // non-passive touchmove can say so (touch-action is fixed when the finger lands).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `ready` re-runs it once the host is drawn (the ref has no render of its own).
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const hold = (e: TouchEvent) => {
+      if (liftedNow.current || press.current?.lifted) e.preventDefault();
+    };
+    el.addEventListener('touchmove', hold, { passive: false });
+    return () => el.removeEventListener('touchmove', hold);
+  }, [host, ready]);
+  useEffect(() => () => window.clearTimeout(holdTimer.current), []);
 
   // Escape cancels a drag, before the editor's own Escape handling sees it.
   const dragging = drag !== null;
@@ -145,6 +241,8 @@ export function useDragMove(
       if (e.key !== 'Escape') return;
       e.stopImmediatePropagation();
       press.current = null;
+      window.clearTimeout(holdTimer.current);
+      setLifted(null);
       setDrag(null);
     };
     window.addEventListener('keydown', onKey, true);
@@ -153,6 +251,7 @@ export function useDragMove(
 
   return {
     drag,
+    lifted,
     handlers: {
       onPointerDown,
       onPointerMove,

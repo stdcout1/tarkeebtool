@@ -9,6 +9,8 @@ import {
   type Mode,
   matchKey,
   SECTIONS,
+  type TapHintState,
+  tapHint,
   whichKeys,
 } from './keymap.ts';
 
@@ -158,5 +160,64 @@ describe('keymap', () => {
     expect(labels('normal', 'group')).toContain('Enter construction');
     expect(labels('normal', 'sentence')[0]).toBe('Enter label the sentence');
     expect(labels('fill', 'part')).toContain('Enter fill the slot');
+  });
+});
+
+describe('tapHint (the hint line on touch, mobile §4i)', () => {
+  const base: TapHintState = {
+    menu: null,
+    canSplit: false,
+    mode: 'normal',
+    picking: false,
+    picks: 0,
+    tool: 'select',
+    overview: false,
+    complete: false,
+    nothingLabelled: false,
+    allLabelled: false,
+    cursor: 'none',
+  };
+  const say = (patch: Partial<TapHintState>) => tapHint({ ...base, ...patch });
+
+  it('speaks the menu that is up first', () => {
+    expect(say({ menu: 'type', canSplit: true })).toBe('Tap its type, or split it into parts.');
+    expect(say({ menu: 'type' })).toBe('Tap its type.');
+    expect(say({ menu: 'role', nothingLabelled: true })).toBe(
+      'Tap a role, or tap the search to type one.',
+    );
+    expect(say({ menu: 'construction' })).toBe('Tap what the group is: the best fit is first.');
+    expect(say({ menu: 'groupRole' })).toBe('Tap the group’s role.');
+    expect(say({ menu: 'split' })).toBe('Tap the first letter of a part, then its last.');
+  });
+
+  it('then picking, by how many are picked', () => {
+    expect(say({ picking: true, picks: 1 })).toBe('Tap the words that go together.');
+    expect(say({ picking: true, picks: 2 })).toBe('Tap Group them, or tap more words.');
+  });
+
+  it('then the overview, completion and where the labelling stands', () => {
+    expect(say({ overview: true, complete: true })).toBe('Tap a word to zoom back to it.');
+    expect(say({ complete: true })).toBe('Complete ✓ Next › opens the next sentence.');
+    expect(say({ nothingLabelled: true })).toMatch(/^Tap a dashed word to label it\./);
+    expect(say({ cursor: 'sentence', allLabelled: true })).toBe(
+      'Grouping done? Tap the sentence’s label. More to group? Tap Group.',
+    );
+    expect(say({ allLabelled: true })).toBe(
+      'All parts labelled. Tap Group, then the words that go together.',
+    );
+    expect(say({})).toBe('Tap a word to label it; the next one comes up by itself.');
+  });
+
+  it('never names a key', () => {
+    const states: Partial<TapHintState>[] = [
+      { menu: 'type' },
+      { menu: 'role' },
+      { picking: true },
+      { tool: 'split' },
+      { tool: 'erase' },
+      { cursor: 'sentence' },
+      {},
+    ];
+    for (const st of states) expect(say(st)).not.toMatch(/\b(Enter|Esc|key|press [a-z])\b/i);
   });
 });

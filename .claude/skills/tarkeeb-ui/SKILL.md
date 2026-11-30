@@ -21,6 +21,13 @@ Related third-party skills: `frontend-design`, `color-system`, `accessibility-au
 - **One filled (ink) primary button per view.** Secondary = outlined `--border-default`.
   Tertiary = underlined text.
 - Hit targets ≥ 44px.
+- **Media queries: only the named ones in `ui/breakpoints.ts`** (`MEDIA`: `compact`
+  `(width < 640px)`, `short` `(height < 500px)`, `touch` `(pointer: coarse)`, `hover`, reduced
+  motion), written out in the stylesheet; `styles/breakpoints.test.ts` rejects any other. Layout
+  follows the width, behaviour follows the input (`useCompact`, `useShort`, `useTouch`). Hover
+  styles only inside `@media (hover: hover)`. Text fields ≥ 16px on touch (iOS zooms in on a
+  smaller one). Phones and touch: `docs/mobile-plan.md`; the spec (sheets, action bar, compact
+  geometry, press and hold, motion rows 43–53): `docs/HANDOFF-mobile.md`.
 - Arabic content: `dir="rtl" lang="ar"`. UI chrome is LTR. Use logical properties
   (`margin-inline-start`, `text-align: start`).
 - Never fake-bold Arabic: Amiri ships a real 700 (`@fontsource/amiri/700.css`).
@@ -59,9 +66,12 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   squares, the tabs and the book list are each one roving Tab stop: arrows / h j k l, Enter, Esc
   back to the title). ‹ › and squares fade the card out first (`editor/goTo.ts`). Right: type
   segmented control اسم/فعل/حرف, Role ▾ (focus comes back to it when its menu closes), Notes and
-  Inspector (icon buttons), Vocab link.
+  Inspector (icon buttons), Vocab link. On a phone the Contents panel is a full-height modal sheet
+  (tabs, book, list and legend scroll as one; Library and Vocab bank in its footer); on touch its
+  filter waits for a tap and the current square has focus.
 - **Sentence card**: paper, centred, max 1056px, grows downward; a layer appears only
-  when it has content: Words → Class → Role → Groups → generated text (I'rab | Tarkib tabs).
+  when it has content: Words → Class → Role → Groups → generated text (I'rab | Tarkib tabs; on a
+  phone in one 44 px row, the heading hidden visually, the lines at Amiri 20/32).
   Uppercase caption row labels on the left. Header: "Sentence n", word/part count, reading
   picker (when the analysis has readings), advisory count, Relations (n) toggle, mode pill
   (NORMAL · VISUAL (n) · RELATE … → ? · FILL · HINTS), status (Not started / "4 of 6 parts
@@ -105,10 +115,47 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
   group) and readings, advisories with "I mean this" overrides. Every list is from the registry.
 - **Notes card** opens below the sentence card; primary = Save to vocab bank. The part ↔ entry
   link is `vocab_occurrences` (leaf node id), returned with the analysis as `vocab`.
+- **On a phone the inspector and notes are full-height modal sheets** (their `sheet` prop, from
+  EditorView under `usePhone()`; mobile §2b.1): one column, the sheet's header ("Inspector · Part"
+  over the word; "Notes" over the word and its class chip), Notes' Save to vocab bank pinned in a
+  `SheetFooter`. Opened from ⋯ or `i` / `m`; the iPad keeps the cards.
 - **Cards and panels** (inspector, notes, a vocab entry, the term form): `data-own-keys` (no
   editor shortcut fires inside, only Ctrl/⌘ undo/redo); Esc leaves a field, then closes, and focus
   goes back to the opener (`ui/focus.ts` `useOpener` / `giveBack` / `panelEscape`).
-- **Corner controls** (bottom-left, fixed): Library (link to `/`), Info (modal: steps, keys, colour key) and Settings
+- **On a phone** (`usePhone()`: compact, or short with touch; `docs/HANDOFF-mobile.md` §3a): the
+  toolbar is the app bar (`AppBar` in `Toolbar.tsx`: ‹ · title ▾ · › · ⋯ `MoreMenu.tsx`), the tools
+  are the action bar (`ActionBar.tsx`, a rail at the right edge on its side), the pill is the chip
+  above it (`ModeChip`), and the corner controls are not drawn (they are in ⋯). On a wide touch
+  screen (iPad) the toolbar is two rows.
+- **Sheets on a phone** (`ui/Sheet.tsx`, mobile §4a–4g): every menu is a sheet over the action
+  bar (which slides away), one at a time; on its side, docked beside the rail. Contents, the
+  inspector, notes, How it works and the `?` sheet are full-height modal sheets (`Sheet modal full`
+  with `SheetHead`, `sheetPanel`, `SheetScroll`, `SheetFooter`; `ui/Modal` renders one on a phone),
+  12 px from the top. The label flow's
+  menus share one non-modal sheet: EditorView keeps `Sheet` + `SheetSlot` up while a menu is open
+  or the advance is coming (`flow.advancing`, `flow.groupNext`), and each menu renders
+  `SheetContent` into it under `usePhone()` (`label/Anchored.tsx` does it for the group, relation,
+  preset and implied-word menus; `LabelPopover` and `SplitPopover sheet` for theirs), so content
+  swaps in place. It closes by ×, a drag down, the phone's Back (one history entry) or Esc, never
+  by a tap outside. ⋯ is a modal `Sheet` with `SheetHead`. The sheet's height (and the keyboard's
+  under it) goes to `setBottomInset` (the cursor stays 12 px above it).
+- **The phone keyboard** (`ui/keyboard.ts`, mobile §4j): while a field has focus and the visual
+  viewport is shorter, `:root[data-keyboard]` with `--keyboard-inset`, `--visible-top`,
+  `--visible-height`: sheets sit on it, the focused field in a sheet scrolls into view, the action
+  bar hides (`useKeyboard()`), the toast rises above it. The editor's toast (`ui/Toast` `place`)
+  carries ⋯'s messages: 8 px above the action bar or chip, under the app bar over any sheet.
+- **Touch, at any width** (`useTouch()`, mobile §2b.3, §4e–4i): no key chips (`ui/Kbd` hides
+  itself; `keep` only under "With a keyboard"), menus' search fields wait for a tap (the dialog
+  takes focus),
+  the hint line speaks taps (`keymap.ts` `tapHint`), press and hold (500 ms) lifts a word: let go
+  to start picking (`vimRuntime.holdToPick`), drag to move it (`render/useDragMove.ts`); without
+  the hold the finger scrolls. Outside taps count on their click (`ui/outside.ts`), never on
+  pointerdown, so a swipe closes nothing. Split by taps: the first letter, then the last; on a
+  phone Make part goes straight on to the type step.
+- **Corner controls** (bottom-left, fixed): Library (link to `/`), Info (`InfoModal`: steps, keys,
+  colour key; on touch the steps in taps, the Taps list (`keymap.ts` `TAPS`, `KeyList.tsx`
+  `TapList`), the colours, then the keys under "With a keyboard"; the `?` sheet likewise, as "Taps
+  and keys") and Settings
   (popover above the gear; Suggestions switch, off by default, kept in localStorage — it gates
   the spec's only suggestions: مقدم/مؤخر from word order, shown in the inspector; My terms; and,
   set apart by a rule, the account: username and Sign out).
@@ -116,8 +163,11 @@ signed-out browser sets `test.use({ storageState: { cookies: [], origins: [] } }
 
 ## Diagram (spec §15; computed in `core/diagram/scene.ts`, drawn by `render/Diagram.tsx`)
 
-960px host, 8px grid. Tile width = ceil8(max(text + 16 + max(0, 16·letters − 40), chips + 16,
-56)). Words right-to-left, 48px gap; parts of one word 8px apart on a shared tint. Per part:
+The host is at least the scroller's width (`scene` `minWidth`; the SVG export: 960), 8px grid.
+On phones: the compact set (`GEOMETRY.compact`, carried as `Scene.geo`; `docs/HANDOFF-mobile.md`
+§3c); on phones and touch the scroller follows the cursor and fades its edges
+(`render/useDiagramScroll.ts`); bracket labels slide into the visible part of their bracket.
+Tile width = ceil8(max(text + 16 + max(0, 16·letters − 40), chips + 16, 56)). Words right-to-left, 48px gap; parts of one word 8px apart on a shared tint. Per part:
 tile y16 h80 · class chip y112 h24 · role chip y144 h32 · bar y192 h8 in the colour of its
 position (a head word shows its group's). Implicit nodes: dashed ghost tiles "(هو)" at their
 anchor. Groups: bracket rows from y232, +96 per row; level = 1 + tallest child, labels that
@@ -185,4 +235,17 @@ Vitest + Testing Library for components. Playwright for e2e and screenshots (see
 `webapp-testing` skill; this repo uses the Node `@playwright/test` API rather than Python;
 browsers come from devenv).
 E2E covers all eight spec examples (`e2e/examples.spec.ts`) and building an analysis in the UI
-(`e2e/building.spec.ts`).
+(`e2e/building.spec.ts`). Phones: `npm run e2e:phone -w @tarkeeb/web` runs `e2e/phone/` on a
+360px Android (Chromium) and an iPhone (WebKit): no page wider than the screen, no field under
+16px. `e2e/phone/cards.spec.ts` checks the full-height sheets (×, drag, Back, focus back), Save to
+vocab bank on screen, key chips only under "With a keyboard", the simulated keyboard (a smaller
+visual viewport) and the toast. With `SHOTS=<dir>`, `-- screens` saves every page at 390×844,
+820×1180 and 844×390, and each sheet.
+Phase 6 checks (`docs/mobile-plan.md`, "Checking"): `phone/states.ts` lists every phone state
+(pages, each sheet and menu); `a11y.spec.ts` walks them (every control named in the ARIA tree,
+44 × 44 outside the diagram, 24 × 24 in it, the sheets' dialog roles, picking); `touch.spec.ts`
+drives Chromium's own touch input over CDP (long press, swipe, hold and drag, the sheet's
+handle), which the pointer-event specs skip; `perf.spec.ts` runs the practice sentence
+(`phone/practice.ts`, shared with `benchmark.spec.ts`) with the CPU 4× slower (Event Timing INP,
+long frames, the advance); `devices.spec.ts` sweeps iPhone SE, iPhone 15 Pro Max, Pixel 7 and
+iPad Mini, upright and on their side, in both engines.

@@ -19,3 +19,10 @@
   background: transparent;
   color: var(--text-on-ink);
 }
+
+/* No key chips on touch (mobile §2b.3); the keys under "With a keyboard" keep theirs. */
+@media (pointer: coarse) {
+  .kbd:not(.keep) {
+    display: none;
+  }
+}

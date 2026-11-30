@@ -165,6 +165,7 @@
 
 .segmented {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2xs);
   margin: 0;
   padding: var(--space-2xs);
@@ -185,6 +186,13 @@
   font: var(--text-small);
   font-weight: 500;
   cursor: pointer;
+}
+
+/* Touch: a segment is a 44 px tap (sign-in's two modes, a term's kind, a verb's form). */
+@media (pointer: coarse) {
+  .segment {
+    height: var(--hit-target);
+  }
 }
 
 .segment[aria-pressed="true"] {

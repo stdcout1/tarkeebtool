@@ -31,6 +31,7 @@
 
 .tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
 }
@@ -136,7 +137,8 @@
 /* ---- Continue ---- */
 .continue {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--min-col-wide), 1fr));
+  /* min(…, 100%): on a 320 px screen one column is narrower than the minimum (phase 6). */
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--min-col-wide), 100%), 1fr));
   align-items: center;
   gap: var(--space-xl);
   padding: var(--space-xl);
@@ -239,10 +241,12 @@
     box-shadow var(--dur-fast) var(--ease-standard);
 }
 
-.bookCard:hover,
-.vocabTile:hover {
-  transform: translateY(var(--lift));
-  box-shadow: var(--shadow-pop);
+@media (hover: hover) {
+  .bookCard:hover,
+  .vocabTile:hover {
+    transform: translateY(var(--lift));
+    box-shadow: var(--shadow-pop);
+  }
 }
 
 .bookCard {
@@ -351,9 +355,37 @@
   color: var(--text-muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
   .bookCard:hover,
   .vocabTile:hover {
     transform: none;
+  }
+}
+
+/* Phone width (mobile §3b): the brand and the account on one row, What's new and Vocab bank as two
+   equal buttons under them. */
+@media (width < 640px) {
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tools {
+    display: contents;
+  }
+
+  .brand {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .tools > :last-child {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .barLink {
+    padding-inline: var(--space-sm);
   }
 }

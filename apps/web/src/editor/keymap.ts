@@ -875,3 +875,127 @@ export function whichKeys(mode: Mode, cursor: CursorKind): WhichKey[] {
       return [w('erase', 'remove the relation'), w('nextTodo', 'next to label'), keys];
   }
 }
+
+/** Which menu is up (a sheet on a phone, a popover elsewhere), for the hint line on touch. */
+export type MenuUp =
+  | 'type'
+  | 'role'
+  | 'construction'
+  | 'groupRole'
+  | 'split'
+  | 'relation'
+  | 'preset'
+  | 'implicit'
+  | null;
+
+/** The editor's state as the hint line on touch reads it (docs/HANDOFF-mobile.md §4i). */
+export interface TapHintState {
+  menu: MenuUp;
+  /** The type step's part can be split (two or more letters): the step offers it. */
+  canSplit: boolean;
+  mode: Mode;
+  /** Picking words for a group (the Group tool waiting, or visual), and how many so far. */
+  picking: boolean;
+  picks: number;
+  /** A one-shot tool waiting for its tap. */
+  tool: string;
+  overview: boolean;
+  complete: boolean;
+  /** No part has a type or a role yet. */
+  nothingLabelled: boolean;
+  /** Every part has a type and a role, the sentence isn't complete. */
+  allLabelled: boolean;
+  cursor: CursorKind;
+}
+
+/**
+ * The hint line on touch, at any width (§2b.3, §4i): the same conditions as the keys' line, in
+ * taps. The first that applies. Relate and fill name a word, so the editor words those itself.
+ * The app never parses, so no hint names an answer.
+ */
+export function tapHint(s: TapHintState): string {
+  switch (s.menu) {
+    case 'type':
+      return s.canSplit ? 'Tap its type, or split it into parts.' : 'Tap its type.';
+    case 'role':
+      return 'Tap a role, or tap the search to type one.';
+    case 'construction':
+      return 'Tap what the group is: the best fit is first.';
+    case 'groupRole':
+      return 'Tap the group’s role.';
+    case 'split':
+      return 'Tap the first letter of a part, then its last.';
+    case 'relation':
+      return 'Tap the relation, or tap the search to type one.';
+    case 'preset':
+      return 'Tap a preset for the picked words.';
+    case 'implicit':
+      return 'Tap the implied word, or tap the search to type its text.';
+    case null:
+      break;
+  }
+  if (s.picking) {
+    return s.picks < 2 ? 'Tap the words that go together.' : 'Tap Group them, or tap more words.';
+  }
+  switch (s.tool) {
+    case 'split':
+      return 'Split: tap a word to cut it into parts. Tap Split again to cancel.';
+    case 'relate':
+      return 'Relate: tap a part or group, then the one it relates to.';
+    case 'implicit':
+      return 'Implicit: tap a word to add an implied word after it.';
+    case 'erase':
+      return 'Erase: tap what to clear or remove. Undo brings it back.';
+  }
+  if (s.overview) return 'Tap a word to zoom back to it.';
+  if (s.complete) return 'Complete ✓ Next › opens the next sentence.';
+  if (s.nothingLabelled) {
+    return 'Tap a dashed word to label it. Press and hold a word to pick words for a group.';
+  }
+  if (s.mode === 'normal' && s.cursor === 'sentence') {
+    return 'Grouping done? Tap the sentence’s label. More to group? Tap Group.';
+  }
+  if (s.allLabelled) return 'All parts labelled. Tap Group, then the words that go together.';
+  return 'Tap a word to label it; the next one comes up by itself.';
+}
+
+/**
+ * What a finger does in the editor (docs/HANDOFF-mobile.md §4), for How it works and the `?` sheet
+ * on touch, where it comes before the keys ("With a keyboard"). `phone`: only on a phone (the
+ * magnifier, the sheets, ⋯); an iPad keeps the wide toolbar and popovers.
+ */
+export const TAPS: readonly { tap: string; does: string; phone?: boolean }[] = [
+  {
+    tap: 'Tap a dashed word',
+    does: 'Label it: its type, then its role. The next word comes up by itself.',
+  },
+  { tap: 'Tap a role', does: 'Change it. A tap on a labelled word moves the cursor there.' },
+  {
+    tap: 'Split the word into parts',
+    does: 'In the type step, or Split, then the word: tap the first letter of a part, then its last, and Make part.',
+  },
+  {
+    tap: 'Press and hold a word, let go',
+    does: 'Pick words for a group (Group does it too): tap the others, then Group them.',
+  },
+  { tap: 'Press and hold a word, drag', does: 'Move it into the group under your finger.' },
+  { tap: 'Tap a group’s label', does: 'Change what the group is, or its role.' },
+  { tap: 'Relate, then two words', does: 'Draw a relation from the first to the second.' },
+  { tap: 'Implicit, then a word', does: 'Add an implied word after it.' },
+  {
+    tap: 'Erase, then what to clear',
+    does: 'A part’s labels, an implied word, a group, a slot or a relation. Undo brings it back.',
+  },
+  {
+    tap: 'The magnifier',
+    does: 'The whole sentence at once; tap a word to zoom back to it.',
+    phone: true,
+  },
+  { tap: '×, a drag down, or Back', does: 'Close a sheet.', phone: true },
+  { tap: '‹ ›, and the title', does: 'The sentence before or after; the title opens Contents.' },
+  {
+    tap: '⋯',
+    does: 'Notes, Inspector, Relations, Export, the Library, How it works and Settings.',
+    phone: true,
+  },
+];
