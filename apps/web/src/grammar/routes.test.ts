@@ -9,19 +9,56 @@ import {
   saveOpen,
   saveViewport,
 } from './mapState.ts';
-import { viewFromPath, viewPath } from './routes.ts';
+import { focusPath, isFocusPath, viewFromPath, viewKey, viewPath } from './routes.ts';
+import { askedOf } from './search.ts';
 
 describe('addresses', () => {
   it.each<GraphView>([
     { kind: 'map' },
     { kind: 'overview' },
     { kind: 'construction', id: 'cx/jumla_ismiyya' },
+    { kind: 'focus', id: 'role/majrur' },
+    { kind: 'focus', id: 'cat/jumla' },
+    { kind: 'focus', id: 'cx/jar_majrur' },
+    { kind: 'focus', id: 'class/damir_muttasil' },
   ])('%o round-trips', (v) => {
     expect(viewFromPath(viewPath(v).replace(/^\/grammar\/?/, ''))).toEqual(v);
   });
 
-  it('an unknown construction is no view', () => {
+  it('a focus view lives at /grammar/focus/<term id>, its question in ?can=', () => {
+    expect(viewPath({ kind: 'focus', id: 'role/majrur' })).toBe('/grammar/focus/role/majrur');
+    expect(focusPath('role/maful_bih', 'cat/jumla')).toBe(
+      '/grammar/focus/role/maful_bih?can=cat/jumla',
+    );
+    expect(focusPath('role/majrur', null)).toBe('/grammar/focus/role/majrur');
+    expect(askedOf('?can=cat/jumla', 'role/maful_bih')).toBe('cat/jumla');
+  });
+
+  it('an unknown construction or term is no view', () => {
     expect(viewFromPath('cx/no_such_thing')).toBeNull();
+    expect(viewFromPath('focus/role/no_such_thing')).toBeNull();
+    expect(viewFromPath('focus/')).toBeNull();
+    expect(isFocusPath('focus/role/no_such_thing')).toBe(true);
+    expect(isFocusPath('cx/no_such_thing')).toBe(false);
+  });
+
+  it('a question the centre can’t be asked is dropped', () => {
+    expect(askedOf('?can=role/fail', 'role/majrur')).toBeNull(); // two roles
+    expect(askedOf('?can=cat/jumla', 'cx/jumla_ismiyya')).toBeNull(); // two fillers
+    expect(askedOf('?can=cat/nothing', 'role/majrur')).toBeNull();
+    expect(askedOf('?can=role/majrur', 'role/majrur')).toBeNull();
+    expect(askedOf('', 'role/majrur')).toBeNull();
+  });
+
+  it('each view has its own key: a focus view never shares a construction’s cache', () => {
+    const keys = [
+      viewKey({ kind: 'map' }),
+      viewKey({ kind: 'overview' }),
+      viewKey({ kind: 'construction', id: 'cx/jar_majrur' }),
+      viewKey({ kind: 'focus', id: 'cx/jar_majrur' }),
+      viewKey({ kind: 'focus', id: 'role/majrur' }),
+    ];
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
 
@@ -43,10 +80,12 @@ describe('what the map keeps open', () => {
     expect(all.classes.has('class/ism')).toBe(true);
   });
 
-  it('remembers the camera of the map, never of a construction', () => {
+  it('remembers the camera of the map, never of a construction or a focus view', () => {
     saveViewport({ kind: 'map' }, { x: 1, y: 2, zoom: 0.5 });
     saveViewport({ kind: 'construction', id: 'cx/idafa' }, { x: 3, y: 4, zoom: 1 });
+    saveViewport({ kind: 'focus', id: 'role/majrur' }, { x: 5, y: 6, zoom: 1 });
     expect(loadViewport({ kind: 'map' })).toEqual({ x: 1, y: 2, zoom: 0.5 });
     expect(loadViewport({ kind: 'construction', id: 'cx/idafa' })).toBeUndefined();
+    expect(loadViewport({ kind: 'focus', id: 'role/majrur' })).toBeUndefined();
   });
 });

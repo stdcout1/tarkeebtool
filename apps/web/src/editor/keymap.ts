@@ -10,8 +10,17 @@
 /** Normal: the cursor moves, verbs act. Visual: motions extend a selection. Relate: a source is
  * marked, the cursor looks for the target. Fill: a hole waits for what fills it. Hints: letter
  * hints are up for a jump. List: outside the diagram (the Contents panel, tabs, the vocab and
- * terms lists), where the same keys move through squares, tabs and rows. */
-export type Mode = 'normal' | 'visual' | 'relate' | 'fill' | 'hints' | 'list';
+ * terms lists), where the same keys move through squares, tabs and rows. Grammar: the Grammar
+ * map page outside a field; grammarField: in its search fields (docs/HANDOFF-grammar-search.md §7). */
+export type Mode =
+  | 'normal'
+  | 'visual'
+  | 'relate'
+  | 'fill'
+  | 'hints'
+  | 'list'
+  | 'grammar'
+  | 'grammarField';
 
 export type KeyId =
   | 'left'
@@ -58,7 +67,20 @@ export type KeyId =
   | 'listLast'
   | 'listOpen'
   | 'search'
-  | 'listEscape';
+  | 'listEscape'
+  | 'graphSearch'
+  | 'graphAsk'
+  | 'graphLinks'
+  | 'graphActivate'
+  | 'graphEscape'
+  | 'graphHistory'
+  | 'graphDown'
+  | 'graphUp'
+  | 'graphPickDigit'
+  | 'graphPick'
+  | 'graphToAsk'
+  | 'graphFieldEscape'
+  | 'graphDrop';
 
 /** One way to press a shortcut. `code`: physical keys (Shift must match `shift`). `key`: the
  * character or named key (Shift must match `shift`, unless `anyShift`). `mod`: Ctrl or ⌘. */
@@ -70,7 +92,14 @@ export interface Chord {
   mod?: boolean;
 }
 
-export type Section = 'Move' | 'Label' | 'Build' | 'Edit' | 'View' | 'Contents, vocab and terms';
+export type Section =
+  | 'Move'
+  | 'Label'
+  | 'Build'
+  | 'Edit'
+  | 'View'
+  | 'Contents, vocab and terms'
+  | 'Grammar map';
 
 export interface KeyDef {
   id: KeyId;
@@ -532,6 +561,128 @@ export const KEYMAP: readonly KeyDef[] = [
     section: 'Contents, vocab and terms',
     modes: ['list'],
   },
+  // ---- The Grammar map page (docs/HANDOFF-grammar-search.md §7). `grammar`: outside a field;
+  // `grammarField`: in its search field or its "Can …?" field.
+  {
+    id: 'graphSearch',
+    keys: ['/'],
+    chords: [{ key: '/' }, { code: ['Slash'] }],
+    label: 'Focus the search',
+    when: 'Anywhere on the Grammar map outside a field',
+    section: 'Grammar map',
+    modes: ['grammar'],
+  },
+  {
+    id: 'graphAsk',
+    keys: ['c'],
+    chords: [letter('c')],
+    label: 'The “Can …?” field',
+    when: 'In a term’s links (focus view)',
+    section: 'Grammar map',
+    modes: ['grammar'],
+  },
+  {
+    id: 'graphLinks',
+    keys: ['f'],
+    chords: [letter('f')],
+    label: 'Show its links: what uses it and what can fill it',
+    when: 'A node hovered or focused (map, overview, construction)',
+    section: 'Grammar map',
+    modes: ['grammar'],
+  },
+  {
+    id: 'graphActivate',
+    keys: ['Enter', 'Space'],
+    chords: [{ key: 'Enter' }, { key: ' ' }, { code: ['Space'] }],
+    label: 'In a term’s links: walk to it (a toggle: open or close it). Elsewhere: as a click',
+    when: 'A node focused',
+    section: 'Grammar map',
+    modes: ['grammar'],
+  },
+  {
+    id: 'graphEscape',
+    keys: ['Esc'],
+    chords: [{ key: 'Escape' }],
+    label: 'Leave full screen → drop the answer → leave the term’s links',
+    when: 'Outside a field',
+    section: 'Grammar map',
+    modes: ['grammar'],
+  },
+  {
+    // The browser's own Back and Forward (no chord here: Alt never matches a shortcut).
+    id: 'graphHistory',
+    keys: ['Alt+←', 'Alt+→'],
+    chords: [],
+    label: 'Back or forward one walk',
+    when: 'Anywhere',
+    section: 'Grammar map',
+    modes: ['grammar'],
+  },
+  {
+    id: 'graphDown',
+    keys: ['↓', 'Ctrl+J', 'Ctrl+N'],
+    chords: [{ key: 'ArrowDown' }, { code: ['KeyJ', 'KeyN'], mod: true }],
+    label: 'Move the highlight down',
+    when: 'In a search field',
+    section: 'Grammar map',
+    modes: ['grammarField'],
+    repeat: true,
+  },
+  {
+    id: 'graphUp',
+    keys: ['↑', 'Ctrl+K', 'Ctrl+P'],
+    chords: [{ key: 'ArrowUp' }, { code: ['KeyK', 'KeyP'], mod: true }],
+    label: 'Move the highlight up',
+    when: 'In a search field',
+    section: 'Grammar map',
+    modes: ['grammarField'],
+    repeat: true,
+  },
+  {
+    id: 'graphPickDigit',
+    keys: ['1–9'],
+    chords: ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(digit),
+    label: 'Pick that result',
+    when: 'In a search field with results',
+    section: 'Grammar map',
+    modes: ['grammarField'],
+  },
+  {
+    id: 'graphPick',
+    keys: ['Enter'],
+    chords: [{ key: 'Enter' }],
+    label: 'Pick the highlighted result',
+    when: 'In a search field',
+    section: 'Grammar map',
+    modes: ['grammarField'],
+  },
+  {
+    id: 'graphToAsk',
+    keys: ['Tab'],
+    chords: [{ key: 'Tab' }],
+    label: 'Go to the “Can …?” field',
+    when: 'In the search field, a term picked',
+    section: 'Grammar map',
+    modes: ['grammarField'],
+  },
+  {
+    id: 'graphFieldEscape',
+    keys: ['Esc'],
+    chords: [{ key: 'Escape' }],
+    label: 'Clear the text → close the list → leave the field',
+    when: 'In a search field',
+    section: 'Grammar map',
+    modes: ['grammarField'],
+  },
+  {
+    id: 'graphDrop',
+    keys: ['Backspace'],
+    chords: [{ key: 'Backspace' }],
+    label: 'Drop the term, back to where you came from',
+    when: 'In the empty search field, a term picked',
+    section: 'Grammar map',
+    modes: ['grammarField'],
+  },
 ];
 
 export const SECTIONS: readonly Section[] = [
@@ -541,6 +692,7 @@ export const SECTIONS: readonly Section[] = [
   'Edit',
   'View',
   'Contents, vocab and terms',
+  'Grammar map',
 ];
 
 const BY_ID = new Map(KEYMAP.map((k) => [k.id, k]));

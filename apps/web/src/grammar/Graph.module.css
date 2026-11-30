@@ -166,6 +166,49 @@
   background: var(--gold-100);
 }
 
+/* ---------- a focus view (docs/HANDOFF-grammar-search.md §6c) ---------- */
+
+/* The term in the middle wears the selected ring. */
+.node[data-centre] {
+  outline: var(--border-selected) solid var(--selected-ring);
+  outline-offset: var(--space-2xs);
+  box-shadow: 0 0 0 calc(var(--space-2xs) + var(--border-selected) + var(--glow-ring))
+    var(--selected-glow);
+}
+
+/* The asked term: the same ring, dashed (dashed means "not settled" everywhere). */
+.node[data-asked] {
+  outline: var(--border-selected) dashed var(--selected-ring);
+  outline-offset: var(--space-2xs);
+}
+
+/* An empty side: dashed and muted, and nothing to click. */
+.node[data-placeholder] {
+  justify-content: center;
+  border: var(--border-control) dashed var(--border-default);
+  border-radius: var(--radius-chip);
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  white-space: normal;
+  text-align: center;
+}
+
+/* "USED IN" over the right column, "FILLED BY" over the left. */
+.columnCaption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-swatch);
+  background: var(--graph-label-bg);
+  color: var(--text-muted);
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* ---------- a node's details card ---------- */
 
 .card {
@@ -212,6 +255,18 @@
 
 .cardMeta code {
   font: inherit;
+}
+
+/* "f · show its links": the key, small enough for the card's caption line. */
+.cardKey {
+  padding: 0 var(--space-xs);
+  border: var(--border-thin) solid var(--border-default);
+  border-bottom-width: var(--border-control);
+  border-radius: var(--radius-swatch);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  font: inherit;
+  text-transform: none;
 }
 
 /* ---------- groups ---------- */
@@ -287,6 +342,12 @@ button.groupHead:hover {
   opacity: var(--opacity-dim);
 }
 
+/* An answer's path: its links thicken (§6c, row 57). */
+.edge[data-path] {
+  stroke-width: var(--stroke-link);
+  stroke-opacity: 1;
+}
+
 .edgeLabel {
   position: absolute;
   display: flex;
@@ -326,6 +387,21 @@ button.groupHead:hover {
   position: fixed;
   inset: 0;
   z-index: 20; /* over the page bar */
+}
+
+/* Focus parks here when it leaves the search with no node to go to: no ring around the canvas. */
+.canvas:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* The search card's panel (top left, over the canvas, in full screen too). */
+.canvas .searchPanel {
+  width: min(
+    calc(var(--width-graph-card) + var(--space-xl) + var(--space-sm)),
+    calc(100% - 2 * var(--space-md))
+  );
+  margin: var(--space-md);
 }
 
 /* ---------- chrome ---------- */

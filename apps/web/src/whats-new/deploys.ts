@@ -26,6 +26,25 @@ export interface Deploy {
 
 export const DEPLOYS: readonly Deploy[] = [
   {
+    id: '2026-11-29',
+    date: '2026-11-29',
+    title: 'Search the grammar map',
+    changes: [
+      {
+        kind: 'added',
+        text: 'The Grammar map has a search. Press / and type مجرور, majrur or "object of a preposition": the term gets a map of its own, with what uses it on the right and what can fill it on the left. Click any term on it to walk there.',
+      },
+      {
+        kind: 'added',
+        text: 'Ask "Can جملة be a مفعول به?" under the search. The answer is Yes, Only when or No, with the reason and the path through the grammar that proves it. The address keeps the question, so you can share it.',
+      },
+      {
+        kind: 'improved',
+        text: 'Every search is more forgiving of how you spell a transliteration: majoor finds مجرور and mafool bihi finds مفعول به.',
+      },
+    ],
+  },
+  {
     id: '2026-11-27-5',
     date: '2026-11-27',
     title: "Clearer i'rab and tarkib text",

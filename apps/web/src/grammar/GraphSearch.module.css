@@ -1,0 +1,343 @@
+/* The Grammar map's search card (docs/HANDOFF-grammar-search.md §6a). Values are tokens. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-panel);
+  background: var(--surface-paper);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-ink);
+}
+
+/* ---------- the field ---------- */
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--size-input);
+  padding: 0 var(--space-sm);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  cursor: text;
+}
+
+.field:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}
+
+.fieldIcon {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.input,
+.askInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-ink);
+  font: var(--text-body);
+  font-family: var(--font-ui-ar);
+  text-overflow: ellipsis;
+}
+
+.input:focus-visible,
+.askInput:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.input::placeholder,
+.askInput::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* The / and c keycaps, until their field has focus. */
+.key {
+  flex: none;
+  height: var(--size-kbd);
+  padding: 0 var(--space-xs);
+}
+
+/* ---------- a picked term ---------- */
+
+.chip {
+  flex: none;
+  gap: var(--space-2xs);
+  padding-inline: var(--space-sm) var(--space-2xs);
+  cursor: default;
+}
+
+.chipAr {
+  display: inline-flex;
+}
+
+/* × : 24px to see, 44px to hit. */
+.chipX {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-chip-sm);
+  height: var(--size-chip-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.chipX::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--size-chip-sm) - var(--hit-target)) / 2);
+}
+
+.chipX:hover {
+  background: var(--badge-quiet);
+}
+
+/* ---------- the lists ---------- */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* At most eight rows, then it scrolls; the highlight ring stays inside it. */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-height: min(
+    calc(8 * var(--size-row)),
+    calc(var(--size-graph-h) - var(--size-input) - 2 * var(--space-xl))
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.groupHead {
+  padding: var(--space-xs) var(--space-sm) var(--space-2xs);
+  color: var(--text-muted);
+  font: var(--text-caption);
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--size-row);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  user-select: none;
+}
+
+.row:hover {
+  background: var(--fill-subtle);
+}
+
+/* The highlight: the focus ring's look on the row Enter would pick (row 37), inside the list. */
+.row[aria-selected="true"] {
+  outline: var(--border-selected) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-selected));
+}
+
+.digit {
+  flex: none;
+  justify-content: center;
+  min-width: var(--size-kbd);
+  height: var(--size-kbd);
+  padding: 0 var(--space-xs);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.digitGap {
+  flex: none;
+  width: var(--size-kbd);
+}
+
+.rowChip {
+  flex: none;
+}
+
+.ar {
+  flex: none;
+  font: var(--ar-label);
+  white-space: nowrap;
+}
+
+.rowEn {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.counts {
+  flex: none;
+  color: var(--text-muted);
+  font: var(--text-caption);
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-sm);
+  color: var(--text-muted);
+  font: var(--text-small);
+}
+
+/* ---------- the question ---------- */
+
+.questionWrap {
+  border-top: var(--border-thin) solid var(--border-subtle);
+}
+
+.question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  margin: 0;
+  padding: var(--space-sm) var(--space-xs) var(--space-xs);
+  font: var(--text-small);
+  font-weight: 500;
+}
+
+/* The inline field: 40px tall, its own chip inside once a term is asked. */
+.askField {
+  display: inline-flex;
+  flex: 1 1 calc(var(--space-3xl) + var(--space-xl));
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  height: calc(var(--space-xl) + var(--space-sm));
+  padding: 0 var(--space-xs);
+  border: var(--border-control) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-paper);
+}
+
+.askField:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 var(--glow-ring) var(--selected-glow);
+}
+
+.askInput {
+  min-width: var(--space-2xl);
+  font: var(--text-small);
+  font-family: var(--font-ui-ar);
+}
+
+.questionChip {
+  flex: none;
+}
+
+.askKey {
+  margin-inline-start: auto;
+}
+
+/* ---------- the answer ---------- */
+
+.answer {
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--fill-subtle);
+}
+
+.answerBody,
+.answerBody > :global(.m-xfade-body),
+.answerBody > [data-xfade-old] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.answerHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font: var(--text-small);
+  font-weight: 600;
+}
+
+/* The verdict's icon, on its own disc: ink on case-none for yes and "only when", naṣb for no. */
+.verdict {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-badge);
+  height: var(--size-badge);
+  margin-top: calc(-1 * var(--space-2xs));
+  border: var(--border-thin) solid var(--case-none-edge);
+  border-radius: var(--radius-pill);
+  background: var(--case-none-fill);
+  color: var(--text-ink);
+}
+
+.verdict[data-verdict="no"] {
+  border-color: var(--case-nasb-edge);
+  background: var(--case-nasb-fill);
+  color: var(--case-nasb-text);
+}
+
+.answerLine {
+  font: var(--text-small);
+}
+
+.answerNote {
+  color: var(--text-muted);
+  font: var(--text-small);
+}
+
+/* The path, right to left: مفعول به ← جملة ← جملة فعلية. */
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+
+.pathStep {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.pathChip {
+  height: var(--size-badge);
+  padding: 0 var(--space-sm);
+  font: var(--ar-label);
+  font-weight: 700;
+}
+
+.arrow {
+  color: var(--text-muted);
+  font: var(--text-small);
+}

@@ -10,6 +10,7 @@ export {
   type PlacedGroup as PlacedGraphGroup,
   toElk,
 } from './elk.ts';
+export { FOLD_PAST as FOCUS_FOLD_PAST, focusGraph, focusReveal } from './focus.ts';
 export {
   AR_LINE as GRAPH_AR_LINE,
   AR_PX as GRAPH_AR_PX,
@@ -42,7 +43,6 @@ export {
   overviewGraph,
   roleCase,
   roleNodeOf,
-  viewGraph,
 } from './model.ts';
 export {
   DASH as GRAPH_DASH,
@@ -55,6 +55,20 @@ export {
   pathD as graphEdgePath,
 } from './svg.ts';
 export {
+  canFill,
+  type FillAnswer,
+  type FillVerdict,
+  focusSummary,
+  type GraphTerm,
+  type GraphTermKind,
+  graphTermOf,
+  graphTerms,
+  searchGraph,
+  type UseLink,
+  type Uses,
+  usesOf,
+} from './uses.ts';
+export {
   constructionLines,
   fileLink,
   registryCounts,
@@ -62,5 +76,6 @@ export {
   type ViewLink,
   type ViewText,
   viewFile,
+  viewGraph,
   viewText,
 } from './views.ts';

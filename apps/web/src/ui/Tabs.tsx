@@ -49,7 +49,11 @@ export function Tabs({
     if (!root) return;
     const measure = (from?: Box) => {
       const el = root.querySelector<HTMLElement>(`[data-tab="${CSS.escape(value)}"]`);
-      if (!el) return;
+      // No tab is chosen (a construction's or a term's own view): no pill, not a stale one.
+      if (!el) {
+        setPill(null);
+        return;
+      }
       const to = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth };
       lastPill.set(label, to);
       if (!from || (from.x === to.x && from.y === to.y && from.w === to.w)) {

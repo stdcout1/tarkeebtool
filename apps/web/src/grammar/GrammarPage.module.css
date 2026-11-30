@@ -38,6 +38,30 @@
   color: inherit;
 }
 
+.crumbs {
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+/* A crumb of a walk: its separator, then the term. */
+.crumb {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+/* Arabic never goes below its minimum size, and has no case to raise. */
+.crumbAr {
+  color: var(--text-ink);
+  font: var(--ar-label);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+a.crumbAr {
+  color: inherit;
+}
+
 .title {
   display: flex;
   flex-wrap: wrap;
@@ -49,6 +73,18 @@
 
 .titleAr {
   font: var(--ar-title);
+}
+
+/* A crossfading title keeps its line's baseline alignment and wrapping. */
+.title > :global(.m-xfade-body),
+.title > [data-xfade-old] {
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.definition {
+  color: var(--text-muted);
 }
 
 .line {

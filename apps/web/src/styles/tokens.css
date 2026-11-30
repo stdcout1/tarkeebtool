@@ -175,6 +175,9 @@
   --size-graph-h: 78dvh; /* the canvas: most of the window */
   --size-graph-min: 480px; /* and never shorter */
   --width-graph-card: 320px; /* a node's details card */
+  /* Grammar map search (2026-11-29; docs/HANDOFF-grammar-search.md §6a): a field that takes
+     English and Arabic alike, so Arabic in it (and in its placeholder) is Amiri. */
+  --font-ui-ar: Inter, Amiri, "Noto Naskh Arabic", system-ui, sans-serif;
 
   /* type scale: size / line-height */
   --text-caption: 600 12px / 16px var(--font-ui);
