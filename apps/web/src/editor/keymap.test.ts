@@ -51,8 +51,14 @@ describe('keymap', () => {
       press('Slash', '/'),
       press('Home', 'Home'),
       press('End', 'End'),
+      press('ArrowDown', 'ArrowDown'),
+      press('ArrowUp', 'ArrowUp'),
+      press('KeyJ', 'j', { ctrlKey: true }),
+      press('Tab', 'Tab'),
+      press('Backspace', 'Backspace'),
     ];
-    for (const mode of ['normal', 'visual', 'relate', 'fill', 'hints', 'list'] as Mode[]) {
+    const modes: Mode[] = ['normal', 'visual', 'relate', 'fill', 'hints', 'list'];
+    for (const mode of [...modes, 'grammar', 'grammarField'] as Mode[]) {
       for (const e of probes) {
         const hits = KEYMAP.filter(
           (k) => k.modes.includes(mode) && k.chords.some((c) => chordMatches(c, e)),
@@ -74,7 +80,23 @@ describe('keymap', () => {
     expect(id(press('Slash', 'ظ'), 'list')).toBe('search');
     // The editor's modes never see them.
     expect(id(press('Slash', '/'))).toBeUndefined();
-    expect(SECTIONS.at(-1)).toBe('Contents, vocab and terms');
+    expect(SECTIONS).toContain('Contents, vocab and terms');
+  });
+
+  it('the Grammar map: page keys outside a field, search keys in one (by physical key)', () => {
+    expect(id(press('Slash', '/'), 'grammar')).toBe('graphSearch');
+    expect(id(press('KeyC', 'ؤ'), 'grammar')).toBe('graphAsk'); // Arabic layout
+    expect(id(press('KeyF', 'ب'), 'grammar')).toBe('graphLinks');
+    expect(id(press('Escape', 'Escape'), 'grammar')).toBe('graphEscape');
+    expect(id(press('KeyF', 'f'), 'grammarField')).toBeUndefined(); // letters type
+    expect(id(press('Digit3', '٣'), 'grammarField')).toBe('graphPickDigit');
+    expect(id(press('KeyN', 'n', { ctrlKey: true }), 'grammarField')).toBe('graphDown');
+    expect(id(press('KeyP', 'p', { ctrlKey: true }), 'grammarField')).toBe('graphUp');
+    expect(id(press('Escape', 'Escape'), 'grammarField')).toBe('graphFieldEscape');
+    expect(id(press('Backspace', 'Backspace'), 'grammarField')).toBe('graphDrop');
+    // The editor never sees them.
+    expect(id(press('KeyC', 'c'))).toBe('construction');
+    expect(SECTIONS.at(-1)).toBe('Grammar map');
   });
 
   it('matches letters and digits by physical key, so an Arabic layout works', () => {

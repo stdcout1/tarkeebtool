@@ -678,6 +678,15 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
   redo, `u` included). Why: `u` or `x` on a focused card button must not edit the analysis.
 - **A menu opened from a toolbar control gives focus back to it** (Role ▾), not to the cursor.
   Why: the menu-button pattern; keyboard users return where they were.
+- **Labelling word classes in the flow: wanted later, not built** (user, 2026-11-28). The flow
+  sets only the type (اسم / فعل / حرف) and the role; a subclass (اسم استفهام، ضمير منفصل، حرف
+  جر…) can be set only in the Inspector's Class field. The user looked for اسم استفهام in the
+  role step after اسم and it wasn't there: it is a class, not a role (مَن، كيف also fill a
+  position, مبتدأ، مفعول به، حال…), so making it a role would lose «في محل…» and the case
+  colour. Why later: it opens many questions (where classes go in the steps, which subclasses,
+  how they meet `mabni` and the iʿrāb). Related, also open: `class/ism_istifham` has no
+  subclasses, word list or `mabni` flag (أيّ declines), and متى / أين fit مفعول فيه only as a
+  zarf's stand-in.
 
 ## Spec gaps to handle later (docs/tarkib-spec/SPEC.md §19)
 
@@ -804,6 +813,32 @@ Branch `lf-vim` ("cursor + verbs"); the record, with its benchmark and the three
   middle stays put (`resized` in `grammar/flow.ts`), so leaving full screen returns to the same view.
 - `/graph/` stays published as before. elkjs moved from the root `dependencies`, where it had been
   left by mistake, to `apps/web`; core keeps it as a devDependency for the script.
+- **Search: a 5th tier, close** (consonant skeleton of a Latin query), after substring — learners
+  type majoor and mafool bihi; every menu gains it (grammar map search, 2026-11-29).
+
+## Grammar map search (user, 2026-11-29)
+
+Spec: `docs/HANDOFF-grammar-search.md`; design: the canvas page "Grammar map search".
+
+- **Focus view (A) over lighting in place (B)** (user: "go with A"): a picked term gets a small map
+  of its own, what uses it on the right and what fills it on the left. B couldn't show a term's
+  links at reading zoom for 166 of the 236 terms.
+- The open questions, settled in the spec (§2), not by the user; change them here if you disagree:
+  - Search finds terms only, not families or case names: there's no alias list to match them on.
+  - In the focus view a click on any node walks to it, constructions included. "Open its
+    diagram" sits in the heading: walking keeps one meaning for a click.
+  - مفعول به ← جملة stays "Yes", with the registry's note. Answers report the registry as written;
+    SPEC.md's table calls it conditional, which is logged as a finding.
+  - The question is part of the address (`?can=`), so an answer can be shared. It survives a walk
+    when the new centre still sits on the other side of it.
+  - A lit path dims everything else to the hover's 25%, so there's one dim level.
+- Motion rows 48–58 extend the labelling handoff's system unchanged. The first draft's dash
+  sweeping along the path and its springing ✓ were dropped: links never draw on, and the spring
+  stays the role chip's alone.
+- Web build: a focus view never remembers its camera (like a construction) and never touches the
+  map's open families or camera, so leaving it finds the map as it was left. Too big to show whole,
+  it opens centred on its term; a lit path partly off screen is framed. Every view now fits right of
+  the search card. The field's mixed font stack is a new token, `--font-ui-ar` (Inter, then Amiri).
 
 ## Deployment (user, 2026-11-27)
 

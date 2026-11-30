@@ -238,6 +238,11 @@
 .m-fade {
   animation: fade-in var(--dur-normal) var(--ease-enter) both;
 }
+/* A one-shot leave (a chip or an answer going, grammar search rows 49, 51): fade · fast · exit. */
+.m-fade-out {
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
+  pointer-events: none;
+}
 
 /* stagger: children carry style="--i: <index>" */
 [data-stagger] > * {
@@ -399,9 +404,25 @@ tr[data-exit] > td > * {
   animation: fade-out var(--dur-fast) var(--ease-exit) both;
   pointer-events: none;
 }
-/* Hovering a node dims what is not linked to it. */
+/* Hovering a node dims what is not linked to it; so does an answer's lit path, whose links thicken
+   (grammar search row 57: off-path · fast; path links · normal on, · fast back). */
 .m-graph-dim {
-  transition: opacity var(--dur-fast) var(--ease-standard);
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    stroke-width var(--dur-fast) var(--ease-standard);
+}
+.m-graph-dim[data-path] {
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    stroke-width var(--dur-normal) var(--ease-standard);
+}
+/* A focus view's column captions (row 55): hidden while nodes move, like links; they fade out as
+   a change starts and fade back in with the links. */
+[data-graph-phase="leaving"] .m-graph-caption {
+  animation: fade-out var(--dur-fast) var(--ease-exit) both;
+}
+[data-graph-phase="edges"] .m-graph-caption {
+  animation: fade-in var(--dur-normal) var(--ease-enter) both;
 }
 
 /* ---------- reduced motion: one switch, at the root ---------- */
@@ -434,6 +455,7 @@ tr[data-exit] > td > * {
   }
   .m-tile-in,
   .react-flow__node.m-graph-enter,
+  [data-graph-phase="edges"] .m-graph-caption,
   [data-graph-phase="edges"] .react-flow__edges,
   [data-graph-phase="edges"] .react-flow__edgelabel-renderer {
     /* biome-ignore lint/complexity/noImportantStyles: as above (§5f). */

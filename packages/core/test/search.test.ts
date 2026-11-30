@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { rankTerms, registry, searchKey, searchTerms } from '../src/registry/index.ts';
+import {
+  rankTerms,
+  registry,
+  type SearchTier,
+  searchKey,
+  searchTerms,
+} from '../src/registry/index.ts';
+
+const TIER_ORDER: Record<SearchTier, number> = {
+  exact: 0,
+  prefix: 1,
+  word: 2,
+  substring: 3,
+  close: 4,
+};
 
 // The shared search algorithm (labelling flow v2 contract): §12.4 folding plus transliteration
 // folding and ranked tiers.
@@ -58,6 +72,28 @@ describe('registry search', () => {
     expect(fa).not.toContain('role/mubtada');
     expect(roles('preposition')).toContain('role/harf_jarr');
     expect(roles('reposit')).toContain('role/harf_jarr');
+  });
+
+  it('close: a Latin query matches on its consonant skeleton, after every other tier', () => {
+    const tiers = (q: string) => rankTerms(registry.roles, q).map((h) => h.tier);
+    // majoor → majur → mjr, the skeleton of majrur; mafool bihi → mflbh, that of maful_bih.
+    expect(rankTerms(registry.roles, 'majoor')[0]).toMatchObject({
+      term: { id: 'role/majrur' },
+      tier: 'close',
+    });
+    expect(roles('mafool bihi')[0]).toBe('role/maful_bih');
+    // Never above a substring hit: a close match sorts after it, even with a shorter label.
+    const close = { id: 'x/majrur', ar: 'سين' };
+    const sub = { id: 'x/zmajurzzz', ar: 'شين' };
+    expect(rankTerms([close, sub], 'majoor').map((h) => [h.term.id, h.tier])).toEqual([
+      ['x/zmajurzzz', 'substring'],
+      ['x/majrur', 'close'],
+    ]);
+    for (const q of ['majoor', 'mafool', 'khabr', 'mubtda', 'naat', 'jumla'])
+      expect(tiers(q)).toEqual([...tiers(q)].sort((a, b) => TIER_ORDER[a] - TIER_ORDER[b]));
+    // Fewer than 3 consonants, or not Latin: no close tier.
+    expect(tiers('maj')).not.toContain('close');
+    expect(tiers('مجرر')).not.toContain('close');
   });
 
   it('finds nothing for nonsense, and keeps the §12.4 Arabic folding', () => {

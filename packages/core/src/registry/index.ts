@@ -401,13 +401,25 @@ const SEPARATORS = /['’‘ʿʾ`_\-/]/g;
 
 /** A label as search sees it: its words (folded), the words joined with no spaces, and with
  * single spaces. `prose`: an English gloss, whose substring matches never span a space (else "fa"
- * would match "subject of a"). */
+ * would match "subject of a"). `skeleton`: the consonants of a Latin label (the close tier). */
 interface Key {
   words: string[];
   tight: string;
   spaced: string;
   prose: boolean;
+  skeleton: string;
 }
+
+/**
+ * The consonant skeleton of a folded Latin key: a e i o u dropped, then doubled letters collapsed
+ * again (majrur → mjr, majoor → majur → mjr). Empty for anything not wholly Latin letters, so
+ * Arabic labels and queries never match on it.
+ */
+const skeletonOf = (tight: string) =>
+  /^[a-z]+$/.test(tight) ? tight.replace(/[aeiou]/g, '').replace(/([a-z])\1+/g, '$1') : '';
+
+/** A query's skeleton is used only from this many consonants on (fewer match too much). */
+const CLOSE_MIN = 3;
 
 function keyOf(s: string, prose = false): Key {
   const folded = latinFold(searchKey(s));
@@ -415,7 +427,8 @@ function keyOf(s: string, prose = false): Key {
     .replace(SEPARATORS, ' ')
     .split(/[\s,;:()]+/)
     .filter(Boolean);
-  return { words, tight: words.join(''), spaced: words.join(' '), prose };
+  const tight = words.join('');
+  return { words, tight, spaced: words.join(' '), prose, skeleton: skeletonOf(tight) };
 }
 
 /** One English gloss per alternative: "agent / subject of a verb" is two glosses. */
@@ -440,8 +453,8 @@ const keysOf = (t: TermBase) => {
 };
 
 /** Match tiers, best first. */
-export type SearchTier = 'exact' | 'prefix' | 'word' | 'substring';
-const TIERS: SearchTier[] = ['exact', 'prefix', 'word', 'substring'];
+export type SearchTier = 'exact' | 'prefix' | 'word' | 'substring' | 'close';
+const TIERS: SearchTier[] = ['exact', 'prefix', 'word', 'substring', 'close'];
 
 /** How one label matches the query: tier index (0 best) or -1. */
 function tierOf(k: Key, q: Key): number {
@@ -450,7 +463,9 @@ function tierOf(k: Key, q: Key): number {
   for (let i = 1; i < k.words.length; i++) {
     if (k.words.slice(i).join('').startsWith(q.tight)) return 2;
   }
-  return (k.prose ? k.spaced.includes(q.spaced) : k.tight.includes(q.tight)) ? 3 : -1;
+  if (k.prose ? k.spaced.includes(q.spaced) : k.tight.includes(q.tight)) return 3;
+  // Close: only Latin labels (the id's slug, English glosses) have a skeleton.
+  return q.skeleton.length >= CLOSE_MIN && k.skeleton.startsWith(q.skeleton) ? 4 : -1;
 }
 
 export interface SearchHit<T> {
@@ -462,9 +477,11 @@ export interface SearchHit<T> {
  * Ranked search over registry terms (spec §12.4, §13.3 "accepts فاعل, fa'il or subject"). Every
  * label is folded the same way as the query (harakat stripped, alif/yāʾ/tāʾ marbūṭa folded,
  * separators and spaces dropped, long vowels and doubled letters collapsed), then ranked: exact >
- * prefix > word-prefix > substring, across the id, Arabic, alternative and English labels. Within
- * a tier the tighter match (the shorter matched label) comes first, then the caller's order (fit,
- * then the learner's use), which a stable sort keeps.
+ * prefix > word-prefix > substring > close, across the id, Arabic, alternative and English labels.
+ * Close forgives vowels: for a Latin query of at least 3 consonants, a Latin label (the id's slug,
+ * an English gloss) matches when its consonant skeleton starts with the query's (majoor → majrur,
+ * mafool bihi → maful_bih). Within a tier the tighter match (the shorter matched label) comes
+ * first, then the caller's order (fit, then the learner's use), which a stable sort keeps.
  */
 export function rankTerms<T extends TermBase>(terms: readonly T[], query: string): SearchHit<T>[] {
   const q = keyOf(query);

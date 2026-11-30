@@ -569,6 +569,7 @@ Property changes are written *from → to*. "enter / exit / standard / spring" a
 | 45 | Grammar map: hover | Pointer or keyboard focus on a node | what isn't linked to it → 25% opacity · 100 · standard; details card `pop` · 200 · enter | back · 100 · standard; card · 100 · exit | Off while a change is running |
 | 46 | Grammar map: key | Hide or show the key | `pop` · 200 · enter | · 100 · exit | Shown from the start, without an entrance (it pops only when toggled) |
 | 47 | Grammar map: zoom buttons | Zoom in, zoom out, fit | viewport · 300 · standard | — | The learner's own panning and zooming never animate. Full screen and leaving it don't animate either: the camera keeps its place at once |
+| 48–58 | Grammar map search (Focus view) | Search, pick, walk, ask | See `docs/HANDOFF-grammar-search.md` §9: results list, term chip, question row, answer, entering, walking and leaving the focus view, column captions, crumbs, the lit path, toggles in place | | The same tokens and principles; the role chip landing is still the only spring |
 
 ### 5e. Choreography timelines
 
@@ -638,6 +639,8 @@ The sentence's own group is never the next one: it opens only from Enter or a cl
 **I. Esc during an advance (v2)**: at 0 the timer is cancelled; nothing else changes (the popover was already leaving, the ring stays, focus stays on the part). A second Esc deselects.
 
 **J. Jump (v2)**: `f` at 0: hints fade in on the nodes whose hint would be on screen (200, enter), pill → HINTS (100). A letter that names one node: hints removed at once, ring moves to it (100), focus with it. Esc: hints removed at once.
+
+**K–M. Grammar map search** (enter the focus view, walk, ask): `docs/HANDOFF-grammar-search.md` §9.
 
 ### 5f. Reduced motion
 

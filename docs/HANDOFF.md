@@ -92,7 +92,7 @@ Design canvas (private to the user; if you cannot open it, this section is the s
 | `/vocab/isms`, `/vocab/verbs`, `/vocab/particles` | Vocab bank, one tab each |
 | `/terms` | My terms: the learner's own roles, constructions and word classes |
 | `/whats-new` | What's new: each deploy learners would notice, newest first (`whats-new/deploys.ts`); linked from the Library, with a dot until this browser has seen the newest (*added 2026-11-27*) |
-| `/grammar`, `/grammar/overview`, `/grammar/<construction id>` | The Grammar map: the registry as an interactive graph (`grammar/`, React Flow on core `grammar-graph`); **public**, no sign-in. Families and word classes open in place, a construction opens its own view, Download SVG gives the original drawing of the whole view; the key shows from the start and a Full screen button sits with the zoom controls; linked from the Library (*added 2026-11-27*) |
+| `/grammar`, `/grammar/overview`, `/grammar/<construction id>`, `/grammar/focus/<term id>[?can=<term id>]` | The Grammar map: the registry as an interactive graph (`grammar/`, React Flow on core `grammar-graph`); **public**, no sign-in. Families and word classes open in place, a construction opens its own view, Download SVG gives the original drawing of the whole view; the key shows from the start and a Full screen button sits with the zoom controls; linked from the Library (*added 2026-11-27*). A search card on the canvas finds any role, construction, category or word class; picking one opens its focus view (what uses it, what can fill it) and asks "Can X be a Y?" (`docs/HANDOFF-grammar-search.md`, *added 2026-11-29*) |
 
 ### 3b. Editor
 

@@ -26,8 +26,8 @@ export interface Deploy {
 
 export const DEPLOYS: readonly Deploy[] = [
   {
-    id: '2026-11-29',
-    date: '2026-11-29',
+    id: '2026-11-30-2',
+    date: '2026-11-30',
     title: 'Tarkeeb on your phone',
     changes: [
       {
@@ -49,6 +49,25 @@ export const DEPLOYS: readonly Deploy[] = [
       {
         kind: 'improved',
         text: 'On a touch screen, an iPad too, buttons are big enough for a finger, search boxes wait for a tap before the keyboard comes up, and How it works explains taps first.',
+      },
+    ],
+  },
+  {
+    id: '2026-11-30',
+    date: '2026-11-30',
+    title: 'Search the grammar map',
+    changes: [
+      {
+        kind: 'added',
+        text: 'The Grammar map has a search. Press / and type مجرور, majrur or "object of a preposition": the term gets a map of its own, with what uses it on the right and what can fill it on the left. Click any term on it to walk there.',
+      },
+      {
+        kind: 'added',
+        text: 'Ask "Can جملة be a مفعول به?" under the search. The answer is Yes, Only when or No, with the reason and the path through the grammar that proves it. The address keeps the question, so you can share it.',
+      },
+      {
+        kind: 'improved',
+        text: 'Every search is more forgiving of how you spell a transliteration: majoor finds مجرور and mafool bihi finds مفعول به.',
       },
     ],
   },

@@ -135,6 +135,7 @@ const markerId = (colour: string) => `arr-${colour.replace('#', '')}`;
 
 function edgeSvg(e: PlacedEdge): string {
   const { edge } = e;
+  if (edge.hidden) return '';
   const dash = DASH[edge.line] ? ` stroke-dasharray="${DASH[edge.line]}"` : '';
   const title = edge.title ? `<title>${esc(edge.title)}</title>` : '';
   return `<path d="${pathD(e.points)}" fill="none" stroke="${edge.colour}" stroke-width="1.3"${dash} stroke-opacity="0.85" marker-end="url(#${markerId(edge.colour)})">${title}</path>`;

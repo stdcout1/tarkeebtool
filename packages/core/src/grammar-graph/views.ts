@@ -1,4 +1,4 @@
-/** What each view says about itself (title, explanation, links) and where its file lives. */
+/** What each view draws and says about itself (title, explanation, links), and where its file lives. */
 
 import type { Construction } from '../registry/index.ts';
 import {
@@ -10,7 +10,29 @@ import {
   roleOf,
   slugOf,
 } from '../registry/index.ts';
-import { arLabel, type GraphView, KIND_EN, ORIGIN_EN } from './model.ts';
+import { focusGraph } from './focus.ts';
+import {
+  arLabel,
+  constructionGraph,
+  type Graph,
+  type GraphView,
+  grammarGraph,
+  KIND_EN,
+  type MapOpen,
+  ORIGIN_EN,
+  overviewGraph,
+} from './model.ts';
+import { focusSummary, graphTermOf } from './uses.ts';
+
+/** The graph a view draws. `open` applies to the map and the focus view. */
+export function viewGraph(view: GraphView, open?: MapOpen): Graph {
+  if (view.kind === 'map') return grammarGraph(open);
+  if (view.kind === 'overview') return overviewGraph();
+  if (view.kind === 'focus') return focusGraph(view.id, open);
+  const cx = constructionOf(view.id);
+  if (!cx) throw new Error(`Unknown construction: ${view.id}`);
+  return constructionGraph(cx);
+}
 
 export interface ViewText {
   title: string;
@@ -88,6 +110,21 @@ export function viewText(view: GraphView): ViewText {
       legend: 'overview',
       links: [['Full grammar map', { kind: 'map' }]],
     };
+  if (view.kind === 'focus') {
+    const t = graphTermOf(view.id);
+    if (!t) throw new Error(`Unknown term: ${view.id}`);
+    const links: [string, GraphView][] = [
+      ['Full grammar map', { kind: 'map' }],
+      ['Overview', { kind: 'overview' }],
+    ];
+    if (t.kind === 'cx') links.push(['Its diagram', { kind: 'construction', id: t.id }]);
+    return {
+      title: t.en ? `${t.ar} — ${t.en}` : t.ar,
+      subtitle: [focusSummary(t.id), ...(t.definition ? [t.definition] : [])],
+      legend: null,
+      links,
+    };
+  }
   const cx = constructionOf(view.id);
   if (!cx) throw new Error(`Unknown construction: ${view.id}`);
   const links: [string, GraphView][] = [
@@ -107,19 +144,26 @@ export function viewText(view: GraphView): ViewText {
   };
 }
 
-/** A view's file name in the `npm run graph` output folder, relative to that folder. */
+/**
+ * A view's file name in the `npm run graph` output folder, relative to that folder. A focus view
+ * is `focus/<kind>-<slug>.svg` (`focus/role-majrur.svg`): slugs repeat across kinds.
+ */
 export function viewFile(view: GraphView): string {
   if (view.kind === 'map') return 'grammar.svg';
   if (view.kind === 'overview') return 'overview.svg';
+  if (view.kind === 'focus')
+    return `focus/${graphTermOf(view.id)?.kind ?? 'term'}-${slugOf(view.id)}.svg`;
   return `constructions/${slugOf(view.id)}.svg`;
 }
 
 /** Resolves a link from one view's drawing to another view. */
 export type ViewLink = (to: GraphView, from: GraphView) => string;
 
-/** Links between the files of the `npm run graph` folder (constructions sit in a subfolder). */
+/** Links between the files of the `npm run graph` folder (constructions and focus views sit in subfolders). */
 export const fileLink: ViewLink = (to, from) => {
   const file = viewFile(to);
-  if (from.kind !== 'construction') return file;
-  return to.kind === 'construction' ? file.slice('constructions/'.length) : `../${file}`;
+  const from_ = viewFile(from);
+  const dir = from_.slice(0, from_.lastIndexOf('/') + 1);
+  if (!dir) return file;
+  return file.startsWith(dir) ? file.slice(dir.length) : `../${file}`;
 };

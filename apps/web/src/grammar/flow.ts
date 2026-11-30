@@ -86,31 +86,34 @@ export function toFlow(lay: GraphLayout): Flow {
     ),
   ];
   const seen = new Map<string, number>();
-  const edges = lay.edges.map((e): GraphFlowEdge => {
-    const source = keyOf.get(e.edge.source) ?? e.edge.source;
-    const target = keyOf.get(e.edge.target) ?? e.edge.target;
-    let id = `${source}>${target}`;
-    const n = seen.get(id) ?? 0;
-    seen.set(id, n + 1);
-    if (n) id = `${id}#${n}`;
-    return {
-      id,
-      type: 'elk',
-      source,
-      target,
-      selectable: false,
-      focusable: false,
-      data: {
-        points: e.points,
-        line: e.edge.line,
-        colour: colourVar(e.edge.colour),
-        marker: markerId(e.edge.colour),
-        label: e.label,
-        labelColour: colourVar(graphLabelColour(e.edge.colour)),
-        title: e.edge.title,
-      },
-    };
-  });
+  // A hidden edge only placed a focus view's placeholder in its column: never drawn.
+  const edges = lay.edges
+    .filter((e) => !e.edge.hidden)
+    .map((e): GraphFlowEdge => {
+      const source = keyOf.get(e.edge.source) ?? e.edge.source;
+      const target = keyOf.get(e.edge.target) ?? e.edge.target;
+      let id = `${source}>${target}`;
+      const n = seen.get(id) ?? 0;
+      seen.set(id, n + 1);
+      if (n) id = `${id}#${n}`;
+      return {
+        id,
+        type: 'elk',
+        source,
+        target,
+        selectable: false,
+        focusable: false,
+        data: {
+          points: e.points,
+          line: e.edge.line,
+          colour: colourVar(e.edge.colour),
+          marker: markerId(e.edge.colour),
+          label: e.label,
+          labelColour: colourVar(graphLabelColour(e.edge.colour)),
+          title: e.edge.title,
+        },
+      };
+    });
   return { nodes, edges, x: 0, y: 0, w: lay.w, h: lay.h };
 }
 
@@ -182,10 +185,11 @@ export function neighbourhoods(edges: readonly GraphFlowEdge[]) {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * `leaving`: old links fade out. `moving`: nodes glide to their new places, new ones fade in. `edges`:
- * the new links fade in. `idle`: at rest (matches `data-graph-phase` in motion.css).
+ * `leaving`: old links fade out. `moving`: nodes glide to their new places, new ones fade in.
+ * `fading`: a crossfade's second half, the new layout fading in where it is (nothing glides).
+ * `edges`: the new links fade in. `idle`: at rest (matches `data-graph-phase` in motion.css).
  */
-export type Phase = 'idle' | 'leaving' | 'moving' | 'edges';
+export type Phase = 'idle' | 'leaving' | 'moving' | 'fading' | 'edges';
 
 export interface Frame {
   nodes: GraphFlowNode[];
@@ -206,6 +210,8 @@ export interface Change {
    * out of it when `grow`; leaving ones go back into it when `shrink`.
    */
   anchor?: string;
+  /** The anchor's node in the new layout, when its key changes (a focus view's duplicate). */
+  anchorTo?: string;
   grow?: boolean;
   shrink?: boolean;
 }
@@ -238,7 +244,8 @@ function split(c: Change) {
   const nextIds = new Set(c.next.nodes.map((n) => n.id));
   const leaving = c.prev.nodes.filter((n) => !nextIds.has(n.id));
   const anchorBefore = c.anchor ? prevById.get(c.anchor) : undefined;
-  const anchorAfter = c.anchor ? c.next.nodes.find((n) => n.id === c.anchor) : undefined;
+  const after = c.anchorTo ?? c.anchor;
+  const anchorAfter = after ? c.next.nodes.find((n) => n.id === after) : undefined;
   return { prevById, leaving, anchorBefore, anchorAfter };
 }
 
@@ -285,6 +292,28 @@ export function edgesFrame(next: Flow): Frame {
 export const restFrame = (f: Flow): Frame => ({ nodes: f.nodes, edges: f.edges, phase: 'idle' });
 
 /**
+ * A crossfade (the focus view entered from a node that isn't on screen, timeline K): first the old
+ * layout fades out where it is, links and all…
+ */
+export function fadeOutFrame(prev: Flow): Frame {
+  return {
+    nodes: prev.nodes.map((n) => withClass(n, 'm-graph-exit')),
+    edges: [],
+    ghost: prev.edges,
+    phase: 'leaving',
+  };
+}
+
+/** …then the new one fades in at its own place (a node in both just reappears there). */
+export function fadeInFrame(next: Flow): Frame {
+  return {
+    nodes: next.nodes.map((n) => withClass(n, 'm-graph-enter')),
+    edges: [],
+    phase: 'fading',
+  };
+}
+
+/**
  * Reduced motion: the new layout at once, nothing moving; what is new (nodes, links) still fades
  * in briefly (motion.css keeps a 100 ms fade for it), so the change can be seen.
  */
@@ -305,6 +334,52 @@ export function holdPoint(f: Flow, id: string): XYPosition | undefined {
   const n = f.nodes.find((x) => x.id === id);
   if (!n) return undefined;
   return { x: n.position.x + size(n).w / 2, y: n.position.y };
+}
+
+/** Is a node of this flow on screen (its middle inside the canvas) at this viewport? */
+export function onScreen(f: Flow, id: string, vp: Viewport, screen: Size): boolean {
+  const n = f.nodes.find((x) => x.id === id);
+  if (!n) return false;
+  const { w, h } = size(n);
+  const x = (n.position.x + w / 2) * vp.zoom + vp.x;
+  const y = (n.position.y + h / 2) * vp.zoom + vp.y;
+  return x >= 0 && y >= 0 && x <= screen.w && y <= screen.h;
+}
+
+/** Does all of a flow show at this viewport, right of `inset` (the search card)? */
+export function fitsOn(f: Flow, vp: Viewport, screen: Size, inset = 0): boolean {
+  const x0 = f.x * vp.zoom + vp.x;
+  const y0 = f.y * vp.zoom + vp.y;
+  return x0 >= inset && y0 >= 0 && x0 + f.w * vp.zoom <= screen.w && y0 + f.h * vp.zoom <= screen.h;
+}
+
+/** A focus view's column caption ("USED IN", "FILLED BY"): centred over its column, in flow space. */
+export interface ColumnCaption {
+  side: 'used' | 'fills';
+  text: string;
+  x: number;
+  y: number;
+}
+
+const CAPTION: Record<ColumnCaption['side'], string> = { used: 'Used in', fills: 'Filled by' };
+
+/** The column captions of a focus view, from the extent of each side's nodes (and their boxes). */
+export function columnCaptions(f: Flow): ColumnCaption[] {
+  const out: ColumnCaption[] = [];
+  for (const side of ['used', 'fills'] as const) {
+    const ids = new Set(
+      f.nodes.filter((n) => n.type === 'gnode' && n.data.g.side === side).map((n) => n.id),
+    );
+    if (!ids.size) continue;
+    const boxes = f.nodes.filter(
+      (n) => ids.has(n.id) || (n.type === 'ggroup' && n.data.group.members.some((m) => ids.has(m))),
+    );
+    const x0 = Math.min(...boxes.map((n) => n.position.x));
+    const x1 = Math.max(...boxes.map((n) => n.position.x + size(n).w));
+    const y0 = Math.min(...boxes.map((n) => n.position.y));
+    out.push({ side, text: CAPTION[side], x: (x0 + x1) / 2, y: y0 });
+  }
+  return out;
 }
 
 /** A size in screen pixels. */

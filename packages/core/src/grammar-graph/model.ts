@@ -1,7 +1,8 @@
 /**
  * The grammar registry (spec §12) as a graph: the model behind `npm run graph` (SVG files) and the
- * app's Grammar map. Three views: the whole map, the constructions overview and one construction.
- * Pure: no layout here (see `elk.ts`), no drawing (see `svg.ts`).
+ * app's Grammar map. Four views: the whole map, the constructions overview, one construction and
+ * one term's links (the focus view, `focus.ts`). Pure: no layout here (see `elk.ts`), no drawing
+ * (see `svg.ts`).
  */
 import { cmMax, cmOrder, cmRequired, contentModel } from '../advise/contentModel.ts';
 import { type Case, caseColours, caseOfPosition, gold, semantic } from '../colour/tokens.ts';
@@ -25,11 +26,12 @@ import {
 // Graph model
 // ---------------------------------------------------------------------------------------------
 
-/** What a click on a construction opens: one of the three views. */
+/** What a click on a construction opens: one of the views. `focus`: one term and its links. */
 export type GraphView =
   | { kind: 'map' }
   | { kind: 'overview' }
-  | { kind: 'construction'; id: string };
+  | { kind: 'construction'; id: string }
+  | { kind: 'focus'; id: string };
 
 /**
  * `ref` stands in for a construction a role accepts, so the drawing stays acyclic. `family` is a
@@ -53,8 +55,21 @@ export interface GNode {
   title: string;
   head?: boolean;
   dashed?: boolean;
-  /** What a click opens or closes in place on the map: a folded family or a word class's subtree. */
-  toggle?: { kind: 'family' | 'class'; id: string; open: boolean };
+  /**
+   * What a click opens or closes in place: a folded family, a word class's subtree or (the focus
+   * view) a category's fillers.
+   */
+  toggle?: { kind: 'family' | 'class' | 'cat'; id: string; open: boolean };
+  /** Focus view only: the column the node is in (used in · the picked term · filled by). */
+  side?: 'used' | 'centre' | 'fills';
+  /**
+   * Focus view only: the registry term the node stands for, where a click walks. Set on every
+   * node that stands for a term (a duplicate or a "via" node too, whose key is not the term id);
+   * absent on families, `any` and placeholders.
+   */
+  term?: string;
+  /** Focus view only: the dashed stand-in for an empty side ("Takes nothing"); not clickable. */
+  placeholder?: boolean;
 }
 
 export interface GEdge {
@@ -64,6 +79,8 @@ export interface GEdge {
   colour: string;
   label?: string;
   title?: string;
+  /** Laid out but not drawn: it only places a focus view's placeholder in its column. */
+  hidden?: boolean;
 }
 
 export interface GGroup {
@@ -84,12 +101,17 @@ export interface Graph {
   keepOrder?: boolean;
 }
 
-/** Which parts of the map are drawn open. Omitted (or `'all'`) means everything, as in the files. */
+/**
+ * Which parts of the map (or a focus view) are drawn open. Omitted (or `'all'`) means everything,
+ * as in the files: pass empty sets for the folded view.
+ */
 export interface MapOpen {
   /** Role families whose roles are shown; every other family folds into one node. */
   families?: ReadonlySet<string> | 'all';
   /** Word classes whose subclasses are shown; a root class is always shown. */
   classes?: ReadonlySet<string> | 'all';
+  /** Focus view only: categories whose fillers are shown in place (the others are closed toggles). */
+  cats?: ReadonlySet<string> | 'all';
 }
 
 export const roleCase = (r: Role): Case =>
@@ -147,7 +169,7 @@ export function alsoAllowedIn(cx: Construction): Role[] {
 }
 
 /** Each acceptance's targets: categories, constructions, word classes. */
-function targetsOf(a: Acceptance): string[] {
+export function targetsOf(a: Acceptance): string[] {
   const out: string[] = [];
   if (a.cat) out.push(a.cat);
   if (a.cx) out.push(a.cx);
@@ -155,7 +177,8 @@ function targetsOf(a: Acceptance): string[] {
   return out;
 }
 
-const conditional = (a: Acceptance) => Boolean(a.requires?.length || a.schools?.length);
+/** An acceptance that holds only under conditions (or for some schools): drawn dashed. */
+export const conditional = (a: Acceptance) => Boolean(a.requires?.length || a.schools?.length);
 
 function describeAcceptance(a: Acceptance): string {
   const parts: string[] = [];
@@ -191,7 +214,7 @@ function acceptEdges(r: Role): { target: string; line: GraphLine; title: string 
   }));
 }
 
-function cxNode(cx: Construction, sub?: string): GNode {
+export function cxNode(cx: Construction, sub?: string): GNode {
   return {
     id: cx.id,
     key: cx.id,
@@ -207,7 +230,7 @@ function cxNode(cx: Construction, sub?: string): GNode {
   };
 }
 
-function roleNode(r: Role, id = r.id, sub?: string): GNode {
+export function roleNode(r: Role, id = r.id, sub?: string): GNode {
   return {
     id,
     key: r.id,
@@ -232,7 +255,7 @@ function roleNode(r: Role, id = r.id, sub?: string): GNode {
 /** A role as a node of its own (the legend, the footer's chips, the app's lists). */
 export const roleNodeOf = (r: Role): GNode => roleNode(r);
 
-function fillerNode(id: string): GNode | undefined {
+export function fillerNode(id: string): GNode | undefined {
   const cx = constructionOf(id);
   if (cx) return cxNode(cx);
   const cat = categoryOf(id);
@@ -261,7 +284,7 @@ function fillerNode(id: string): GNode | undefined {
   return undefined;
 }
 
-const ANY: Record<'any' | 'any_clause', GNode> = {
+export const ANY: Record<'any' | 'any_clause', GNode> = {
   any: {
     id: 'any',
     key: 'any',
@@ -286,8 +309,8 @@ const ANY: Record<'any' | 'any_clause', GNode> = {
 
 /** Edge colour of a link with no single case (accepts, overview edges of mixed cases). */
 export const NEUTRAL = semantic.linkNeutral;
-/** Edge colour of the word-class tree. */
-const STRUCT = gold[600];
+/** Edge colour of the word-class tree (and of a category's fillers in the focus view). */
+export const STRUCT = gold[600];
 
 /** A construction a role accepts, drawn next to the categories (the real node is on the right). */
 function refNode(id: string): GNode | undefined {
@@ -416,8 +439,24 @@ export function grammarGraph(open: MapOpen = {}): Graph {
   return open.families === undefined && open.classes === undefined ? g : fold(g, open);
 }
 
-const isOpen = (set: ReadonlySet<string> | 'all' | undefined, id: string) =>
+export const isOpen = (set: ReadonlySet<string> | 'all' | undefined, id: string) =>
   set === undefined || set === 'all' || set.has(id);
+
+/** A role family folded into one node, with its role count; a click opens it in place. */
+export function familyNode(fam: { id: string; ar?: string; en?: string }, roles: Role[]): GNode {
+  const cases = new Set(roles.map(roleCase));
+  return {
+    id: fam.id,
+    key: fam.id,
+    kind: 'family',
+    ar: fam.ar ?? '',
+    en: fam.en,
+    sub: `${roles.length} ${roles.length === 1 ? 'role' : 'roles'}`,
+    colour: cases.size === 1 ? ([...cases][0] as Case) : 'none',
+    title: [fam.id, fam.en, roles.map((r) => arLabel(r)).join('، ')].filter(Boolean).join('\n'),
+    toggle: { kind: 'family', id: fam.id, open: false },
+  };
+}
 
 /**
  * Folds the map: each closed family becomes one node in place of its roles, and the subclasses of
@@ -431,19 +470,8 @@ function fold(g: Graph, open: MapOpen): Graph {
   for (const fam of g.groups) {
     if (fam.kind !== 'family' || isOpen(open.families, fam.id) || !fam.members.length) continue;
     const roles = fam.members.map((id) => roleOf(id)).filter((r): r is Role => Boolean(r));
-    const cases = new Set(roles.map(roleCase));
     for (const id of fam.members) into.set(id, fam.id);
-    replacements.set(fam.members[0] as string, {
-      id: fam.id,
-      key: fam.id,
-      kind: 'family',
-      ar: fam.ar ?? '',
-      en: fam.en,
-      sub: `${roles.length} ${roles.length === 1 ? 'role' : 'roles'}`,
-      colour: cases.size === 1 ? ([...cases][0] as Case) : 'none',
-      title: [fam.id, fam.en, roles.map((r) => arLabel(r)).join('، ')].filter(Boolean).join('\n'),
-      toggle: { kind: 'family', id: fam.id, open: false },
-    });
+    replacements.set(fam.members[0] as string, familyNode(fam, roles));
   }
 
   // A class is shown when every class above it is open; otherwise it folds into the highest
@@ -624,13 +652,4 @@ export function constructionGraph(cx: Construction): Graph {
   nodes.push(...slotNodes.reverse(), ...[...fillers.values()].reverse());
   edges.reverse();
   return { nodes, edges, groups: [], direction: 'DOWN', keepOrder: true };
-}
-
-/** The graph a view draws. `open` applies to the map only. */
-export function viewGraph(view: GraphView, open?: MapOpen): Graph {
-  if (view.kind === 'map') return grammarGraph(open);
-  if (view.kind === 'overview') return overviewGraph();
-  const cx = constructionOf(view.id);
-  if (!cx) throw new Error(`Unknown construction: ${view.id}`);
-  return constructionGraph(cx);
 }

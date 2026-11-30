@@ -1,6 +1,7 @@
 import {
   type ElkEngine,
   type ElkNodeJson,
+  focusGraph,
   grammarGraph,
   layoutGraph,
   viewGraph,
@@ -9,12 +10,17 @@ import ELK, { type ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { describe, expect, it } from 'vitest';
 import {
   type Change,
+  columnCaptions,
   edgesFrame,
   type Flow,
+  fadeInFrame,
+  fadeOutFrame,
+  fitsOn,
   holdPoint,
   MARKERS,
   moveFrame,
   neighbourhoods,
+  onScreen,
   resized,
   shifted,
   startFrame,
@@ -33,6 +39,10 @@ const opened = toFlow(await layoutGraph(grammarGraph(umdaOpen), engine));
 const ismiyya = toFlow(
   await layoutGraph(viewGraph({ kind: 'construction', id: 'cx/jumla_ismiyya' }), engine),
 );
+const shut = { families: new Set<string>(), classes: new Set<string>(), cats: new Set<string>() };
+const majrur = toFlow(await layoutGraph(focusGraph('role/majrur', shut), engine));
+// نص is used in nothing: its right side is a placeholder, placed by a hidden edge.
+const nass = toFlow(await layoutGraph(focusGraph('cx/nass', shut), engine));
 
 const byId = (f: Flow | { nodes: Flow['nodes'] }, id: string) => f.nodes.find((n) => n.id === id);
 
@@ -66,6 +76,69 @@ describe('toFlow', () => {
   it('a folded family and its open box are one node (it grows from the chip)', () => {
     expect(byId(folded, 'fam/umda')?.type).toBe('gnode');
     expect(byId(opened, 'fam/umda')?.type).toBe('ggroup');
+  });
+});
+
+describe('a focus view', () => {
+  it('never draws the edge that only places a placeholder', () => {
+    expect(byId(nass, 'empty:used')?.type).toBe('gnode');
+    expect(nass.edges.some((e) => e.source === 'empty:used' || e.target === 'empty:used')).toBe(
+      false,
+    );
+  });
+
+  it('captions each column above its nodes: USED IN on the right, FILLED BY on the left', () => {
+    const caps = columnCaptions(majrur);
+    const used = caps.find((c) => c.side === 'used');
+    const fills = caps.find((c) => c.side === 'fills');
+    expect([used?.text, fills?.text]).toEqual(['Used in', 'Filled by']);
+    expect(used?.x).toBeGreaterThan(fills?.x ?? Infinity);
+    const jar = byId(majrur, 'cx/jar_majrur');
+    expect(used?.y).toBeLessThanOrEqual(jar?.position.y ?? -Infinity);
+    // The map has no sides, so no captions.
+    expect(columnCaptions(folded)).toEqual([]);
+  });
+
+  it('a crossfade: the old view fades where it is, then the new one fades in where it is', () => {
+    const out = fadeOutFrame(folded);
+    expect(out.phase).toBe('leaving');
+    expect(out.nodes.every((n) => n.className?.includes('m-graph-exit'))).toBe(true);
+    expect(out.ghost).toBe(folded.edges);
+    const inn = fadeInFrame(majrur);
+    expect(inn.phase).toBe('fading');
+    expect(inn.edges).toEqual([]);
+    expect(byId(inn, 'role/majrur')?.position).toEqual(byId(majrur, 'role/majrur')?.position);
+    expect(inn.nodes.every((n) => n.className?.includes('m-graph-enter'))).toBe(true);
+  });
+
+  it('a walk from a duplicate: leaving nodes shrink into the anchor’s new node', () => {
+    const f = moveFrame({
+      prev: majrur,
+      next: folded,
+      anchor: 'ref:fills:role/majrur',
+      anchorTo: 'fam/umda',
+      shrink: true,
+    });
+    const gone = byId(f, 'role/majrur'); // folded into its family on the map
+    const chip = byId(folded, 'fam/umda');
+    expect(gone?.className).toContain('m-graph-exit');
+    expect((gone?.position.x ?? 0) + (gone?.width ?? 0) / 2).toBeCloseTo(
+      (chip?.position.x ?? 0) + (chip?.width ?? 0) / 2,
+    );
+  });
+
+  it('knows what is on screen, and whether a whole view fits right of the search card', () => {
+    const n = byId(majrur, 'role/majrur');
+    const screen = { w: 1000, h: 800 };
+    const at = { x: 0, y: 0, zoom: 1 };
+    expect(onScreen(majrur, 'role/majrur', at, screen)).toBe(true);
+    const away = { x: -10_000, y: 0, zoom: 1 };
+    expect(onScreen(majrur, 'role/majrur', away, screen)).toBe(false);
+    expect(onScreen(majrur, 'no/such', at, screen)).toBe(false);
+    const big = { w: majrur.w + 400, h: majrur.h + 100 };
+    expect(fitsOn(majrur, { x: 10, y: 10, zoom: 1 }, big)).toBe(true);
+    expect(fitsOn(majrur, { x: 10, y: 10, zoom: 1 }, big, 100)).toBe(false);
+    expect(n?.data).toBeDefined();
   });
 });
 

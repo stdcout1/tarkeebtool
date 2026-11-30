@@ -69,8 +69,12 @@ export const asMapOpen = (open: Open): MapOpen => ({
   classes: open.classes,
 });
 
-/** Only the map and the overview remember their camera; a construction always fits. */
-const remembers = (v: GraphView) => v.kind !== 'construction';
+/**
+ * Only the map and the overview remember their camera; a construction and a focus view always
+ * fit. The focus view never touches what the map keeps (its open families, its camera), so
+ * leaving it finds the map as it was left.
+ */
+const remembers = (v: GraphView) => v.kind === 'map' || v.kind === 'overview';
 
 export function loadViewport(v: GraphView): Viewport | undefined {
   return remembers(v) ? read().viewports?.[viewKey(v)] : undefined;

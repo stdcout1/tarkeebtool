@@ -13,7 +13,7 @@ import { Icon } from '../ui/Icon.tsx';
 import { DUR, usePresence } from '../ui/motion.ts';
 import type { GEdgeData, GGroupData, GNodeData, GraphFlowEdge } from './flow.ts';
 import styles from './Graph.module.css';
-import { actionOf, useGraphUi } from './GraphUi.tsx';
+import { actionOf, showsLinks, useGraphUi } from './GraphUi.tsx';
 
 /** The lines of a node's details card: its title without the id and the English already shown. */
 function detailLines(title: string, en: string | undefined): { id: string; lines: string[] } {
@@ -22,25 +22,66 @@ function detailLines(title: string, en: string | undefined): { id: string; lines
 }
 
 /**
- * A node of the grammar graph: a button (its click opens a construction or opens the node in
- * place), sized by core so the canvas and the SVG share one layout. Hovering or focusing it
- * shows its details and dims what it is not linked to.
+ * A node of the grammar graph: a button (its click opens a construction, opens the node in place
+ * or, in a focus view, walks to it), sized by core so the canvas and the SVG share one layout.
+ * Hovering or focusing it shows its details and dims what it is not linked to. A focus view's
+ * placeholder ("Takes nothing") is no button: there is nothing to do with it.
  */
 export function GraphNode({ id, data }: NodeProps<Node<GNodeData, 'gnode'>>) {
   const { g, box } = data;
   const ui = useGraphUi();
   const dim = ui.lit !== null && !ui.lit.nodes.has(id);
-  const card = usePresence(ui.hovered === id, DUR.fast);
+  const card = usePresence(ui.hovered === id && !g.placeholder, DUR.fast);
+  const focus = ui.view.kind === 'focus';
   const action = actionOf(g, ui.view);
+  const links = showsLinks(g, ui.view);
   const { id: termId, lines } = detailLines(g.title, g.en);
+  const name = [g.ar, g.en, g.sub].filter(Boolean).join(' — ');
+  const style = {
+    width: box.w,
+    height: box.h,
+    '--g-ar': `${GRAPH_AR_PX[g.kind]}px`,
+  } as CSSProperties;
+  const handles = (
+    <Handle
+      type="target"
+      position={Position.Right}
+      isConnectable={false}
+      className={styles.handle}
+    />
+  );
+  const source = (
+    <Handle
+      type="source"
+      position={Position.Left}
+      isConnectable={false}
+      className={styles.handle}
+    />
+  );
+  if (g.placeholder)
+    // An empty side ("Takes nothing"): dashed, muted, nothing to click.
+    return (
+      <>
+        {handles}
+        <div
+          className={`${styles.node} m-graph-dim`}
+          data-kind={g.kind}
+          data-placeholder=""
+          data-dim={dim || undefined}
+          style={style}
+        >
+          {box.en.map((l) => (
+            <span key={l} className={styles.en}>
+              {l}
+            </span>
+          ))}
+        </div>
+        {source}
+      </>
+    );
   return (
     <>
-      <Handle
-        type="target"
-        position={Position.Right}
-        isConnectable={false}
-        className={styles.handle}
-      />
+      {handles}
       <button
         type="button"
         className={`${styles.node} m-graph-dim m-state`}
@@ -50,12 +91,16 @@ export function GraphNode({ id, data }: NodeProps<Node<GNodeData, 'gnode'>>) {
         data-dashed={g.dashed || undefined}
         data-action={action ? '' : undefined}
         data-dim={dim || undefined}
-        style={
-          { width: box.w, height: box.h, '--g-ar': `${GRAPH_AR_PX[g.kind]}px` } as CSSProperties
-        }
+        data-centre={(focus && g.side === 'centre') || undefined}
+        data-asked={ui.asked.has(id) || undefined}
+        style={style}
         aria-label={
-          [g.ar, g.en, g.sub].filter(Boolean).join(' — ') + (action ? `. Click to ${action}.` : '')
+          focus && action === 'walk to it'
+            ? `${name}; Enter walks to it`
+            : name + (action ? `. Click to ${action}.` : '')
         }
+        aria-current={focus && g.side === 'centre' ? 'true' : undefined}
+        aria-keyshortcuts={links ? 'F' : undefined}
         aria-expanded={g.toggle ? g.toggle.open : undefined}
         onClick={() => ui.activate(g)}
         onPointerEnter={() => {
@@ -80,12 +125,7 @@ export function GraphNode({ id, data }: NodeProps<Node<GNodeData, 'gnode'>>) {
         ))}
         {g.sub && <span className={styles.sub}>{g.sub}</span>}
       </button>
-      <Handle
-        type="source"
-        position={Position.Left}
-        isConnectable={false}
-        className={styles.handle}
-      />
+      {source}
       {card.mounted && (
         <NodeToolbar isVisible position={Position.Top} offset={8}>
           <div className={styles.card} data-motion="pop" data-state={card.state} role="tooltip">
@@ -103,6 +143,11 @@ export function GraphNode({ id, data }: NodeProps<Node<GNodeData, 'gnode'>>) {
             <p className={styles.cardMeta}>
               <code>{termId}</code>
               {action && <span>Click to {action}</span>}
+              {links && (
+                <span>
+                  <kbd className={styles.cardKey}>f</kbd> · show its links
+                </span>
+              )}
             </p>
           </div>
         </NodeToolbar>
@@ -157,6 +202,7 @@ export function ElkEdge({ id, data }: EdgeProps<GraphFlowEdge>) {
         d={graphEdgePath(d.points)}
         className={`${styles.edge} m-graph-dim`}
         data-dim={dim || undefined}
+        data-path={ui.path?.has(id) || undefined}
         style={{ stroke: d.colour, strokeDasharray: dash || undefined }}
         markerEnd={`url(#${d.marker})`}
       >
