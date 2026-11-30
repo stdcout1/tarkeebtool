@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import styles from './Toast.module.css';
 
 /**
@@ -7,6 +8,8 @@ import styles from './Toast.module.css';
  * focus so the caller can pause its timer while the learner is reading or reaching for Undo. It
  * stays above the phone's keyboard (§4j). `place`: the phone editor's toast (mobile §3a), 8 px
  * above the action bar (`bar`) or the picking chip (`chip`), under the app bar while a sheet is up.
+ * Portalled to the body: a modal sheet makes the app behind it inert, and the toast must still be
+ * read out and reachable over it.
  */
 export function Toast({
   children,
@@ -21,7 +24,7 @@ export function Toast({
   place?: 'bar' | 'chip';
   onHold?: (held: boolean) => void;
 }) {
-  return (
+  return createPortal(
     <div
       role="status"
       data-motion="toast"
@@ -39,6 +42,7 @@ export function Toast({
           {action.label}
         </button>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

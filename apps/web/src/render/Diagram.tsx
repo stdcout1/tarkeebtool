@@ -386,6 +386,7 @@ function DiagramScene({
   overlay,
 }: SceneProps) {
   const G = S.geo;
+  const touch = useTouch();
   const height = Math.max(S.height, overlayBottom ? overlayBottom + G.bottomPadding : 0);
   // Columns end at the tile until class/role rows exist, then at the case bar (the label
   // popover anchors to the column, so it rides down as layers are added).
@@ -456,7 +457,11 @@ function DiagramScene({
         className={`${styles.host} m-grow ${zoom.phase === 'in' || zoom.phase === 'out' ? styles.zooming : ''}`}
         data-testid="diagram-host"
         role="group"
-        aria-label="Diagram. Arrow keys or h j k l move; Enter labels; ? lists the keys."
+        aria-label={
+          touch
+            ? 'Diagram. Tap a word to label it; press and hold a word to pick words for a group.'
+            : 'Diagram. Arrow keys or h j k l move; Enter labels; ? lists the keys.'
+        }
         data-dragging={drag ? '' : undefined}
         data-compact={G.name === 'compact' ? '' : undefined}
         data-instant={instant ? '' : undefined}

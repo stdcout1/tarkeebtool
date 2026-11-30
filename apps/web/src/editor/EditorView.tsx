@@ -671,30 +671,34 @@ export function EditorView(p: EditorViewProps) {
         <span key={announcement.n}>{announcement.text}</span>
       </div>
       <CornerControls />
-      {phone && (
-        <ActionBar
-          tool={ui.tool}
-          relating={!!ui.pending}
-          picking={picking}
-          onTool={onAction}
-          canUndo={canUndo}
-          canRedo={canRedo}
-          onUndo={doUndo}
-          onRedo={doRedo}
-          // Under a sheet, and while the phone's keyboard is up (mobile §4j, row 49).
-          hidden={sheetUp || keyboard > 0}
-          rail={rail}
-        />
-      )}
-      {chip.value && (
-        <ModeChip
-          {...chip.value}
-          state={chip.state}
-          onCancel={cancelMode}
-          onPreset={() => useUi.getState().openPopover({ kind: 'preset' })}
-          onGroup={() => makeGroup()}
-        />
-      )}
+      {/* A landmark for the phone's bottom tools (the app bar is the banner); it holds no box of
+          its own, so the bar and the chip stay fixed to the screen. */}
+      <section aria-label="Tools" className={shell.contents}>
+        {phone && (
+          <ActionBar
+            tool={ui.tool}
+            relating={!!ui.pending}
+            picking={picking}
+            onTool={onAction}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            onUndo={doUndo}
+            onRedo={doRedo}
+            // Under a sheet, and while the phone's keyboard is up (mobile §4j, row 49).
+            hidden={sheetUp || keyboard > 0}
+            rail={rail}
+          />
+        )}
+        {chip.value && (
+          <ModeChip
+            {...chip.value}
+            state={chip.state}
+            onCancel={cancelMode}
+            onPreset={() => useUi.getState().openPopover({ kind: 'preset' })}
+            onGroup={() => makeGroup()}
+          />
+        )}
+      </section>
       {toast.value && (
         <Toast key={toast.value.n} place={chip.value ? 'chip' : 'bar'} state={toast.state}>
           {toast.value.text}

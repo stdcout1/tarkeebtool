@@ -23,6 +23,15 @@
   color: inherit;
 }
 
+/* On touch the link is a 24 px target (WCAG 2.2's minimum), not a line of caption text. */
+@media (pointer: coarse) {
+  .canvas :global(.react-flow__attribution) a {
+    display: inline-block;
+    min-height: var(--size-kbd-lg);
+    padding-block: var(--space-xs);
+  }
+}
+
 .defs {
   position: absolute;
   width: 0;

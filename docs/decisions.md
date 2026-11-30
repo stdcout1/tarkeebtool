@@ -1027,6 +1027,33 @@ mobile-specific layout".
     shorter than the layout viewport and not pinch-zoomed: the browser's own bars moving, or a
     zoom, must not move the sheets.
   - **The inspector's qualifier chips and link buttons are 44 px on touch**, on the iPad's card too.
+- **Phase 6, check and ship (2026-11-29; the user: "do as much yourself, find ways to test as
+  much as possible"):**
+  - **Checked by machine, not by hand**: the accessibility tree (Playwright's in both engines,
+    Chromium's own through CDP), real touch input (CDP `Input.dispatchTouchEvent`: native scrolling,
+    touch-action and pointercancel, which dispatched pointer events skip), the CPU slowed 4× (Event
+    Timing INP, Long Animation Frames), eight more device sizes in both engines, and an axe-core
+    audit run once (not a dependency). VoiceOver and TalkBack themselves, iOS's keyboard and a real
+    vibration stay for a person with the phone.
+  - **A modal sheet hides the app behind it from screen readers** (`aria-hidden` on `#root`,
+    counted across stacked sheets), as a modal `<dialog>` does: aria-modal alone leaves the page to
+    TalkBack's swipes. Not `inert`: focus goes back to the opener in `#root` as the sheet closes,
+    and an inert root refused it. The toast is portalled to the body, so it is still read over a
+    sheet.
+  - **On touch the diagram's fold toggles are 24 × 24** (WCAG 2.2's minimum; 20 before), about the
+    same centre: 4 px from the group's label, a 44 px box would take the label's taps. The grammar
+    map's React Flow attribution is a 24 px target on touch.
+  - **On touch the diagram's accessible name speaks taps** ("Tap a word to label it; press and
+    hold…"), not the keys.
+  - **320 px works** (an iPhone SE 1st gen, a phone with display zoom), below the plan's 360: the
+    Library's Continue columns may shrink below `--min-col-wide`, and the action bar's gaps give
+    way first so its seven buttons stay 44 wide. No new breakpoint.
+  - **The iPad's type switch and readings picker are 44 px on touch** (they were 36 and 28;
+    §2b.3), and so is the vocab bank's "Seen in" link (17).
+  - **axe's findings in the phone work, fixed**: names that hold their visible text (a space
+    between the title's and the type buttons' spans), How it works' scroller a named Tab stop, the
+    action bar and chip in a "Tools" landmark. Left: the grammar map's node subtitles at 6.58:1
+    (the project asks 7:1) and its nodes' names, from `master`'s grammar map.
 
 ## Generated text: iʿrāb and narrative wording (user, 2026-11-27)
 

@@ -137,7 +137,8 @@
 /* ---- Continue ---- */
 .continue {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--min-col-wide), 1fr));
+  /* min(…, 100%): on a 320 px screen one column is narrower than the minimum (phase 6). */
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--min-col-wide), 100%), 1fr));
   align-items: center;
   gap: var(--space-xl);
   padding: var(--space-xl);

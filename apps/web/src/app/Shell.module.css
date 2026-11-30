@@ -66,3 +66,8 @@
     padding-inline-end: calc(var(--size-action-bar) + var(--width-sheet-side) + var(--space-sm));
   }
 }
+
+/* A landmark with no box of its own (the phone editor's bottom tools: fixed to the screen). */
+.contents {
+  display: contents;
+}

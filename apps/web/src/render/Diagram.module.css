@@ -296,6 +296,16 @@ button.arcLabel {
   }
 }
 
+/* On touch the toggle grows to 24 × 24 about the same centre (WCAG 2.2's minimum target; it sits
+   4 px from the group's label, so it can't take that label's taps). */
+@media (pointer: coarse) {
+  .fold {
+    width: var(--size-kbd-lg);
+    height: var(--size-kbd-lg);
+    margin: calc((var(--size-kbd) - var(--size-kbd-lg)) / 2);
+  }
+}
+
 /* On a collapsed tile: centred on its top edge (the alternatives marker owns the corner). */
 .unfold {
   z-index: 1;

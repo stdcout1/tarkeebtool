@@ -6,7 +6,8 @@
   inset-inline: 0;
   inset-block-end: 0;
   display: flex;
-  gap: var(--space-2xs);
+  /* The gaps give way first on a 320 px screen, so the seven buttons stay 44 wide (phase 6). */
+  gap: min(var(--space-2xs), max(0px, (100vw - 7 * var(--hit-target) - 2 * var(--space-xs)) / 6));
   padding: var(--space-xs) max(var(--space-xs), env(safe-area-inset-right))
     calc(var(--space-xs) + var(--space-sm) + env(safe-area-inset-bottom))
     max(var(--space-xs), env(safe-area-inset-left));

@@ -99,6 +99,20 @@ export function useBackDismiss(active: boolean, dismiss: () => void) {
 
 // ---------------------------------------------------------------- the frame
 
+/** Modal sheets up now; while any is, the app's root (the sheets are portalled out of it) is
+ * hidden from screen readers. aria-hidden, not inert: focus must still go back to the opener in
+ * it as a sheet closes, before this lets go. */
+let modalsUp = 0;
+function hideApp() {
+  const root = document.getElementById('root');
+  modalsUp++;
+  root?.setAttribute('aria-hidden', 'true');
+  return () => {
+    modalsUp--;
+    if (modalsUp === 0) root?.removeAttribute('aria-hidden');
+  };
+}
+
 export interface SheetProps {
   /** Presence: up, or playing its exit. */
   state: 'enter' | 'exit';
@@ -260,6 +274,14 @@ export function Sheet({
     (first ?? el).focus({ preventScroll: true });
   }, [modal, state]);
 
+  // ---- a modal sheet hides the app behind it from screen readers, as a modal <dialog> does
+  // (mobile §4k, phase 6): aria-modal alone leaves the page to TalkBack's swipes. Tab stays inside
+  // (keepTabInside), the scrim takes the pointer.
+  useEffect(() => {
+    if (!modal || state !== 'enter') return;
+    return hideApp();
+  }, [modal, state]);
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!modal) return;
     if (e.key === 'Escape') {
@@ -377,8 +399,25 @@ export function SheetHead({
 export const sheetPanel = styles.panel;
 
 /** A full-height sheet's body: one column that scrolls (mobile §2b.1). */
-export function SheetScroll({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={[styles.scroll, className].filter(Boolean).join(' ')}>{children}</div>;
+export function SheetScroll({
+  className,
+  label,
+  children,
+}: {
+  className?: string;
+  /** Text only (How it works, the key list): the scroller itself is a Tab stop, named, so a
+   * keyboard can scroll it. */
+  label?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={[styles.scroll, className].filter(Boolean).join(' ')}
+      {...(label ? { role: 'region', 'aria-label': label, tabIndex: 0 } : {})}
+    >
+      {children}
+    </div>
+  );
 }
 
 /** Pinned under a full-height sheet's body: the notes' Save to vocab bank, Contents' links. */

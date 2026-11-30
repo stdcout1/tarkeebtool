@@ -88,7 +88,7 @@ export function TypeStep({ view, part, active }: { view: View; part: Part; activ
             <Kbd className={styles.typeKey}>{t.key}</Kbd>
             <span lang="ar" className={styles.typeAr}>
               {t.ar}
-            </span>
+            </span>{' '}
             <span className={styles.typeEn}>{t.en}</span>
           </button>
         ))}

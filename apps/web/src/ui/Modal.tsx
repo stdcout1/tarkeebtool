@@ -102,7 +102,7 @@ function SheetModal({ title, kicker, onClose, state = 'enter', children }: Modal
     <Sheet modal full side={rail} state={state} label={title} onDismiss={onClose}>
       <div className={sheetPanel}>
         <SheetHead kicker={kicker} heading={title} onClose={onClose} />
-        <SheetScroll>{children}</SheetScroll>
+        <SheetScroll label={title}>{children}</SheetScroll>
       </div>
     </Sheet>
   );

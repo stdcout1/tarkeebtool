@@ -116,7 +116,10 @@ test('the inspector: a full-height sheet from ⋯; ×, a drag and Back close it'
   await expect(sheet).toBeVisible();
   await settle(p);
   await p.keyboard.press('x');
-  await expect(actionBar(p).getByRole('button', { name: 'Undo' })).toBeDisabled();
+  // (The bar is behind the modal sheet, hidden from screen readers: includeHidden.)
+  await expect(
+    actionBar(p).getByRole('button', { name: 'Undo', includeHidden: true }),
+  ).toBeDisabled();
   await p.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
   await expect(tile(p, 'قَرَأَ')).toBeFocused();

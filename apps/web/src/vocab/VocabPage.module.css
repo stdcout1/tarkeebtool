@@ -294,6 +294,15 @@
   gap: var(--space-sm);
 }
 
+/* The "Seen in" cell's link: a finger's 44 on touch (mobile §2b.3; it was a 17 px line of text). */
+@media (pointer: coarse) {
+  .seenLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit-target);
+  }
+}
+
 .seen {
   display: flex;
   flex-direction: column;

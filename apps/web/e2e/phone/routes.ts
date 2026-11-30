@@ -12,6 +12,7 @@ export const ROUTES = [
   { name: 'vocab-particles', path: '/vocab/particles' },
   { name: 'terms', path: '/terms' },
   { name: 'whats-new', path: '/whats-new' },
+  { name: 'grammar-map', path: '/grammar' },
 ] as const;
 
 /** Open a page and let it settle: data loaded, fonts in (text widths depend on them). */

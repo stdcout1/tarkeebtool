@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { measure, smallFields } from './checks.ts';
 import { open, ROUTES } from './routes.ts';
 
 /**
@@ -6,53 +7,6 @@ import { open, ROUTES } from './routes.ts';
  * no field is under 16px (iOS zooms in when one is focused). Pages at rest: menus and sheets get
  * their own checks as they are built (docs/mobile-plan.md).
  */
-
-/** How wide the page is, and what sticks out past the screen's edge (for the failure message). */
-function measure(page: Page) {
-  const width = page.viewportSize()?.width ?? 0;
-  return page.evaluate((width) => {
-    const over = (el: Element | null) => !!el && el.getBoundingClientRect().right > width + 1;
-    // Inside a scroller of its own (the diagram, the vocab table) it can't widen the page.
-    const scrolled = (el: Element | null) => {
-      for (let e = el; e && e !== document.body; e = e.parentElement) {
-        if (getComputedStyle(e).overflowX !== 'visible') return true;
-      }
-      return false;
-    };
-    const name = (el: Element) =>
-      `${el.tagName.toLowerCase()}${[...el.classList].map((c) => `.${c}`).join('')}`;
-    const outermost = [...document.body.querySelectorAll('*')].filter(
-      (el) => over(el) && !over(el.parentElement) && !scrolled(el.parentElement),
-    );
-    return {
-      width: document.documentElement.scrollWidth,
-      sticksOut: outermost
-        .slice(0, 6)
-        .map((el) => `${name(el)} to ${Math.round(el.getBoundingClientRect().right)}px`),
-    };
-  }, width);
-}
-
-/** Visible text fields under 16px. */
-function smallFields(page: Page) {
-  return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('input, select, textarea')]
-      .filter((el) => el.getClientRects().length > 0)
-      .filter(
-        (el) => !['checkbox', 'radio', 'range', 'hidden'].includes(el.getAttribute('type') ?? ''),
-      )
-      .map((el) => ({
-        field:
-          el.getAttribute('aria-label') ||
-          el.getAttribute('placeholder') ||
-          el.getAttribute('name') ||
-          el.id ||
-          el.tagName,
-        px: Number.parseFloat(getComputedStyle(el).fontSize),
-      }))
-      .filter((f) => f.px < 16),
-  );
-}
 
 for (const { name, path } of ROUTES) {
   test(`${name} fits the screen`, async ({ page }) => {

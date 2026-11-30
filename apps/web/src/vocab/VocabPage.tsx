@@ -839,6 +839,7 @@ function SeenLink({ seen, more }: { seen: SeenIn; more: number }) {
     <Link
       to={`/books/${seen.bookSlug}/${seen.position}`}
       title={`${place.label} · ${place.title}`}
+      className={styles.seenLink}
       onClick={(ev) => ev.stopPropagation()}
     >
       {place.title}

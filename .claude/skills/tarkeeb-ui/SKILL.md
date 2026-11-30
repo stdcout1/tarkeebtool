@@ -239,3 +239,11 @@ E2E covers all eight spec examples (`e2e/examples.spec.ts`) and building an anal
 vocab bank on screen, key chips only under "With a keyboard", the simulated keyboard (a smaller
 visual viewport) and the toast. With `SHOTS=<dir>`, `-- screens` saves every page at 390×844,
 820×1180 and 844×390, and each sheet.
+Phase 6 checks (`docs/mobile-plan.md`, "Checking"): `phone/states.ts` lists every phone state
+(pages, each sheet and menu); `a11y.spec.ts` walks them (every control named in the ARIA tree,
+44 × 44 outside the diagram, 24 × 24 in it, the sheets' dialog roles, picking); `touch.spec.ts`
+drives Chromium's own touch input over CDP (long press, swipe, hold and drag, the sheet's
+handle), which the pointer-event specs skip; `perf.spec.ts` runs the practice sentence
+(`phone/practice.ts`, shared with `benchmark.spec.ts`) with the CPU 4× slower (Event Timing INP,
+long frames, the advance); `devices.spec.ts` sweeps iPhone SE, iPhone 15 Pro Max, Pixel 7 and
+iPad Mini, upright and on their side, in both engines.

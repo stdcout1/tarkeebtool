@@ -212,7 +212,7 @@ function Place({ place, book }: Pick<ToolbarProps, 'place' | 'book'>) {
     <>
       <span data-leave="" className={styles.bookTitle}>
         {place.label}
-      </span>
+      </span>{' '}
       <span data-leave="" className={styles.position}>
         {place.line}
         {book && (

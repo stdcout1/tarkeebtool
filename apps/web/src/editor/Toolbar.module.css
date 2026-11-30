@@ -155,6 +155,11 @@
     display: none;
   }
 
+  /* A finger's 44 (mobile §2b.3). */
+  .segment {
+    height: var(--hit-target);
+  }
+
   .vocab {
     width: var(--hit-target);
     margin-inline-start: 0;

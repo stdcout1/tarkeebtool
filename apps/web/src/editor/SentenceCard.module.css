@@ -133,6 +133,13 @@
   font: var(--ar-label);
 }
 
+/* On a touch screen (an iPad; a phone has it in ⋯): a finger's 44 (mobile §2b.3). */
+@media (pointer: coarse) {
+  .readingSelect {
+    height: var(--hit-target);
+  }
+}
+
 .advisories {
   display: inline-flex;
   align-items: center;

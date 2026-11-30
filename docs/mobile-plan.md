@@ -186,12 +186,42 @@ The phone chrome shows when the screen is compact, or short with touch (`usePhon
   bottom and the focused field are above it and the action bar is hidden; the toast's places; the
   side sheet beside the rail. `cards-screens.spec.ts` takes the screenshots.
 
-### Phase 6: Check and ship (S)
+### Phase 6: Check and ship (S) — checked by machine (on `mobile-ui`, with `master` merged in)
 
-- **6a** VoiceOver and TalkBack through the diagram and the sheets; every target at least 44 px.
-- **6b** Real phones (iOS Safari, Android Chrome); timings with the CPU slowed 4×.
-- **6c** "Built" screenshots on the canvas, a "Phones and touch" section in the `tarkeeb-ui`
-  skill, decisions.md, and a What's new entry when it reaches `master`.
+What a person with a phone would check, done as far as a machine can (the user asked for it);
+what is left needs the phone itself.
+
+- [x] **6a** Screen readers, through the tree they read: `e2e/phone/a11y.spec.ts` walks every
+  phone state (`phone/states.ts`: the pages, each label sheet, split, picking, ⋯, Inspector,
+  Notes, Contents, How it works) in both engines: every control has a name, the label sheet is a
+  non-modal dialog named for its step with the diagram still reachable, a full-height sheet is
+  modal and the app behind it hidden (checked in Chromium's own accessibility tree, as TalkBack
+  gets it), with focus back on its opener, picking is a "Picking words" toolbar and picked tiles say so. Targets: 44 × 44
+  outside the diagram, 24 × 24 inside it and in the grammar map's canvas. An axe-core audit (WCAG
+  2.2 AA and AAA contrast) ran once over the same states. Fixed on the way: the page behind a
+  modal sheet was not hidden (TalkBack ignores aria-modal); the diagram's fold toggles were 20 px;
+  the diagram's name spoke keys on touch; the map's attribution link was 15 px and the vocab
+  bank's "Seen in" link 17; names without their visible text; How it works not scrollable by
+  keyboard; the action bar outside a landmark. Left: the grammar map's subtitle contrast (6.58:1)
+  and its nodes' names, from `master`.
+- [x] **6b** Phones, emulated: `touch.spec.ts` drives Chromium's own touch input (a long press
+  lifts and buzzes once with no selection or menu; a swipe scrolls natively and lifts nothing; a
+  lifted word drags without the diagram or page scrolling; a swipe leaves the sheet up; the
+  handle snaps back or closes). `perf.spec.ts` runs the practice sentence with the CPU slowed 4×:
+  median tap 160–176 ms, p75 200–216, the slowest (INP) 256–304 ("needs improvement", not
+  "poor"); the advance's next content at 242–260 ms, settled by 510–526 (designed 180 / 380),
+  measured on a busy laptop. Worth a look if real phones feel slow: the scene relayout behind
+  the slowest taps. `devices.spec.ts` sweeps iPhone SE (320 px), iPhone 15 Pro Max,
+  Pixel 7 and iPad Mini, upright and on their side, in both engines. Fixed on the way: 320 px
+  (the Library's Continue card, the action bar's buttons at 43 px) and the iPad's 36 px type
+  switch and 28 px readings picker.
+- [x] **6c** The canvas's Built rows (phases 2–5, and "Built (2026-11-29): checked by machine"
+  for phase 6), the `tarkeeb-ui` skill (phones throughout,
+  the phase 6 checks under Testing), decisions.md, and the What's new entry (`2026-11-29`, to be
+  re-dated if it ships another day).
+- [ ] **By hand, on a phone** (what no emulator gives): VoiceOver and TalkBack speaking; iOS
+  Safari's own keyboard and the page panning under it; a real vibration; Back from the browser's
+  own gesture. The user tried phases 4 and 5 on their phone and reported them working.
 
 ## Motion additions (designed in 1c; the full table, rows 43–53: `docs/HANDOFF-mobile.md` §5)
 
@@ -212,7 +242,8 @@ Reduced motion: sheets fade in over 100 ms without sliding; scrolling jumps.
 
 ## Checking
 
-- `npm run e2e:phone -w @tarkeeb/web`: the phone checks on Chromium and WebKit.
+- `npm run e2e:phone -w @tarkeeb/web`: the phone checks on Chromium and WebKit (with phase 6's
+  `a11y`, `touch` (Chromium only), `perf` (Chromium only, CPU 4× slower) and `devices` specs).
 - `SHOTS=<dir> npm run e2e:phone -w @tarkeeb/web -- screens`: screenshots (taken in the `phone`
   project only).
 - `npm test`: includes the media-query check.
