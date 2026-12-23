@@ -1,0 +1,22 @@
+name: Bug
+description: Something that doesn't work as it should
+title: "Bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen instead
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      description: Include the page address, and the sentence if there is one. No class notes or passwords.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Browser and device
