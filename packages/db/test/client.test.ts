@@ -64,24 +64,13 @@ describe('reset', () => {
     expect(unsafe).not.toHaveBeenCalled();
   });
 
-  it('targets only learner data and keeps shared content', async () => {
+  it('empties only accounts and classes, so shared content stays', async () => {
     await import('../src/reset.ts');
     expect(connect).toHaveBeenCalledWith(url, expect.anything());
-    expect(unsafe).toHaveBeenCalledOnce();
-    const sql: string = unsafe.mock.calls[0]?.[0];
-    expect(sql).toMatch(/^TRUNCATE /);
-    expect(sql.slice('TRUNCATE '.length).split(', ').sort()).toEqual([
-      'analyses',
-      'analysis_notes',
-      'analysis_ops',
-      'reading_positions',
-      'sessions',
-      'user_terms',
-      'users',
-      'vocab_isms',
-      'vocab_occurrences',
-      'vocab_particles',
-      'vocab_verbs',
+    // Each account's work goes with it: test/migration.test.ts checks that against Postgres.
+    expect(unsafe.mock.calls.map(([sql]) => sql)).toEqual([
+      'TRUNCATE audit_log, class_members, class_releases, classes',
+      'delete from "users"',
     ]);
     expect(end).toHaveBeenCalledOnce();
     expect(console.log).toHaveBeenCalledWith('reset library_test');

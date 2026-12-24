@@ -6,7 +6,7 @@ import {
   type Database,
   readingPositions,
   sentences,
-  startingAnalyses,
+  workedAnswers,
 } from '@tarkeeb/db';
 import { and, asc, count, eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -21,7 +21,7 @@ const SentenceParams = SlugParam.extend({
 const PositionBody = z.object({ position: z.number().int().min(1) });
 
 /** A sentence's status for this learner: their own analysis, else its starting one. */
-const statusOf = sql<AnalysisStatus | null>`coalesce(${analyses.status}, ${startingAnalyses.status})`;
+const statusOf = sql<AnalysisStatus | null>`coalesce(${analyses.status}, ${workedAnswers.status})`;
 
 export function bookRoutes(db: Database) {
   return new Hono<AuthEnv>()
@@ -55,7 +55,7 @@ export function bookRoutes(db: Database) {
         .from(books)
         .leftJoin(sentences, eq(sentences.bookId, books.id))
         .leftJoin(analyses, and(eq(analyses.sentenceId, sentences.id), eq(analyses.userId, me)))
-        .leftJoin(startingAnalyses, eq(startingAnalyses.sentenceId, sentences.id))
+        .leftJoin(workedAnswers, eq(workedAnswers.sentenceId, sentences.id))
         .leftJoin(
           readingPositions,
           and(eq(readingPositions.bookId, books.id), eq(readingPositions.userId, me)),
@@ -73,7 +73,7 @@ export function bookRoutes(db: Database) {
         .select({ status: statusOf })
         .from(sentences)
         .leftJoin(analyses, and(eq(analyses.sentenceId, sentences.id), eq(analyses.userId, me)))
-        .leftJoin(startingAnalyses, eq(startingAnalyses.sentenceId, sentences.id))
+        .leftJoin(workedAnswers, eq(workedAnswers.sentenceId, sentences.id))
         .where(eq(sentences.bookId, book.id))
         .orderBy(asc(sentences.position));
       // One per position, in order (positions run 1…N).

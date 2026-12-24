@@ -1,5 +1,5 @@
-import { getTableName } from 'drizzle-orm';
-import { getTableConfig, type PgTable } from 'drizzle-orm/pg-core';
+import { getTableName, is } from 'drizzle-orm';
+import { getTableConfig, PgTable } from 'drizzle-orm/pg-core';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { describe, expect, it, vi } from 'vitest';
 import * as sketch from '../../../docs/tarkib-spec/schema/db.ts';
@@ -25,16 +25,16 @@ describe('application schema', () => {
     const book = 'book_id → books.id';
     const sentence = 'sentence_id → sentences.id';
     expect(references(tables.users)).toEqual([]);
-    expect(references(tables.books)).toEqual([]);
+    expect(references(tables.books, true)).toEqual(['owner_id → users.id']);
     expect(references(tables.sentences, true)).toEqual([book]);
-    expect(references(tables.startingAnalyses, true)).toEqual([sentence]);
     expect(references(tables.readingPositions, true)).toEqual([book, owner]);
     for (const table of [
       tables.sessions,
       tables.userTerms,
-      tables.vocabIsms,
-      tables.vocabVerbs,
-      tables.vocabParticles,
+      tables.passwordResets,
+      tables.approvals,
+      tables.practiceProgress,
+      tables.learnerDailyStats,
     ]) {
       expect(references(table, true)).toEqual([owner]);
     }
@@ -48,6 +48,32 @@ describe('application schema', () => {
       owner,
       'verb_id → vocab_verbs.id',
     ]);
+  });
+
+  it('never deletes content, classes or a learner’s own word because someone it names is gone', () => {
+    const people = [
+      'actor_id',
+      'created_by',
+      'granted_by',
+      'handled_by',
+      'published_by',
+      'released_by',
+      'updated_by',
+      'verified_by',
+      'word_id',
+    ];
+    const seen = new Set<string>();
+    for (const table of Object.values(tables)) {
+      if (!is(table, PgTable)) continue;
+      for (const key of getTableConfig(table).foreignKeys) {
+        const column = key.reference().columns[0];
+        if (!column || !people.includes(column.name)) continue;
+        seen.add(column.name);
+        expect(column.notNull, `${getTableName(table)}.${column.name}`).toBe(false);
+        expect(key.onDelete, `${getTableName(table)}.${column.name}`).toBe('set null');
+      }
+    }
+    expect([...seen].sort()).toEqual(people);
   });
 
   it('timestamps an edit without resetting its creation time', () => {

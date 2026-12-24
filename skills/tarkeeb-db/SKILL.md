@@ -51,7 +51,8 @@ learner. Never read or write those tables without the user condition.
 - `analyses` (user_id, sentence_id → sentences, unique(user_id, sentence_id), graph jsonb = the
   tarkīb spec `AnalysisDoc`, schema_version 2, registry_version = `doc.registry.version`, status
   check in not_started|in_progress|complete). jsonb reorders keys: round trips are value-equal.
-- `starting_analyses` (sentence_id PK, graph, registry_version, status): seeded, shared; the API
+- `worked_answers` (`starting_analyses` before 0011; sentence_id PK, graph, registry_version, status,
+  published_by/at, verified_at/by): shared, seeded from files; the API
   serves one when the learner has no analysis of the sentence, and their first edit saves a copy.
 - `analysis_ops` (analysis_id, seq; the edit history, owned through its analysis)
 - `analysis_notes` (PK user_id, sentence_id, node_id), `user_terms` (PK user_id, id)
@@ -64,6 +65,23 @@ learner. Never read or write those tables without the user condition.
 - `vocab_occurrences` (user_id, sentence_id, segment_id text — it holds the part's **leaf node id**,
   name kept to avoid a rename migration; exactly one of ism_id/verb_id/particle_id; index on each
   FK). It is also the source of the editor's "in a vocab bank" marks.
+
+**The merged tool (0011, ticket F2).** The plan's Database schema tab says what each is for; the
+schema's comments and `docs/decisions.md` ("Database for the merged tool") say what was decided here.
+
+- Accounts: `users` also has email (unique on `lower(email)`), is_super_admin, settings;
+  `password_resets`, `classes`, `class_members`, `audit_log` (add rows only).
+- Course: `semesters` → `weeks` → `lessons`; `class_releases`; `lesson_notes` is **private** to
+  classes the week is released to: never join it into a public query.
+- Books: `books.kind`, `books.owner_id` (a learner's own book: **filter it out of shared lists**);
+  `sentences` translation, words, verified_at, source, source_ref.
+- Reference: `topics`, `ideas`, `idea_comparisons`, `idea_lessons`, `idea_examples`,
+  `rule_questions`, `concept_map_nodes`, `concept_map_edges`.
+- `words`: the shared list; `arabic_bare` and `root` are generated, never written. `vocab_*.word_id`
+  links a learner's copy to it.
+- `approvals`, `reports`; `practice_progress`, `learner_daily_stats`.
+- A column naming who did something is `ON DELETE SET NULL`; a learner's own row cascades.
+- Every new foreign key has an index, and `packages/db/test/migration.test.ts` fails without one.
 
 The PUT validates the document with core: I8 (`checkSchema`) and I1–I7 (`checkIntegrity`) block
 a save with a readable 400; grammar never does (advisories are not stored).
@@ -85,7 +103,7 @@ Books are files in the structured format **`tarkeeb-book/1`** (`docs/book-format
 - `npm run books:check [-- path]` checks books without a database. `npm run db:import -- <path>`
   imports one book.
 - A sentence may name a spec example (`"analysis": "ex01.json"`): it is upserted into
-  `starting_analyses` (learners' own analyses are never touched).
+  `worked_answers` (learners' own analyses are never touched).
 - Every sentence must pass core's `checkImportText` (gap G31). Never import from a PDF text
   layer: transcribe from the page images or use a clean source file. Any Arabic text is allowed
   (user, 2026-11-25), Qur'anic quotations included; say where it came from in `source`/`license`.
@@ -95,9 +113,12 @@ Books are files in the structured format **`tarkeeb-book/1`** (`docs/book-format
 ## Test database
 
 `tarkeebtool_test` on the same devenv Postgres (`TEST_DATABASE_URL`). The API tests and e2e use it;
-`npm run reset-test -w @tarkeeb/db` removes every account and its work (books, sentences and
-starting analyses stay) and refuses any database whose name doesn't end in `_test`. Both test
+`npm run reset-test -w @tarkeeb/db` removes every account and its work, and every class (shared
+content stays) and refuses any database whose name doesn't end in `_test`. Both test
 runners call it in their global setup (after migrate, before seed): API tests sign up a learner per
 file (`apps/api/test/learner.ts`), e2e signs up `e2e_learner` in a setup project. devenv only creates it on a fresh data dir; on an existing one run
 `createdb -U $USER -h 127.0.0.1 -p 5433 -O tarkeebtool tarkeebtool_test`, then migrate and seed it
 with `DATABASE_URL=$TEST_DATABASE_URL`. A new migration must be applied to both databases.
+
+`packages/db/test/` checks migrations and constraints on real tables without touching that data:
+`scratchDatabase()` (`scratch.ts`) works in an empty `public` schema inside a transaction it rolls back.

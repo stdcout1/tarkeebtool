@@ -5,11 +5,11 @@ import {
   books,
   type Database,
   sentences,
-  startingAnalyses,
   vocabIsms,
   vocabOccurrences,
   vocabParticles,
   vocabVerbs,
+  workedAnswers,
 } from '@tarkeeb/db';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -112,13 +112,13 @@ async function occurrencesFor(db: Database, userId: string, bank: BankSlug, ids:
       // The English title; a book with none is named by its short title.
       bookTitle: sql<string>`coalesce(${books.title}, ${books.shortTitle}, ${books.slug})`,
       graph: analyses.graph,
-      startingGraph: startingAnalyses.graph,
+      startingGraph: workedAnswers.graph,
     })
     .from(vocabOccurrences)
     .innerJoin(sentences, eq(sentences.id, vocabOccurrences.sentenceId))
     .innerJoin(books, eq(books.id, sentences.bookId))
     .leftJoin(analyses, and(eq(analyses.sentenceId, sentences.id), eq(analyses.userId, userId)))
-    .leftJoin(startingAnalyses, eq(startingAnalyses.sentenceId, sentences.id))
+    .leftJoin(workedAnswers, eq(workedAnswers.sentenceId, sentences.id))
     .where(and(eq(vocabOccurrences.userId, userId), inArray(fk, ids)))
     .orderBy(asc(books.sortOrder), asc(sentences.position));
 
