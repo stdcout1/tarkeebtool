@@ -15,8 +15,9 @@ motion system: `docs/HANDOFF-labelling-flow.md` (how its v2, the cursor flow, wa
 the Inspector's sections): `docs/HANDOFF-sarf.md` (research: `docs/sarf-research.md`). Decision
 log: `docs/decisions.md`.
 
-**Tickets, branches, pull requests and privacy: [AGENTS.md](AGENTS.md).** Read it before starting
-work; it links to the plan for merging the notebook and the map into this app.
+**Tickets, branches, pull requests and privacy** (the next line loads the file into Claude Code):
+
+@AGENTS.md
 
 ## Commands (run inside the devenv shell / direnv)
 
