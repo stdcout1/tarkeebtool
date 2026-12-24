@@ -7,9 +7,9 @@ import { practice, tile } from './practice.ts';
  * answer (processing and the next paint: INP), and Long Animation Frames how often a frame ran
  * long. Chromium only (the throttling and both APIs are its own).
  *
- * The bounds are the web's "poor" lines, so a busy test machine doesn't fail it: no tap at 500 ms
- * (INP), the median under 200 ("good"), the advance's next content under the 400 ms Doherty
- * threshold. The numbers go to the console and the report; measured on 2026-11-29 (a laptop,
+ * The bounds leave room for a busy test machine: no tap at 500 ms (INP, the web's "poor" line), the
+ * median at most 250 (the web's "good" line is 200, but CI's machines alone range from 136 to 232;
+ * issue #78), the advance's next content under the 400 ms Doherty threshold. The numbers go to the console and the report; measured on 2026-11-29 (a laptop,
  * 4× slower): median 160–176 ms, p75 200–216, INP 256–304; the advance's content at 242–260 ms
  * and settled by 510–526 (designed 180 / 380). See docs/mobile-plan.md, phase 6.
  */
@@ -103,7 +103,7 @@ test(`the practice sentence with the CPU ${RATE}× slower: every tap answers in 
   console.log(`PERF ${RATE}× CPU (${info.project.name}): ${line}`);
   info.annotations.push({ type: `perf, CPU ${RATE}× slower`, description: line });
   expect(r.interactions, 'Event Timing saw the taps').toBeGreaterThan(20);
-  expect(r.median, 'half the taps answer within 200 ms').toBeLessThanOrEqual(200);
+  expect(r.median, 'half the taps answer within 250 ms').toBeLessThanOrEqual(250);
   expect(r.inp, 'no tap is "poor" (500 ms)').toBeLessThan(500);
 });
 

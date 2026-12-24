@@ -1954,3 +1954,4 @@ Playwright 1.64 (pinned to nixpkgs) · lucide-react 1 · @floating-ui/react 0.27
 - **`deploy.yml` runs the e2e suite and waits for it** — a pull request can merge without being up to date with `master`, so two that pass alone could break a page together and go live.
 - **The suite runs as six parts on six runners** (`.github/workflows/e2e.yml`, shared with `pr.yml`) — its specs share one database, so more workers on one runner would collide. `playwright.config.ts` keeps `workers: 1`.
 - **Pull requests keep one check named `e2e`** — `master`'s branch rules require it by that name.
+- **The phone speed test allows a median tap of 250 ms, up from 200** (user) — with no change to the app, CI measured 136 to 232 ms, so 200 failed pull requests and would have held up deploys. The 500 ms limit for any single tap stays.
