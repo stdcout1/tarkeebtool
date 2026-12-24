@@ -128,7 +128,8 @@ log: `docs/decisions.md`.
   `qisas/01-ibrahim/`, with `RESULTS.md`) and `scripts/agreement.py`.
 - `nix/package.nix`, `.github/workflows/deploy.yml` — the production build and the deploy
   workflow; the server side is `apps/tarkeeb.nix` in `github:stdcout1/server` (a local clone may
-  sit in the gitignored `server/`). How it all fits: `docs/deployment.md`.
+  sit in the gitignored `server/`). How it all fits: `docs/deployment.md`. The browser tests that
+  `pr.yml` and `deploy.yml` both run are in `.github/workflows/e2e.yml`, split into parts.
 - `data/ocr/` — the OCR experiment on Qiṣaṣ story 1: `OCR.md` (results, verdict, how to rerun),
   `scripts/` (Qari runner, scorer, import check) and `qisas-1/` (raw outputs, scores,
   adjudication, transcription fixes). Its Python env is a throwaway outside devenv (see `OCR.md`).
