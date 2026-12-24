@@ -52,8 +52,9 @@ npm run db:migrate    # creates the tables
 npm run db:seed       # adds the books
 ```
 
-Open <http://localhost:5173> and choose **Create account**. Any username and password work: the
-account exists only on your machine. You should see the Library, with three books.
+Open <http://localhost:5173> and choose **Create account**. Pick any username (3 or more
+letters or digits) and a password of at least 8 characters: the account exists only on your machine.
+You should see the Library, with three books.
 
 **Check that it works**
 
@@ -86,7 +87,7 @@ It should end with `2 passed`.
 |---|---|
 | Run the app and its tests | Nothing: this repository is public, and there are no secrets to ask for |
 | Push branches and open pull requests | Write access to this repository, from Nasir ([@stdcout1](https://github.com/stdcout1)) |
-| Change `master` | A pull request with the `coverage` and `e2e` checks passing. Nobody can push to it directly |
+| Change `master` | A pull request with the `coverage` and `e2e` checks passing. Write access isn't enough to merge it: the "Protect master" rules let only people with bypass permission update `master`. Ask Nasir to merge |
 | Deploy | Nothing extra: **a merge to `master` deploys to production** ([docs/deployment.md](docs/deployment.md)) |
 | Change the server, or read its logs and database | Nasir. Server changes are pull requests to [stdcout1/server](https://github.com/stdcout1/server) |
 | Run the AI book pipeline (`npm run books:ai`) | Your own OpenRouter key, as `OR_API_KEY` in `.env` (never committed) |
