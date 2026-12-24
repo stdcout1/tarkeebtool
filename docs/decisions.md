@@ -423,7 +423,7 @@ below were chosen, not asked, and can change.
   analysis), diagram notes, the three vocab banks and their occurrences (marks), custom terms
   (ids are unique per learner, so two learners may both have `user/role/x`), and role-menu ranking
   (G17 now literally counts *your* analyses). **Shared**: books and sentences.
-- **Starting analyses** (`starting_analyses`): the spec examples a book file names are seeded
+- **Starting analyses** (`starting_analyses`; `worked_answers` since migration 0011): the spec examples a book file names are seeded
   there, shared, and kept in step with the files. A learner who opens the sentence gets it as
   their document; their first edit saves a private copy in `analyses`. The books list counts a
   sentence finished by the learner's own analysis, else by its starting one.
@@ -1863,6 +1863,31 @@ shortlist were left out (see PR #48).
   dictionary (`render/translit.ts`), because labels are unvowelled; a test fails when a registry
   label uses a word it lacks, and an unknown word (a learner's own term) shows no reading. With it
   on, the diagram uses a taller geometry (`render/translitLayout.ts`); core layout is unchanged.
+
+## Database for the merged tool (F2, 2026-12-23; issue #2)
+
+Migration 0011 adds the tables of the plan's Database schema tab: 22 new, 7 changed, 36 in all.
+Choices the plan left open:
+
+- **`starting_analyses` is now `worked_answers`** (`workedAnswers`), renamed in place so its rows
+  stay. The API still serves it as a learner's starting document until T1.
+- **People are cleared, not cascaded**: `created_by`, `released_by`, `granted_by`, `verified_by`…
+  become null when that account is deleted. Why: deleting an admin's account must not delete a class.
+  So `classes.created_by` and `class_releases.released_by` can be null.
+- **`words.root` uses a small SQL function, `join_letters`.** Why: a generated column needs an
+  immutable function, and `array_to_string` isn't marked as one.
+- **`words.arabic_bare` removes exactly what core's `stripMarks` removes**; a test compares them over
+  the whole Arabic block, so change both together.
+- **Words are unique by `(source, source_ref)`.** Why: they have no slug, and loading the list again
+  must update them.
+- **A `personal` book has an owner and other books have none**; one personal book per learner.
+  `books.kind` is null until book files say it (C1).
+- **`rule_questions.answer` counts from 0** and must be one of the choices.
+- **`audit_log` has no `updated_at`**: rows are only added.
+- **Tests that need real tables** (`packages/db/test/scratch.ts`) build them in one transaction on the
+  test database and roll it back. Why: the devenv role can't create databases.
+- `reset-test` deletes accounts instead of truncating `users`. Why: shared content now points at
+  `users`, so a truncate would have to empty the books too.
 
 ## For review, first thing (2026-12-17)
 

@@ -24,8 +24,8 @@ import {
   analysisNotes,
   books,
   sentences,
-  startingAnalyses,
   vocabOccurrences,
+  workedAnswers,
 } from './schema.ts';
 
 export const booksDir = new URL('../../../data/books/', import.meta.url).pathname;
@@ -224,14 +224,14 @@ export async function importBook(db: Database, book: AssembledBook): Promise<Imp
         updatedAt: sql`now()`,
       };
       await tx
-        .insert(startingAnalyses)
+        .insert(workedAnswers)
         .values({ sentenceId: sentence.id, ...values })
-        .onConflictDoUpdate({ target: startingAnalyses.sentenceId, set: values });
+        .onConflictDoUpdate({ target: workedAnswers.sentenceId, set: values });
       starting++;
     }
     // A sentence that no longer names an example starts blank again.
     if (withoutStart.length)
-      await tx.delete(startingAnalyses).where(inArray(startingAnalyses.sentenceId, withoutStart));
+      await tx.delete(workedAnswers).where(inArray(workedAnswers.sentenceId, withoutStart));
 
     return {
       slug: book.slug,

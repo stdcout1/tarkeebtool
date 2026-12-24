@@ -93,7 +93,7 @@ describe('importBook', () => {
       starting: 1,
     });
     expect(begin).toHaveBeenCalledOnce();
-    expect(matching(/insert into "starting_analyses"/)).toMatchObject([
+    expect(matching(/insert into "worked_answers"/)).toMatchObject([
       {
         sql: expect.stringContaining('on conflict ("sentence_id") do update'),
         params: expect.arrayContaining([
@@ -104,7 +104,7 @@ describe('importBook', () => {
         ]),
       },
     ]);
-    expect(matching(/delete from "starting_analyses"|"analyses"/)).toEqual([]);
+    expect(matching(/delete from "worked_answers"|"analyses"/)).toEqual([]);
   });
 
   it('counts replacements separately from removals and clears obsolete starts only', async () => {
@@ -138,7 +138,7 @@ describe('importBook', () => {
       sql: expect.stringContaining('on conflict ("book_id","position") do update'),
       params: expect.arrayContaining(['book', 2, plain.text, 'p. 3']),
     });
-    expect(matching(/delete from "starting_analyses"/)).toMatchObject([{ params: ['s2'] }]);
+    expect(matching(/delete from "worked_answers"/)).toMatchObject([{ params: ['s2'] }]);
   });
 
   it('blocks both moving and removing work, with counts by sentence and no sentence writes', async () => {

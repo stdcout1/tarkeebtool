@@ -14,8 +14,8 @@ import {
   analysisOps,
   type Database,
   sentences,
-  startingAnalyses,
   vocabOccurrences,
+  workedAnswers,
 } from '@tarkeeb/db';
 import { and, asc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -117,10 +117,7 @@ export function analysisRoutes(db: Database) {
           .where(and(eq(analyses.userId, me), eq(analyses.sentenceId, sentenceId)));
         const [starting] = row
           ? []
-          : await db
-              .select()
-              .from(startingAnalyses)
-              .where(eq(startingAnalyses.sentenceId, sentenceId));
+          : await db.select().from(workedAnswers).where(eq(workedAnswers.sentenceId, sentenceId));
         const vocab = await vocabMarks(db, me, sentenceId);
         const notes = await notesOf(db, me, sentenceId);
         const h = await history(db, row?.id);
