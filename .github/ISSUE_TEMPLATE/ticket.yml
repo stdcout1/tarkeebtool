@@ -1,0 +1,46 @@
+name: Ticket
+description: A ticket from the "Work by page" tab of the plan
+title: "Feature: <name> (<ticket ID>)"
+labels: [enhancement]
+body:
+  - type: input
+    id: ticket
+    attributes:
+      label: Ticket ID
+      description: From the [Work by page](https://claude.ai/artifact/SEv2mMjGe9gLAec4SGgbet#fc12b7b3-4cc3) tab.
+      placeholder: F2
+    validations:
+      required: true
+  - type: textarea
+    id: build
+    attributes:
+      label: What to build
+    validations:
+      required: true
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      description: Tickets or issues that must merge first.
+      placeholder: F1, or nothing
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: The ticket's own conditions, and the tests it names.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: checkboxes
+    id: tabs
+    attributes:
+      label: Doc tabs this may change
+      options:
+        - label: Work by page
+        - label: Navigation and features
+        - label: Feature details
+        - label: Database schema
+        - label: API contract

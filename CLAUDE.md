@@ -15,6 +15,10 @@ motion system: `docs/HANDOFF-labelling-flow.md` (how its v2, the cursor flow, wa
 the Inspector's sections): `docs/HANDOFF-sarf.md` (research: `docs/sarf-research.md`). Decision
 log: `docs/decisions.md`.
 
+**Tickets, branches, pull requests and privacy** (the next line loads the file into Claude Code):
+
+@AGENTS.md
+
 ## Commands (run inside the devenv shell / direnv)
 
 - `devenv up -D` — start Postgres (127.0.0.1:5433) and `npm run dev`; `process-compose down` stops.

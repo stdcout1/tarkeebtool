@@ -1,0 +1,36 @@
+# A pull request's title starts with its ticket ID ("F2: Add the new tables"), or with an issue
+# number when there is no ticket ("#51: Fix the split"). GitHub's own title for a revert passes too,
+# so an urgent rollback is never held up. See AGENTS.md. Apart from pr.yml, so fixing a title
+# doesn't run the whole test suite again.
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the title
+        env:
+          # Through the environment: a title is untrusted text, never part of the script.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # The ticket prefixes of the plan's "Work by page" tab.
+          pattern='^((A|AD|C|CO|F|G|L|P|R|RI|T|VB|VR|W)[1-9][0-9]*|#[1-9][0-9]*): [^ ]'
+          if [[ $TITLE =~ $pattern ]]; then
+            echo "The title starts with ${BASH_REMATCH[1]}."
+          elif [[ $TITLE == 'Revert "'?*'"' ]]; then
+            echo "The title is a revert."
+          else
+            echo "::error::Start the title with a ticket ID (F2: Add the new tables) or an issue number (#51: Fix the split). See AGENTS.md."
+            exit 1
+          fi
