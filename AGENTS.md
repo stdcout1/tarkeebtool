@@ -1,7 +1,9 @@
 # Development rules
 
-For everyone who changes this repository: engineers and coding agents. `CLAUDE.md` has the
-commands, the architecture and the rules for the code itself; read it too.
+**Before doing anything, open and read [CLAUDE.md](CLAUDE.md).** It has the commands, the
+architecture and the rules for the code itself, and some coding agents load only this file.
+
+These rules are for everyone who changes this repository: engineers and coding agents.
 
 ## Source of truth
 
@@ -37,7 +39,8 @@ disagree, or a ticket is unclear, ask the ticket's owner. Don't guess.
 ## Pull requests
 
 - The title starts with the ticket ID: `F2: Add the new tables`. Work that has an issue but no
-  ticket, such as a bug, uses the issue number: `#51: Split وَكَانَ into two words`. CI checks this.
+  ticket, such as a bug, uses the issue number: `#51: Split وَكَانَ into two words`. GitHub's
+  own `Revert "…"` titles are fine too. CI checks this.
 - Another engineer reviews every pull request. When it touches a feature from the notebook, the map
   or Tarkeeb, that tool's expert reviews it: Sameen (notebook), Danyal (map), Nasir (Tarkeeb).
 - **A merge to `master` deploys to production.** Merge only with a review and green checks. Coding
@@ -64,7 +67,8 @@ This repository is public.
 
 - Never commit class notes, or a copy of the notebook's or the map's data. Importers read the real
   files from a gitignored folder.
-- Tests use made-up data only.
+- Never use class notes, real learners' data, or copies of the notebook's or the map's data in tests.
+  The books already in this repository are fine.
 - Never commit secrets, real email addresses or anything from the production database.
 - Content nobody has checked is shown as unverified. Never mark something as checked by the sheikh
   unless the sheikh approved it.
