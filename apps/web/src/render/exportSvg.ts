@@ -203,11 +203,21 @@ export async function exportDiagramSvg(
   doc: AnalysisDoc,
   view: View,
   opts: SceneOptions,
+  theme: 'light' | 'dark' = 'light',
 ): Promise<string> {
   const measure = await loadMeasure();
   if (!measure) throw new Error('Text measurement is unavailable');
   // The export keeps the standard sizes and its 960 px minimum, whatever the screen.
   const S = layoutScene(doc, measure, view, { ...opts, geometry: G, minWidth: G.exportMinWidth });
   const fontCss = await embeddedAmiriCss();
-  return sceneToSvg(S, cssResolver(getComputedStyle(document.documentElement)), fontCss);
+  // The file's own theme, whatever the one on screen: an element wears it while colours resolve.
+  const themed = document.createElement('div');
+  themed.dataset.theme = theme;
+  themed.hidden = true;
+  document.body.append(themed);
+  try {
+    return sceneToSvg(S, cssResolver(getComputedStyle(themed)), fontCss);
+  } finally {
+    themed.remove();
+  }
 }

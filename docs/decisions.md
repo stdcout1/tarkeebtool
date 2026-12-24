@@ -1948,3 +1948,13 @@ Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vi
 Vitest 5 · TanStack Query 5 · Zustand 5 · Immer 11 · zundo 2 · Zod 4 · nanoid 6 · Hono 4 ·
 @hono/node-server 2 · drizzle-orm 0.45 · drizzle-kit 0.31 · postgres.js 4 · Biome 2 ·
 Playwright 1.64 (pinned to nixpkgs) · lucide-react 1 · @floating-ui/react 0.27 · jsdom 31 · Testing Library React 16 · Fontsource 5 · PostgreSQL 17.
+
+## Dark theme (2026-12-22, issues #16 and #47)
+
+- **One dark block in `tokens.css`** (`[data-theme="dark"]`) — the ramps keep their names and jobs with the lightness turned round, so no component asks which theme is on. Mirrored as `dark` in core `colour/tokens.ts`; the contrast and sync tests run over both themes.
+- **Charcoal, with muted gold only on the primary button and progress** (user) — elsewhere gold sat too close to the case colours. New tokens: `--primary-fill`, `--primary-text`, `--progress-fill`.
+- **Light, Dark or Match device; Light by default** — no learner's screen changes until they choose. Kept in the browser, like the other settings.
+- **`index.html` sets the theme before the first paint** — otherwise a dark page flashes gold while the app loads.
+- **The construction colours have lighter dark versions** (`--group-1…6`) — same hues, so a construction keeps its colour family; each is at least 3:1 on the dark paper.
+- **A diagram exports in light or dark, whichever the learner picks** (user) — Export lists both whatever the theme on screen: light prints well, dark suits a dark page. The Grammar map's download stays light.
+- **One file names, reads and writes the stored settings** (`app/settingsStorage.ts`) — `vite.config.ts` gives `index.html` the theme's key from it, so the two cannot drift apart.
