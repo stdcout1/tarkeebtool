@@ -9,8 +9,11 @@ repo takes this one as a flake input, the same way qmovie is deployed.
 1. A push to `master` here runs `.github/workflows/deploy.yml`:
    - The `test` job runs `npm ci`, `npm run lint`, `npm run typecheck` and `npm test`. It uses
      Node 24 and Postgres 17 from this flake's nixpkgs (the same as devenv), plus a throwaway
-     `tarkeebtool_test` database on the runner for the API tests. The e2e suite is not run in CI.
-     The deploy starts only if this job passes.
+     `tarkeebtool_test` database on the runner for the API tests.
+   - Alongside it, the `browser-tests` job runs the e2e suite, desktop and phones
+     (`.github/workflows/e2e.yml`, the same one pull requests use). It is split into six parts,
+     each on its own runner with its own database.
+   - The deploy starts only if both pass.
    - `nix build .#tarkeeb` builds the package (`nix/package.nix`). This step fails, before the
      server is touched, on a stale `npmDepsHash`, a type error in the web app or a broken Vite
      build.

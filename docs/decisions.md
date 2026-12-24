@@ -1948,3 +1948,10 @@ Node 24 · npm 11 · TypeScript 7 · React 19 · React Router 8 · Vite 8 · @vi
 Vitest 5 · TanStack Query 5 · Zustand 5 · Immer 11 · zundo 2 · Zod 4 · nanoid 6 · Hono 4 ·
 @hono/node-server 2 · drizzle-orm 0.45 · drizzle-kit 0.31 · postgres.js 4 · Biome 2 ·
 Playwright 1.64 (pinned to nixpkgs) · lucide-react 1 · @floating-ui/react 0.27 · jsdom 31 · Testing Library React 16 · Fontsource 5 · PostgreSQL 17.
+
+## Browser tests before a deploy (2026-12-24, issue #78)
+
+- **`deploy.yml` runs the e2e suite and waits for it** — a pull request can merge without being up to date with `master`, so two that pass alone could break a page together and go live.
+- **The suite runs as six parts on six runners** (`.github/workflows/e2e.yml`, shared with `pr.yml`) — its specs share one database, so more workers on one runner would collide. `playwright.config.ts` keeps `workers: 1`.
+- **Pull requests keep one check named `e2e`** — `master`'s branch rules require it by that name.
+- **The phone speed test allows a median tap of 250 ms, up from 200** (user) — with no change to the app, CI measured 136 to 232 ms, so 200 failed pull requests and would have held up deploys. The 500 ms limit for any single tap stays.
